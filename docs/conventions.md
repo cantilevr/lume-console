@@ -16,6 +16,23 @@ Engineering conventions.
 | Lint and format | ESLint, with typescript-eslint, `eslint-plugin-boundaries` and `eslint-plugin-react`, and Prettier |
 | Tests | Vitest, React Testing Library, `user-event`, MSW, `axe`; Playwright end to end |
 
+## Code style
+
+| Rule | Enforced by |
+|---|---|
+| Prettier's defaults, with a 100-character line | Prettier |
+| Imports are one block with no blank lines; `@/` across folders, `./` within one | `simple-import-sort` |
+| Named exports only, except where the framework needs a default: TanStack Router's route files export `Route` | `import/no-default-export`, with those exceptions |
+| A component is a `function` declaration, one per file; small private parts may sit below it | `react/function-component-definition` |
+| Props are a local `type Props = {...}` | Review |
+| `type`, never `interface`; no `enum`, a union of strings instead; no `any`; no `!` | typescript-eslint |
+| A choice between several cases is a `switch` over a union, checked to be exhaustive (`default: return state satisfies never`); early returns are fine | `switch-exhaustiveness-check` |
+| `async` and `await`, never `.then` chains | `promise/prefer-await-to-then` |
+| A failure is never caught only to hide it; only `platform/` turns errors into what's shown | `no-empty`, and review |
+| Booleans read as questions (`isSaving`, `canEdit`), hooks start with `use`, handlers with `on` | Review |
+| Comments only for what the code doesn't already say (see the Engineering conventions): in practice, almost none | Review |
+| Code a reader follows top to bottom on first read: plain types written out, not derived; one job per file | Review |
+
 ## Rules lint enforces
 
 - A feature imports only `platform/` and other features' `index.ts` (`eslint-plugin-boundaries`).
