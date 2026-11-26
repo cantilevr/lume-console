@@ -30,7 +30,7 @@ hasModule('cellar')
 | A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on |
 | Your access changing while you're in | The API's next answer is 403 `access.denied` or `product.off`: the account reloads, with its permissions, and the route checks again; a toast says "You can no longer do this." |
 
-A screen never explains roles; it shows less.
+A page never explains roles; it shows less.
 
 ## The pages
 

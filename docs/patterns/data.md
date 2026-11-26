@@ -1,6 +1,6 @@
 # Data
 
-Where state lives, how the API is called, and what keeps the screens current. There is no global
+Where state lives, how the API is called, and what keeps the pages current. There is no global
 store.
 
 | State | Lives in |
@@ -12,7 +12,8 @@ store.
 
 ## One hook per use case
 
-Every call to the API goes through a hook in its feature's `api.ts`, named after the API's use case.
+Every call to the API goes through a hook in its feature's `api/`, one file per use case, named
+after it: `api/use-change-account-details.ts` holds `useChangeAccountDetails`.
 
 ```ts
 export function useChangeAccountDetails(accountId: AccountId) {
@@ -65,13 +66,13 @@ sequenceDiagram
   R-->>P: the page, editable if account:details:change is held
 ```
 
-An action, from the click to the screens:
+An action, from the click to the pages:
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor P as Person
-  participant S as Screen
+  participant S as Page
   participant A as useAction
   participant API as lume-api
   participant Q as Query cache
@@ -84,7 +85,7 @@ sequenceDiagram
   end
   API-->>A: the account, with its new version
   A->>Q: the account replaced, and what shows it elsewhere marked stale
-  Q-->>S: every screen using it redraws
+  Q-->>S: every page using it redraws
 ```
 
 Your access changing while you're in:

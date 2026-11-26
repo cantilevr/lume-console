@@ -5,7 +5,7 @@ The addresses, where `/` sends you, and what each route makes sure of before it 
 The account is in the address, as in the API's paths, so a link names its account and two tabs can
 show two accounts.
 
-| Address | Screen |
+| Address | Page |
 |---|---|
 | `/sign-in` | Asking for a link, and where the link lands, `#token=...` |
 | `/` | Draws nothing; sends you on |

@@ -19,7 +19,7 @@ Engineering conventions.
 ## Rules lint enforces
 
 - A feature imports only `platform/` and other features' `index.ts` (`eslint-plugin-boundaries`).
-- Only a feature's `api.ts` imports the generated client; screens and components never do
+- Only the files in a feature's `api/` import the generated client; pages and components never do
   (`no-restricted-imports`).
 - Every action goes through `useAction`, whose `permission` only takes a value from `permissionOf`.
 - Nothing outside `platform/access/` reads `.permissions` (`no-restricted-syntax`).

@@ -14,7 +14,7 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 
 - The sidebar is open on a laptop and starts collapsed to its icons on a tablet; you can open or
   close it, and the choice is kept, as shadcn's sidebar does.
-- Choosing a language switches the screens at once and saves it to you (see `language.md`).
+- Choosing a language switches the pages at once and saves it to you (see `language.md`).
 - Signing out sends `DELETE /identity/sessions/current`, clears the cache and goes to `/sign-in`.
 
 Design: [the shell](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#account-menu),

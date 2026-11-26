@@ -12,7 +12,7 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | 403 `access.denied` or `product.off` | The account reloads and the route checks again, with a toast | `platform/api` |
 | A page's data can't load: no answer, or a 5xx | In the shell, where the page would be: "This page couldn't load.", with "Try again" | The route's error page, from `platform/errors` |
 | An action can't reach the API, or gets a 5xx | `FormAlert`: "Couldn't save...", keeping what was typed | `platform/forms` |
-| A bug in Console: a screen throws | In the shell: "Something went wrong on this page.", with "Reload" | The route's error boundary |
+| A bug in Console: a page throws | In the shell: "Something went wrong on this page.", with "Reload" | The route's error boundary |
 | A code with no sentence | "This couldn't be done.", with the code | `platform/errors` |
 
 ```mermaid

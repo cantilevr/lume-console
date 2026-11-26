@@ -4,16 +4,16 @@ What each kind of test owns, so every topic is tested in one place.
 
 A file with logic (a condition, a state, an effect) has a test, and so does every component, even one
 that only lays out what it's given. Tests live in `test/`, mirroring `src/` path for path:
-`src/features/account/components/LogoField.tsx` is tested by
-`test/features/account/components/LogoField.test.tsx`. Files that only wire (`main.tsx`, `router.tsx`,
+`src/features/account/components/logo-field.tsx` is tested by
+`test/features/account/components/logo-field.test.tsx`. Files that only wire (`main.tsx`, `router.tsx`,
 the route tree, `index.ts`, `locales/`) have none: what they wire is proven by the tests of what they
 wire.
 
 | Kind | Owns | Never tests |
 |---|---|---|
 | A page's test | What the page decides: which parts it shows for which permission, what its actions send, where they lead, which refusals its use cases give and where they show | Its parts' own states; `platform`'s machinery; styles, layout, wording |
-| A part's test | Its own states and actions, as its screen doc lists them | The page around it |
-| A feature's `api.ts` test | Each hook's permission, and what it changes in the cache | The screens |
+| A part's test | Its own states and actions, as its page doc lists them | The page around it |
+| A hook's test, in `api/` | Its permission, and what it changes in the cache | The pages |
 | `platform`, file by file | `useDelayedPending` with fake timers; `useAction` with MSW; the forms, with a form of one or two fields written in the test; the route checks and the 401 and 403 handlers, called as the functions they are; `textFor`; switching language | Any feature |
 | Accessibility | No `axe` violations: one check per page, in its main state, inside its test | Anything else |
 | Completeness | Every code the client lists has a sentence in both languages | Whether the sentence is right |
@@ -22,9 +22,9 @@ wire.
 
 ```mermaid
 flowchart LR
-  pageT["A page's test"] --> page["screens/DetailsPage.tsx"]
-  partT["A part's test"] --> part["components/LogoField.tsx"]
-  apiT["api.ts's test"] --> api["api.ts"]
+  pageT["A page's test"] --> page["pages/details-page.tsx"]
+  partT["A part's test"] --> part["components/logo-field.tsx"]
+  apiT["A hook's test"] --> api["api/use-change-logo.ts"]
   platT["platform, file by file"] --> plat["platform/forms, access, api, i18n"]
   e2e["End to end"] --> all["Console, the API, storage, email"]
   page -. "draws, real" .-> part
@@ -36,7 +36,7 @@ A dotted arrow is what a file uses without its test checking it again.
 
 ## The rules
 
-1. A screen doc's states are the test lists: each state names its owner, the page, a part, or a
+1. A page doc's states are the test lists: each state names its owner, the page, a part, or a
    pattern, and only its owner tests it.
 2. A page draws its real parts; only the API is faked, with MSW: Orval's mocks for what works, and a
    handler in the test for each refusal. A part is never mocked.

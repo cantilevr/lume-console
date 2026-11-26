@@ -1,6 +1,6 @@
 # Forms
 
-How a form checks, saves and fails. Every form is built from `platform/forms`, so a screen only names
+How a form checks, saves and fails. Every form is built from `platform/forms`, so a page only names
 its fields.
 
 ```tsx
