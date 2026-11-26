@@ -47,6 +47,25 @@ Staging's addresses are under lume's domain so that the session cookie, `SameSit
 API. A pull request into the integration branch gets Cloudflare's own preview address, which shows
 the build but can't sign in; it's reviewed on staging once merged.
 
+## Browsers
+
+Console supports what Vite's default build target supports, "Baseline widely available": what has
+worked in Chrome, Edge, Firefox and Safari, iPad's included, for at least two and a half years. The
+end-to-end tests run in Chromium and WebKit.
+
+## Security headers
+
+`_headers`, Cloudflare Pages' own file, is written at build time with each environment's addresses:
+
+| Header | Value |
+|---|---|
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'`; `style-src 'self'`; `style-src-attr 'unsafe-inline'`, since Radix places menus and dialogs with inline styles; `img-src 'self'`, the files address and `blob:`, for a picked logo's preview; `connect-src 'self'`, the API, the storage upload host and Sentry's EU ingest; `font-src 'self'`; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Referrer-Policy` | `no-referrer`, so no Console address, which can name an account, is sent elsewhere |
+| `X-Content-Type-Options` | `nosniff` |
+| `Permissions-Policy` | Camera, microphone, location and payment off |
+
+Cloudflare sends HSTS for the domain.
+
 ## Locally
 
 The dev server reaches a local API through a `/api` proxy on its own origin, with `VITE_API_URL=/api`,

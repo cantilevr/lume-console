@@ -38,8 +38,9 @@ A dotted arrow is what a file uses without its test checking it again.
 
 1. A page doc's states are the test lists: each state names its owner, the page, a part, or a
    pattern, and only its owner tests it.
-2. A page draws its real parts; only the API is faked, with MSW: Orval's mocks for what works, and a
-   handler in the test for each refusal. A part is never mocked.
+2. A page draws its real parts; only the API is faked, with MSW: builders for what works, and a
+   refusal in the test for each one it checks. A part is never mocked. Orval's generated mocks aren't
+   used, since their values change on every run.
 3. Field rules are tested once per form: one refused before sending, one refused by the API.
 4. Each test makes its own world: its own handlers, its own signed-in person.
 5. What another repo owns is never tested here: shadcn's and `lume-ui`'s components, the 36px and
@@ -47,8 +48,31 @@ A dotted arrow is what a file uses without its test checking it again.
 6. Tests are in English; one test switches the language.
 7. A test's name is a sentence, and its body has `// given`, `// when` and `// then`.
 
-`platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
-query client, signed in as the person given.
+## Test data
+
+```
+test/builders/
+  identity.ts       aMe()
+  account.ts        anAccount(), aPageOf(items)
+  people.ts         anOwner(): you, and an account with every permission in it
+```
+
+```ts
+const owner = anOwner()
+const account = anAccount({ whatsapp: null, logoUrl: null })
+
+api.use(answer('get', '/accounts/:accountId', account))
+renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
+```
+
+- A builder returns the client's own type, so a field the API adds or renames breaks it when it's
+  compiled.
+- Its defaults are fixed and readable: Casa Ferreira, Ana Ferreira, `+351912345678`, Cellar and Menu
+  on. A test sets only what it's about.
+- Ids are fresh on every call, so two accounts in one test never clash.
+- `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
+  query client, signed in as the person given, and two MSW helpers: `answer(method, path, body)` and
+  `refuse(method, path, status, code)`.
 
 The end-to-end tests run against `lume-api`'s image, with Postgres, MinIO for storage, and Mailpit,
 which catches the email so the test can open its link:

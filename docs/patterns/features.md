@@ -18,11 +18,11 @@ src/
     forms/                  useLumeForm, LumeForm, TextField, FormActions
     i18n/                   i18next's setup, the platform namespace, textFor
     errors/                 the error pages, FormAlert, Reference
-    testing/                renderRoute and the other test helpers
+    testing/                renderRoute, answer and refuse
   features/
     identity/               signing in, you, your language
     account/                the home, the details, the logo, choosing an account
-test/                       the tests, mirroring src/ path for path
+test/                       the tests, mirroring src/ path for path, and builders/ for their data
 ```
 
 
