@@ -1,0 +1,147 @@
+# Data
+
+Where state lives, how the API is called, and what keeps the screens current. There is no global
+store.
+
+| State | Lives in |
+|---|---|
+| What the API knows: you, your accounts, the account with your permissions | TanStack Query's cache |
+| Where you are: the account, the page | The address, through TanStack Router |
+| What you're typing | The form, until you save (see `forms.md`) |
+| Browser conveniences: the last account you opened, the sidebar's state, the language before sign-in | `localStorage` |
+
+## One hook per use case
+
+Every call to the API goes through a hook in its feature's `api.ts`, named after the API's use case.
+
+```ts
+export function useChangeAccountDetails(accountId: AccountId) {
+  const queryClient = useQueryClient()
+  return useAction({
+    permission: permissionOf.changeAccountDetails,
+    mutation: useChangeAccountDetailsMutation(),
+    onDone: (account) => {
+      queryClient.setQueryData(getAccountQueryKey(accountId), account)
+      queryClient.invalidateQueries({ queryKey: getListMyAccountsQueryKey() })
+    },
+  })
+}
+```
+
+- An action's hook goes through `useAction`, and answers `{ run, permission, pending, error }`, the
+  shape `<Can>` and `useLumeForm` take.
+- A query's hook reads through Orval's query options with `useSuspenseQuery`: `useMe()`,
+  `useAccount()`, `useMyAccounts()`. The route has already loaded it, so it's never `undefined`.
+- A component reads server data through its hook: never through the generated functions, never
+  copied into its own state, never passed down as a prop only to be passed on. A form takes its
+  starting values from the hook, then owns what's typed.
+- Outside React, the route that loads you sets Sentry's user (your id only) and i18next's language.
+
+
+Opening a page of an account:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant R as Router
+  participant Q as Query cache
+  participant API as lume-api
+  P->>R: opens /accounts/{id}/settings/details
+  R->>Q: you, from the cache or the API
+  Q->>API: GET /identity/me, if not cached
+  alt 401
+    R-->>P: /sign-in
+  end
+  R->>Q: the account, from the cache or the API
+  Q->>API: GET /accounts/{id}, if not cached
+  alt 403 or 404
+    R-->>P: "No access", in the shell
+  end
+  R->>R: the page needs account:accounts:view: held?
+  alt not held
+    R-->>P: "No access", in the shell
+  end
+  R-->>P: the page, editable if account:details:change is held
+```
+
+An action, from the click to the screens:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant S as Screen
+  participant A as useAction
+  participant API as lume-api
+  participant Q as Query cache
+  P->>S: Save
+  S->>A: run(the changes)
+  A->>API: PATCH /accounts/{id}, with an Idempotency-Key
+  alt refused, or no answer
+    API-->>A: LumeApiError
+    A-->>S: error, shown where it belongs (see errors.md)
+  end
+  API-->>A: the account, with its new version
+  A->>Q: the account replaced, and what shows it elsewhere marked stale
+  Q-->>S: every screen using it redraws
+```
+
+Your access changing while you're in:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant C as Console
+  participant Q as Query cache
+  participant API as lume-api
+  Note over API: an owner removes your role, or lume turns a product off
+  P->>C: saves the details
+  C->>API: PATCH /accounts/{id}
+  API-->>C: 403 access.denied
+  C->>Q: the account is stale
+  Q->>API: GET /accounts/{id}
+  API-->>Q: the account, with fewer permissions
+  C->>C: the route checks again
+  C-->>P: the page read-only, or "No access", with the toast
+```
+
+## What changes the cache
+
+| Event | Then |
+|---|---|
+| An action succeeds | Its hook puts the answer in the cache, and marks stale what shows it elsewhere |
+| You change language | The answer replaces you in the cache |
+| Any call gets 403 `access.denied` or `product.off` | The account is marked stale and reloads; the route checks again |
+| Any call made while signed in gets 401 | The cache is cleared, and you're sent to `/sign-in` |
+| You come back to the tab | You and the account reload, if older than 30 seconds |
+| You sign out | The cache is cleared |
+
+| Setting | Value |
+|---|---|
+| `staleTime` | 30 seconds |
+| `refetchOnWindowFocus` | On, past `staleTime` |
+| `retry` | Off: the client retries already |
+| `gcTime` | TanStack Query's default |
+
+## Loading
+
+A loading indicator appears only after 300 ms, and once shown stays at least 500 ms.
+
+| Moment | Shows |
+|---|---|
+| Console opening | A blank page, then a centred spinner, until you and your account are known |
+| Moving to another page | The page you're on stays; then the next page's skeleton, in the shell |
+| Data already on screen reloading | Nothing changes until it arrives |
+| An action running | Its button is disabled at once, then shows a spinner |
+
+Pages use TanStack Router's `pendingMs: 300` and `pendingMinMs: 500`; the first load and buttons use
+`useDelayedPending` from `platform/`, with the same numbers.
+
+## Versions
+
+- A change that needs a version sends the cached account's, and its answer replaces the cache with
+  the next one, so your own changes never conflict with each other.
+- `conflict.stale` shows the form's alert (see `forms.md`).
+- Nothing changes on screen before the API answers, except your language.

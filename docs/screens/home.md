@@ -1,0 +1,31 @@
+# Home
+
+`/accounts/{accountId}`, in `features/account`. Foundation's home: the account at a glance. When
+Cellar brings the first module, it's replaced by the home of modules and apps, which has a place for
+each module the account has on and each app its team uses.
+
+## Calls
+
+None of its own: it shows the account the route loaded.
+
+## States
+
+| State | Shows | Owner | Design |
+|---|---|---|---|
+| As an owner | The logo, the name, "Edit details", the WhatsApp contact and the products on | The page | [home](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home) |
+| Without `account:details:change` | The same, without "Edit details" | The page | [home-read-only](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-read-only) |
+| Nothing set yet | The initials for the logo, "Not set" for WhatsApp, "No products on yet" | `AccountSummary` | [home-nothing-set](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-nothing-set) |
+| In one account only | The account at the top of the sidebar is only a label | The shell | [home-one-account](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-one-account) |
+
+"Edit details" goes to `/accounts/{accountId}/settings/details`.
+
+## Text
+
+| Key | English | Portuguese |
+|---|---|---|
+| `home` | Home | Início |
+| `editDetails` | Edit details | Editar detalhes |
+| `whatsapp` | WhatsApp | WhatsApp |
+| `products` | Products | Produtos |
+| `notSet` | Not set | Não definido |
+| `noProducts` | No products on yet | Ainda sem produtos ativos |
