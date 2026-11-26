@@ -105,6 +105,8 @@ HTML elements and Tailwind classes are written, and it takes every value from `l
 nothing about lume: no data, no API, no copy (a word a component needs for itself comes from the app's
 text through props), no router (a link is the app's own, through `asChild`).
 
+- A control in `ui/` takes its height from `--control-height`: never less than 36px with a mouse and
+  44px on touch, whatever size shadcn gives it.
 - What a page needs and `ui/` doesn't have becomes a `ui/` component first, named for what it is, never
   a general layout box (`Box`, `Stack`, `Text`).
 - A shadcn block becomes a `ui/` component with slots, and Console fills them: `login-01` becomes
