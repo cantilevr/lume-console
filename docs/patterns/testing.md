@@ -43,8 +43,9 @@ A dotted arrow is what a file uses without its test checking it again.
    used, since their values change on every run.
 3. Field rules are tested once per form: one refused before sending, one refused by the API.
 4. Each test makes its own world: its own handlers, its own signed-in person.
-5. What another repo owns is never tested here: shadcn's and `lume-ui`'s components, the 36px and
-   44px control sizes (`lume-ui`'s tokens), Orval's code, the client's retries and keys, `codeOf`.
+5. What another repo owns is never tested here: Orval's code, the client's retries and keys, `codeOf`,
+   and `lume-tokens`' values. `ui/`'s own components are tested like any part, and so is shadcn's that
+   Console changed: every control's height, 36px with a mouse and 44px on touch.
 6. Tests are in English; one test switches the language.
 7. A test's name is a sentence, and its body has `// given`, `// when` and `// then`.
 

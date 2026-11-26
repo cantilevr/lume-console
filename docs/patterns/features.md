@@ -19,6 +19,7 @@ src/
     i18n/                   i18next's setup, the platform namespace, textFor
     errors/                 the error pages, FormAlert, Reference
     testing/                renderRoute, answer and refuse
+  ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
     identity/               signing in, you, your language
     account/                the home, the details, the logo, choosing an account
@@ -33,7 +34,8 @@ flowchart TB
   account["features/account"]
   platform["platform/"]
   client["lume-api-client"]
-  ui["lume-ui"]
+  ui["ui/"]
+  tokens["lume-tokens"]
   app --> identity
   app --> account
   app --> platform
@@ -46,6 +48,8 @@ flowchart TB
   identity --> ui
   account --> ui
   platform --> ui
+  app --> ui
+  ui --> tokens
 ```
 
 An arrow is an import. Features import each other only through `index.ts`, and the client only from
@@ -92,22 +96,30 @@ named as its kind is: `details-page.tsx` exports `DetailsPage`, `logo-field.tsx`
 
 ## What a page is made of
 
-A page, a feature's component and the shell are made only of components: `lume-ui`'s, `platform/`'s
-and their feature's. They hold no HTML elements and pass no `className` or `style`, so every visual
-decision lives in `lume-ui`, and lint refuses anything else (see `conventions.md`).
+A page, a feature's component and the shell are made only of components: `ui/`'s, `platform/`'s and
+their feature's. They hold no HTML elements and pass no `className` or `style`, so every visual decision
+lives in `ui/`, and lint refuses anything else (see `conventions.md`).
 
-- What a page needs and `lume-ui` doesn't have becomes a `lume-ui` component first, named for what it
-  is, never a general layout box (`Box`, `Stack`, `Text`).
-- A shadcn block becomes a `lume-ui` component with slots, and Console fills them: `login-01` becomes
-  `SignInCard`, `sidebar-07` becomes `AppShell`.
-- Foundation's pages need four beyond shadcn's own:
+`ui/` holds shadcn's components, added with its CLI, and Console's own built on them. It's the one place
+HTML elements and Tailwind classes are written, and it takes every value from `lume-tokens`. It knows
+nothing about lume: no data, no API, no copy (a word a component needs for itself comes from the app's
+text through props), no router (a link is the app's own, through `asChild`).
 
-| In `lume-ui` | For |
+- What a page needs and `ui/` doesn't have becomes a `ui/` component first, named for what it is, never
+  a general layout box (`Box`, `Stack`, `Text`).
+- A shadcn block becomes a `ui/` component with slots, and Console fills them: `login-01` becomes
+  `CardPage`, `sidebar-07` becomes `AppShell`.
+- When a second app needs one of these components, it moves to a package shared by both.
+- Foundation's pages need these beyond shadcn's own:
+
+| In `ui/` | For |
 |---|---|
 | `Page` | A page's width, and the space between its sections |
 | `PageHeader` | A title, an optional image before it, an optional line under it, and actions on the right |
 | `DescriptionList`, `DescriptionItem` | A term and its value: the home's summary, read-only details |
-| `LogoFrame` | An image fitted whole inside a square, with a placeholder when there's none |
+| `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
+| `CardPage` | A card centred on a plain page, with small print below it |
+| `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots |
 
 ## How a page is cut into parts
 
@@ -130,7 +142,7 @@ As close to its uses as it can; it moves only when a second use needs it to.
 |---|---|---|
 | One feature's pages | That feature's `components/` | `LogoField` |
 | Other features or the shell, knowing lume's data | The feature that owns the data, exported from its `index.ts` | `AccountLogo`, owned by `account`, used by `app/shell` |
-| Any app, knowing nothing of lume's data | `lume-ui` | A button, a field, a dialog |
+| Any page, knowing nothing of lume's data | `ui/` | A button, a field, a dialog, `ImageFrame` |
 | Every feature, as machinery | `platform/` | `FormAlert`, `Reference`, `TextField` |
 
 There's no `shared/` or `common/` folder: every component has an owner.
