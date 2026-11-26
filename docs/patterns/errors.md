@@ -8,41 +8,106 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | A field refused, before sending or by the API | Under the field, as its code's sentence | `platform/forms` |
 | A refusal not tied to a field, from an action | `FormAlert`, above the form's buttons | `platform/forms` |
 | `conflict.stale` | `FormAlert`, with "Load the latest" | `platform/forms` |
-| 401, on a call made while signed in | `/sign-in`, with "Your session ended. Sign in again." | `platform/api`, for every call |
-| 403 `access.denied` or `product.off` | The account reloads and the route checks again, with a toast | `platform/api` |
-| A page's data can't load: no answer, or a 5xx | In the shell, where the page would be: "This page couldn't load.", with "Try again" | The route's error page, from `platform/errors` |
-| An action can't reach the API, or gets a 5xx | `FormAlert`: "Couldn't save...", keeping what was typed | `platform/forms` |
+| An action gets no answer, or a 5xx | `FormAlert`: "Couldn't save...", keeping what was typed | `platform/forms` |
+| 401, once `GET /identity/me` has answered in this tab | `/sign-in?ended`, with "Your session ended. Sign in again." | `platform/api`, for every call |
+| 401 when Console opens, before that | `/sign-in`, with no message | The signed-in layout |
+| 403 `access.denied` or `product.off` on any call but the account's own load | The account reloads and the route checks again, with a toast | `platform/api` |
+| The account's own load: 403, 404, or an `accountId` that isn't one | "No access to this account", without the shell | The account layout |
+| The account's own load: no answer, or a 5xx | "This account couldn't load", without the shell, with "Try again" | The account layout |
+| A page's data in the shell: no answer, a 5xx, or any other 4xx | "This page couldn't load.", in the shell, with "Try again" | The route's error page, from `platform/errors` |
+| `GET /identity/me` or your accounts: no answer, or a 5xx | "Couldn't reach lume", a page of its own, with "Try again" | The signed-in layout |
+| An address that isn't a page | "Page not found", a page of its own | The root route |
 | A bug in Console: a page throws | In the shell: "Something went wrong on this page.", with "Reload" | The route's error boundary |
-| A code with no sentence | "This couldn't be done.", with the code | `platform/errors` |
+| A code with no sentence | "This couldn't be done." | `platform/errors` |
 
 ```mermaid
 flowchart TD
   f(["A failure"]) --> kind{"What failed?"}
   kind -- "a field" --> field["Under the field"]
-  kind -- "an action" --> code{"Which answer?"}
-  code -- "a refusal, conflict.stale, no answer, a 5xx" --> alert["FormAlert, above the buttons"]
-  kind -- "a page's data" --> page["The error page, in the shell, with Try again"]
-  kind -- "any call" --> status{"401 or 403?"}
+  kind -- "an action" --> alert["FormAlert, above the buttons"]
+  kind -- "a page's data, in the shell" --> page["This page couldn't load, in the shell"]
+  kind -- "the account's own load" --> acct["No access to this account, or This account couldn't load, without the shell"]
+  kind -- "you or your accounts" --> lume["Couldn't reach lume"]
+  kind -- "any other call" --> status{"401 or 403?"}
   status -- 401 --> signin["/sign-in, session ended"]
   status -- 403 --> reload["The account reloads, the route checks again, a toast"]
   kind -- "Console itself" --> bug["Something went wrong, with Reload, and sent to Sentry"]
 ```
 
-- A toast is only for what happened elsewhere. What follows from what you just did shows where you
-  did it.
-- Every failure from the API shows its reference, the trace id, small, with a copy button, so an owner
-  can quote it and it can be found in Grafana.
+- A toast is only for what happened elsewhere, or for a change with no form to show its failure in,
+  such as your language.
+- The reference, the trace id, shows only on a failure that isn't a refusal: a 5xx, or a code with no
+  sentence. Its first 8 characters show, small, with a copy button that copies all of it. A failure
+  with no answer has no trace id, and shows no reference.
 - `textFor(error)` finds a code's sentence in the feature's namespace, then in `platform`'s, and
-  fills in the code's `params`.
-- Sentry gets every bug in Console, and every 5xx with its trace id as a tag. Never a refusal or any
-  4xx, and never the API being unreachable.
+  fills in the code's `params`. Codes are keys as written, `account.logo.too_large`, since i18next
+  runs with `keySeparator: false`.
+- Sentry gets every bug in Console, every 5xx with its trace id as a tag, and the codes below that
+  only a bug in Console can cause. Never a refusal, and never the API being unreachable.
 - Components: shadcn's `Alert` for `FormAlert`, `Sonner` for toasts, `Empty` for the page errors.
 
-| Text | English | Portuguese |
+## Pages of their own
+
+| Page | Shows | Design |
 |---|---|---|
-| Reference | Reference | Referência |
-| Page couldn't load | This page couldn't load. | Não foi possível carregar esta página. |
-| Try again | Try again | Tentar de novo |
-| Something went wrong | Something went wrong on this page. | Algo correu mal nesta página. |
-| Reload | Reload | Recarregar |
-| No sentence | This couldn't be done. | Não foi possível fazer isto. |
+| Page not found | "Page not found", "There's no page at this address.", "Go to lume" (to `/`) | [page-not-found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-not-found) |
+| Couldn't reach lume | "Couldn't reach lume", "Check your connection and try again.", "Try again" | [unreachable](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#unreachable) |
+| No access to this account | The bar outside the shell; "No access to this account", "You don't have access to this account.", "Go to your accounts" (to `/`) | [account-no-access](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#account-no-access) |
+| This account couldn't load | The bar outside the shell; "This account couldn't load", "Check your connection and try again.", "Try again", the reference if there's one | [account-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#account-failed) |
+| This page couldn't load | In the shell, where the page would be | [page-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-failed) |
+| Something went wrong | In the shell, where the page would be | [page-bug](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-bug) |
+
+Toasts: [you can no longer do this](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#toast-access), [couldn't change the language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#toast-language).
+
+## Text
+
+| Key | English | Portuguese |
+|---|---|---|
+| `reference` | Reference | Referência |
+| `copyReference` | Copy reference | Copiar referência |
+| `copied` | Copied | Copiado |
+| `tryAgain` | Try again | Tentar de novo |
+| `reload` | Reload | Recarregar |
+| `notFoundTitle` | Page not found | Página não encontrada |
+| `notFoundBody` | There's no page at this address. | Não há nenhuma página neste endereço. |
+| `goToLume` | Go to lume | Ir para o lume |
+| `unreachableTitle` | Couldn't reach lume | Não foi possível contactar o lume |
+| `checkConnection` | Check your connection and try again. | Verifique a ligação e tente de novo. |
+| `accountNoAccessTitle` | No access to this account | Sem acesso a esta conta |
+| `accountNoAccessBody` | You don't have access to this account. | Não tem acesso a esta conta. |
+| `goToAccounts` | Go to your accounts | Ir para as suas contas |
+| `accountFailedTitle` | This account couldn't load | Não foi possível carregar esta conta |
+| `pageFailed` | This page couldn't load. | Não foi possível carregar esta página. |
+| `pageBug` | Something went wrong on this page. | Algo correu mal nesta página. |
+| `noSentence` | This couldn't be done. | Não foi possível fazer isto. |
+
+## Every code's sentence
+
+In `platform`'s namespace, for the codes every endpoint can give and the shared values' codes. A
+feature's own codes are in its page docs.
+
+| Code | English | Portuguese |
+|---|---|---|
+| `auth.required` | Your session ended. Sign in again. | A sua sessão terminou. Entre de novo. |
+| `access.denied` | You can no longer do this. | Já não pode fazer isto. |
+| `product.off` | This product isn't on for this account. | Este produto não está ativo nesta conta. |
+| `conflict.stale` | This was changed by someone else since you opened it. | Isto foi alterado por outra pessoa desde que o abriu. |
+| `command.in_progress` | This is still being saved. Wait a moment and try again. | Ainda está a ser guardado. Aguarde um momento e tente de novo. |
+| `command.already_done` | This was already saved. Reload to see it. | Isto já foi guardado. Recarregue para o ver. |
+| `request.invalid` | Check the fields marked. | Verifique os campos assinalados. |
+| `server.error` | Something went wrong on our side. Try again, and if it keeps happening, send us the reference. | Algo correu mal do nosso lado. Tente de novo e, se continuar, envie-nos a referência. |
+| `server.unavailable` | lume is restarting. Try again in a minute. | O lume está a reiniciar. Tente de novo daqui a um minuto. |
+| `client.api.unreachable` | Couldn't reach lume. Check your connection and try again. | Não foi possível contactar o lume. Verifique a ligação e tente de novo. |
+| `email.required` | Enter your email. | Escreva o seu email. |
+| `email.too_long` | Up to {{max}} characters. | Até {{max}} caracteres. |
+| `email.invalid` | Enter a valid email address. | Escreva um endereço de email válido. |
+| `language.invalid` | Choose Português or English. | Escolha Português ou English. |
+
+Only a bug in Console can cause these, so they share one sentence and go to Sentry:
+`request.malformed`, `request.idempotency_key.missing`, `request.idempotency_key.invalid`,
+`request.route_unknown`, `request.method_not_allowed`, `request.unsupported_type`,
+`command.id_reused`.
+
+| Key | English | Portuguese |
+|---|---|---|
+| `consoleBug` | Something went wrong. Try again, and if it keeps happening, send us the reference. | Algo correu mal. Tente de novo e, se continuar, envie-nos a referência. |

@@ -20,11 +20,15 @@ permission to change, a `DescriptionList`.
 - Each answer is the account, with its new version, so changing the logo with unsaved edits in the
   form never conflicts with them.
 - The logo is shown whole, fitted inside a square on a muted background, never cropped.
-- `LogoField` checks a file against the prepare request's schema (PNG, JPEG or WebP, up to 2 MB)
-  before sending anything, and names its two codes, `account.logo.wrong_type` and
-  `account.logo.too_large`, itself.
+- The WhatsApp contact shows, and starts in the form, formatted: `+351 912 345 678`.
+- The upload to storage is a plain `fetch` `PUT`, with the declared `Content-Type` and no retries;
+  its failure counts as no answer.
+- `LogoField` checks a file before sending anything: its type must be `image/png`, `image/jpeg` or
+  `image/webp` (an empty type is a wrong one), and its size at most 2,097,152 bytes. Of several files
+  dropped, only the first counts. It names its two codes, `account.logo.wrong_type` and
+  `account.logo.too_large`, itself; the size shows in MB with one decimal, 1 MB being 1,048,576 bytes.
 - Without `account:details:change` the name and WhatsApp are shown as values. The logo's buttons
-  follow `account:logo:upload` and `:change` (Upload, Change) and `:remove` (Remove); with none,
+  follow `account:logo:upload` and `:change` together (Upload, Change) and `:remove` (Remove); with none,
   the logo is only shown.
 
 The logo, from picking a file to the new logo:
@@ -69,11 +73,14 @@ sequenceDiagram
 | Logo: none yet | The initials, "Upload a logo" | `LogoField` | [logo-none](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-none) |
 | Logo: a logo | The logo, Change, Remove | `LogoField` | [details](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details) |
 | Logo: uploading | The picture, dimmed, with a spinner; the buttons wait | `LogoField` | [logo-uploading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-uploading) |
-| Logo: done | The new logo, "Saved" beside it for 3 seconds | `LogoField` | [logo-done](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-done) |
-| Logo: wrong type or too large | Under the logo, before sending; the old logo stays | `LogoField` | [logo-too-large](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-too-large) |
+| Logo: done | The new logo, "Saved" beside the hint for 3 seconds | `LogoField` | [logo-done](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-done) |
+| Logo: wrong type | Under the logo, before sending; the old logo stays | `LogoField` | [logo-wrong-type](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-wrong-type) |
+| Logo: too large | Under the logo, before sending; the old logo stays | `LogoField` | [logo-too-large](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-too-large) |
 | Logo: failed | The old logo back, with the code's sentence, or "Couldn't upload the logo. Try again." and the reference | `LogoField` | [logo-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-failed) |
-| Logo: stale | The form's alert, under the logo | The form pattern | [logo-stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-stale) |
+| Logo: stale | The form's alert, under the logo; "Load the latest" reloads the account, not the form's fields | `LogoField` | [logo-stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-stale) |
 | Logo: removing | The dialog, then the initials | `LogoField` | [logo-remove](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-remove) |
+| Logo: removing, waiting | The dialog's Remove shows a spinner | `LogoField` | [logo-removing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-removing) |
+| Logo: removing failed | Under the logo: "Couldn't remove the logo. Try again.", the reference when there's one | `LogoField` | [logo-remove-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-remove-failed) |
 
 ## Text
 
@@ -88,8 +95,8 @@ sequenceDiagram
 | `remove` | Remove | Remover |
 | `account.logo.wrong_type` | Use a PNG, JPEG or WebP file. | Use um ficheiro PNG, JPEG ou WebP. |
 | `account.logo.too_large` | Up to 2 MB. This file is {{size}}. | Até 2 MB. Este ficheiro tem {{size}}. |
-| `account.logo.not_uploaded` | Couldn't upload the logo. Try again. | Não foi possível carregar o logótipo. Tente de novo. |
-| `logoFailed` | Couldn't upload the logo. Try again. | Não foi possível carregar o logótipo. Tente de novo. |
+| `logoFailed`, also for `account.logo.not_uploaded` | Couldn't upload the logo. Try again. | Não foi possível carregar o logótipo. Tente de novo. |
+| `logoRemoveFailed` | Couldn't remove the logo. Try again. | Não foi possível remover o logótipo. Tente de novo. |
 | `removeLogoTitle` | Remove the logo? | Remover o logótipo? |
 | `removeLogoBody` | The account's initials are shown in its place. | No seu lugar, aparecem as iniciais da conta. |
 | `cancel` | Cancel | Cancelar |

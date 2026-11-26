@@ -17,6 +17,9 @@ hasModule('cellar')
 
 - `useAccess` reads the account from the cache. Nothing else reads `permissions` (lint enforces it).
 - `<Can action={change}>` draws its children only when the action's permission is held.
+- Permissions a person or anyone holds outside any account (asking for a link, signing in, signing
+  out, changing your language) are always held by the caller: `useAction` takes them, and `<Can>`
+  always draws them. Only an account's permissions are checked against `permissions`.
 - `Permission` is the spec's type, so a misspelt permission fails the type check.
 
 ## On screen
@@ -26,7 +29,8 @@ hasModule('cellar')
 | A module | In the sidebar and the home when its product is on and you hold at least one of its permissions (any `cellar:...`) |
 | An action you can't take | Hidden, never disabled |
 | A page you may see but not change | Its values, read-only, with no controls |
-| An address you may not open | "No access", in the shell, where the page would be |
+| A page you may not open, in an account that loaded | "No access", in the shell, where the page would be; "Go to home" opens that account's home |
+| The account itself, not yours | "No access to this account", without the shell (see `errors.md`) |
 | A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on |
 | Your access changing while you're in | The API's next answer is 403 `access.denied` or `product.off`: the account reloads, with its permissions, and the route checks again; a toast says "You can no longer do this." |
 
@@ -40,7 +44,7 @@ A page never explains roles; it shows less.
 | No access, text | You don't have access to this page. Ask an owner of {{account}}. | Não tem acesso a esta página. Peça a um proprietário da {{account}}. |
 | Product off, title | {{product}} isn't on | {{product}} não está ativo |
 | Product off, text | {{product}} isn't on for {{account}}. | O {{product}} não está ativo na {{account}}. |
-| Product off, to an owner | Contact lume to turn it on. | Contacte a lume para o ativar. |
+| Product off, to an owner | Contact lume to turn it on. | Contacte o lume para o ativar. |
 | Both, button | Go to home | Ir para o início |
 | The toast | You can no longer do this. | Já não pode fazer isto. |
 

@@ -8,7 +8,7 @@ language below it.
 
 | Call | When |
 |---|---|
-| `POST /identity/sign-in-links`, `useRequestSignInLink` | Asking for a link, and sending it again |
+| `POST /identity/sign-in-links`, `useRequestSignInLink`, with the client's `retry: false` | Asking for a link, and sending it again |
 | `POST /identity/sessions`, `useSignIn` | Opened with `#token=...` |
 
 - The token is read from the fragment and removed from the address at once, with
@@ -19,8 +19,11 @@ language below it.
 - Signed in already, `/sign-in` without a token sends you to `/`. Opening a link while signed in
   signs in again.
 - Invites open the same page and the same flow.
-- The "Send again" countdown starts from when the link was sent, or from `Retry-After`; it's kept
-  in the page only, and after a reload the API's 429 brings it back.
+- The "Send again" countdown is 60 seconds from when the link was sent, the API's minute, or the
+  429's `params.retryAfter`. It's kept in the page only; after a reload, the API's 429 brings it back.
+- "Use a different email" goes back to the form, with the address still in the field.
+- Signing in clears the cache, since it may be someone else now.
+- The session-ended alert shows only at `/sign-in?ended`.
 
 ## States
 
@@ -28,14 +31,15 @@ language below it.
 |---|---|---|---|
 | Ask for a link | The title, the line under it, the email field, "Email me a link" | The page | [sign-in](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in) |
 | Unknown email | `identity.email.unknown` under the field | The page | [sign-in-unknown](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-unknown) |
-| Session ended | An alert above the field | The page | [sign-in-ended](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-ended) |
+| Session ended, at `/sign-in?ended` | An alert above the field | The page | [sign-in-ended](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-ended) |
 | Check your email | Its icon beside the title, the address, "Send again" counting down, "Use a different email" | The page | [sign-in-check](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-check) |
 | Check your email, after the minute | "Send again" on | The page | [sign-in-check-ready](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-check-ready) |
 | `identity.link.too_soon` | Check your email, counting down from `Retry-After` | The page | As above |
-| Signing you in | A spinner, after 300 ms | The page | [sign-in-signing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-signing) |
+| Signing you in | The card, then its spinner after 300 ms | The page | [sign-in-signing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-signing) |
 | The link no longer works | Its icon beside the title, and the email form | The page | [sign-in-dead](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-dead) |
-| Couldn't reach the API | Its icon beside the title, "Try again", the reference | The page | [sign-in-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-failed) |
-| A badly formed email | Under the field, before sending | The form pattern | |
+| Couldn't reach the API, or a 5xx, while signing in | Its icon beside the title, "Try again", the reference when there's one | The page | [sign-in-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-failed) |
+| Couldn't send the link: no answer, or a 5xx | An alert above the field: "Couldn't send the link. Try again." | The page | [link-request-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#link-request-failed) |
+| A badly formed email | Under the field, before sending | The form pattern | [sign-in-invalid](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-invalid) |
 
 ```mermaid
 stateDiagram-v2
@@ -46,7 +50,7 @@ stateDiagram-v2
   Check --> Check: send again, after the countdown
   SigningIn --> [*]: signed in, to /
   SigningIn --> Dead: identity.link.invalid
-  SigningIn --> Failed: no answer
+  SigningIn --> Failed: no answer, or a 5xx
   Failed --> SigningIn: try again
   Dead --> Check: a new link sent
 ```
@@ -55,20 +59,21 @@ stateDiagram-v2
 
 | Key | English | Portuguese |
 |---|---|---|
-| `signInTitle` | Sign in to lume | Entrar na lume |
+| `signInTitle` | Sign in to lume | Entrar no lume |
 | `signInHint` | We'll email you a link to sign in, with no password. | Enviamos-lhe um link para entrar, sem palavra-passe. |
 | `email` | Email | Email |
 | `emailPlaceholder` | name@example.com | nome@exemplo.pt |
 | `emailMe` | Email me a link | Enviar link por email |
 | `identity.email.unknown` | No account uses this email. Check it, or ask whoever invited you. | Nenhuma conta usa este email. Confirme-o, ou fale com quem o convidou. |
-| `email.invalid` | Enter a valid email address. | Escreva um endereço de email válido. |
 | `sessionEnded` | Your session ended. Sign in again. | A sua sessão terminou. Entre de novo. |
 | `checkTitle` | Check your email | Veja o seu email |
 | `checkBody` | We sent a sign-in link to {{email}}. It works for 15 minutes. | Enviámos um link de entrada para {{email}}. Funciona durante 15 minutos. |
 | `sendAgain` | Send again | Enviar de novo |
 | `sendAgainIn_one`, `_other` | Send again in {{count}} second, seconds | Enviar de novo daqui a {{count}} segundo, segundos |
 | `otherEmail` | Use a different email | Usar outro email |
-| `signingIn` | Signing you in... | A entrar... |
+| `signingIn` | Signing you in… | A entrar… |
+| `linkRequestFailed` | Couldn't send the link. Try again. | Não foi possível enviar o link. Tente de novo. |
+| `identity.link.too_soon` | Wait a minute before asking for another link. | Aguarde um minuto antes de pedir outro link. |
 | `deadTitle` | This link no longer works | Este link já não funciona |
 | `deadBody` | Sign-in links work once, and only for a while. Ask for a new one. | Os links de entrada funcionam uma vez, e só durante algum tempo. Peça um novo. |
 | `failedTitle` | Couldn't sign you in | Não foi possível entrar |

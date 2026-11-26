@@ -8,15 +8,16 @@ Console is in Portuguese and English.
 | Signed in | Your language, from `GET /identity/me`. It wins over the sign-in page's choice, and signing in doesn't change it |
 | You change it in your menu | The pages switch at once and Change my language is sent; its answer replaces you in the cache. If it fails, the pages switch back, with a toast |
 
-`<html lang>` follows the language in effect.
+`<html lang>` follows the language in effect, as `pt-PT` or `en-GB`. Signing out keeps your language for
+the sign-in page.
 
 ## i18next
 
 | Part | How |
 |---|---|
 | Libraries | `i18next`, `react-i18next`, and `i18next-browser-languagedetector` for before sign-in |
-| Namespaces | One per feature, `identity`, `account`, and `platform` for the machinery's codes and the words that aren't translated (lume, WhatsApp, the products' names) |
-| Files | `features/<module>/locales/pt.ts` and `en.ts`, bundled. `en.ts` is checked against `pt.ts`, so a key missing in either fails the type check |
+| Namespaces | One per feature, `identity`, `account`; `shell` for `app/shell`; and `platform` for the machinery's codes and the words that aren't translated (lume, WhatsApp, each product's name by its key: `cellar` is Cellar, `menu` is Menu) |
+| Files | `features/<module>/locales/pt.ts` and `en.ts`, and `app/shell/locales/`, bundled. Keys are flat, with `keySeparator: false`, so a code is a key as written. `en.ts` is checked against `pt.ts`, so a key missing in either fails the type check |
 | Typed keys | i18next's `CustomTypeOptions`, from the Portuguese files |
 | In a page | `const { t } = useTranslation('identity')`, then `t('checkBody', { email })` |
 | Values, plurals | `{{email}}`; `_one` and `_other` |

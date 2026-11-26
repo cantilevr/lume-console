@@ -29,10 +29,16 @@ const form = useLumeForm({ schema: changeAccountDetailsSchema, defaults: account
   the feature's text, so before sending and after, the same rule reads the same.
 - A rule that depends on what's stored is the API's alone: its field error appears under the same
   field.
-- Text is trimmed before it's checked and sent. Spaces in a phone number are kept as typed and
-  removed by the API.
+- Text is trimmed before it's checked, compared and sent, so a trailing space isn't a change.
+- A phone number starts formatted, `+351 912 345 678`, with `libphonenumber-js`; it may be typed with
+  or without spaces, which the API removes.
+- `codeOf(issue)`, from the client, gives a failed check's code, so its sentence is the one the API's
+  refusal would get.
 
 ## Saving
+
+The sign-in form uses the checks and field errors below, but not Discard or "Saved"; its button is
+never disabled, so sending it empty shows the required error.
 
 ```mermaid
 stateDiagram-v2
@@ -54,15 +60,16 @@ stateDiagram-v2
 | Moment | The form |
 |---|---|
 | Nothing changed | Save is disabled |
-| Something changed | Save is on, and Discard appears, which puts the saved values back |
+| Something changed | Save is on, and Discard appears, which puts back the values the form opened with |
 | You press Save, or Enter | Only the fields you changed are sent, as a merge patch; an emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
-| Saving | Save is disabled, then shows a spinner (see `data.md`) |
+| Saving | The fields and Save are disabled, then Save shows a spinner (see `data.md`) |
 | Saved | The answer is the form's new starting point; "Saved" shows beside Save for 3 seconds; focus stays where it was |
 | A refusal tied to a field | Under the field |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
 | `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which puts the latest values in the form |
-| No answer, or a 5xx | `FormAlert`: "Couldn't save. Check your connection and try again.", with the reference; what you typed stays |
-| Leaving with unsaved changes | Moving to another page asks first: "Discard your changes?", with Discard and Keep editing (TanStack Router's `useBlocker`); closing or reloading the tab shows the browser's own warning |
+| No answer, or a 5xx | `FormAlert`: "Couldn't save. Check your connection and try again.", with the reference when there's one; what you typed stays |
+| The alert, afterwards | Goes as you type, or on the next Save |
+| Leaving with unsaved changes | Any move to another page, switching account and signing out included, asks first: "Discard your changes?", with Discard and Keep editing (TanStack Router's `useBlocker`); closing or reloading the tab shows the browser's own warning |
 
 | Text | English | Portuguese |
 |---|---|---|

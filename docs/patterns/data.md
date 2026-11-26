@@ -8,7 +8,8 @@ store.
 | What the API knows: you, your accounts, the account with your permissions | TanStack Query's cache |
 | Where you are: the account, the page | The address, through TanStack Router |
 | What you're typing | The form, until you save (see `forms.md`) |
-| Browser conveniences: the last account you opened, the sidebar's state, the language before sign-in | `localStorage` |
+| Browser conveniences: the last account you opened, the language for the sign-in page | `localStorage` |
+| Whether the sidebar is open | shadcn's sidebar cookie |
 
 ## One hook per use case
 
@@ -114,8 +115,9 @@ sequenceDiagram
 |---|---|
 | An action succeeds | Its hook puts the answer in the cache, and marks stale what shows it elsewhere |
 | You change language | The answer replaces you in the cache |
-| Any call gets 403 `access.denied` or `product.off` | The account is marked stale and reloads; the route checks again |
-| Any call made while signed in gets 401 | The cache is cleared, and you're sent to `/sign-in` |
+| Any call but the account's own load gets 403 `access.denied` or `product.off` | The account is marked stale and reloads; the route checks again |
+| Any call gets 401, once `GET /identity/me` has answered in this tab | The cache is cleared, and you're sent to `/sign-in?ended` |
+| You sign in | The cache is cleared, since it may be someone else now |
 | You come back to the tab | You and the account reload, if older than 30 seconds |
 | You sign out | The cache is cleared |
 
@@ -123,7 +125,7 @@ sequenceDiagram
 |---|---|
 | `staleTime` | 30 seconds |
 | `refetchOnWindowFocus` | On, past `staleTime` |
-| `retry` | Off: the client retries already |
+| `retry` | Off: the client retries already. A call that must see a 429 itself passes `retry: false` to the client |
 | `gcTime` | TanStack Query's default |
 
 ## Loading
@@ -137,12 +139,18 @@ A loading indicator appears only after 300 ms, and once shown stays at least 500
 | Data already on screen reloading | Nothing changes until it arrives |
 | An action running | Its button is disabled at once, then shows a spinner |
 
+Design: [opening](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#opening), skeletons of [the home](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-home), [the details](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-details) and [your accounts](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-accounts).
+
 Pages use TanStack Router's `pendingMs: 300` and `pendingMinMs: 500`; the first load and buttons use
 `useDelayedPending` from `platform/`, with the same numbers.
 
 ## Versions
 
-- A change that needs a version sends the cached account's, and its answer replaces the cache with
-  the next one, so your own changes never conflict with each other.
+- A form keeps the values and the version it opened with. A reload in the background changes the
+  cache, not the form, so a save after someone else's change gets `conflict.stale` instead of
+  overwriting it.
+- A change's answer replaces the cache with the next version, and a form whose own page made that
+  change takes its version too: changing the logo with unsaved edits in the form doesn't conflict with
+  them.
 - `conflict.stale` shows the form's alert (see `forms.md`).
 - Nothing changes on screen before the API answers, except your language.

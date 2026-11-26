@@ -42,8 +42,8 @@ A dotted arrow is what a file uses without its test checking it again.
    handler in the test for each refusal. A part is never mocked.
 3. Field rules are tested once per form: one refused before sending, one refused by the API.
 4. Each test makes its own world: its own handlers, its own signed-in person.
-5. What another repo owns is never tested here: shadcn's and `lume-ui`'s components, Orval's code, the
-   client's retries and keys.
+5. What another repo owns is never tested here: shadcn's and `lume-ui`'s components, the 36px and
+   44px control sizes (`lume-ui`'s tokens), Orval's code, the client's retries and keys, `codeOf`.
 6. Tests are in English; one test switches the language.
 7. A test's name is a sentence, and its body has `// given`, `// when` and `// then`.
 
@@ -51,4 +51,11 @@ A dotted arrow is what a file uses without its test checking it again.
 query client, signed in as the person given.
 
 The end-to-end tests run against `lume-api`'s image, with Postgres, MinIO for storage, and Mailpit,
-which catches the email so the test can open its link.
+which catches the email so the test can open its link:
+
+- Console is the built app, served with the same `/api` proxy as in development, so the cookie works.
+- Each test seeds its owner and account with `lume-cli`'s `invite`, against that API.
+- The API's sign-in links point at the test's Console address; MinIO accepts uploads from it.
+
+Two limits the tests use: a logo is at most 2 MB, 2,097,152 bytes, inclusive, as the API's `max`;
+"Saved" shows for 3 seconds.

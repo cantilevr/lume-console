@@ -6,17 +6,33 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 
 | Part | Holds |
 |---|---|
-| The account, at the top | Its logo and name, with its products below. With more than one account, it opens a menu of them, the current one ticked, and "All accounts", which goes to `/accounts`. With one, it's only a label |
+| The account, at the top | Its logo and name, with its products below. With more than one account, it opens a menu of them, sorted by name, the current one ticked, and "All accounts", which goes to `/accounts`; choosing one opens its home. With one, it's only a label |
 | Home | The link to the home |
 | Products | One entry per product the account has on and that has a module you may use (see `access.md`). Not drawn while there's none, which is all of Foundation |
 | Settings | Opens to the account's settings: Details, for now |
 | You, at the bottom | Your name and email. It opens a menu with your language, ticked, and Sign out |
-| The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb |
+| The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A section with no page of its own, Settings, isn't a link |
 
-- The sidebar is open on a laptop and starts collapsed to its icons on a tablet; you can open or
-  close it, and the choice is kept, as shadcn's sidebar does.
+- The sidebar is open on a laptop and starts collapsed to its icons on a touch screen; you can open
+  or close it, and the choice is kept in shadcn's sidebar cookie.
 - Choosing a language switches the pages at once and saves it to you (see `language.md`).
-- Signing out sends `DELETE /identity/sessions/current`, clears the cache and goes to `/sign-in`.
+- Signing out sends `DELETE /identity/sessions/current`, clears the cache and goes to `/sign-in`, even
+  if the call fails or answers 401.
+- Where there's no logo, an account shows its initials: the first letters of its name's first and last
+  words, Casa Ferreira as CF, Adega do Porto as AP. You show yours the same way, from your name.
+
+| Key, in `shell` | English | Portuguese |
+|---|---|---|
+| `home` | Home | Início |
+| `settings` | Settings | Definições |
+| `details` | Details | Detalhes |
+| `yourAccounts` | Your accounts | As suas contas |
+| `allAccounts` | All accounts | Todas as contas |
+| `language` | Language | Idioma |
+| `signOut` | Sign out | Terminar sessão |
+| `toggleSidebar` | Show or hide the menu | Mostrar ou esconder o menu |
+
+"Português" and "English" are each written in its own language, in both.
 
 Design: [the shell](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#account-menu),
 [your menu](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#person-menu).

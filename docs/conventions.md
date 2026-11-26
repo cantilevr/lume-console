@@ -35,13 +35,19 @@ the end-to-end tests, and merges only when all pass.
 
 ## Deploys
 
-Cloudflare Pages builds and serves Console. The API's address is set at build time, in `VITE_API_URL`.
+Cloudflare Pages builds and serves Console. Set at build time: `VITE_API_URL`, the API's address;
+`VITE_SENTRY_DSN`; and Sentry's environment, production or staging, with the commit as its release.
 
 | Environment | Console | Built from | API |
 |---|---|---|---|
 | Production | `app.<domain>` | `main` | `api.<domain>` |
-| Staging | `app.staging.<domain>` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.<domain>` |
+| Staging, once it exists | `app.staging.<domain>` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.<domain>` |
 
 Staging's addresses are under lume's domain so that the session cookie, `SameSite=Lax`, reaches the
 API. A pull request into the integration branch gets Cloudflare's own preview address, which shows
 the build but can't sign in; it's reviewed on staging once merged.
+
+## Locally
+
+The dev server reaches a local API through a `/api` proxy on its own origin, with `VITE_API_URL=/api`,
+so the session cookie works without `app.<domain>`. The end-to-end tests use the same proxy.

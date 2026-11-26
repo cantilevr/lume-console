@@ -4,8 +4,9 @@
 Cellar brings the first module, it's replaced by the home of modules and apps, which has a place for
 each module the account has on and each app its team uses.
 
-Made of `Page`, `PageHeader` (the logo, the name, "Edit details") and `AccountSummary`, which is a
-`DescriptionList`.
+Made of `Page`, `PageHeader` (the logo in its image slot, the name, "Edit details") and
+`AccountSummary`, a `DescriptionList`: the WhatsApp contact, formatted as `+351 912 345 678` with
+`libphonenumber-js`, and each product on as a `Badge` with its name (see `language.md`).
 
 ## Calls
 

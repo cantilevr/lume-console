@@ -15,9 +15,9 @@ call site: shadcn gives the first part, and `platform` the rest, once.
 
 | Rule | Done by |
 |---|---|
-| Each page sets the tab's title: "Details · Casa Ferreira · lume" | Each route's `head`, from the page's title |
-| After moving to another page, focus goes to its heading | The account layout, on every route change |
-| "Saved" and the countdown are announced once, politely, not every second | A polite live region in `FormActions` and the sign-in page |
+| Each page sets the tab's title, its own then the account's then lume: "Sign in · lume", "Your accounts · lume", "Home · Casa Ferreira · lume", "Details · Casa Ferreira · lume", "Page not found · lume" | Each route's `head`, from the page's title |
+| After moving to another page, focus goes to its heading | The root route, on every route change |
+| "Saved" and the countdown are announced once, politely, not every second | A polite live region in `FormActions`, `LogoField` and the sign-in page |
 | Animations stop when the system asks for reduced motion | `motion-safe:` on every animation |
 
 The `axe` check in each page's test catches any of this breaking (see `testing.md`). Contrast to WCAG

@@ -8,10 +8,11 @@ show two accounts.
 | Address | Page |
 |---|---|
 | `/sign-in` | Asking for a link, and where the link lands, `#token=...` |
-| `/` | Draws nothing; sends you on |
+| `/` | Sends you on; draws only the page for a person in no account |
 | `/accounts` | Choosing an account |
 | `/accounts/{accountId}` | The home |
 | `/accounts/{accountId}/settings/details` | The account's details |
+| Any other | "Page not found" (see `errors.md`) |
 
 Later settings are added under `/accounts/{accountId}/settings/`, and each product's module under its
 key, `/accounts/{accountId}/cellar/...`.
@@ -22,7 +23,9 @@ key, `/accounts/{accountId}/cellar/...`.
 flowchart TD
   start(["/"]) --> me{"GET /identity/me"}
   me -- 401 --> signin["/sign-in"]
-  me -- you --> count{"How many accounts?"}
+  me -- "no answer, or a 5xx" --> unreachable["Couldn't reach lume"]
+  me -- you --> list["GET /accounts, every page"]
+  list --> count{"How many accounts?"}
   count -- none --> none["The page for a person in no account"]
   count -- one --> home["Its home"]
   count -- several --> last{"Last opened here, and still yours?"}
@@ -37,19 +40,23 @@ flowchart TD
 | In several | The last one you opened in this browser, if you're still in it; otherwise `/accounts` |
 | In none | The page for a person in no account, at `/` |
 
+- Your accounts are read with `GET /accounts`, following `next` to the end, 200 at a time: a person
+  is in a handful. The account menu and `/accounts` use the same list.
+- `/accounts` with one account goes to its home, and with none to `/`.
 - Signing in always lands on `/`. The email's link is made by the API and always opens `/sign-in`, so
   nothing carries where you were through it.
-- The last account you opened is kept in `localStorage`, as a convenience only: without it, you're
-  asked to choose.
+- The last account you opened is set whenever any page of an account opens, however you got there. It's
+  kept in `localStorage`, per browser, as a convenience only, and cleared when you sign out.
 
 ## What a route makes sure of first
 
 ```mermaid
 flowchart TB
-  subgraph root["__root: providers, the last-resort error page"]
+  subgraph root["__root: providers, focus, page not found, the last-resort error page"]
     signin["/sign-in: signed out only"]
-    subgraph signedIn["_signedIn: loads you, a 401 goes to /sign-in, sets the language"]
-      accounts["/accounts: loads your accounts"]
+    subgraph signedIn["_signedIn: loads you and your accounts, a 401 goes to /sign-in, sets the language"]
+      start["/: sends you on"]
+      accounts["/accounts"]
       subgraph account["$accountId: loads the account and your permissions, draws the shell"]
         homeRoute["/: the home"]
         details["/settings/details: needs account:accounts:view"]
@@ -60,10 +67,10 @@ flowchart TB
 
 ```
 /sign-in                          signed out only; signed in, it sends you to /
-/                                 sends you on
-(signed in)                       loads you; a 401 sends you to /sign-in; sets the language
-  /accounts                       loads your accounts
-  /accounts/$accountId            loads the account, with your permissions; a 403 or 404 is "No access"
+(signed in)                       loads you and your accounts; a 401 sends you to /sign-in; sets the language
+  /                               sends you on
+  /accounts                       your accounts
+  /accounts/$accountId            loads the account, with your permissions, and draws the shell
     /                             the home
     /settings/details             needs account:accounts:view
 ```
@@ -71,3 +78,6 @@ flowchart TB
 - Each route states what it needs, and its `beforeLoad` checks it before anything is drawn, so a
   page you can't open never shows (see `access.md`).
 - A route loads its data in its loader, so its page never waits for it (see `data.md`).
+- When the account itself can't load, the shell can't be drawn: a 403 or 404, or an `accountId` that
+  isn't one, shows "No access to this account", and no answer or a 5xx "This account couldn't load",
+  both without the shell (see `errors.md`).

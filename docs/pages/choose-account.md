@@ -9,7 +9,9 @@ remembered, and where "All accounts" leads. No shell: a bar with lume, your emai
 |---|---|
 | `GET /accounts`, `useMyAccounts` | The route's loader |
 
-Choosing an account opens its home, and remembers it in this browser.
+Choosing an account opens its home. With one account, `/accounts` goes to its home; with none, to `/`.
+While your accounts load, it's Console's opening spinner; if they can't, "Couldn't reach lume" (see
+`errors.md`). The tab's title is "Your accounts · lume".
 
 ## States
 

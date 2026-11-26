@@ -11,7 +11,7 @@ src/
       __root.tsx            the providers, and the page for an error nothing else caught
       _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets the language
       _signedIn/accounts/$accountId.tsx   loads the account and draws the shell
-    shell/                  the sidebar, the account switcher, your menu, the top bar
+    shell/                  the sidebar, the account switcher, your menu, the top bar, and its locales/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the 401 and 403 handling
     access/                 use-access.ts, can.tsx, the route checks
@@ -105,7 +105,7 @@ decision lives in `lume-ui`, and lint refuses anything else (see `conventions.md
 | In `lume-ui` | For |
 |---|---|
 | `Page` | A page's width, and the space between its sections |
-| `PageHeader` | A title, a line under it, and actions on the right |
+| `PageHeader` | A title, an optional image before it, an optional line under it, and actions on the right |
 | `DescriptionList`, `DescriptionItem` | A term and its value: the home's summary, read-only details |
 | `LogoFrame` | An image fitted whole inside a square, with a placeholder when there's none |
 
