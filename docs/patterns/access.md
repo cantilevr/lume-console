@@ -41,9 +41,9 @@ A page never explains roles; it shows less.
 | Page | English | Portuguese |
 |---|---|---|
 | No access, title | No access | Sem acesso |
-| No access, text | You don't have access to this page. Ask an owner of {{account}}. | Não tem acesso a esta página. Peça a um proprietário da {{account}}. |
+| No access, text | You don't have access to this page. Ask an owner of {{account}} for access. | Não tem acesso a esta página. Peça acesso a um proprietário de {{account}}. |
 | Product off, title | {{product}} isn't on | {{product}} não está ativo |
-| Product off, text | {{product}} isn't on for {{account}}. | O {{product}} não está ativo na {{account}}. |
+| Product off, text | {{product}} isn't on for {{account}}. | {{product}} não está ativo em {{account}}. |
 | Product off, to an owner | Contact lume to turn it on. | Contacte o lume para o ativar. |
 | Both, button | Go to home | Ir para o início |
 | The toast | You can no longer do this. | Já não pode fazer isto. |

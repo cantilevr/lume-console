@@ -45,3 +45,6 @@ Every page doc lists its text in both languages, and its feature's `locales/` ma
 |---|---|---|
 | Language | Language | Idioma |
 | Couldn't change it | Couldn't change the language. Try again. | Não foi possível mudar o idioma. Tente de novo. |
+
+Portuguese text never puts an article before a name it doesn't know: an account's name can be
+feminine or masculine, so it's "de {{account}}", "em {{account}}", never "da" or "na".
