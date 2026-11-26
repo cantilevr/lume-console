@@ -4,6 +4,9 @@
 Cellar brings the first module, it's replaced by the home of modules and apps, which has a place for
 each module the account has on and each app its team uses.
 
+Made of `Page`, `PageHeader` (the logo, the name, "Edit details") and `AccountSummary`, which is a
+`DescriptionList`.
+
 ## Calls
 
 None of its own: it shows the account the route loaded.

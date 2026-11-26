@@ -1,7 +1,8 @@
 # Sign in
 
 `/sign-in`, in `features/identity`. Asking for a link, and where the email's link lands. No shell:
-shadcn's `login-01` block, a card on a plain page, with the language below it.
+`SignInCard`, `lume-ui`'s component from shadcn's `login-01` block: a card on a plain page, with the
+language below it.
 
 ## Calls
 

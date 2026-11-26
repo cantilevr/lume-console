@@ -1,6 +1,7 @@
 # Shell
 
-What stays on screen around every page in an account, built from shadcn's `sidebar-07` block. Pages
+What stays on screen around every page in an account: `AppShell`, `lume-ui`'s component from shadcn's
+`sidebar-07` block, with Console's content in its slots. Pages
 outside an account (`/sign-in`, `/accounts`, the page for a person in no account) have no shell.
 
 | Part | Holds |

@@ -90,6 +90,25 @@ named as its kind is: `details-page.tsx` exports `DetailsPage`, `logo-field.tsx`
 `use-change-logo.ts` exports `useChangeLogo`. Route files follow TanStack Router's own names
 (`__root.tsx`, `$accountId.tsx`), since the router reads them.
 
+## What a page is made of
+
+A page, a feature's component and the shell are made only of components: `lume-ui`'s, `platform/`'s
+and their feature's. They hold no HTML elements and pass no `className` or `style`, so every visual
+decision lives in `lume-ui`, and lint refuses anything else (see `conventions.md`).
+
+- What a page needs and `lume-ui` doesn't have becomes a `lume-ui` component first, named for what it
+  is, never a general layout box (`Box`, `Stack`, `Text`).
+- A shadcn block becomes a `lume-ui` component with slots, and Console fills them: `login-01` becomes
+  `SignInCard`, `sidebar-07` becomes `AppShell`.
+- Foundation's pages need four beyond shadcn's own:
+
+| In `lume-ui` | For |
+|---|---|
+| `Page` | A page's width, and the space between its sections |
+| `PageHeader` | A title, a line under it, and actions on the right |
+| `DescriptionList`, `DescriptionItem` | A term and its value: the home's summary, read-only details |
+| `LogoFrame` | An image fitted whole inside a square, with a placeholder when there's none |
+
 ## How a page is cut into parts
 
 | Becomes its own component | Example |

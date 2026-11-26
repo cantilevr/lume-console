@@ -13,7 +13,7 @@ Engineering conventions.
 | Forms | react-hook-form, with its Zod resolver |
 | Text | i18next and react-i18next |
 | Errors | Sentry |
-| Lint and format | ESLint, with typescript-eslint and `eslint-plugin-boundaries`, and Prettier |
+| Lint and format | ESLint, with typescript-eslint, `eslint-plugin-boundaries` and `eslint-plugin-react`, and Prettier |
 | Tests | Vitest, React Testing Library, `user-event`, MSW, `axe`; Playwright end to end |
 
 ## Rules lint enforces
@@ -23,6 +23,10 @@ Engineering conventions.
   (`no-restricted-imports`).
 - Every action goes through `useAction`, whose `permission` only takes a value from `permissionOf`.
 - Nothing outside `platform/access/` reads `.permissions` (`no-restricted-syntax`).
+- Pages, feature components and `app/shell/` use no HTML elements (`no-restricted-syntax` on
+  `JSXOpeningElement[name.name=/^[a-z]/]`) and pass no `className` or `style`
+  (`react/forbid-component-props`). They're made only of `lume-ui`, `platform/` and their feature's
+  components (see `patterns/features.md`).
 
 ## CI
 

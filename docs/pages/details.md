@@ -4,6 +4,9 @@
 effect as soon as a file is picked, and its name and WhatsApp contact, saved with Save. It needs
 `account:accounts:view`.
 
+Made of `Page`, `PageHeader`, `LogoField` (around `LogoFrame`), the form (see `forms.md`) and, without
+permission to change, a `DescriptionList`.
+
 ## Calls
 
 | Call | When |
