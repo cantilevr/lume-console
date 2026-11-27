@@ -12,7 +12,7 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | 401, once `GET /identity/me` has answered in this tab | `/sign-in?ended`, with "Your session ended. Sign in again." | `platform/api`, for every call |
 | 401 when Console opens, before that | `/sign-in`, with no message | The signed-in layout |
 | 403 `access.denied` or `product.off` on any call but the account's own load | The account reloads and the route checks again, with a toast | `platform/api` |
-| The account's own load: 403, 404, or an `accountId` that isn't one | "No access to this account", without the shell | The account layout |
+| The account's own load: 403, 404 `account.account.not_found`, or an `accountId` that isn't one | "No access to this account", without the shell | The account layout |
 | The account's own load: no answer, or a 5xx | "This account couldn't load", without the shell, with "Try again" | The account layout |
 | A page's data in the shell: no answer, a 5xx, or any other 4xx | "This page couldn't load.", in the shell, with "Try again" | The route's error page, from `platform/errors` |
 | `GET /identity/me` or your accounts: no answer, or a 5xx | "Couldn't reach lume", a page of its own, with "Try again" | The signed-in layout |
@@ -88,6 +88,7 @@ feature's own codes are in its page docs.
 
 | Code | English | Portuguese |
 |---|---|---|
+| `account.account.not_found` | You don't have access to this account. | Não tem acesso a esta conta. |
 | `auth.required` | Your session ended. Sign in again. | A sua sessão terminou. Entre de novo. |
 | `access.denied` | You can no longer do this. | Já não pode fazer isto. |
 | `product.off` | This product isn't on for this account. | Este produto não está ativo nesta conta. |

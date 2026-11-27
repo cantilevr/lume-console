@@ -62,7 +62,8 @@ the end-to-end tests, and merges only when all pass.
 ## Deploys
 
 Cloudflare Pages builds and serves Console. Set at build time: `VITE_API_URL`, the API's address;
-`VITE_SENTRY_DSN`; `UPLOAD_ORIGIN`, R2's S3 address, for `_headers` only; and Sentry's environment,
+`VITE_SENTRY_DSN`; `UPLOAD_ORIGIN`, R2's S3 address, and `FILES_ORIGIN`, the files address, for
+`_headers` only; and Sentry's environment,
 production or staging, with the commit as its release.
 
 | Environment | Console | Built from | API |
@@ -86,7 +87,7 @@ end-to-end tests run in Chromium and WebKit.
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'`; `style-src 'self'`; `style-src-attr 'unsafe-inline'`, since Radix places menus and dialogs with inline styles; `img-src 'self'`, the files address and `blob:`, for a picked logo's preview; `connect-src 'self'`, the API, the storage upload host (R2's S3 address, `UPLOAD_ORIGIN`) and Sentry's EU ingest; `font-src 'self'`; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'`; `style-src 'self'`; `style-src-attr 'unsafe-inline'`, since Radix places menus and dialogs with inline styles; `img-src 'self'`, the files address (`FILES_ORIGIN`) and `blob:`, for a picked logo's preview; `connect-src 'self'`, the API, the storage upload host (R2's S3 address, `UPLOAD_ORIGIN`) and Sentry's EU ingest; `font-src 'self'`; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
 | `Referrer-Policy` | `no-referrer`, so no Console address, which can name an account, is sent elsewhere |
 | `X-Content-Type-Options` | `nosniff` |
 | `Permissions-Policy` | Camera, microphone, location and payment off |

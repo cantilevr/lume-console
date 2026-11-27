@@ -31,7 +31,7 @@ hasModule('cellar')
 | A page you may see but not change | Its values, read-only, with no controls |
 | A page you may not open, in an account that loaded | "No access", in the shell, where the page would be; "Go to home" opens that account's home |
 | The account itself, not yours | "No access to this account", without the shell (see `errors.md`) |
-| A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on |
+| A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on. Built with the first product module, Cellar |
 | Your access changing while you're in | The API's next answer is 403 `access.denied` or `product.off`: the account reloads, with its permissions, and the route checks again; a toast says "You can no longer do this." |
 
 A page never explains roles; it shows less.

@@ -81,13 +81,18 @@ which catches the email so the test can open its link:
 - Console is the built app, served with the same `/api` proxy as in development, so the cookie works.
 - Each test seeds its owner and account with `lume-cli`'s `invite`, against that API.
 - The API's sign-in links point at the test's Console address; MinIO accepts uploads from it.
+- The API runs with `lume.web.cookie-domain` unset and `lume.web.allowed-origin` at the test's
+  Console address, so the cookie works through the proxy.
 - The API runs with `lume.email.sender` set to `smtp`, sending to Mailpit; its files settings point at
   MinIO; its admin key's hash is a fixed test key's, which `lume-cli` is given (see `lume-api`'s
   `docs/configuration.md`).
 - The API's image is the latest version published from the running milestone's integration branch,
   or `main` outside one; `lume-cli` is installed from GitHub Packages. CI reads both with a
   `read:packages` token in the repo's secrets.
-- The services run with Docker Compose, from `e2e/compose.yaml`, locally and in CI.
+- The services run with Docker Compose, from `e2e/compose.yaml`, locally and in CI. MinIO starts with
+  the `lume-files` bucket and a CORS rule allowing the test's Console address. Postgres starts
+  with `e2e/postgres-init.sql`, which creates the `lume` database, `lume_owner` and `lume_app`, and
+  grants `lume_owner` `CREATE` on it, as production's grant Job does.
 
 Two limits the tests use: a logo is at most 2 MB, 2,097,152 bytes, inclusive, as the API's `max`;
 "Saved" shows for 3 seconds.

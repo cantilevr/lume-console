@@ -75,6 +75,7 @@ stateDiagram-v2
 | `linkRequestFailed` | Couldn't send the link. Try again. | Não foi possível enviar o link. Tente de novo. |
 | `identity.link.too_soon` | Wait a minute before asking for another link. | Aguarde um minuto antes de pedir outro link. |
 | `deadTitle` | This link no longer works | Este link já não funciona |
+| `identity.link.invalid` | This link no longer works | Este link já não funciona |
 | `deadBody` | Sign-in links work once, and only for a while. Ask for a new one. | Os links de entrada funcionam uma vez, e só durante algum tempo. Peça um novo. |
 | `failedTitle` | Couldn't sign you in | Não foi possível entrar |
 | `failedBody` | Check your connection and try again. | Verifique a ligação e tente de novo. |
