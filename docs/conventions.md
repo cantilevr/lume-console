@@ -62,12 +62,13 @@ the end-to-end tests, and merges only when all pass.
 ## Deploys
 
 Cloudflare Pages builds and serves Console. Set at build time: `VITE_API_URL`, the API's address;
-`VITE_SENTRY_DSN`; and Sentry's environment, production or staging, with the commit as its release.
+`VITE_SENTRY_DSN`; `UPLOAD_ORIGIN`, R2's S3 address, for `_headers` only; and Sentry's environment,
+production or staging, with the commit as its release.
 
 | Environment | Console | Built from | API |
 |---|---|---|---|
-| Production | `app.<domain>` | `main` | `api.<domain>` |
-| Staging, once it exists | `app.staging.<domain>` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.<domain>` |
+| Production | `app.lumeserve.com` | `main`; until staging exists, the running milestone's integration branch (doc-6) | `api.lumeserve.com` |
+| Staging, once it exists | `app.staging.lumeserve.com` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.lumeserve.com` |
 
 Staging's addresses are under lume's domain so that the session cookie, `SameSite=Lax`, reaches the
 API. A pull request into the integration branch gets Cloudflare's own preview address, which shows
@@ -85,7 +86,7 @@ end-to-end tests run in Chromium and WebKit.
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'`; `style-src 'self'`; `style-src-attr 'unsafe-inline'`, since Radix places menus and dialogs with inline styles; `img-src 'self'`, the files address and `blob:`, for a picked logo's preview; `connect-src 'self'`, the API, the storage upload host and Sentry's EU ingest; `font-src 'self'`; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'`; `style-src 'self'`; `style-src-attr 'unsafe-inline'`, since Radix places menus and dialogs with inline styles; `img-src 'self'`, the files address and `blob:`, for a picked logo's preview; `connect-src 'self'`, the API, the storage upload host (R2's S3 address, `UPLOAD_ORIGIN`) and Sentry's EU ingest; `font-src 'self'`; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
 | `Referrer-Policy` | `no-referrer`, so no Console address, which can name an account, is sent elsewhere |
 | `X-Content-Type-Options` | `nosniff` |
 | `Permissions-Policy` | Camera, microphone, location and payment off |
@@ -95,4 +96,4 @@ Cloudflare sends HSTS for the domain.
 ## Locally
 
 The dev server reaches a local API through a `/api` proxy on its own origin, with `VITE_API_URL=/api`,
-so the session cookie works without `app.<domain>`. The end-to-end tests use the same proxy.
+so the session cookie works without `app.lumeserve.com`. The end-to-end tests use the same proxy.
