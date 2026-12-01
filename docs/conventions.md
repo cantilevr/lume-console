@@ -66,13 +66,19 @@ but the end-to-end tests, and `e2e`, which builds and runs them. A pull request 
 ## Deploys
 
 Cloudflare Pages builds and serves Console. Set at build time: `VITE_API_URL`, the API's address;
-`VITE_SENTRY_DSN`; `UPLOAD_ORIGIN`, R2's S3 address, and `FILES_ORIGIN`, the files address, for
-`_headers` only; and Sentry's environment,
-production or staging, with the commit as its release.
+`VITE_SENTRY_DSN`, only in production, so previews send nothing to Sentry; `VITE_SENTRY_ENVIRONMENT`;
+and `UPLOAD_ORIGIN`, R2's S3 address, and `FILES_ORIGIN`, the files address, for `_headers` only.
+Sentry's release is the commit: `vite.config.ts` passes Pages' `CF_PAGES_COMMIT_SHA` into the build
+as `VITE_SENTRY_RELEASE`. Sentry starts only when there's a DSN.
+
+Each merge into the integration branch is a version (doc-6, Versions): a patch on every merge, 0.1.0
+first. `version.yml` comments the version a pull request releases; `release.yml`, once it merges, tags
+the merge commit `v<version>` with a GitHub release. Nothing runs on `main`, and nothing is written
+back to the repo. `scripts/version.sh` computes the version.
 
 | Environment | Console | Built from | API |
 |---|---|---|---|
-| Production | `app.lumeserve.com` | `main`; until staging exists, the running milestone's integration branch (doc-6) | `api.lumeserve.com` |
+| Production | `app.lumeserve.com` | `main`, so a version reaches it when `main` is fast-forwarded (doc-6, Until staging exists) | `api.lumeserve.com` |
 | Staging, once it exists | `app.staging.lumeserve.com` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.lumeserve.com` |
 
 Staging's addresses are under lume's domain so that the session cookie, `SameSite=Lax`, reaches the
@@ -87,11 +93,13 @@ end-to-end tests run in Chromium and WebKit.
 
 ## Security headers
 
-`_headers`, Cloudflare Pages' own file, is written at build time with each environment's addresses:
+`_headers`, Cloudflare Pages' own file, is written into `dist/` at build time by `build/headers.ts`,
+with each environment's addresses; an address that isn't set is left out, and so is the API's when
+it's on Console's own origin:
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'`; `style-src 'self'`; `style-src-attr 'unsafe-inline'`, since Radix places menus and dialogs with inline styles; `img-src 'self'`, the files address (`FILES_ORIGIN`) and `blob:`, for a picked logo's preview; `connect-src 'self'`, the API, the storage upload host (R2's S3 address, `UPLOAD_ORIGIN`) and Sentry's EU ingest; `font-src 'self'`; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'`; `style-src 'self'`; `style-src-attr 'unsafe-inline'`, since Radix places menus and dialogs with inline styles; `img-src 'self'`, the files address (`FILES_ORIGIN`) and `blob:`, for a picked logo's preview; `connect-src 'self'`, the API, the storage upload host (R2's S3 address, `UPLOAD_ORIGIN`) and Sentry's EU ingest, the DSN's origin; `font-src 'self'`; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
 | `Referrer-Policy` | `no-referrer`, so no Console address, which can name an account, is sent elsewhere |
 | `X-Content-Type-Options` | `nosniff` |
 | `Permissions-Policy` | Camera, microphone, location and payment off |

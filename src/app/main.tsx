@@ -5,7 +5,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { makeRouter } from "./router";
 import { watchPointer } from "@/platform/document/watch-pointer";
+import { startSentry } from "@/platform/errors/sentry";
 
+startSentry();
 watchPointer();
 
 const queryClient = new QueryClient();
