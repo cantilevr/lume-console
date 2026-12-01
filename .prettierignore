@@ -1,0 +1,4 @@
+dist
+pnpm-lock.yaml
+*.md
+src/app/route-tree.gen.ts
