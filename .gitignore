@@ -6,3 +6,5 @@ dist
 .vite
 .vitest
 __screenshots__
+test-results
+playwright-report

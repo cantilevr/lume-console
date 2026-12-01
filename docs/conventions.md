@@ -59,7 +59,9 @@ them, such as each control taking its height from `--control-height`.
 ## CI
 
 Every pull request runs the format check, lint, the type check, the tests, commitlint, the build and
-the end-to-end tests, and merges only when all pass.
+the end-to-end tests, and merges only when all pass. `check.yml` has two jobs: `check`, for everything
+but the end-to-end tests, and `e2e`, which builds and runs them. A pull request that changes
+`renovate.json` also runs `renovate-config-validator`.
 
 ## Deploys
 
