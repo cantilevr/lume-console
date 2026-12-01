@@ -5,7 +5,8 @@ What each kind of test owns, so every topic is tested in one place.
 A file with logic (a condition, a state, an effect) has a test, and so does every component, even one
 that only lays out what it's given. Tests live in `test/`, mirroring `src/` path for path:
 `src/features/account/components/logo-field.tsx` is tested by
-`test/features/account/components/logo-field.test.tsx`. Files that only wire (`main.tsx`, `router.tsx`,
+`test/features/account/components/logo-field.test.tsx`. `test/ui/` runs in Vitest's browser mode, in
+Chromium, since a height can only be measured where CSS is laid out; every other test runs in jsdom. Files that only wire (`main.tsx`, `router.tsx`,
 the route tree, `index.ts`, `locales/`) have none: what they wire is proven by the tests of what they
 wire.
 

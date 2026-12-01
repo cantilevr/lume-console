@@ -19,11 +19,13 @@ src/
     i18n/                   i18next's setup, the platform namespace, textFor
     errors/                 the error pages, FormAlert, Reference
     testing/                renderRoute, answer and refuse
+    document/               watchPointer: data-pointer on <html>
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
     identity/               signing in, you, your language
     account/                the home, the details, the logo, choosing an account
 test/                       the tests, mirroring src/ path for path, and builders/ for their data
+  eslint.config.test.ts     each rule lint enforces, against the project in fixtures/lint/
 ```
 
 
@@ -147,7 +149,7 @@ As close to its uses as it can; it moves only when a second use needs it to.
 | Any page, knowing nothing of lume's data | `ui/` | A button, a field, a dialog, `ImageFrame` |
 | Every feature, as machinery | `platform/` | `FormAlert`, `Reference`, `TextField` |
 
-`platform/` sets `data-pointer` on `<html>` when Console opens and whenever it changes: `touch` when
+`platform/document/` sets `data-pointer` on `<html>` when Console opens and whenever it changes: `touch` when
 `matchMedia('(pointer: coarse)')` matches, `mouse` otherwise. `--control-height` reads it.
 
 There's no `shared/` or `common/` folder: every component has an owner.
