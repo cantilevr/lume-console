@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { heightOf, pointers, usePointer } from "./control-height";
+import { heightOf, pointers, setPointer } from "./control-height";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -16,7 +16,7 @@ import {
 describe.each(pointers)("DropdownMenu with a $pointer", ({ pointer, height }) => {
   it(`gives every item ${height}px of height`, () => {
     // given
-    usePointer(pointer);
+    setPointer(pointer);
 
     // when
     render(

@@ -7,7 +7,7 @@ export const pointers: { pointer: Pointer; height: number }[] = [
   { pointer: "touch", height: 44 },
 ];
 
-export function usePointer(pointer: Pointer) {
+export function setPointer(pointer: Pointer) {
   document.documentElement.dataset.pointer = pointer;
 }
 

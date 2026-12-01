@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { heightOf, pointers, usePointer, widthOf } from "./control-height";
+import { heightOf, pointers, setPointer, widthOf } from "./control-height";
 import { Button } from "@/ui/button";
 
 const sizes = ["default", "xs", "sm", "lg"] as const;
@@ -9,7 +9,7 @@ const iconSizes = ["icon", "icon-xs", "icon-sm", "icon-lg"] as const;
 describe.each(pointers)("Button with a $pointer", ({ pointer, height }) => {
   it.each(sizes)(`is ${height}px tall at size %s`, (size) => {
     // given
-    usePointer(pointer);
+    setPointer(pointer);
 
     // when
     render(<Button size={size}>Save</Button>);
@@ -20,7 +20,7 @@ describe.each(pointers)("Button with a $pointer", ({ pointer, height }) => {
 
   it.each(iconSizes)(`is ${height}px square at size %s`, (size) => {
     // given
-    usePointer(pointer);
+    setPointer(pointer);
 
     // when
     render(<Button size={size} aria-label="Close" />);

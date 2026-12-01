@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import js from "@eslint/js";
 import boundaries from "eslint-plugin-boundaries";
 import importX from "eslint-plugin-import-x";
@@ -14,22 +16,22 @@ const noEnum = {
   message: "Use a union of strings, not an enum.",
 };
 const noPermissions = [
-  {
-    selector: "MemberExpression[property.name='permissions']",
-    message: "Only platform/access/ reads permissions.",
-  },
-  {
-    selector: "ObjectPattern > Property[key.name='permissions']",
-    message: "Only platform/access/ reads permissions.",
-  },
-];
+  "MemberExpression[property.name='permissions']",
+  "MemberExpression[computed=true][property.value='permissions']",
+  "ObjectPattern > Property[key.name='permissions']",
+  "ObjectPattern > Property[key.value='permissions']",
+].map((selector) => ({ selector, message: "Only platform/access/ reads permissions." }));
+const noClientImportExpression = {
+  selector: "ImportExpression[source.value=/^@cantilevr\\/lume-api-client/]",
+  message: "Only a feature's api/ and platform/ import the client.",
+};
 const noHtmlElements = {
   selector: "JSXOpeningElement[name.name=/^[a-z]/]",
   message: "Pages, feature components and the shell are made of components, not HTML elements.",
 };
 
 const noParentImports = {
-  group: ["../*"],
+  group: ["..", "../*"],
   message: "Import across folders with @/.",
 };
 const noClient = {
@@ -37,8 +39,28 @@ const noClient = {
   message: "Only a feature's api/ and platform/ import the client.",
 };
 
+const noAliasWithinFolder = {
+  meta: { type: "suggestion", schema: [] },
+  create(context) {
+    const folder = path.dirname(path.relative(context.cwd, context.filename));
+    const check = (node) => {
+      const source = node.source?.value;
+      if (typeof source !== "string" || !source.startsWith("@/")) return;
+      if (path.dirname(path.join("src", source.slice(2))) === folder) {
+        context.report({ node: node.source, message: "Import within one folder with ./." });
+      }
+    };
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check,
+    };
+  },
+};
+
 export default tseslint.config(
-  { ignores: ["dist", "src/app/route-tree.gen.ts", "test/fixtures"] },
+  { ignores: ["dist", "src/app/route-tree.gen.ts"] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -78,7 +100,7 @@ export default tseslint.config(
   },
   {
     files: ["src/**"],
-    plugins: { boundaries },
+    plugins: { boundaries, lume: { rules: { "no-alias-within-folder": noAliasWithinFolder } } },
     settings: {
       "import/resolver": { typescript: { project: "./tsconfig.app.json" } },
       "boundaries/elements": [
@@ -130,13 +152,23 @@ export default tseslint.config(
           ],
         },
       ],
+      "boundaries/no-unknown-dependencies": "error",
+      "boundaries/no-unknown-files": "error",
+      "lume/no-alias-within-folder": "error",
       "no-restricted-imports": ["error", { patterns: [noParentImports, noClient] }],
-      "no-restricted-syntax": ["error", noEnum, ...noPermissions],
+      "no-restricted-syntax": ["error", noEnum, ...noPermissions, noClientImportExpression],
     },
   },
   {
+    files: ["src/ui/**"],
+    rules: { "lume/no-alias-within-folder": "off" },
+  },
+  {
     files: clientUsers,
-    rules: { "no-restricted-imports": ["error", { patterns: [noParentImports] }] },
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [noParentImports] }],
+      "no-restricted-syntax": ["error", noEnum, ...noPermissions],
+    },
   },
   {
     files: ["src/platform/access/**"],
@@ -145,7 +177,13 @@ export default tseslint.config(
   {
     files: views,
     rules: {
-      "no-restricted-syntax": ["error", noEnum, ...noPermissions, noHtmlElements],
+      "no-restricted-syntax": [
+        "error",
+        noEnum,
+        ...noPermissions,
+        noClientImportExpression,
+        noHtmlElements,
+      ],
       "react/forbid-component-props": ["error", { forbid: ["className", "style"] }],
     },
   },

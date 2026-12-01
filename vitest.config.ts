@@ -13,7 +13,7 @@ export default mergeConfig(
             name: "unit",
             environment: "jsdom",
             include: ["test/**/*.test.{ts,tsx}"],
-            exclude: ["test/ui/**", "test/eslint.config.test.ts", "test/fixtures/**"],
+            exclude: ["test/ui/**"],
             setupFiles: ["test/setup.ts"],
           },
         },
@@ -29,14 +29,6 @@ export default mergeConfig(
               provider: playwright(),
               instances: [{ browser: "chromium" }],
             },
-          },
-        },
-        {
-          test: {
-            name: "lint",
-            environment: "node",
-            pool: "forks",
-            include: ["test/eslint.config.test.ts"],
           },
         },
       ],

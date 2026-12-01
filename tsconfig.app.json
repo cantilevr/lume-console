@@ -19,6 +19,5 @@
     "noFallthroughCasesInSwitch": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "test"],
-  "exclude": ["test/fixtures", "test/eslint.config.test.ts"]
+  "include": ["src", "test"]
 }
