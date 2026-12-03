@@ -8,12 +8,20 @@ test.describe("Console", () => {
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
+    await page.route("**/api/**", (route) =>
+      route.fulfill({
+        status: 401,
+        contentType: "application/problem+json",
+        body: JSON.stringify({ type: "about:blank", status: 401, code: "auth.required" }),
+      }),
+    );
 
     // when
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
 
     // then
-    expect(errors).toEqual([]);
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await page.waitForLoadState("networkidle");
+    expect(errors.filter((error) => !error.includes("401"))).toEqual([]);
   });
 });

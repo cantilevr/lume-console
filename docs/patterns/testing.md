@@ -78,7 +78,8 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
 - Ids are fresh on every call, so two accounts in one test never clash.
 - `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
   query client, signed in as the person given, and two MSW helpers: `answer(method, path, body)` and
-  `refuse(method, path, status, code)`.
+  `refuse(method, path, status, code)`. The jsdom tests start MSW in `test/setup-api.ts`, with the
+  client pointed at a test address and its retries off; a call no handler answers fails the test.
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by
 `vite preview`, and `lume-api`'s image, with Postgres, MinIO for storage, and Mailpit, which catches

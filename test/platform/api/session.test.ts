@@ -1,0 +1,60 @@
+import { getGetMeQueryKey, LumeApiError } from "@cantilevr/lume-api-client";
+import { QueryClient } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
+import { aMe } from "../../builders/identity";
+import { endSessionOn401 } from "@/platform/api/session";
+
+function refusal(status: number, code: string) {
+  return new LumeApiError({ status, code, traceId: null });
+}
+
+function signedIn() {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(getGetMeQueryKey(), aMe());
+  queryClient.setQueryData(["/accounts"], { items: [] });
+  return queryClient;
+}
+
+describe("endSessionOn401", () => {
+  it("clears the cache and ends the session on a 401 once you have answered", () => {
+    // given
+    const queryClient = signedIn();
+    const onSessionEnded = vi.fn();
+
+    // when
+    endSessionOn401(refusal(401, "auth.required"), queryClient, onSessionEnded);
+
+    // then
+    expect(onSessionEnded).toHaveBeenCalledOnce();
+    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+  });
+
+  it("leaves a 401 before you have answered to the signed-in layout", () => {
+    // given
+    const queryClient = new QueryClient();
+    const onSessionEnded = vi.fn();
+
+    // when
+    endSessionOn401(refusal(401, "auth.required"), queryClient, onSessionEnded);
+
+    // then
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a 403", refusal(403, "access.denied")],
+    ["no answer", refusal(0, "client.api.unreachable")],
+    ["an error that isn't the API's", new Error("boom")],
+  ])("ignores %s", (_, error) => {
+    // given
+    const queryClient = signedIn();
+    const onSessionEnded = vi.fn();
+
+    // when
+    endSessionOn401(error, queryClient, onSessionEnded);
+
+    // then
+    expect(onSessionEnded).not.toHaveBeenCalled();
+    expect(queryClient.getQueryData(getGetMeQueryKey())).toBeDefined();
+  });
+});

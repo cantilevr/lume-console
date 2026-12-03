@@ -9,3 +9,7 @@ export function startSentry() {
     release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
   });
 }
+
+export function setSentryUser(id: string) {
+  Sentry.setUser({ id });
+}

@@ -137,12 +137,13 @@ A loading indicator appears only after 300 ms, and once shown stays at least 500
 | Console opening | A blank page, then a centred spinner, until you and your account are known |
 | Moving to another page | The page you're on stays; then the next page's skeleton, in the shell |
 | Data already on screen reloading | Nothing changes until it arrives |
-| An action running | Its button is disabled at once, then shows a spinner |
+| An action running | Its button is disabled at once, then shows a spinner: `Button`'s `isPending` and `showsSpinner` |
 
 Design: [opening](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#opening), skeletons of [the home](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-home), [the details](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-details) and [your accounts](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-accounts).
 
-Pages use TanStack Router's `pendingMs: 300` and `pendingMinMs: 500`; the first load and buttons use
-`useDelayedPending` from `platform/`, with the same numbers.
+Pages and the first load use TanStack Router's `pendingMs: 300` and `pendingMinMs: 500`, set as the
+router's defaults: Console opening is `_signedIn`'s `pendingComponent`, `PageSpinner`. Buttons use
+`useDelayedPending` from `platform/loading/`, with the same numbers, which it exports for the router.
 
 ## Versions
 

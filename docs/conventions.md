@@ -39,7 +39,8 @@ Engineering conventions.
 ## Rules lint enforces
 
 - A feature imports only its own files, `ui/`, `platform/` and other features' `index.ts`;
-  `platform/` imports only `platform/` and `ui/`; `ui/` only `ui/`; a file outside `app/`,
+  `platform/` imports only `platform/` and `ui/`, except `platform/testing/`, which also imports
+  `app/` to draw the real routes; `ui/` only `ui/`; a file outside `app/`,
   `features/`, `platform/` and `ui/` is refused (`eslint-plugin-boundaries`).
 - Only the files in a feature's `api/`, and `platform/`, import the generated client; pages and
   components never do (`no-restricted-imports`, and `no-restricted-syntax` for `import()`).
@@ -108,5 +109,7 @@ Cloudflare sends HSTS for the domain.
 
 ## Locally
 
-The dev server reaches a local API through a `/api` proxy on its own origin, with `VITE_API_URL=/api`,
-so the session cookie works without `app.lumeserve.com`. The end-to-end tests use the same proxy.
+The dev server reaches a local API through a `/api` proxy on its own origin, to `localhost:8080` with
+`/api` taken off, and `VITE_API_URL=/api` from `.env`, so the session cookie works without
+`app.lumeserve.com`. `vite preview`, and so the end-to-end tests, use the same proxy. A deploy sets its
+own `VITE_API_URL`, which wins over `.env`.

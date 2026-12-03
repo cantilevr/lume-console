@@ -111,6 +111,7 @@ export default tseslint.config(
           partialMatch: false,
           capture: ["feature"],
         },
+        { type: "testing", pattern: "src/platform/testing", partialMatch: false },
         { type: "platform", pattern: "src/platform", partialMatch: false },
         { type: "ui", pattern: "src/ui", partialMatch: false },
       ],
@@ -144,6 +145,10 @@ export default tseslint.config(
             {
               from: { element: { type: "platform" } },
               allow: { to: { element: { types: ["platform", "ui"] } } },
+            },
+            {
+              from: { element: { type: "testing" } },
+              allow: { to: { element: { types: ["testing", "app", "platform", "ui"] } } },
             },
             {
               from: { element: { type: "ui" } },

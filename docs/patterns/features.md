@@ -9,16 +9,17 @@ src/
     router.tsx              makes the router from the route tree, with the query client in its context
     routes/
       __root.tsx            the providers, and the page for an error nothing else caught
-      _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets the language
+      _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets Sentry's user and the language
       _signedIn/accounts/$accountId.tsx   loads the account and draws the shell
     shell/                  the sidebar, the account switcher, your menu, the top bar, and its locales/
   platform/                 what every feature uses, and nothing about any one feature
-    api/                    the client's setup, the 401 and 403 handling
+    api/                    the client's setup, the query client, the 401 and 403 handling
     access/                 use-access.ts, can.tsx, the route checks
     forms/                  useLumeForm, LumeForm, TextField, FormActions
     i18n/                   i18next's setup, the platform namespace, textFor
     errors/                 the error pages, FormAlert, Reference
-    testing/                renderRoute, answer and refuse
+    loading/                useDelayedPending, and the pending times the router uses
+    testing/                renderRoute, answer and refuse; the one part of platform/ that imports app/
     document/               watchPointer: data-pointer on <html>
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
