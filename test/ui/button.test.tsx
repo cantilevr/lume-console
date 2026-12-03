@@ -56,3 +56,17 @@ describe("Button while pending", () => {
     expect(button.querySelector("[data-slot=spinner]")).not.toBeNull();
   });
 });
+
+describe("Button as its child", () => {
+  it("draws its child in its place", () => {
+    // when
+    render(
+      <Button asChild>
+        <a href="/accounts">Your accounts</a>
+      </Button>,
+    );
+
+    // then
+    expect(screen.getByRole("link", { name: "Your accounts" }).dataset.slot).toBe("button");
+  });
+});

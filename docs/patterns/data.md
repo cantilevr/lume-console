@@ -32,7 +32,8 @@ export function useChangeAccountDetails(accountId: AccountId) {
 
 - An action's hook goes through `useAction`, and answers `{ run, permission, pending, error }`, the
   shape `<Can>` and `useLumeForm` take.
-- A query's hook reads through Orval's query options with `useSuspenseQuery`: `useMe()`,
+- A query's hook reads with `useSuspenseQuery`, through `queryOptions` built from Orval's query key
+  and function (Orval's own query options allow `skipToken`, which `useSuspenseQuery` refuses): `useMe()`,
   `useAccount()`, `useMyAccounts()`. The route has already loaded it, so it's never `undefined`.
 - A component reads server data through its hook: never through the generated functions, never
   copied into its own state, never passed down as a prop only to be passed on. A form takes its
@@ -116,7 +117,7 @@ sequenceDiagram
 | An action succeeds | Its hook puts the answer in the cache, and marks stale what shows it elsewhere |
 | You change language | The answer replaces you in the cache |
 | Any call but the account's own load gets 403 `access.denied` or `product.off` | The account is marked stale and reloads; the route checks again |
-| Any call gets 401, once `GET /identity/me` has answered in this tab | The cache is cleared, and you're sent to `/sign-in?ended` |
+| Any call gets 401 `auth.required`, once `GET /identity/me` has answered in this tab | The cache is cleared, Sentry's user with it, and you're sent to `/sign-in?ended`. You stay in the cache for as long as the tab is open (`gcTime: Infinity`), so "has answered" holds however long you stay on a page |
 | You sign in | The cache is cleared, since it may be someone else now |
 | You come back to the tab | You and the account reload, if older than 30 seconds |
 | You sign out | The cache is cleared |

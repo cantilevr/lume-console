@@ -10,6 +10,6 @@ export function startSentry() {
   });
 }
 
-export function setSentryUser(id: string) {
-  Sentry.setUser({ id });
+export function setSentryUser(id: string | null) {
+  Sentry.setUser(id === null ? null : { id });
 }

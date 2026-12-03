@@ -22,6 +22,6 @@ test.describe("Console", () => {
     // then
     await expect(page).toHaveURL(/\/sign-in$/);
     await page.waitForLoadState("networkidle");
-    expect(errors.filter((error) => !error.includes("401"))).toEqual([]);
+    expect(errors.filter((error) => !/status of 401/.test(error))).toEqual([]);
   });
 });

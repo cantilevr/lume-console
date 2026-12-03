@@ -45,6 +45,7 @@ describe("the signed-in layout", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/sign-in"));
     expect(router.state.location.searchStr).toMatch(/^\?ended/);
     expect(queryClient.getQueryData(getGetMeQueryKey())).toBeUndefined();
+    expect(Sentry.getIsolationScope().getUser()).toEqual({});
   });
 
   it("tells Sentry who you are, by your id only", async () => {
@@ -91,7 +92,7 @@ describe("the signed-in layout", () => {
     // when
     renderRoute("/");
     await screen.findByRole("status");
-    await sleep(350);
+    await sleep(250);
 
     // then
     expect(screen.queryByRole("status")).not.toBeNull();

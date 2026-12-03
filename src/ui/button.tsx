@@ -69,8 +69,14 @@ function Button({
       aria-busy={isPending || undefined}
       {...props}
     >
-      {showsSpinner && !asChild && <Spinner data-icon="inline-start" aria-hidden />}
-      {children}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {showsSpinner && <Spinner data-icon="inline-start" aria-hidden />}
+          {children}
+        </>
+      )}
     </Comp>
   );
 }

@@ -2,6 +2,7 @@ import { getGetMeQueryKey, LumeApiError } from "@cantilevr/lume-api-client";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { aMe } from "../../builders/identity";
+import { makeQueryClient } from "@/platform/api/query-client";
 import { endSessionOn401 } from "@/platform/api/session";
 
 function refusal(status: number, code: string) {
@@ -41,7 +42,24 @@ describe("endSessionOn401", () => {
     expect(onSessionEnded).not.toHaveBeenCalled();
   });
 
+  it("still ends the session long after you were loaded", () => {
+    // given
+    vi.useFakeTimers();
+    const queryClient = makeQueryClient(vi.fn());
+    queryClient.setQueryData(getGetMeQueryKey(), aMe());
+    vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+    vi.useRealTimers();
+    const onSessionEnded = vi.fn();
+
+    // when
+    endSessionOn401(refusal(401, "auth.required"), queryClient, onSessionEnded);
+
+    // then
+    expect(onSessionEnded).toHaveBeenCalledOnce();
+  });
+
   it.each([
+    ["a 401 that isn't the session's", refusal(401, "identity.link.invalid")],
     ["a 403", refusal(403, "access.denied")],
     ["no answer", refusal(0, "client.api.unreachable")],
     ["an error that isn't the API's", new Error("boom")],
