@@ -1,6 +1,16 @@
 import type { pt } from "./pt";
 
 export const en = {
+  reference: "Reference",
+  copyReference: "Copy reference",
+  copied: "Copied",
+  tryAgain: "Try again",
+  notFoundTitle: "Page not found",
+  notFoundBody: "There's no page at this address.",
+  goToLume: "Go to lume",
+  unreachableTitle: "Couldn't reach lume",
+  checkConnection: "Check your connection and try again.",
+  couldntSave: "Couldn't save. Check your connection and try again.",
   noSentence: "This couldn't be done.",
   consoleBug: "Something went wrong. Try again, and if it keeps happening, send us the reference.",
   "account.account.not_found": "You don't have access to this account.",

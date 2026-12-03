@@ -77,8 +77,9 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   on. A test sets only what it's about.
 - Ids are fresh on every call, so two accounts in one test never clash.
 - `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
-  query client, signed in as the person given, and two MSW helpers: `answer(method, path, body)` and
-  `refuse(method, path, status, code)`. The jsdom tests start MSW in `test/setup-api.ts`, with the
+  query client, signed in as the person given, and three MSW helpers: `answer(method, path, body)`,
+  `refuse(method, path, status, code, { params, errors, traceId })`, and `noAnswer(method, path)`.
+  `accessibilityViolations()` runs `axe` over the page and lists what it finds. The jsdom tests start MSW in `test/setup-api.ts`, with the
   client pointed at a test address and its retries off; a call no handler answers fails the test.
   `test/setup-i18n.ts` starts i18next, and each test begins in English.
 

@@ -1,8 +1,23 @@
 import { changeMe, getGetMeQueryKey, getMe } from "@cantilevr/lume-api-client";
-import { describe, expect, it, vi } from "vitest";
+import * as Sentry from "@sentry/react";
+import { http, HttpResponse } from "msw";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { aMe } from "../../builders/identity";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, refuse } from "@/platform/testing/api";
+import { api, apiUrl, refuse } from "@/platform/testing/api";
+
+const sent: Sentry.ErrorEvent[] = [];
+
+beforeAll(() => {
+  Sentry.init({
+    dsn: "https://public@o0.ingest.de.sentry.io/0",
+    defaultIntegrations: false,
+    beforeSend: (event) => {
+      sent.push(event);
+      return null;
+    },
+  });
+});
 
 describe("makeQueryClient", () => {
   it("ends the session when a query gets a 401 once you have answered", async () => {
@@ -36,5 +51,19 @@ describe("makeQueryClient", () => {
     // then
     await expect(running).rejects.toThrow();
     expect(onSessionEnded).toHaveBeenCalledOnce();
+  });
+
+  it("sends an answer Console couldn't read to Sentry", async () => {
+    // given
+    const queryClient = makeQueryClient(vi.fn());
+    api.use(http.get(`${apiUrl}/identity/me`, () => HttpResponse.text("not JSON")));
+
+    // when
+    const query = queryClient.fetchQuery({ queryKey: getGetMeQueryKey(), queryFn: () => getMe() });
+
+    // then
+    await expect(query).rejects.toThrow("client.api.unexpected");
+    await Sentry.flush();
+    expect(sent).toHaveLength(1);
   });
 });

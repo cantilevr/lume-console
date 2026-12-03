@@ -19,6 +19,10 @@ const form = useLumeForm({ schema: changeAccountDetailsSchema, defaults: account
   `TextField` and `FormActions` are built from shadcn's `Field`, `Input`, `Button` and `Alert`, as
   shadcn's forms guide shows.
 - Each kind of field gets its component as it's first needed: text now, the logo with the details.
+- `useLumeForm`'s `action` is any `{ run, pending }`, which `useAction` answers. A form may name its
+  own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the link. Try
+  again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and the page
+  places it.
 
 ## Checking
 

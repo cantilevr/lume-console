@@ -43,8 +43,10 @@ flowchart TD
   names (`identity.link.invalid` in `identity`), then in `platform`'s, and fills in the code's `params`;
   a code with neither reads `noSentence`. Codes are keys as written, `account.logo.too_large`, since i18next
   runs with `keySeparator: false`.
-- Sentry gets every bug in Console, every 5xx with its trace id as a tag, `client.api.unexpected`, and
-  the codes below that only a bug in Console can cause. Never a refusal, and never the API being unreachable.
+- Sentry gets every bug in Console, `client.api.unexpected`, and the codes below that only a bug in
+  Console can cause, with the trace id as a tag when there's one (`reportToSentry`, from the query
+  client's errors). Never a refusal, never the API being unreachable, and never a 5xx, which `lume-api`
+  reports in its own project.
 - Components: shadcn's `Alert` for `FormAlert`, `Sonner` for toasts, `Empty` for the page errors.
 
 ## Pages of their own

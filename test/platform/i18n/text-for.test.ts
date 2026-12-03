@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { changeLanguage } from "@/platform/i18n/language";
-import { textFor } from "@/platform/i18n/text-for";
+import { hasSentence, isConsoleBug, textFor } from "@/platform/i18n/text-for";
 
 describe("textFor", () => {
   it("reads a module's code from that module's namespace", () => {
@@ -54,5 +54,49 @@ describe("textFor", () => {
 
     // then
     expect(text).toBe("Aguarde um minuto antes de pedir outro link.");
+  });
+});
+
+describe("hasSentence", () => {
+  it("holds for a module's code", () => {
+    // when
+    const result = hasSentence("identity.link.too_soon");
+
+    // then
+    expect(result).toBe(true);
+  });
+
+  it("holds for a shared code", () => {
+    // when
+    const result = hasSentence("conflict.stale");
+
+    // then
+    expect(result).toBe(true);
+  });
+
+  it("doesn't hold for a code with no sentence", () => {
+    // when
+    const result = hasSentence("cellar.wine.unknown");
+
+    // then
+    expect(result).toBe(false);
+  });
+});
+
+describe("isConsoleBug", () => {
+  it("holds for a code only a bug in Console can cause", () => {
+    // when
+    const result = isConsoleBug("request.idempotency_key.missing");
+
+    // then
+    expect(result).toBe(true);
+  });
+
+  it("doesn't hold for a refusal", () => {
+    // when
+    const result = isConsoleBug("conflict.stale");
+
+    // then
+    expect(result).toBe(false);
   });
 });

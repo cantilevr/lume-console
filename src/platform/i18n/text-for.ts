@@ -20,12 +20,27 @@ const consoleBugs = [
   "command.occurred_at.invalid",
 ];
 
+type Exists = (key: string, options: { ns: string[] }) => boolean;
+
 // A code comes from the API at run time, so it can't be one of the typed keys.
 const lookUp = i18next.t.bind(i18next) as unknown as LookUp;
+const exists = i18next.exists.bind(i18next) as unknown as Exists;
 
 export function textFor({ code, params }: Refusal) {
-  if (consoleBugs.includes(code)) return i18next.t("consoleBug", { ns: "platform" });
-  return lookUp([code, "noSentence"], { ...params, ns: [moduleOf(code), "platform"] });
+  if (isConsoleBug(code)) return i18next.t("consoleBug", { ns: "platform" });
+  return lookUp([code, "noSentence"], { ...params, ns: namespacesOf(code) });
+}
+
+export function isConsoleBug(code: string) {
+  return consoleBugs.includes(code);
+}
+
+export function hasSentence(code: string) {
+  return exists(code, { ns: namespacesOf(code) });
+}
+
+function namespacesOf(code: string) {
+  return [moduleOf(code), "platform"];
 }
 
 function moduleOf(code: string) {
