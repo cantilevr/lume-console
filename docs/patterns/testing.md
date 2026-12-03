@@ -107,7 +107,7 @@ link:
 - The services run with Docker Compose, from `e2e/compose.yaml`, locally and in CI:
   `pnpm e2e:up` picks the API's version and starts them, waiting until the API is ready;
   `pnpm e2e:down` stops them and drops their data. `pnpm e2e` only runs Playwright.
-- RustFS shares the API's network (the API runs with `network_mode: service:files`), so
+- The API shares RustFS's network (it runs with `network_mode: service:files`), so
   `http://localhost:9000` is storage both to the API and to the browser: the upload URLs the API
   signs work from the test. The API is published at `localhost:8080`, Mailpit's API at
   `localhost:8025`.
