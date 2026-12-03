@@ -6,6 +6,7 @@ How Console's code is laid out, and what may use what. It follows the API's modu
 src/
   app/                      puts the app together; nothing imports it
     main.tsx                starts React: Sentry, the query client, the router, i18next
+    i18n.ts                 gathers every namespace, starts i18next, and types its keys
     router.tsx              makes the router from the route tree, with the query client in its context
     routes/
       __root.tsx            the providers, and the page for an error nothing else caught

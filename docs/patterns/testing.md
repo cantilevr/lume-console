@@ -80,6 +80,7 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   query client, signed in as the person given, and two MSW helpers: `answer(method, path, body)` and
   `refuse(method, path, status, code)`. The jsdom tests start MSW in `test/setup-api.ts`, with the
   client pointed at a test address and its retries off; a call no handler answers fails the test.
+  `test/setup-i18n.ts` starts i18next, and each test begins in English.
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by
 `vite preview`, and `lume-api`'s image, with Postgres, MinIO for storage, and Mailpit, which catches
