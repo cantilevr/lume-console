@@ -66,4 +66,19 @@ describe("makeQueryClient", () => {
     await Sentry.flush();
     expect(sent).toHaveLength(1);
   });
+
+  it("leaves a 5xx to the API", async () => {
+    // given
+    const queryClient = makeQueryClient(vi.fn());
+    sent.length = 0;
+    api.use(refuse("get", "/identity/me", 500, "server.error"));
+
+    // when
+    const query = queryClient.fetchQuery({ queryKey: getGetMeQueryKey(), queryFn: () => getMe() });
+
+    // then
+    await expect(query).rejects.toThrow("server.error");
+    await Sentry.flush();
+    expect(sent).toEqual([]);
+  });
 });

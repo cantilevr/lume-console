@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PageMessage } from "@/ui/page-message";
 
 describe("PageMessage", () => {
-  it("shows its title as the page's heading, its description, action and footer", () => {
+  it("shows its title as a heading, its description, action and footer", () => {
     // when
     render(
       <PageMessage
@@ -17,7 +17,7 @@ describe("PageMessage", () => {
     );
 
     // then
-    expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 2, name: "Page not found" })).toBeDefined();
     expect(screen.getByText("There's no page at this address.")).toBeDefined();
     expect(screen.getByRole("button", { name: "Go to lume" })).toBeDefined();
     expect(screen.getByText("Reference: 4bf92f35")).toBeDefined();
@@ -29,6 +29,7 @@ describe("PageMessage", () => {
 
     // then
     expect(screen.getByRole("main").getBoundingClientRect().height).toBe(window.innerHeight);
+    expect(screen.getByRole("heading", { level: 1, name: "Couldn't reach lume" })).toBeDefined();
   });
 
   it("stays within its area otherwise", () => {

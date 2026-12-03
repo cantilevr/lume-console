@@ -1,7 +1,7 @@
 import "@/ui/index.css";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { heightOf, pointers, setPointer } from "./control-height";
 import { CopyableId } from "@/ui/copyable-id";
 
@@ -31,6 +31,36 @@ describe("CopyableId", () => {
     // then
     expect(await navigator.clipboard.readText()).toBe(value);
     expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
+  });
+});
+
+describe("CopyableId's Copied", () => {
+  async function click(name: string) {
+    await act(async () => fireEvent.click(screen.getByRole("button", { name })));
+  }
+
+  async function wait(ms: number) {
+    await act(() => vi.advanceTimersByTimeAsync(ms));
+  }
+
+  it("lasts 2 seconds from the last click", async () => {
+    // given
+    vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    renderId();
+    await click("Copy");
+    await wait(1500);
+
+    // when
+    await click("Copied");
+    await wait(1500);
+
+    // then
+    expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
+    await wait(500);
+    expect(screen.getByRole("button", { name: "Copy" })).toBeDefined();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 });
 

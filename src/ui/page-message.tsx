@@ -17,21 +17,25 @@ type Props = {
 };
 
 function PageMessage({ fillsScreen = false, ...message }: Props) {
-  if (!fillsScreen) return <Message {...message} />;
+  if (!fillsScreen) return <Message {...message} heading="h2" />;
   return (
     <main className="flex min-h-svh">
-      <Message {...message} />
+      <Message {...message} heading="h1" />
     </main>
   );
 }
 
-function Message({ icon, title, description, action, footer }: Omit<Props, "fillsScreen">) {
+type MessageProps = Omit<Props, "fillsScreen"> & {
+  heading: "h1" | "h2";
+};
+
+function Message({ icon, title, description, action, footer, heading: Heading }: MessageProps) {
   return (
     <Empty className="h-full">
       <EmptyHeader>
         <EmptyMedia variant="icon">{icon}</EmptyMedia>
         <EmptyTitle>
-          <h1>{title}</h1>
+          <Heading>{title}</Heading>
         </EmptyTitle>
         {description && <EmptyDescription>{description}</EmptyDescription>}
       </EmptyHeader>

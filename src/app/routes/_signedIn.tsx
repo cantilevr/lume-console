@@ -32,6 +32,7 @@ async function loadYou(queryClient: QueryClient) {
 }
 
 function SignedInFailure({ error }: ErrorComponentProps) {
-  if (isUnreachable(error)) return <UnreachablePage />;
+  const isOwnFailure = Route.useMatch().status === "error";
+  if (isOwnFailure && isUnreachable(error)) return <UnreachablePage />;
   throw error;
 }

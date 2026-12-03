@@ -195,4 +195,63 @@ describe("useLumeForm", () => {
     // then
     expect(screen.queryByText("Couldn't save. Check your connection and try again.")).toBeNull();
   });
+
+  it("moves focus to the first field the API refused", async () => {
+    // given
+    api.use(
+      refuse("post", "/identity/sign-in-links", 422, "request.invalid", {
+        errors: [{ field: "email", code: "identity.email.unknown", params: {} }],
+      }),
+    );
+
+    // when
+    await sendEmail("ana@casaferreira.pt");
+
+    // then
+    await screen.findByText("No account uses this email. Check it, or ask whoever invited you.");
+    expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+  });
+
+  it("shows a field refusal only a bug in Console can cause in the alert, with the reference", async () => {
+    // given
+    api.use(
+      refuse("post", "/identity/sign-in-links", 422, "request.invalid", {
+        errors: [{ field: "emial", code: "request.field.unknown", params: {} }],
+        traceId,
+      }),
+    );
+
+    // when
+    await sendEmail("ana@casaferreira.pt");
+
+    // then
+    expect(
+      await screen.findByText(
+        "Something went wrong. Try again, and if it keeps happening, send us the reference.",
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("4bf92f35")).toBeDefined();
+    expect(screen.queryByText("Check the fields marked.")).toBeNull();
+  });
+
+  it("shows a refusal for a field the form doesn't have in the alert, with the reference", async () => {
+    // given
+    api.use(
+      refuse("post", "/identity/sign-in-links", 422, "request.invalid", {
+        errors: [{ field: "name", code: "name.required", params: {} }],
+        traceId,
+      }),
+    );
+
+    // when
+    await sendEmail("ana@casaferreira.pt");
+
+    // then
+    expect(
+      await screen.findByText(
+        "Something went wrong. Try again, and if it keeps happening, send us the reference.",
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("4bf92f35")).toBeDefined();
+  });
 });

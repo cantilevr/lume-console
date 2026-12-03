@@ -45,6 +45,17 @@ describe("reportToSentry", () => {
     expect(sent).toHaveLength(1);
   });
 
+  it("sends a field refusal only a bug in Console can cause", async () => {
+    // given
+    const fields = [{ field: "emial", code: "request.field.unknown", params: {} }];
+
+    // when
+    await report(new LumeApiError({ status: 422, code: "request.invalid", fields, traceId }));
+
+    // then
+    expect(sent).toHaveLength(1);
+  });
+
   it.each([
     ["a 5xx, which the API reports", 500, "server.error"],
     ["a refusal", 409, "conflict.stale"],

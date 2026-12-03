@@ -18,7 +18,7 @@ src/
     access/                 use-access.ts, can.tsx, the route checks
     forms/                  useLumeForm, LumeForm, TextField, FormActions
     i18n/                   i18next's setup, the platform namespace, textFor
-    errors/                 the error pages, FormAlert, Reference, referenceOf, Sentry
+    errors/                 the error pages, FormAlert, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
     document/               watchPointer: data-pointer on <html>

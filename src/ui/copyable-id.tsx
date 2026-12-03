@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/ui/button";
 
 type Props = {
@@ -16,11 +16,15 @@ const copiedForMs = 2000;
 
 function CopyableId({ label, value, copyLabel, copiedLabel, align = "center" }: Props) {
   const [isCopied, setIsCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   async function onCopy() {
     await navigator.clipboard.writeText(value);
     setIsCopied(true);
-    setTimeout(() => setIsCopied(false), copiedForMs);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setIsCopied(false), copiedForMs);
   }
 
   return (

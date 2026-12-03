@@ -1,6 +1,6 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
-import { isConsoleBug } from "@/platform/i18n/text-for";
+import { causedByConsole } from "./caused-by-console";
 
 export function startSentry() {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
@@ -17,13 +17,6 @@ export function setSentryUser(id: string | null) {
 }
 
 export function reportToSentry(error: unknown) {
-  if (!isConsoleSide(error)) return;
+  if (!(error instanceof LumeApiError) || !causedByConsole(error)) return;
   Sentry.captureException(error, { tags: { trace_id: error.traceId ?? undefined } });
-}
-
-function isConsoleSide(error: unknown): error is LumeApiError {
-  return (
-    error instanceof LumeApiError &&
-    (error.code === "client.api.unexpected" || isConsoleBug(error.code))
-  );
 }
