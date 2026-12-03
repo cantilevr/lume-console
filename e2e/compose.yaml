@@ -1,0 +1,83 @@
+name: lume-e2e
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/postgres-init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "lume"]
+      interval: 1s
+      retries: 60
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "8025:8025"
+
+  files:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: lume-e2e
+      RUSTFS_SECRET_KEY: lume-e2e-secret
+    ports:
+      - "8080:8080"
+      - "9000:9000"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9000/health"]
+      interval: 1s
+      retries: 60
+
+  files-setup:
+    image: amazon/aws-cli:2.43.2
+    network_mode: service:files
+    depends_on:
+      files:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: lume-e2e
+      AWS_SECRET_ACCESS_KEY: lume-e2e-secret
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://localhost:9000
+    volumes:
+      - ./files-setup.sh:/files-setup.sh:ro
+    entrypoint: ["sh", "/files-setup.sh"]
+
+  api:
+    image: ghcr.io/cantilevr/lume-api:${LUME_API_VERSION:?run e2e/api-version.sh to set LUME_API_VERSION}
+    network_mode: service:files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      files-setup:
+        condition: service_completed_successfully
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lume
+      SPRING_DATASOURCE_USERNAME: lume_app
+      SPRING_DATASOURCE_PASSWORD: lume_app
+      SPRING_FLYWAY_USER: lume_owner
+      SPRING_FLYWAY_PASSWORD: lume_owner
+      LUME_ADMIN_APIKEYHASH: c3c9e7d4af8b3ff80631171aa7a2326b26a999f84d9128de9fea15c46f5cf3b0
+      LUME_EMAIL_SENDER: smtp
+      LUME_EMAIL_FROM: lume <no-reply@lume.test>
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      LUME_WEB_SIGNINURL: http://localhost:4173/sign-in
+      LUME_WEB_ALLOWEDORIGIN: http://localhost:4173
+      LUME_FILES_BUCKET: lume-files
+      LUME_FILES_ENDPOINT: http://localhost:9000
+      LUME_FILES_ACCESSKEYID: lume-e2e
+      LUME_FILES_SECRETACCESSKEY: lume-e2e-secret
+      LUME_FILES_PUBLICBASEURL: http://localhost:9000/lume-files
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/localhost/8081 && printf 'GET /actuator/health/readiness HTTP/1.0\r\n\r\n' >&3 && grep -q '"UP"' <&3
+      interval: 2s
+      retries: 90
