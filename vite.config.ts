@@ -5,6 +5,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { headersFor } from "./build/headers.ts";
 
+const apiProxy = {
+  target: "http://localhost:8080",
+  rewrite: (path: string) => path.replace(/^\/api/, ""),
+};
+
 export default defineConfig({
   plugins: [
     tanstackRouter({
@@ -21,6 +26,8 @@ export default defineConfig({
     "import.meta.env.VITE_SENTRY_RELEASE": JSON.stringify(process.env.CF_PAGES_COMMIT_SHA ?? ""),
   },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+  server: { proxy: { "/api": apiProxy } },
+  preview: { proxy: { "/api": apiProxy } },
 });
 
 function securityHeaders(): Plugin {
