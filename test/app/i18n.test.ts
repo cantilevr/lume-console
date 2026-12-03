@@ -5,20 +5,21 @@ import { changeLanguage } from "@/platform/i18n/language";
 import { textFor } from "@/platform/i18n/text-for";
 
 const codes = [...refusalCodes, ...clientCodes];
-const languages = ["pt", "en"] as const;
+const cases = codes.flatMap((code) => [
+  { code, language: "pt" as const },
+  { code, language: "en" as const },
+]);
 
 describe("every code the client lists", () => {
-  it.each(codes)("%s has a sentence in Portuguese and English", async (code) => {
-    for (const language of languages) {
-      // given
-      await changeLanguage(language);
+  it.each(cases)("$code has a sentence in $language", async ({ code, language }) => {
+    // given
+    await changeLanguage(language);
 
-      // when
-      const text = textFor({ code });
+    // when
+    const text = textFor({ code });
 
-      // then
-      expect(text, language).not.toBe(i18next.t("noSentence", { ns: "platform" }));
-      expect(text, language).not.toBe(code);
-    }
+    // then
+    expect(text).not.toBe(i18next.t("noSentence", { ns: "platform" }));
+    expect(text).not.toBe(code);
   });
 });

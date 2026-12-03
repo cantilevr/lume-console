@@ -5,6 +5,8 @@ import { initReactI18next } from "react-i18next";
 
 const languages: Language[] = ["pt", "en"];
 
+const storageKey = "lume.language";
+
 const htmlLang: Record<Language, string> = { pt: "pt-PT", en: "en-GB" };
 
 export function startI18n(resources: Resource) {
@@ -22,13 +24,15 @@ export function startI18n(resources: Resource) {
       initAsync: false,
       detection: {
         order: ["localStorage", "firstSupported"],
-        lookupLocalStorage: "lume.language",
-        caches: ["localStorage"],
+        lookupLocalStorage: storageKey,
+        caches: [],
       },
     });
 }
 
 export async function changeLanguage(language: Language) {
+  localStorage.setItem(storageKey, language);
+  if (i18next.resolvedLanguage === language) return;
   await i18next.changeLanguage(language);
 }
 

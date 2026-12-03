@@ -1,6 +1,6 @@
 import i18next from "i18next";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { changeLanguage, firstSupported } from "@/platform/i18n/language";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { changeLanguage } from "@/platform/i18n/language";
 
 function preferInBrowser(languages: string[]) {
   vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
@@ -11,36 +11,37 @@ async function openConsole() {
 }
 
 describe("the language in effect", () => {
+  beforeEach(() => localStorage.clear());
+
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
   });
 
-  it("is the first of the browser's languages that Console has, in the browser's order", () => {
+  it("is the first of the browser's languages that Console has, in the browser's order", async () => {
     // given
-    const preferred = ["fr-FR", "en-US", "pt-PT"];
+    preferInBrowser(["fr-FR", "pt-PT", "en"]);
 
     // when
-    const language = firstSupported(preferred);
+    await openConsole();
 
     // then
-    expect(language).toBe("en");
+    expect(i18next.resolvedLanguage).toBe("pt");
   });
 
-  it("takes any region of Portuguese or English", () => {
+  it("takes Portuguese or English in any region", async () => {
     // given
-    const preferred = ["pt-BR"];
+    preferInBrowser(["pt-BR", "en-GB"]);
 
     // when
-    const language = firstSupported(preferred);
+    await openConsole();
 
     // then
-    expect(language).toBe("pt");
+    expect(i18next.resolvedLanguage).toBe("pt");
   });
 
   it("is Portuguese when the browser has neither", async () => {
     // given
-    localStorage.clear();
     preferInBrowser(["es-ES", "fr-FR"]);
 
     // when
@@ -52,14 +53,25 @@ describe("the language in effect", () => {
 
   it("is the one you chose before, over the browser's", async () => {
     // given
-    localStorage.setItem("lume.language", "en");
-    preferInBrowser(["pt-PT"]);
+    localStorage.setItem("lume.language", "pt");
+    preferInBrowser(["en-GB"]);
 
     // when
     await openConsole();
 
     // then
-    expect(i18next.resolvedLanguage).toBe("en");
+    expect(i18next.resolvedLanguage).toBe("pt");
+  });
+
+  it("isn't kept when it only comes from the browser", async () => {
+    // given
+    preferInBrowser(["en-GB"]);
+
+    // when
+    await openConsole();
+
+    // then
+    expect(localStorage.getItem("lume.language")).toBeNull();
   });
 
   it("is kept for next time when it changes", async () => {
@@ -73,13 +85,22 @@ describe("the language in effect", () => {
     expect(localStorage.getItem("lume.language")).toBe("pt");
   });
 
-  it("sets the page's language as pt-PT or en-GB", async () => {
+  it("sets the page's language as pt-PT", async () => {
     // when
     await changeLanguage("pt");
 
     // then
     expect(document.documentElement.lang).toBe("pt-PT");
+  });
+
+  it("sets the page's language as en-GB", async () => {
+    // given
+    await changeLanguage("pt");
+
+    // when
     await changeLanguage("en");
+
+    // then
     expect(document.documentElement.lang).toBe("en-GB");
   });
 });

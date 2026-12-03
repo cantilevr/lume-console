@@ -51,7 +51,7 @@ A dotted arrow is what a file uses without its test checking it again.
 5. What another repo owns is never tested here: Orval's code, the client's retries and keys, `codeOf`,
    and `lume-tokens`' values. `ui/`'s own components are tested like any part, and so is shadcn's that
    Console changed: every control's height, 36px with a mouse and 44px on touch.
-6. Tests are in English; one test switches the language.
+6. Tests are in English; only the language tests switch it.
 7. A test's name is a sentence, and its body has `// given`, `// when` and `// then`.
 
 ## Test data

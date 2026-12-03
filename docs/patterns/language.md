@@ -8,9 +8,9 @@ Console is in Portuguese and English.
 | Signed in | Your language, from `GET /identity/me`. It wins over the sign-in page's choice, and signing in doesn't change it |
 | You change it in your menu | The pages switch at once and Change my language is sent; its answer replaces you in the cache. If it fails, the pages switch back, with a toast |
 
-`<html lang>` follows the language in effect, as `pt-PT` or `en-GB`. Every change of language is kept in
-`localStorage`, your own after sign-in included, so signing out keeps your language for the sign-in
-page.
+`<html lang>` follows the language in effect, as `pt-PT` or `en-GB`. Your choice, and your own language
+once signed in, are kept in `localStorage`; the browser's never is, so it's read afresh each time.
+Signing out keeps your language for the sign-in page.
 
 ## i18next
 
