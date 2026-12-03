@@ -14,13 +14,13 @@ src/
       _signedIn/accounts/$accountId.tsx   loads the account and draws the shell
     shell/                  the sidebar, the account switcher, your menu, the top bar, and its locales/
   platform/                 what every feature uses, and nothing about any one feature
-    api/                    the client's setup, the query client, the 401 and 403 handling
+    api/                    the client's setup, the query client, the 401 and 403 handling, isUnreachable
     access/                 use-access.ts, can.tsx, the route checks
     forms/                  useLumeForm, LumeForm, TextField, FormActions
     i18n/                   i18next's setup, the platform namespace, textFor
-    errors/                 the error pages, FormAlert, Reference
+    errors/                 the error pages, FormAlert, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
-    testing/                renderRoute, answer and refuse; the one part of platform/ that imports app/
+    testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
     document/               watchPointer: data-pointer on <html>
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
@@ -125,6 +125,10 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
 | `CardPage` | A card centred on a plain page, with small print below it |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots |
+| `Form` | A form with no browser checks, its fields in a `FieldGroup` |
+| `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
+| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
+| `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own |
 
 ## How a page is cut into parts
 

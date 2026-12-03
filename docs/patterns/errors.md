@@ -9,6 +9,7 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | A refusal not tied to a field, from an action | `FormAlert`, above the form's buttons | `platform/forms` |
 | `conflict.stale` | `FormAlert`, with "Load the latest" | `platform/forms` |
 | An action gets no answer, or a 5xx | `FormAlert`: "Couldn't save...", keeping what was typed | `platform/forms` |
+| An action's refusal only a bug in Console can cause, at the top or on a field, or on a field the form doesn't have | `FormAlert`: "Something went wrong. Try again, and if it keeps happening, send us the reference.", with the reference | `platform/forms` |
 | 401, once `GET /identity/me` has answered in this tab | `/sign-in?ended`, with "Your session ended. Sign in again." | `platform/api`, for every call |
 | 401 when Console opens, before that | `/sign-in`, with no message | The signed-in layout |
 | 403 `access.denied` or `product.off` on any call but the account's own load | The account reloads and the route checks again, with a toast | `platform/api` |
@@ -36,15 +37,18 @@ flowchart TD
 
 - A toast is only for what happened elsewhere, or for a change with no form to show its failure in,
   such as your language.
-- The reference, the trace id, shows only on a failure that isn't a refusal: a 5xx, or a code with no
-  sentence. Its first 8 characters show, small, with a copy button that copies all of it. A failure
+- The reference, the trace id, shows only on a failure that isn't a refusal: a 5xx, a code with no
+  sentence, `client.api.unexpected`, or a code only a bug in Console can cause, whose sentences ask for
+  it. Its first 8 characters show, small, with a copy button that copies all of it. A failure
   with no answer has no trace id, and shows no reference.
 - `textFor(error)`, in `platform/i18n/`, finds a code's sentence in the namespace its first segment
   names (`identity.link.invalid` in `identity`), then in `platform`'s, and fills in the code's `params`;
   a code with neither reads `noSentence`. Codes are keys as written, `account.logo.too_large`, since i18next
   runs with `keySeparator: false`.
-- Sentry gets every bug in Console, every 5xx with its trace id as a tag, `client.api.unexpected`, and
-  the codes below that only a bug in Console can cause. Never a refusal, and never the API being unreachable.
+- Sentry gets every bug in Console, `client.api.unexpected`, and the codes below that only a bug in
+  Console can cause, at the top of a refusal or on one of its fields, with the trace id as a tag when there's one (`reportToSentry`, from the query
+  client's errors). Never a refusal, never the API being unreachable, and never a 5xx, which `lume-api`
+  reports in its own project.
 - Components: shadcn's `Alert` for `FormAlert`, `Sonner` for toasts, `Empty` for the page errors.
 
 ## Pages of their own

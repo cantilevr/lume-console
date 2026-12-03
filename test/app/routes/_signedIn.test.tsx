@@ -1,11 +1,13 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import i18next from "i18next";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { aMe } from "../../builders/identity";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { accessibilityViolations } from "@/platform/testing/accessibility";
+import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function answerMeAfter(ms: number) {
@@ -109,5 +111,45 @@ describe("the signed-in layout", () => {
 
     // then
     expect(screen.queryByRole("status")).not.toBeNull();
+  });
+
+  it("shows Couldn't reach lume when you get no answer", async () => {
+    // given
+    api.use(noAnswer("get", "/identity/me"));
+
+    // when
+    renderRoute("/");
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Couldn't reach lume" })).toBeDefined();
+    expect(screen.getByText("Check your connection and try again.")).toBeDefined();
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("shows Couldn't reach lume on a 5xx", async () => {
+    // given
+    api.use(refuse("get", "/identity/me", 500, "server.error"));
+
+    // when
+    renderRoute("/");
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Couldn't reach lume" })).toBeDefined();
+  });
+
+  it("loads you again on Try again", async () => {
+    // given
+    const user = userEvent.setup();
+    api.use(noAnswer("get", "/identity/me"));
+    const { router } = renderRoute("/");
+    const tryAgain = await screen.findByRole("button", { name: "Try again" });
+    api.use(answer("get", "/identity/me", aMe()));
+
+    // when
+    await user.click(tryAgain);
+
+    // then
+    await waitFor(() => expect(screen.queryByText("Couldn't reach lume")).toBeNull());
+    expect(router.state.status).toBe("idle");
   });
 });

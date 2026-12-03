@@ -12,13 +12,34 @@ export function answer(method: Method, path: string, body: JsonBodyType) {
   return http[method](`${apiUrl}${path}`, () => HttpResponse.json(body));
 }
 
-export function refuse(method: Method, path: string, status: number, code: string) {
+type Details = {
+  params?: Record<string, unknown>;
+  errors?: { field: string; code: string; params: Record<string, unknown> }[];
+  traceId?: string;
+};
+
+export function refuse(
+  method: Method,
+  path: string,
+  status: number,
+  code: string,
+  { params, errors, traceId }: Details = {},
+) {
   return http[method](`${apiUrl}${path}`, () =>
     HttpResponse.json(
-      { type: "about:blank", status, code },
-      { status, headers: { "Content-Type": "application/problem+json" } },
+      { type: "about:blank", status, code, params, errors },
+      { status, headers: problemHeaders(traceId) },
     ),
   );
+}
+
+export function noAnswer(method: Method, path: string) {
+  return http[method](`${apiUrl}${path}`, () => HttpResponse.error());
+}
+
+function problemHeaders(traceId: string | undefined): Record<string, string> {
+  const headers = { "Content-Type": "application/problem+json" };
+  return traceId ? { ...headers, "Lume-Trace-Id": traceId } : headers;
 }
 
 export function startApi() {
