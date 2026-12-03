@@ -1,0 +1,58 @@
+import type { Language } from "@cantilevr/lume-api-client";
+import i18next, { type Resource } from "i18next";
+import LanguageDetector from "i18next-browser-languagedetector";
+import { initReactI18next } from "react-i18next";
+
+const languages: Language[] = ["pt", "en"];
+
+const storageKey = "lume.language";
+
+const htmlLang: Record<Language, string> = { pt: "pt-PT", en: "en-GB" };
+
+export function startI18n(resources: Resource) {
+  i18next.on("languageChanged", setHtmlLang);
+  void i18next
+    .use(browserLanguageDetector())
+    .use(initReactI18next)
+    .init({
+      resources,
+      supportedLngs: languages,
+      fallbackLng: "pt",
+      defaultNS: "platform",
+      keySeparator: false,
+      interpolation: { escapeValue: false },
+      initAsync: false,
+      detection: {
+        order: ["localStorage", "firstSupported"],
+        lookupLocalStorage: storageKey,
+        caches: [],
+      },
+    });
+}
+
+export async function changeLanguage(language: Language) {
+  localStorage.setItem(storageKey, language);
+  if (i18next.resolvedLanguage === language) return;
+  await i18next.changeLanguage(language);
+}
+
+export function firstSupported(preferred: readonly string[]) {
+  return preferred.map((tag) => tag.split("-")[0].toLowerCase()).find(isLanguage);
+}
+
+function isLanguage(code: string): code is Language {
+  return languages.some((language) => language === code);
+}
+
+function browserLanguageDetector() {
+  const detector = new LanguageDetector();
+  detector.addDetector({
+    name: "firstSupported",
+    lookup: () => firstSupported(navigator.languages),
+  });
+  return detector;
+}
+
+function setHtmlLang() {
+  document.documentElement.lang = htmlLang[i18next.resolvedLanguage as Language];
+}

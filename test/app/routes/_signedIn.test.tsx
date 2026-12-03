@@ -1,6 +1,7 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
 import { screen, waitFor } from "@testing-library/react";
+import i18next from "i18next";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { aMe } from "../../builders/identity";
@@ -58,6 +59,18 @@ describe("the signed-in layout", () => {
     // then
     await waitFor(() => expect(router.state.status).toBe("idle"));
     expect(Sentry.getIsolationScope().getUser()).toEqual({ id: me.id });
+  });
+
+  it("switches to your language once you are known", async () => {
+    // given
+    const me = aMe({ language: "pt" });
+
+    // when
+    const { router } = renderRoute("/", { as: me });
+
+    // then
+    await waitFor(() => expect(router.state.status).toBe("idle"));
+    expect(i18next.resolvedLanguage).toBe("pt");
   });
 
   it("shows a blank page for the first 300 ms of opening", async () => {

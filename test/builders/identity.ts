@@ -5,7 +5,7 @@ export function aMe(me: Partial<MeResponse> = {}): MeResponse {
     id: crypto.randomUUID(),
     email: "ana@casaferreira.pt",
     name: "Ana Ferreira",
-    language: "pt",
+    language: "en",
     ...me,
   };
 }

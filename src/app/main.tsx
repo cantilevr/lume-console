@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { startLanguage } from "./i18n";
 import { endSession, makeRouter } from "./router";
 import { configureApi } from "@/platform/api/configure-api";
 import { makeQueryClient } from "@/platform/api/query-client";
@@ -12,6 +13,7 @@ import { startSentry } from "@/platform/errors/sentry";
 startSentry();
 watchPointer();
 configureApi();
+startLanguage();
 
 const queryClient = makeQueryClient(() => endSession(router));
 const router = makeRouter(queryClient);

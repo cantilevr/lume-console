@@ -51,7 +51,7 @@ A dotted arrow is what a file uses without its test checking it again.
 5. What another repo owns is never tested here: Orval's code, the client's retries and keys, `codeOf`,
    and `lume-tokens`' values. `ui/`'s own components are tested like any part, and so is shadcn's that
    Console changed: every control's height, 36px with a mouse and 44px on touch.
-6. Tests are in English; one test switches the language.
+6. Tests are in English; only the language tests switch it.
 7. A test's name is a sentence, and its body has `// given`, `// when` and `// then`.
 
 ## Test data
@@ -80,6 +80,7 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   query client, signed in as the person given, and two MSW helpers: `answer(method, path, body)` and
   `refuse(method, path, status, code)`. The jsdom tests start MSW in `test/setup-api.ts`, with the
   client pointed at a test address and its retries off; a call no handler answers fails the test.
+  `test/setup-i18n.ts` starts i18next, and each test begins in English.
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by
 `vite preview`, and `lume-api`'s image, with Postgres, MinIO for storage, and Mailpit, which catches

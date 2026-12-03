@@ -39,11 +39,12 @@ flowchart TD
 - The reference, the trace id, shows only on a failure that isn't a refusal: a 5xx, or a code with no
   sentence. Its first 8 characters show, small, with a copy button that copies all of it. A failure
   with no answer has no trace id, and shows no reference.
-- `textFor(error)` finds a code's sentence in the feature's namespace, then in `platform`'s, and
-  fills in the code's `params`. Codes are keys as written, `account.logo.too_large`, since i18next
+- `textFor(error)`, in `platform/i18n/`, finds a code's sentence in the namespace its first segment
+  names (`identity.link.invalid` in `identity`), then in `platform`'s, and fills in the code's `params`;
+  a code with neither reads `noSentence`. Codes are keys as written, `account.logo.too_large`, since i18next
   runs with `keySeparator: false`.
-- Sentry gets every bug in Console, every 5xx with its trace id as a tag, and the codes below that
-  only a bug in Console can cause. Never a refusal, and never the API being unreachable.
+- Sentry gets every bug in Console, every 5xx with its trace id as a tag, `client.api.unexpected`, and
+  the codes below that only a bug in Console can cause. Never a refusal, and never the API being unreachable.
 - Components: shadcn's `Alert` for `FormAlert`, `Sonner` for toasts, `Empty` for the page errors.
 
 ## Pages of their own
@@ -99,15 +100,18 @@ feature's own codes are in its page docs.
 | `server.error` | Something went wrong on our side. Try again, and if it keeps happening, send us the reference. | Algo correu mal do nosso lado. Tente de novo e, se continuar, envie-nos a referência. |
 | `server.unavailable` | lume is restarting. Try again in a minute. | O lume está a reiniciar. Tente de novo daqui a um minuto. |
 | `client.api.unreachable` | Couldn't reach lume. Check your connection and try again. | Não foi possível contactar o lume. Verifique a ligação e tente de novo. |
+| `client.api.unexpected` | Something went wrong on our side. Try again, and if it keeps happening, send us the reference. | Algo correu mal do nosso lado. Tente de novo e, se continuar, envie-nos a referência. |
 | `email.required` | Enter your email. | Escreva o seu email. |
 | `email.too_long` | Up to {{max}} characters. | Até {{max}} caracteres. |
 | `email.invalid` | Enter a valid email address. | Escreva um endereço de email válido. |
+| `language.required` | Choose Português or English. | Escolha Português ou English. |
 | `language.invalid` | Choose Português or English. | Escolha Português ou English. |
 
 Only a bug in Console can cause these, so they share one sentence and go to Sentry:
-`request.malformed`, `request.idempotency_key.missing`, `request.idempotency_key.invalid`,
-`request.route_unknown`, `request.method_not_allowed`, `request.unsupported_type`,
-`command.id_reused`.
+`request.malformed`, `request.field.malformed`, `request.field.unknown`,
+`request.idempotency_key.missing`, `request.idempotency_key.invalid`, `request.route_unknown`,
+`request.method_not_allowed`, `request.unsupported_type`, `command.id_reused`,
+`command.occurred_at.invalid`.
 
 | Key | English | Portuguese |
 |---|---|---|

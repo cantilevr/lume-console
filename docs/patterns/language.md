@@ -4,12 +4,13 @@ Console is in Portuguese and English.
 
 | Moment | Language |
 |---|---|
-| Not signed in | Your choice on the sign-in page, kept in `localStorage`; otherwise Portuguese if the browser prefers any `pt`; otherwise English |
+| Not signed in | Your choice on the sign-in page, kept in `localStorage` as `lume.language`; otherwise the first of the browser's languages, in its order, that's Portuguese or English, in any region; otherwise Portuguese |
 | Signed in | Your language, from `GET /identity/me`. It wins over the sign-in page's choice, and signing in doesn't change it |
 | You change it in your menu | The pages switch at once and Change my language is sent; its answer replaces you in the cache. If it fails, the pages switch back, with a toast |
 
-`<html lang>` follows the language in effect, as `pt-PT` or `en-GB`. Signing out keeps your language for
-the sign-in page.
+`<html lang>` follows the language in effect, as `pt-PT` or `en-GB`. Your choice, and your own language
+once signed in, are kept in `localStorage`; the browser's never is, so it's read afresh each time.
+Signing out keeps your language for the sign-in page.
 
 ## i18next
 
@@ -17,13 +18,13 @@ the sign-in page.
 |---|---|
 | Libraries | `i18next`, `react-i18next`, and `i18next-browser-languagedetector` for before sign-in |
 | Namespaces | One per feature, `identity`, `account`; `shell` for `app/shell`; and `platform` for the machinery's codes and the words that aren't translated (lume, WhatsApp, each product's name by its key: `cellar` is Cellar, `menu` is Menu) |
-| Files | `features/<module>/locales/pt.ts` and `en.ts`, and `app/shell/locales/`, bundled. Keys are flat, with `keySeparator: false`, so a code is a key as written. `en.ts` is checked against `pt.ts`, so a key missing in either fails the type check |
-| Typed keys | i18next's `CustomTypeOptions`, from the Portuguese files |
+| Files | `features/<module>/locales/pt.ts` and `en.ts`, `platform/i18n/locales/`, and `app/shell/locales/`, bundled; `app/i18n.ts` gathers them and starts i18next with `platform/i18n`'s `startI18n`. Keys are flat, with `keySeparator: false`, so a code is a key as written. `en.ts` is checked against `pt.ts`, so a key missing in either fails the type check |
+| Typed keys | i18next's `CustomTypeOptions`, from the Portuguese files, declared in `app/i18n.ts` |
 | In a page | `const { t } = useTranslation('identity')`, then `t('checkBody', { email })` |
 | Values, plurals | `{{email}}`; `_one` and `_other` |
 | Dates and numbers | i18next's `Intl` formatting, as `pt-PT` or `en-GB`: 26/11/2026, the 24-hour clock |
-| Codes | `textFor(error)`, with the code's `params`: `account.name.too_long` with `{max: 80}` reads "Up to 80 characters." |
-| Changing | `i18next.changeLanguage(me.language)` after sign-in and on every change |
+| Codes | `textFor(error)`, with the code's `params`: `account.name.too_long` with `{max: 80}` reads "Up to 80 characters." It looks in the namespace named by the code's first segment, then in `platform`'s (see `errors.md`) |
+| Changing | `platform/i18n`'s `changeLanguage(me.language)`, in the signed-in layout's loader and on every change |
 
 ```ts
 // features/identity/locales/pt.ts
