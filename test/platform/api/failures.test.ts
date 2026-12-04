@@ -1,6 +1,6 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import { describe, expect, it } from "vitest";
-import { isUnreachable } from "@/platform/api/failures";
+import { isApiFailure, isUnreachable } from "@/platform/api/failures";
 
 describe("isUnreachable", () => {
   it("holds when there was no answer", () => {
@@ -39,6 +39,26 @@ describe("isUnreachable", () => {
   it("doesn't hold on an error that isn't the API's", () => {
     // when
     const result = isUnreachable(new Error("a bug"));
+
+    // then
+    expect(result).toBe(false);
+  });
+});
+
+describe("isApiFailure", () => {
+  it("holds for the API's failures", () => {
+    // when
+    const result = isApiFailure(
+      new LumeApiError({ status: 429, code: "identity.link.too_soon", traceId: null }),
+    );
+
+    // then
+    expect(result).toBe(true);
+  });
+
+  it("doesn't hold for any other error", () => {
+    // when
+    const result = isApiFailure(new Error("a bug"));
 
     // then
     expect(result).toBe(false);

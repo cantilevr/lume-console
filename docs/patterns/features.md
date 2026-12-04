@@ -9,16 +9,17 @@ src/
     i18n.ts                 gathers every namespace, starts i18next, and types its keys
     router.tsx              makes the router from the route tree, with the query client in its context
     routes/
-      __root.tsx            the providers, and the page for an error nothing else caught
+      __root.tsx            the providers, the tab's title, and the page for an error nothing else caught
+      sign-in.tsx           signed out only; draws identity's SignInPage
       _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets Sentry's user and the language
       _signedIn/accounts/$accountId.tsx   loads the account and draws the shell
     shell/                  the sidebar, the account switcher, your menu, the top bar, and its locales/
   platform/                 what every feature uses, and nothing about any one feature
-    api/                    the client's setup, the query client, the 401 and 403 handling, isUnreachable
+    api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
     access/                 use-access.ts, can.tsx, the route checks
     forms/                  useLumeForm, LumeForm, TextField, FormActions
     i18n/                   i18next's setup, the platform namespace, textFor
-    errors/                 the error pages, FormAlert, Reference, referenceOf, causedByConsole, Sentry
+    errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
     document/               watchPointer: data-pointer on <html>
@@ -62,7 +63,7 @@ their `api/`.
 
 ```
 features/account/
-  index.ts                  what other features may use
+  index.ts                  what other features, and app/'s routes, may use
   api/                      one file per use case
     use-account.ts
     use-my-accounts.ts
@@ -70,7 +71,6 @@ features/account/
     use-prepare-logo-upload.ts
     use-change-logo.ts
     use-remove-logo.ts
-  routes/                   its routes: what each needs, and which page it draws
   pages/
     home-page.tsx
     details-page.tsx
@@ -87,7 +87,9 @@ features/account/
 
 - A feature uses `platform/`, and another feature only through its `index.ts`.
 - `api/` has no `index.ts`: a page imports the hook it needs from its file.
-- A feature's routes are attached under `app/`'s layouts; `app/` holds only what wraps every page.
+- Routes live in `app/routes/`, since TanStack Router's plugin reads them only there. Each is a thin
+  file: what the route needs first, its title, and which page it draws, imported from the feature's
+  `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
 - A later product is a new folder, `features/cellar/`, in the same shape.
 
 ## File names
@@ -123,12 +125,14 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `PageHeader` | A title, an optional image before it, an optional line under it, and actions on the right |
 | `DescriptionList`, `DescriptionItem` | A term and its value: the home's summary, read-only details |
 | `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
-| `CardPage` | A card centred on a plain page, with small print below it |
+| `CardPage` | A card centred on a plain page, as `main`: an optional icon beside its title, the title as the page's `h1` (which can take focus), a line under it, and small print below the card |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots |
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own |
+| `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
+| `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 
 ## How a page is cut into parts
 

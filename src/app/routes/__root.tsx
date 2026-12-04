@@ -1,8 +1,17 @@
-import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Outlet } from "@tanstack/react-router";
 import type { RouterContext } from "@/app/router";
 import { NotFoundPage } from "@/platform/errors/not-found-page";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  component: Outlet,
+  component: RootLayout,
   notFoundComponent: NotFoundPage,
 });
+
+function RootLayout() {
+  return (
+    <>
+      <HeadContent />
+      <Outlet />
+    </>
+  );
+}
