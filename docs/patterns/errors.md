@@ -111,6 +111,9 @@ feature's own codes are in its page docs.
 | `language.required` | Choose Português or English. | Escolha Português ou English. |
 | `language.invalid` | Choose Português or English. | Escolha Português ou English. |
 
+A 403 `access.denied` or `product.off` on a call other than the account's own load shows neither
+sentence: it shows the toast, "You can no longer do this." (`access.md`).
+
 Only a bug in Console can cause these, so they share one sentence and go to Sentry:
 `request.malformed`, `request.field.malformed`, `request.field.unknown`,
 `request.idempotency_key.missing`, `request.idempotency_key.invalid`, `request.route_unknown`,

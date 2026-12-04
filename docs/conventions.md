@@ -44,7 +44,9 @@ Engineering conventions.
   `features/`, `platform/` and `ui/` is refused (`eslint-plugin-boundaries`).
 - Only the files in a feature's `api/`, and `platform/`, import the generated client; pages and
   components never do (`no-restricted-imports`, and `no-restricted-syntax` for `import()`).
-- Every action goes through `useAction`, whose `permission` only takes a value from `permissionOf`.
+- Every action goes through `useAction`, whose `permission` only takes a value from `permissionOf`,
+  written in its call: only `platform/access/` calls `mutate` or `mutateAsync`, and `useAction` isn't
+  renamed on import (`no-restricted-syntax`).
 - Nothing outside `platform/access/` reads `.permissions` (`no-restricted-syntax`).
 - Pages, feature components and `app/shell/` use no HTML elements (`no-restricted-syntax` on
   `JSXOpeningElement[name.name=/^[a-z]/]`) and pass no `className` or `style`

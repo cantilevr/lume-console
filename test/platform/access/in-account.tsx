@@ -10,33 +10,46 @@ import {
 } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
+import { accessChanged } from "@/app/router";
 import { accountQuery } from "@/platform/access/account-query";
 import { needs } from "@/platform/access/needs";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { PageError } from "@/platform/errors/page-error";
+import { answer } from "@/platform/testing/api";
+import { api } from "@/platform/testing/api";
 
 type Options = {
   needing?: Permission;
+  loaded?: boolean;
 };
 
 export function renderInAccount(
   account: AccountResponse,
   page: () => React.ReactNode,
-  { needing }: Options = {},
+  { needing, loaded = true }: Options = {},
 ) {
-  const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
-  queryClient.setQueryData(accountQuery(account.id).queryKey, account);
+  const queryClient = makeQueryClient({
+    onSessionEnded: vi.fn(),
+    onAccessChanged: (changed) => accessChanged(router as never, changed),
+  });
+  if (loaded) api.use(answer("get", `/accounts/${account.id}`, account));
   const root = createRootRoute({ component: InTheShell });
-  const home = createRoute({ getParentRoute: () => root, path: "/accounts/$accountId" });
-  const guarded = createRoute({
+  const inAccount = createRoute({
     getParentRoute: () => root,
-    path: "/accounts/$accountId/page",
+    path: "/accounts/$accountId",
+    loader: ({ params }) => queryClient.ensureQueryData(accountQuery(params.accountId)),
+    errorComponent: () => <h1>The account's own failure</h1>,
+  });
+  const home = createRoute({ getParentRoute: () => inAccount, path: "/" });
+  const guarded = createRoute({
+    getParentRoute: () => inAccount,
+    path: "/page",
     beforeLoad: ({ params }) =>
       needing ? needs(queryClient, params.accountId, needing) : undefined,
     component: page,
   });
   const router = createRouter({
-    routeTree: root.addChildren([home, guarded]),
+    routeTree: root.addChildren([inAccount.addChildren([home, guarded])]),
     history: createMemoryHistory({ initialEntries: [`/accounts/${account.id}/page`] }),
     defaultErrorComponent: PageError,
   });

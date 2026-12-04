@@ -19,11 +19,14 @@ function refusal(status: number, code: string) {
   return new LumeApiError({ status, code, traceId: null });
 }
 
-function withAccounts(...accounts: { id: string }[]) {
-  const queryClient = new QueryClient();
+function withAccounts(...accounts: AccountResponse[]) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const loads = accounts.map((account) => {
-    const load = vi.fn().mockResolvedValue(account);
-    queryClient.setQueryDefaults(getGetAccountQueryKey(account.id), { queryFn: load });
+    const load = vi.fn().mockResolvedValue({ ...account });
+    queryClient.setQueryDefaults(getGetAccountQueryKey(account.id), {
+      queryFn: load,
+      meta: { isAccount: true },
+    });
     queryClient.setQueryData(getGetAccountQueryKey(account.id), account);
     return load;
   });
@@ -51,6 +54,45 @@ describe("reloadAccessOn403", () => {
     },
   );
 
+  it("says the access changed when an account answers differently", async () => {
+    // given
+    const account = anAccount({ permissions: ["account:details:change"] });
+    const { queryClient, loads } = withAccounts(account, anAccount());
+    loads[0]?.mockResolvedValue({ ...account, permissions: [] });
+    const onAccessChanged = vi.fn();
+
+    // when
+    reloadAccessOn403(refusal(403, "access.denied"), queryClient, onAccessChanged);
+
+    // then
+    await vi.waitFor(() => expect(onAccessChanged).toHaveBeenCalledWith(true));
+  });
+
+  it("says the access changed when an account now refuses you", async () => {
+    // given
+    const { queryClient, loads } = withAccounts(anAccount());
+    loads[0]?.mockRejectedValue(refusal(403, "access.denied"));
+    const onAccessChanged = vi.fn();
+
+    // when
+    reloadAccessOn403(refusal(403, "access.denied"), queryClient, onAccessChanged);
+
+    // then
+    await vi.waitFor(() => expect(onAccessChanged).toHaveBeenCalledWith(true));
+  });
+
+  it("says nothing changed when every account answers as before, so the route isn't loaded again", async () => {
+    // given
+    const { queryClient } = withAccounts(anAccount(), anAccount());
+    const onAccessChanged = vi.fn();
+
+    // when
+    reloadAccessOn403(refusal(403, "access.denied"), queryClient, onAccessChanged);
+
+    // then
+    await vi.waitFor(() => expect(onAccessChanged).toHaveBeenCalledWith(false));
+  });
+
   it("leaves the account's own load to the account's route", async () => {
     // given
     const account = anAccount();
@@ -59,7 +101,7 @@ describe("reloadAccessOn403", () => {
 
     // when
     reloadAccessOn403(refusal(403, "access.denied"), queryClient, onAccessChanged, {
-      queryKey: getGetAccountQueryKey(account.id),
+      meta: { isAccount: true },
     });
 
     // then
@@ -125,21 +167,29 @@ describe("your access changing while you're in", () => {
     });
   });
 
-  it("shows No access to this account when the account itself now refuses you", async () => {
-    // given
-    const owner = anOwner();
-    const [account] = owner.accounts as [AccountResponse];
-    const { router, queryClient } = renderRoute(`/accounts/${account.id}`, { as: owner });
-    await vi.waitFor(() => expect(router.state.status).toBe("idle"));
-    api.use(
-      refuse("patch", "/identity/me", 403, "access.denied"),
-      refuse("get", `/accounts/${account.id}`, 404, "account.account.not_found"),
-    );
+  it.each([
+    [403, "access.denied"],
+    [404, "account.account.not_found"],
+  ])(
+    "shows No access to this account when the account itself now answers %i %s",
+    async (status, code) => {
+      // given
+      const owner = anOwner();
+      const [account] = owner.accounts as [AccountResponse];
+      const { router, queryClient } = renderRoute(`/accounts/${account.id}`, { as: owner });
+      await vi.waitFor(() => expect(router.state.status).toBe("idle"));
+      api.use(
+        refuse("patch", "/identity/me", 403, "access.denied"),
+        refuse("get", `/accounts/${account.id}`, status, code),
+      );
 
-    // when
-    await changeLanguageAndFail(queryClient);
+      // when
+      await changeLanguageAndFail(queryClient);
 
-    // then
-    expect(await screen.findByRole("heading", { name: "No access to this account" })).toBeDefined();
-  });
+      // then
+      expect(
+        await screen.findByRole("heading", { name: "No access to this account" }),
+      ).toBeDefined();
+    },
+  );
 });

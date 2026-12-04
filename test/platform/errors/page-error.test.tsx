@@ -3,16 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { PageError } from "@/platform/errors/page-error";
 
 describe("PageError", () => {
-  it("leaves any failure that isn't No access to the error page above it", () => {
-    // given
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const failure = new Error("a bug");
-
+  it("shows the router's own error for any failure that isn't No access", () => {
     // when
-    const draw = () => render(<PageError error={failure} reset={vi.fn()} />);
+    render(<PageError error={new Error("a bug")} reset={vi.fn()} />);
 
     // then
-    expect(draw).toThrow(failure);
-    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getByText("Something went wrong!")).toBeDefined();
+    expect(screen.queryByRole("heading", { name: "No access" })).toBeNull();
   });
 });

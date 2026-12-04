@@ -59,7 +59,12 @@ sequenceDiagram
 
 - `platform/api/access-changed.ts` handles it, called from the query client's `onError` with the
   router's `accessChanged` (`app/router.tsx`), as the 401 is with `endSession`.
-- A 403 on the account's own load is the account route's, not this handler's.
+- A 403 on the account's own load is the account route's, not this handler's. The account's queries
+  carry `meta: { isAccount: true }`, which is how the handler finds them.
+- The route checks again only when an account answered differently, or now refuses you. Otherwise a
+  loader whose call keeps answering 403 would load again forever.
+- Until the shell's page-failed and page-bug come (LUME-65), `PageError` shows the router's own error
+  for any failure other than `NoAccess`.
 - A form shows no alert for these two codes: the toast says it.
 - The toast is Sonner's plain `toast()`, bottom-right, with the fixed id `access-changed`, so several
   403s together show one.

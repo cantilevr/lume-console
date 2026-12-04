@@ -1,9 +1,7 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
-import type { QueryClient } from "@tanstack/react-query";
+import type { QueryClient, QueryMeta } from "@tanstack/react-query";
 
-type Keyed = { queryKey: readonly unknown[] };
-
-const anAccount = /^\/accounts\/[^/]+$/;
+type Meta = { meta?: QueryMeta };
 
 export function isAccessChanged(error: unknown) {
   return (
@@ -16,19 +14,37 @@ export function isAccessChanged(error: unknown) {
 export function reloadAccessOn403(
   error: unknown,
   queryClient: QueryClient,
-  onAccessChanged: () => void,
-  query?: Keyed,
+  onAccessChanged: (changed: boolean) => void,
+  query?: Meta,
 ) {
   if (!isAccessChanged(error) || (query && isAnAccount(query))) return;
   void reloadAccounts(queryClient, onAccessChanged);
 }
 
-async function reloadAccounts(queryClient: QueryClient, onAccessChanged: () => void) {
+async function reloadAccounts(
+  queryClient: QueryClient,
+  onAccessChanged: (changed: boolean) => void,
+) {
+  const before = accountsIn(queryClient);
   await queryClient.refetchQueries({ predicate: isAnAccount, type: "all" });
-  onAccessChanged();
+  const after = accountsIn(queryClient);
+  onAccessChanged(
+    [...after].some(([hash, state]) => {
+      const was = before.get(hash);
+      return was?.data !== state.data || was?.status !== state.status;
+    }),
+  );
 }
 
-function isAnAccount(query: Keyed) {
-  const [key] = query.queryKey;
-  return typeof key === "string" && anAccount.test(key);
+function accountsIn(queryClient: QueryClient) {
+  return new Map(
+    queryClient
+      .getQueryCache()
+      .findAll({ predicate: isAnAccount })
+      .map((query) => [query.queryHash, { data: query.state.data, status: query.state.status }]),
+  );
+}
+
+function isAnAccount(query: Meta) {
+  return query.meta?.isAccount === true;
 }

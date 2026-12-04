@@ -26,11 +26,20 @@ const actionThroughUseAction = [
     selector: "MemberExpression[property.name=/^(mutate|mutateAsync)$/]",
     message: "Every action goes through useAction, from platform/access/.",
   },
+  {
+    selector: "MemberExpression[computed=true][property.value=/^(mutate|mutateAsync)$/]",
+    message: "Every action goes through useAction, from platform/access/.",
+  },
+  {
+    selector: "ObjectPattern > Property[key.name=/^(mutate|mutateAsync)$/]",
+    message: "Every action goes through useAction, from platform/access/.",
+  },
 ];
 const useActionPermission = [
   "CallExpression[callee.name='useAction'] > ObjectExpression > Property[key.name='permission']:not([value.type='MemberExpression'][value.object.name='permissionOf'])",
   "CallExpression[callee.name='useAction'] > ObjectExpression > SpreadElement",
   "CallExpression[callee.name='useAction'][arguments.0.type!='ObjectExpression']",
+  "ImportSpecifier[imported.name='useAction'][local.name!='useAction']",
 ].map((selector) => ({
   selector,
   message: "useAction's permission is a value from permissionOf, written in its call.",

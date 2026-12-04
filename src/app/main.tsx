@@ -17,7 +17,7 @@ startLanguage();
 
 const queryClient = makeQueryClient({
   onSessionEnded: () => endSession(router),
-  onAccessChanged: () => accessChanged(router),
+  onAccessChanged: (changed) => accessChanged(router, changed),
 });
 const router = makeRouter(queryClient);
 

@@ -20,7 +20,7 @@ export function renderRoute(path: string, { as }: Options = {}) {
   if (as) signIn(as);
   const queryClient = makeQueryClient({
     onSessionEnded: () => endSession(router),
-    onAccessChanged: () => accessChanged(router),
+    onAccessChanged: (changed) => accessChanged(router, changed),
   });
   const router = makeRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
   render(

@@ -27,8 +27,8 @@ export function endSession(router: ReturnType<typeof makeRouter>) {
   void router.navigate({ href: "/sign-in?ended" });
 }
 
-export function accessChanged(router: ReturnType<typeof makeRouter>) {
-  void router.invalidate();
+export function accessChanged(router: ReturnType<typeof makeRouter>, changed: boolean) {
+  if (changed) void router.invalidate();
   toast(i18next.t("accessChanged", { ns: "platform" }), { id: "access-changed" });
 }
 
