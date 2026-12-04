@@ -23,7 +23,7 @@ describe("useMyAccounts", () => {
         );
       }),
     );
-    const queryClient = makeQueryClient(vi.fn());
+    const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>
         <Suspense>{children}</Suspense>

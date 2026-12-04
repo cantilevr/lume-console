@@ -14,7 +14,12 @@ export default mergeConfig(
             environment: "jsdom",
             include: ["test/**/*.test.{ts,tsx}"],
             exclude: ["test/ui/**"],
-            setupFiles: ["test/setup.ts", "test/setup-api.ts", "test/setup-i18n.ts"],
+            setupFiles: [
+              "test/setup.ts",
+              "test/setup-jsdom.ts",
+              "test/setup-api.ts",
+              "test/setup-i18n.ts",
+            ],
           },
         },
         {

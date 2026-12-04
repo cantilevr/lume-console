@@ -23,7 +23,7 @@ describe("makeQueryClient", () => {
   it("ends the session when a query gets a 401 once you have answered", async () => {
     // given
     const onSessionEnded = vi.fn();
-    const queryClient = makeQueryClient(onSessionEnded);
+    const queryClient = makeQueryClient({ onSessionEnded, onAccessChanged: vi.fn() });
     queryClient.setQueryData(getGetMeQueryKey(), aMe());
     api.use(refuse("get", "/identity/me", 401, "auth.required"));
 
@@ -38,7 +38,7 @@ describe("makeQueryClient", () => {
   it("ends the session when an action gets a 401 once you have answered", async () => {
     // given
     const onSessionEnded = vi.fn();
-    const queryClient = makeQueryClient(onSessionEnded);
+    const queryClient = makeQueryClient({ onSessionEnded, onAccessChanged: vi.fn() });
     queryClient.setQueryData(getGetMeQueryKey(), aMe());
     api.use(refuse("patch", "/identity/me", 401, "auth.required"));
     const action = queryClient
@@ -55,7 +55,7 @@ describe("makeQueryClient", () => {
 
   it("sends an answer Console couldn't read to Sentry", async () => {
     // given
-    const queryClient = makeQueryClient(vi.fn());
+    const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
     api.use(http.get(`${apiUrl}/identity/me`, () => HttpResponse.text("not JSON")));
 
     // when
@@ -69,7 +69,7 @@ describe("makeQueryClient", () => {
 
   it("leaves a 5xx to the API", async () => {
     // given
-    const queryClient = makeQueryClient(vi.fn());
+    const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
     sent.length = 0;
     api.use(refuse("get", "/identity/me", 500, "server.error"));
 

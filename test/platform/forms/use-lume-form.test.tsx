@@ -254,4 +254,19 @@ describe("useLumeForm", () => {
     ).toBeDefined();
     expect(screen.getByText("4bf92f35")).toBeDefined();
   });
+
+  it.each(["access.denied", "product.off"])(
+    "shows no alert on a 403 %s, which the toast tells",
+    async (code) => {
+      // given
+      api.use(refuse("post", "/identity/sign-in-links", 403, code));
+
+      // when
+      await sendEmail("ana@casaferreira.pt");
+
+      // then
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
 });

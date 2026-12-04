@@ -4,7 +4,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { StrictMode } from "react";
 import { answer, api } from "./api";
-import { endSession, makeRouter } from "@/app/router";
+import { accessChanged, endSession, makeRouter } from "@/app/router";
 import { makeQueryClient } from "@/platform/api/query-client";
 
 export type Person = {
@@ -18,7 +18,10 @@ type Options = {
 
 export function renderRoute(path: string, { as }: Options = {}) {
   if (as) signIn(as);
-  const queryClient = makeQueryClient(() => endSession(router));
+  const queryClient = makeQueryClient({
+    onSessionEnded: () => endSession(router),
+    onAccessChanged: () => accessChanged(router),
+  });
   const router = makeRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
   render(
     <StrictMode>

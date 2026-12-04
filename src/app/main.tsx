@@ -4,7 +4,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { startLanguage } from "./i18n";
-import { endSession, makeRouter } from "./router";
+import { accessChanged, endSession, makeRouter } from "./router";
 import { configureApi } from "@/platform/api/configure-api";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { watchPointer } from "@/platform/document/watch-pointer";
@@ -15,7 +15,10 @@ watchPointer();
 configureApi();
 startLanguage();
 
-const queryClient = makeQueryClient(() => endSession(router));
+const queryClient = makeQueryClient({
+  onSessionEnded: () => endSession(router),
+  onAccessChanged: () => accessChanged(router),
+});
 const router = makeRouter(queryClient);
 
 createRoot(document.getElementById("root") as HTMLElement).render(

@@ -21,6 +21,20 @@ const noPermissions = [
   "ObjectPattern > Property[key.name='permissions']",
   "ObjectPattern > Property[key.value='permissions']",
 ].map((selector) => ({ selector, message: "Only platform/access/ reads permissions." }));
+const actionThroughUseAction = [
+  {
+    selector: "MemberExpression[property.name=/^(mutate|mutateAsync)$/]",
+    message: "Every action goes through useAction, from platform/access/.",
+  },
+];
+const useActionPermission = [
+  "CallExpression[callee.name='useAction'] > ObjectExpression > Property[key.name='permission']:not([value.type='MemberExpression'][value.object.name='permissionOf'])",
+  "CallExpression[callee.name='useAction'] > ObjectExpression > SpreadElement",
+  "CallExpression[callee.name='useAction'][arguments.0.type!='ObjectExpression']",
+].map((selector) => ({
+  selector,
+  message: "useAction's permission is a value from permissionOf, written in its call.",
+}));
 const noClientImportExpression = {
   selector: "ImportExpression[source.value=/^@cantilevr\\/lume-api-client/]",
   message: "Only a feature's api/ and platform/ import the client.",
@@ -161,7 +175,14 @@ export default tseslint.config(
       "boundaries/no-unknown-files": "error",
       "lume/no-alias-within-folder": "error",
       "no-restricted-imports": ["error", { patterns: [noParentImports, noClient] }],
-      "no-restricted-syntax": ["error", noEnum, ...noPermissions, noClientImportExpression],
+      "no-restricted-syntax": [
+        "error",
+        noEnum,
+        ...noPermissions,
+        noClientImportExpression,
+        ...actionThroughUseAction,
+        ...useActionPermission,
+      ],
     },
   },
   {
@@ -172,12 +193,18 @@ export default tseslint.config(
     files: clientUsers,
     rules: {
       "no-restricted-imports": ["error", { patterns: [noParentImports] }],
-      "no-restricted-syntax": ["error", noEnum, ...noPermissions],
+      "no-restricted-syntax": [
+        "error",
+        noEnum,
+        ...noPermissions,
+        ...actionThroughUseAction,
+        ...useActionPermission,
+      ],
     },
   },
   {
     files: ["src/platform/access/**"],
-    rules: { "no-restricted-syntax": ["error", noEnum] },
+    rules: { "no-restricted-syntax": ["error", noEnum, ...useActionPermission] },
   },
   {
     files: views,
@@ -188,6 +215,8 @@ export default tseslint.config(
         ...noPermissions,
         noClientImportExpression,
         noHtmlElements,
+        ...actionThroughUseAction,
+        ...useActionPermission,
       ],
       "react/forbid-component-props": ["error", { forbid: ["className", "style"] }],
     },
