@@ -143,6 +143,10 @@ A loading indicator appears only after 300 ms, and once shown stays at least 500
 
 Design: [opening](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#opening), skeletons of [the home](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-home), [the details](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-details) and [your accounts](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-accounts).
 
+A page's skeleton is its route's `pendingComponent`, so it shows only while that page loads something of
+its own. The home has no call of its own yet, and switching accounts waits on the account's route,
+which shows the spinner, so the home's skeleton shows once a home loads its own data, as Cellar's will.
+
 Pages and the first load use TanStack Router's `pendingMs: 300` and `pendingMinMs: 500`, set as the
 router's defaults: Console opening is `_signedIn`'s `pendingComponent`, `PageSpinner`. Buttons use
 `useDelayedPending` from `platform/loading/`, with the same numbers, which it exports for the router.

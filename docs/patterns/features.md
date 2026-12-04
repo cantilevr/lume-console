@@ -66,7 +66,7 @@ their `api/`.
 features/account/
   index.ts                  what other features, and app/'s routes, may use
   api/                      one file per use case
-    use-account.ts          loadAccount, from platform/access's accountQuery; useAccount with the home
+    use-account.ts          loadAccount, from platform/access's accountQuery; useAccount; accountName, for the tab's title
     use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
     use-change-account-details.ts
     use-prepare-logo-upload.ts
@@ -128,8 +128,8 @@ text through props), no router (a link is the app's own, through `asChild`).
 | In `ui/` | For |
 |---|---|
 | `Page` | A page's width, and the space between its sections |
-| `PageHeader` | A title, an optional image before it, an optional line under it, and actions on the right |
-| `DescriptionList`, `DescriptionItem` | A term and its value: the home's summary, read-only details |
+| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line under it, and actions on the right; its skeleton |
+| `DescriptionList`, `DescriptionItem`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; its skeleton |
 | `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
 | `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots; the sidebar is the `navigation` landmark, and the page `main`. Its nav's parts: `ShellNavLink`, `ShellNavSection` (opens to its links), `ShellNavSubLink` |
@@ -141,7 +141,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
 | `BarPage` | A bar across the top, with a brand and what's beside it, and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
-| `LogoAvatar` | A square logo, 24, 32 or 40px, or the initials of its name when there's none |
+| `LogoAvatar` | A square logo, 24, 32, 40 or 64px, or the initials of its name when there's none |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 | `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |
