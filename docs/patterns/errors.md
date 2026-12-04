@@ -16,7 +16,7 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | The account's own load: 403, 404 `account.account.not_found`, or an `accountId` that isn't one | "No access to this account", without the shell | The account layout |
 | The account's own load: no answer, or a 5xx | "This account couldn't load", without the shell, with "Try again" | The account layout |
 | A page's data in the shell: no answer, a 5xx, or any other 4xx | "This page couldn't load.", in the shell, with "Try again" | The route's error page, from `platform/errors` |
-| `GET /identity/me` or your accounts: no answer, or a 5xx | "Couldn't reach lume", a page of its own, with "Try again" | The signed-in layout |
+| `GET /identity/me` or your accounts: no answer, or a 5xx | "Couldn't reach lume", a page of its own, with "Try again" | The signed-in layout, for you; `/` and `/accounts`, for your accounts (`UnreachableFailure`) |
 | An address that isn't a page | "Page not found", a page of its own | The root route |
 | A bug in Console: a page throws | In the shell: "Something went wrong on this page.", with "Reload" | The route's error boundary |
 | A code with no sentence | "This couldn't be done." | `platform/errors` |
@@ -115,7 +115,8 @@ Only a bug in Console can cause these, so they share one sentence and go to Sent
 `request.malformed`, `request.field.malformed`, `request.field.unknown`,
 `request.idempotency_key.missing`, `request.idempotency_key.invalid`, `request.route_unknown`,
 `request.method_not_allowed`, `request.unsupported_type`, `command.id_reused`,
-`command.occurred_at.invalid`.
+`command.occurred_at.invalid`, `paging.cursor.invalid`, `paging.limit.invalid` (Console sends only the
+API's own cursors, and 200 at a time).
 
 | Key | English | Portuguese |
 |---|---|---|

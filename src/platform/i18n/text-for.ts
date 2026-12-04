@@ -18,6 +18,8 @@ const consoleBugs = [
   "request.unsupported_type",
   "command.id_reused",
   "command.occurred_at.invalid",
+  "paging.cursor.invalid",
+  "paging.limit.invalid",
 ];
 
 type Exists = (key: string, options: { ns: string[] }) => boolean;

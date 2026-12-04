@@ -6,6 +6,7 @@ import i18next from "i18next";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { aMe } from "../../builders/identity";
+import { aPerson } from "../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -37,7 +38,7 @@ describe("the signed-in layout", () => {
 
   it("sends you to /sign-in?ended on a 401 once you have answered", async () => {
     // given
-    const { router, queryClient } = renderRoute("/", { as: aMe() });
+    const { router, queryClient } = renderRoute("/", { as: aPerson() });
     await waitFor(() => expect(router.state.status).toBe("idle"));
     api.use(refuse("get", "/identity/me", 401, "auth.required"));
 
@@ -56,7 +57,7 @@ describe("the signed-in layout", () => {
     const me = aMe();
 
     // when
-    const { router } = renderRoute("/", { as: me });
+    const { router } = renderRoute("/", { as: aPerson({ me }) });
 
     // then
     await waitFor(() => expect(router.state.status).toBe("idle"));
@@ -68,7 +69,7 @@ describe("the signed-in layout", () => {
     const me = aMe({ language: "pt" });
 
     // when
-    const { router } = renderRoute("/", { as: me });
+    const { router } = renderRoute("/", { as: aPerson({ me }) });
 
     // then
     await waitFor(() => expect(router.state.status).toBe("idle"));

@@ -6,7 +6,7 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 
 | Part | Holds |
 |---|---|
-| The account, at the top | Its logo and name, with its products below. With more than one account, it opens a menu of them, sorted by name, the current one ticked, and "All accounts", which goes to `/accounts`; choosing one opens its home. With one, it's only a label |
+| The account, at the top | Its logo and name, with its products below. With more than one account, it opens a menu of them, sorted by name as the API gives them, the current one ticked, and "All accounts", which goes to `/accounts`; choosing one opens its home. With one, it's only a label |
 | Home | The link to the home |
 | Products | One entry per product the account has on and that has a module you may use (see `access.md`). Not drawn while there's none, which is all of Foundation |
 | Settings | Opens to the account's settings: Details, for now |

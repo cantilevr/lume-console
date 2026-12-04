@@ -41,12 +41,15 @@ flowchart TD
 | In none | The page for a person in no account, at `/` |
 
 - Your accounts are read with `GET /accounts`, following `next` to the end, 200 at a time: a person
-  is in a handful. The account menu and `/accounts` use the same list.
+  is in a handful. They come sorted by name from the API, and Console keeps that order. `/` and
+  `/accounts` load them in their own loaders, so `/accounts` shows its skeleton while they load. The
+  account menu and `/accounts` use the same list.
 - `/accounts` with one account goes to its home, and with none to `/`.
 - Signing in always lands on `/`. The email's link is made by the API and always opens `/sign-in`, so
   nothing carries where you were through it.
-- The last account you opened is set whenever any page of an account opens, however you got there. It's
-  kept in `localStorage`, per browser, as a convenience only, and cleared when you sign out.
+- The last account you opened is set whenever any page of an account opens, however you got there,
+  once the account has loaded. It's kept in `localStorage` as `lume.lastAccount`, per browser, as a
+  convenience only (`features/account/storage/last-account.ts`), and cleared when you sign out.
 
 ## What a route makes sure of first
 
@@ -54,9 +57,9 @@ flowchart TD
 flowchart TB
   subgraph root["__root: providers, focus, page not found, the last-resort error page"]
     signin["/sign-in: signed out only"]
-    subgraph signedIn["_signedIn: loads you and your accounts, a 401 goes to /sign-in, sets the language"]
-      start["/: sends you on"]
-      accounts["/accounts"]
+    subgraph signedIn["_signedIn: loads you, a 401 goes to /sign-in, sets the language"]
+      start["/: loads your accounts and sends you on"]
+      accounts["/accounts: loads your accounts"]
       subgraph account["$accountId: loads the account and your permissions, draws the shell"]
         homeRoute["/: the home"]
         details["/settings/details: needs account:accounts:view"]
@@ -67,9 +70,9 @@ flowchart TB
 
 ```
 /sign-in                          signed out only; signed in, it sends you to /
-(signed in)                       loads you and your accounts; a 401 sends you to /sign-in; sets the language
-  /                               sends you on
-  /accounts                       your accounts
+(signed in)                       loads you; a 401 sends you to /sign-in; sets the language
+  /                               loads your accounts and sends you on
+  /accounts                       loads your accounts; their skeleton while it does
   /accounts/$accountId            loads the account, with your permissions, and draws the shell
     /                             the home
     /settings/details             needs account:accounts:view
@@ -80,4 +83,5 @@ flowchart TB
 - A route loads its data in its loader, so its page never waits for it (see `data.md`).
 - When the account itself can't load, the shell can't be drawn: a 403 or 404, or an `accountId` that
   isn't one, shows "No access to this account", and no answer or a 5xx "This account couldn't load",
-  both without the shell (see `errors.md`).
+  both without the shell (see `errors.md`). An `accountId` that isn't a UUID is refused before any
+  call, with the client's `schemas.GetAccountParams`.

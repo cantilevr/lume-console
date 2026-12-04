@@ -39,4 +39,15 @@ describe("PageMessage", () => {
     // then
     expect(screen.queryByRole("main")).toBeNull();
   });
+
+  it("makes its title the page's heading within its area when it's the page's title", () => {
+    // when
+    render(<PageMessage isPageTitle icon={null} title="No access to this account" />);
+
+    // then
+    expect(screen.queryByRole("main")).toBeNull();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "No access to this account" }),
+    ).toBeDefined();
+  });
 });

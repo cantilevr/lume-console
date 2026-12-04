@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { aMe } from "../../builders/identity";
+import { aPerson } from "../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { renderRoute } from "@/platform/testing/render-route";
 
@@ -19,7 +19,7 @@ describe("the root route", () => {
   it("goes to lume from Page not found", async () => {
     // given
     const user = userEvent.setup();
-    const { router } = renderRoute("/no-such-page", { as: aMe() });
+    const { router } = renderRoute("/no-such-page", { as: aPerson() });
 
     // when
     await user.click(await screen.findByRole("link", { name: "Go to lume" }));

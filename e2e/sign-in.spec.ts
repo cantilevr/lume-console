@@ -13,7 +13,7 @@ test.describe("Signing in", () => {
     await page.goto(link);
 
     // then
-    await expect(page).toHaveURL(`${consoleUrl}/`);
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
     const me = await page.request.get("/api/identity/me");
     expect(me.status()).toBe(200);
     expect(await me.json()).toMatchObject({ email: owner.email });
