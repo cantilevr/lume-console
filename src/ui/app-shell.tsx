@@ -116,7 +116,7 @@ function ShellNavSection({ icon, label, children }: NavSectionProps) {
         <CollapsibleTrigger asChild>
           <SidebarMenuButton tooltip={label}>
             {icon}
-            <span>{label}</span>
+            <span className="truncate">{label}</span>
             <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
           </SidebarMenuButton>
         </CollapsibleTrigger>
