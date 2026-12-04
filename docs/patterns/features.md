@@ -65,7 +65,7 @@ their `api/`.
 features/account/
   index.ts                  what other features, and app/'s routes, may use
   api/                      one file per use case
-    use-account.ts          useAccount, from platform/access's accountQuery; loadAccount
+    use-account.ts          loadAccount, from platform/access's accountQuery; useAccount with the home
     use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
     use-change-account-details.ts
     use-prepare-logo-upload.ts

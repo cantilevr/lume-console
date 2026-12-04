@@ -17,7 +17,7 @@ describe("ChoicePage", () => {
           />
           <Choice
             link={<a href="/accounts/2" />}
-            media={<span>AP</span>}
+            media={<span aria-hidden>AP</span>}
             title="Adega do Porto"
             tags={[]}
           />
@@ -37,7 +37,7 @@ describe("ChoicePage", () => {
     expect(within(link).getByText("Casa Ferreira")).toBeDefined();
     expect(within(link).getByText("Cellar")).toBeDefined();
     expect(within(link).getByText("Menu")).toBeDefined();
-    expect(within(adega).getByRole("link").textContent).toBe("APAdega do Porto");
+    expect(within(adega).getByRole("link", { name: "Adega do Porto" })).toBeDefined();
   });
 
   it("stands in a heading and three choices while it loads", () => {

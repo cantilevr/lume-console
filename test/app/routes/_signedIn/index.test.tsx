@@ -1,7 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { anAccount } from "../../../builders/account";
+import { aMe } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
+import { answer, api, noAnswer } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 describe("/", () => {
@@ -61,5 +63,16 @@ describe("/", () => {
       await screen.findByRole("heading", { name: "You're not in any account yet" }),
     ).toBeDefined();
     expect(router.state.location.pathname).toBe("/");
+  });
+
+  it("shows Couldn't reach lume when your accounts can't load", async () => {
+    // given
+    api.use(answer("get", "/identity/me", aMe()), noAnswer("get", "/accounts"));
+
+    // when
+    renderRoute("/");
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Couldn't reach lume" })).toBeDefined();
   });
 });

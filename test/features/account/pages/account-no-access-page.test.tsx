@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { anAccount } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
@@ -47,5 +48,26 @@ describe("No access to this account", () => {
     expect(await screen.findByRole("heading", { name: "Sem acesso a esta conta" })).toBeDefined();
     expect(screen.getByText("Não tem acesso a esta conta.")).toBeDefined();
     expect(screen.getByRole("link", { name: "Ir para as suas contas" })).toBeDefined();
+  });
+
+  it("goes to choosing an account, not back to it, when it was the last one you opened", async () => {
+    // given
+    const user = userEvent.setup();
+    const left = anAccount({ name: "Adega do Porto" });
+    localStorage.setItem("lume.lastAccount", left.id);
+    const { router } = renderRoute("/", {
+      as: aPerson({ accounts: [left, anAccount({ name: "Casa Ferreira" })] }),
+    });
+    api.use(refuse("get", `/accounts/${left.id}`, 403, "access.denied"));
+
+    await screen.findByRole("heading", { name: "No access to this account" });
+    await waitFor(() => expect(router.state.status).toBe("idle"));
+
+    // when
+    await user.click(screen.getByRole("link", { name: "Go to your accounts" }));
+
+    // then
+    await waitFor(() => expect(router.state.location.pathname).toBe("/accounts"));
+    expect(localStorage.getItem("lume.lastAccount")).toBeNull();
   });
 });

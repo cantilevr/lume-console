@@ -1,3 +1,4 @@
+import { getGetAccountQueryKey } from "@cantilevr/lume-api-client";
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -100,5 +101,25 @@ describe("an account's route", () => {
     );
     expect(router.state.location.pathname).toBe(`/accounts/${account.id}`);
     expect(localStorage.getItem("lume.lastAccount")).toBe(account.id);
+  });
+
+  it("sends you to /sign-in?ended when your session ends as the account reloads", async () => {
+    // given
+    const account = anAccount();
+    const { router, queryClient } = renderRoute(`/accounts/${account.id}`, {
+      as: aPerson({ accounts: [account] }),
+    });
+    await waitFor(() => expect(router.state.status).toBe("idle"));
+    api.use(
+      refuse("get", "/identity/me", 401, "auth.required"),
+      refuse("get", `/accounts/${account.id}`, 401, "auth.required"),
+    );
+
+    // when
+    await queryClient.refetchQueries({ queryKey: getGetAccountQueryKey(account.id) });
+
+    // then
+    await waitFor(() => expect(router.state.location.pathname).toBe("/sign-in"));
+    expect(router.state.location.searchStr).toMatch(/^\?ended/);
   });
 });

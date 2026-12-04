@@ -24,4 +24,12 @@ describe("LogoAvatar", () => {
     const box = container.querySelector("[data-slot=avatar]")?.getBoundingClientRect();
     expect([box?.width, box?.height]).toEqual([40, 40]);
   });
+
+  it("keeps its fallback from screen readers, as the name beside it says it", () => {
+    // when
+    render(<LogoAvatar src={null} fallback="CF" />);
+
+    // then
+    expect(screen.getByText("CF").getAttribute("aria-hidden")).toBe("true");
+  });
 });
