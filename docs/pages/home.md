@@ -21,7 +21,9 @@ None of its own: it shows the account the route loaded.
 | Nothing set yet | The initials for the logo, "Not set" for WhatsApp, "No products on yet" | `AccountSummary` | [home-nothing-set](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-nothing-set) |
 | In one account only | The account at the top of the sidebar is only a label | The shell | [home-one-account](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-one-account) |
 
-"Edit details" goes to `/accounts/{accountId}/settings/details`.
+"Edit details" goes to `/accounts/{accountId}/settings/details`. The tab's title is "Home · Casa Ferreira
+· lume". While it loads it shows its [skeleton](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-home),
+`HomeSkeleton`, the route's `pendingComponent` (see `data.md`).
 
 ## Text
 

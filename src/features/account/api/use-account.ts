@@ -14,6 +14,10 @@ export function useAccount(accountId: string) {
   return useSuspenseQuery(accountQuery(accountId)).data;
 }
 
+export function accountName(queryClient: QueryClient, accountId: string) {
+  return queryClient.getQueryData(accountQuery(accountId).queryKey)?.name ?? "";
+}
+
 export class NotAnAccountId extends Error {}
 
 export async function loadAccount(queryClient: QueryClient, accountId: string) {

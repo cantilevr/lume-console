@@ -28,6 +28,7 @@ describe("LogoAvatar", () => {
   it.each([
     ["sm", 24],
     ["md", 32],
+    ["xl", 64],
   ] as const)("is %s: %ipx square", async (size, px) => {
     // when
     const { container } = render(<LogoAvatar src={logo} name="Casa Ferreira" size={size} />);

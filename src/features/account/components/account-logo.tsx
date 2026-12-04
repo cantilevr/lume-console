@@ -3,7 +3,7 @@ import { LogoAvatar } from "@/ui/logo-avatar";
 
 type Props = {
   account: Pick<Account, "name" | "logoUrl">;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 };
 
 export function AccountLogo({ account, size }: Props) {
