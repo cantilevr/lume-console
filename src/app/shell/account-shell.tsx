@@ -1,3 +1,4 @@
+import { useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AccountSwitcher } from "./account-switcher";
 import { PersonMenu } from "./person-menu";
@@ -12,6 +13,7 @@ type Props = {
 
 export function AccountShell({ accountId, children }: Props) {
   const { t } = useTranslation("shell");
+  const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <AppShell
       header={<AccountSwitcher accountId={accountId} />}
@@ -19,6 +21,7 @@ export function AccountShell({ accountId, children }: Props) {
       footer={<PersonMenu />}
       topBar={<TopBar accountId={accountId} />}
       toggleLabel={t("toggleSidebar")}
+      placeKey={pathname}
     >
       {children}
     </AppShell>

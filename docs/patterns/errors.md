@@ -10,7 +10,7 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | `conflict.stale` | `FormAlert`, with "Load the latest" | `platform/forms` |
 | An action gets no answer, or a 5xx | `FormAlert`: "Couldn't save...", keeping what was typed | `platform/forms` |
 | An action's refusal only a bug in Console can cause, at the top or on a field, or on a field the form doesn't have | `FormAlert`: "Something went wrong. Try again, and if it keeps happening, send us the reference.", with the reference | `platform/forms` |
-| 401, once `GET /identity/me` has answered in this tab | `/sign-in?ended`, with "Your session ended. Sign in again." | `platform/api`, for every call |
+| 401, once `GET /identity/me` has answered in this tab | `/sign-in?ended`, with "Your session ended. Sign in again." | `platform/api`, for every call but signing out, which goes to `/sign-in` itself (`shell.md`) |
 | 401 when Console opens, before that | `/sign-in`, with no message | The signed-in layout |
 | 403 `access.denied` or `product.off` on any call but the account's own load | The account reloads and the route checks again, with a toast | `platform/api` |
 | The account's own load: 403, 404 `account.account.not_found`, or an `accountId` that isn't one | "No access to this account", without the shell | The account layout |

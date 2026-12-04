@@ -4,9 +4,10 @@ import { page } from "vitest/browser";
 import { setPointer } from "./control-height";
 import { AppShell, ShellNavLink, ShellNavSection, ShellNavSubLink } from "@/ui/app-shell";
 
-function Shell() {
+function Shell({ placeKey = "/home" }: { placeKey?: string }) {
   return (
     <AppShell
+      placeKey={placeKey}
       header="The account"
       nav={
         <>
@@ -97,5 +98,19 @@ describe("AppShell", () => {
       0,
     );
     expect(screen.queryByRole("button", { name: "Toggle Sidebar" })).toBeNull();
+  });
+
+  it("closes on a phone when you move to another page", async () => {
+    // given
+    await page.viewport(375, 800);
+    const { rerender } = render(<Shell />);
+    screen.getAllByRole("button", { name: "Show or hide the menu" })[0].click();
+    await expect.poll(() => screen.queryByRole("dialog")).not.toBeNull();
+
+    // when
+    rerender(<Shell placeKey="/details" />);
+
+    // then
+    await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
   });
 });

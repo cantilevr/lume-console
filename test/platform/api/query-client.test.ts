@@ -53,6 +53,25 @@ describe("makeQueryClient", () => {
     expect(onSessionEnded).toHaveBeenCalledOnce();
   });
 
+  it("leaves a 401 on an action that ends the session itself to that action", async () => {
+    // given
+    const onSessionEnded = vi.fn();
+    const queryClient = makeQueryClient({ onSessionEnded, onAccessChanged: vi.fn() });
+    queryClient.setQueryData(getGetMeQueryKey(), aMe());
+    api.use(refuse("patch", "/identity/me", 401, "auth.required"));
+    const action = queryClient.getMutationCache().build(queryClient, {
+      mutationFn: () => changeMe({ language: "en" }),
+      meta: { endsSession: true },
+    });
+
+    // when
+    const running = action.execute(undefined);
+
+    // then
+    await expect(running).rejects.toThrow();
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+
   it("sends an answer Console couldn't read to Sentry", async () => {
     // given
     const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });

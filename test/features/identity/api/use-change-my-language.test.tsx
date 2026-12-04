@@ -1,13 +1,15 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook, screen } from "@testing-library/react";
+import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import i18next from "i18next";
+import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { toast } from "sonner";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { aMe } from "../../../builders/identity";
 import { useChangeMyLanguage } from "@/features/identity/api/use-change-my-language";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answer, api, refuse } from "@/platform/testing/api";
+import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
 import { Toaster } from "@/ui/sonner";
 
 function renderUseChangeMyLanguage() {
@@ -24,6 +26,10 @@ function renderUseChangeMyLanguage() {
   const { result } = renderHook(() => useChangeMyLanguage(), { wrapper });
   return { result, queryClient, me, onSessionEnded };
 }
+
+afterEach(() => {
+  toast.dismiss();
+});
 
 describe("useChangeMyLanguage", () => {
   it("is held by anyone signed in", () => {
@@ -61,7 +67,49 @@ describe("useChangeMyLanguage", () => {
     expect(await screen.findByText("Couldn't change the language. Try again.")).toBeDefined();
   });
 
-  it("leaves a 401 to the session's end, with no toast", async () => {
+  it("sends nothing for the language you already have", async () => {
+    // given
+    const sent: unknown[] = [];
+    api.use(
+      http.patch(`${apiUrl}/identity/me`, () => {
+        sent.push("a change");
+        return HttpResponse.json({});
+      }),
+    );
+    const { result } = renderUseChangeMyLanguage();
+
+    // when
+    await act(() => result.current.run("en"));
+
+    // then
+    expect(sent).toEqual([]);
+  });
+
+  it("sends nothing while another change is still being saved", async () => {
+    // given
+    const sent: unknown[] = [];
+    let answer: () => void = () => undefined;
+    api.use(
+      http.patch(`${apiUrl}/identity/me`, async ({ request }) => {
+        sent.push(await request.json());
+        await new Promise<void>((resolve) => (answer = resolve));
+        return HttpResponse.json({ ...aMe(), language: "pt" });
+      }),
+    );
+    const { result } = renderUseChangeMyLanguage();
+    const first = act(() => result.current.run("pt"));
+    await waitFor(() => expect(result.current.pending).toBe(true));
+
+    // when
+    await act(() => result.current.run("en"));
+
+    // then
+    answer();
+    await first;
+    expect(sent).toEqual([{ language: "pt" }]);
+  });
+
+  it("switches back and leaves a 401 to the session's end, with no toast", async () => {
     // given
     const { result, onSessionEnded } = renderUseChangeMyLanguage();
     api.use(refuse("patch", "/identity/me", 401, "auth.required"));
@@ -71,6 +119,9 @@ describe("useChangeMyLanguage", () => {
 
     // then
     expect(onSessionEnded).toHaveBeenCalledOnce();
-    expect(screen.queryByText("Couldn't change the language. Try again.")).toBeNull();
+    expect(i18next.resolvedLanguage).toBe("en");
+    await waitFor(() =>
+      expect(screen.queryByText("Couldn't change the language. Try again.")).toBeNull(),
+    );
   });
 });

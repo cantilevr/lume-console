@@ -15,14 +15,16 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 
 - The sidebar is open on a laptop and starts collapsed to its icons on a touch screen (`data-pointer`
   on `<html>`, see `features.md`); you can open or close it, and the choice is kept in shadcn's
-  sidebar cookie, which wins from then on.
+  sidebar cookie, which wins for the seven days it's kept. On a phone the sidebar is a sheet, which
+  closes when you move to another page.
 - The account route loads your accounts with the account, for the account menu; if they don't load,
   the account shows "This account couldn't load", as when the account itself doesn't (`errors.md`).
 - The top bar reads where you are from each route's `staticData.place` (`app/shell/place.ts`): its
   section, if any, and its page.
 - Choosing a language switches the pages at once and saves it to you (see `language.md`):
-  `identity`'s `useChangeMyLanguage`, which also switches back and shows the toast when it fails. A
-  choice made while one is still being saved is ignored; a 401 ends the session, with no toast.
+  `identity`'s `useChangeMyLanguage`, which also switches back and shows the toast when it fails. Choosing
+  the language you already have, or one while another is still being saved, sends nothing; a 401
+  switches back and ends the session, with no toast.
 - Signing out sends `DELETE /identity/sessions/current`, clears the cache, Sentry's user and the last
   account, and goes to `/sign-in`, even if the call fails or answers 401: its mutation carries
   `meta: { endsSession: true }`, which the 401 handler leaves alone, so no "Your session ended" shows.

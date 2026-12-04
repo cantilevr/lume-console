@@ -18,6 +18,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  useSidebar,
 } from "@/ui/sidebar";
 import { TooltipProvider } from "@/ui/tooltip";
 
@@ -27,14 +28,16 @@ type Props = {
   footer: React.ReactNode;
   topBar: React.ReactNode;
   toggleLabel: string;
+  placeKey: string;
   children: React.ReactNode;
 };
 
-function AppShell({ header, nav, footer, topBar, toggleLabel, children }: Props) {
+function AppShell({ header, nav, footer, topBar, toggleLabel, placeKey, children }: Props) {
   const [startsOpen] = React.useState(isOpenAtFirst);
   return (
     <TooltipProvider delayDuration={0}>
       <SidebarProvider defaultOpen={startsOpen}>
+        <ClosesOnPhoneWhenMoving placeKey={placeKey} />
         <Sidebar collapsible="icon" role="navigation">
           <SidebarHeader>
             <SidebarMenu>
@@ -69,6 +72,12 @@ function AppShell({ header, nav, footer, topBar, toggleLabel, children }: Props)
       </SidebarProvider>
     </TooltipProvider>
   );
+}
+
+function ClosesOnPhoneWhenMoving({ placeKey }: { placeKey: string }) {
+  const { setOpenMobile } = useSidebar();
+  React.useEffect(() => setOpenMobile(false), [placeKey, setOpenMobile]);
+  return null;
 }
 
 function isOpenAtFirst() {

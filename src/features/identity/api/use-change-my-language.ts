@@ -20,14 +20,14 @@ export function useChangeMyLanguage() {
   });
 
   async function run(language: Language) {
-    if (action.pending) return;
     const saved = queryClient.getQueryData<MeResponse>(getGetMeQueryKey())?.language;
+    if (action.pending || language === saved) return;
     await changeLanguage(language);
     try {
       await action.run({ data: { language } });
     } catch (error) {
-      if (isSignedOut(error)) return;
       if (saved) await changeLanguage(saved);
+      if (isSignedOut(error)) return;
       toast.error(i18next.t("languageFailed", { ns: "identity" }), { id: "language-failed" });
     }
   }
