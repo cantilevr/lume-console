@@ -11,10 +11,9 @@ import {
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
-import { isUnreachable } from "@/platform/api/failures";
 import { causedByConsole } from "@/platform/errors/caused-by-console";
+import { failureOf } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
-import { referenceOf } from "@/platform/errors/reference-of";
 import { textFor } from "@/platform/i18n/text-for";
 
 type RequestSchema = Parameters<typeof codeOf>[1] & z.ZodObject;
@@ -128,15 +127,4 @@ function isOnItsFields(error: LumeApiError, names: string[]) {
     !causedByConsole(error) &&
     error.fields.every((refusal) => names.includes(refusal.field))
   );
-}
-
-type Sentences = {
-  unreachable: string;
-  bug: string;
-};
-
-function failureOf(error: LumeApiError, sentences: Sentences): Failure {
-  if (isUnreachable(error)) return { text: sentences.unreachable, reference: referenceOf(error) };
-  if (error.fields.length > 0) return { text: sentences.bug, reference: error.traceId };
-  return { text: textFor(error), reference: referenceOf(error) };
 }

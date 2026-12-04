@@ -3,6 +3,8 @@ import i18next, { type Resource } from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
+export type { Language };
+
 const languages: Language[] = ["pt", "en"];
 
 const storageKey = "lume.language";

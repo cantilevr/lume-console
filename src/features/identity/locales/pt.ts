@@ -1,4 +1,18 @@
 export const pt = {
+  signInPage: "Entrar",
+  signInTitle: "Entrar no lume",
+  signInHint: "Enviamos-lhe um link para entrar, sem palavra-passe.",
+  email: "Email",
+  emailPlaceholder: "nome@exemplo.pt",
+  emailMe: "Enviar link por email",
+  sessionEnded: "A sua sessão terminou. Entre de novo.",
+  checkTitle: "Veja o seu email",
+  checkBody: "Enviámos um link de entrada para {{email}}. Funciona durante 15 minutos.",
+  sendAgain: "Enviar de novo",
+  sendAgainIn_one: "Enviar de novo daqui a {{count}} segundo",
+  sendAgainIn_other: "Enviar de novo daqui a {{count}} segundos",
+  otherEmail: "Usar outro email",
+  linkRequestFailed: "Não foi possível enviar o link. Tente de novo.",
   "identity.email.unknown":
     "Nenhuma conta usa este email. Confirme-o, ou fale com quem o convidou.",
   "identity.link.too_soon": "Aguarde um minuto antes de pedir outro link.",

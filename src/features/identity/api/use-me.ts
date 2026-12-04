@@ -1,5 +1,5 @@
-import { getGetMeQueryKey, getMe } from "@cantilevr/lume-api-client";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getGetMeQueryKey, getMe, LumeApiError } from "@cantilevr/lume-api-client";
+import { type QueryClient, queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 export function meQuery() {
   return queryOptions({
@@ -10,4 +10,14 @@ export function meQuery() {
 
 export function useMe() {
   return useSuspenseQuery(meQuery()).data;
+}
+
+export async function isSignedIn(queryClient: QueryClient) {
+  try {
+    await queryClient.ensureQueryData(meQuery());
+    return true;
+  } catch (error) {
+    if (error instanceof LumeApiError) return false;
+    throw error;
+  }
 }
