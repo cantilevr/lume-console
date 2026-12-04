@@ -13,7 +13,7 @@ import { makeQueryClient } from "@/platform/api/query-client";
 import { api, apiUrl, refuse } from "@/platform/testing/api";
 
 function renderUseSignIn() {
-  const queryClient = makeQueryClient(vi.fn());
+  const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   queryClient.setQueryData(["someone else's"], "data");
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

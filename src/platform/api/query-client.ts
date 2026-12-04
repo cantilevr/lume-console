@@ -1,15 +1,22 @@
-import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, type QueryMeta } from "@tanstack/react-query";
+import { reloadAccessOn403 } from "./access-changed";
 import { endSessionOn401, keepYouWhileOpen } from "./session";
 import { reportToSentry } from "@/platform/errors/sentry";
 
-export function makeQueryClient(onSessionEnded: () => void) {
-  const onError = (error: unknown) => {
+type Handlers = {
+  onSessionEnded: () => void;
+  onAccessChanged: (changed: boolean) => void;
+};
+
+export function makeQueryClient({ onSessionEnded, onAccessChanged }: Handlers) {
+  const onError = (error: unknown, query?: { meta?: QueryMeta }) => {
     reportToSentry(error);
     endSessionOn401(error, queryClient, onSessionEnded);
+    reloadAccessOn403(error, queryClient, onAccessChanged, query);
   };
   const queryClient: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError }),
-    mutationCache: new MutationCache({ onError }),
+    queryCache: new QueryCache({ onError: (error, query) => onError(error, query) }),
+    mutationCache: new MutationCache({ onError: (error) => onError(error) }),
     defaultOptions: {
       queries: { staleTime: 30_000, refetchOnWindowFocus: true, retry: false },
       mutations: { retry: false },

@@ -11,6 +11,7 @@ import {
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
+import { isAccessChanged } from "@/platform/api/access-changed";
 import { failureOf, isOnFields } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
 import { textFor } from "@/platform/i18n/text-for";
@@ -62,6 +63,7 @@ export function useLumeForm<Schema extends RequestSchema>({
       await action.run(values);
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
+      if (isAccessChanged(error)) return;
       if (isOnFields(error, Object.keys(defaults))) showUnderFields(methods, error);
       else
         setFailure(

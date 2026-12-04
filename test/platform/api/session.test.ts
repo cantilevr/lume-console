@@ -45,7 +45,7 @@ describe("endSessionOn401", () => {
   it("still ends the session long after you were loaded", () => {
     // given
     vi.useFakeTimers();
-    const queryClient = makeQueryClient(vi.fn());
+    const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
     queryClient.setQueryData(getGetMeQueryKey(), aMe());
     vi.advanceTimersByTime(24 * 60 * 60 * 1000);
     vi.useRealTimers();

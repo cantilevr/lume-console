@@ -60,7 +60,7 @@ sequenceDiagram
   R->>Q: the account, from the cache or the API
   Q->>API: GET /accounts/{id}, if not cached
   alt 403 or 404
-    R-->>P: "No access", in the shell
+    R-->>P: "No access to this account", without the shell
   end
   R->>R: the page needs account:accounts:view: held?
   alt not held
@@ -104,7 +104,7 @@ sequenceDiagram
   P->>C: saves the details
   C->>API: PATCH /accounts/{id}
   API-->>C: 403 access.denied
-  C->>Q: the account is stale
+  C->>Q: every account in the cache, again
   Q->>API: GET /accounts/{id}
   API-->>Q: the account, with fewer permissions
   C->>C: the route checks again
@@ -117,7 +117,7 @@ sequenceDiagram
 |---|---|
 | An action succeeds | Its hook puts the answer in the cache, and marks stale what shows it elsewhere |
 | You change language | The answer replaces you in the cache |
-| Any call but the account's own load gets 403 `access.denied` or `product.off` | The account is marked stale and reloads; the route checks again |
+| Any call but the account's own load gets 403 `access.denied` or `product.off` | Every account in the cache reloads at once; if any answers differently, the route checks again. The toast shows either way (`access.md`) |
 | Any call gets 401 `auth.required`, once `GET /identity/me` has answered in this tab | The cache is cleared, Sentry's user with it, and you're sent to `/sign-in?ended`. You stay in the cache for as long as the tab is open (`gcTime: Infinity`), so "has answered" holds however long you stay on a page |
 | You sign in | The cache is cleared, since it may be someone else now |
 | You come back to the tab | You and the account reload, if older than 30 seconds |

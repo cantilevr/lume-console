@@ -1,9 +1,11 @@
 import {
   LumeApiError,
+  permissionOf,
   type RequestSignInLinkRequest,
   schemas,
   useRequestSignInLink as useRequestSignInLinkMutation,
 } from "@cantilevr/lume-api-client";
+import { useAction } from "@/platform/access/use-action";
 
 export type SignInLinkRequest = RequestSignInLinkRequest;
 
@@ -12,11 +14,14 @@ export const signInLinkSchema = schemas.RequestSignInLinkBody;
 const secondsBetweenLinks = 60;
 
 export function useRequestSignInLink() {
-  const mutation = useRequestSignInLinkMutation({ request: { retry: false } });
+  const action = useAction({
+    permission: permissionOf.requestSignInLink,
+    mutation: useRequestSignInLinkMutation({ request: { retry: false } }),
+  });
 
   async function run(request: SignInLinkRequest) {
     try {
-      await mutation.mutateAsync({ data: request });
+      await action.run({ data: request });
       return secondsBetweenLinks;
     } catch (error) {
       if (isTooSoon(error)) return retryAfterOf(error);
@@ -24,7 +29,7 @@ export function useRequestSignInLink() {
     }
   }
 
-  return { run, pending: mutation.isPending };
+  return { ...action, run };
 }
 
 function isTooSoon(error: unknown): error is LumeApiError {

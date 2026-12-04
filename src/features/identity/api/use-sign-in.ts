@@ -1,5 +1,10 @@
-import { LumeApiError, useSignIn as useSignInMutation } from "@cantilevr/lume-api-client";
+import {
+  LumeApiError,
+  permissionOf,
+  useSignIn as useSignInMutation,
+} from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAction } from "@/platform/access/use-action";
 
 let heldToken: string | null = null;
 
@@ -20,14 +25,13 @@ export function releaseSignInToken() {
 
 export function useSignIn() {
   const queryClient = useQueryClient();
-  const mutation = useSignInMutation();
+  const action = useAction({
+    permission: permissionOf.signIn,
+    mutation: useSignInMutation(),
+    onDone: () => queryClient.clear(),
+  });
 
-  async function run(token: string) {
-    await mutation.mutateAsync({ data: { token } });
-    queryClient.clear();
-  }
-
-  return { run, pending: mutation.isPending };
+  return { ...action, run: (token: string) => action.run({ data: { token } }) };
 }
 
 export function isDeadLink(error: unknown) {

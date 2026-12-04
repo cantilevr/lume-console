@@ -10,17 +10,64 @@ out by the API and limited to the products that are on. Console reads it once pe
 account, and asks nothing else.
 
 ```ts
-const { can, hasModule } = useAccess()
+const { can } = useAccess()
 can('account:details:change')
-hasModule('cellar')
 ```
 
-- `useAccess` reads the account from the cache. Nothing else reads `permissions` (lint enforces it).
+- `useAccess` reads the route's account (`accountQuery`, by its `accountId`) from the cache. Nothing
+  else reads `permissions` (lint enforces it). `hasModule` comes with Cellar, the first product
+  module.
+- Permissions held outside any account are the client's `ownPermissions`, from the spec's
+  `x-held-outside-accounts`, so Console keeps no list of its own.
 - `<Can action={change}>` draws its children only when the action's permission is held.
 - Permissions a person or anyone holds outside any account (asking for a link, signing in, signing
   out, changing your language) are always held by the caller: `useAction` takes them, and `<Can>`
   always draws them. Only an account's permissions are checked against `permissions`.
 - `Permission` is the spec's type, so a misspelt permission fails the type check.
+
+## How it's built
+
+All in `platform/access/`:
+
+| Piece | Does |
+|---|---|
+| `isHeld(permission, account)` | Held outside any account, or in the account's `permissions` |
+| `useAccess()` | `can(permission)` for the route's account |
+| `<Can action>` | Its children, or nothing |
+| `useAction({ permission, mutation, onDone })` | Runs the mutation (`run`), then `onDone`; answers `{ run, permission, pending, error }`. Only `platform/access/` calls `mutate` or `mutateAsync`, and `permission` is written in the call as `permissionOf.<x>` (lint enforces both) |
+| `needs(queryClient, accountId, permission)` | A route's `beforeLoad`: reads the account and throws `NoAccess` when the permission isn't held |
+| `NoAccessPage` | "No access", naming the account, with "Go to home" |
+
+The router's `defaultErrorComponent`, `platform/errors/page-error.tsx`, shows `NoAccessPage` for
+`NoAccess` and rethrows anything else. Until the shell (LUME-65), it shows under the account route
+without the sidebar.
+
+```mermaid
+sequenceDiagram
+  participant P as A page
+  participant Q as Query client
+  participant A as lume-api
+  participant R as Router
+  P->>A: an action or a read
+  A-->>Q: 403 access.denied or product.off
+  Q->>A: every account it holds, again
+  A-->>Q: the account, with its permissions now
+  Q->>R: invalidate: each route's loader and needs run again
+  Q->>P: the toast, once however many 403s came
+  Note over P: the page read-only, "No access", or, if the account now refuses you, "No access to this account"
+```
+
+- `platform/api/access-changed.ts` handles it, called from the query client's `onError` with the
+  router's `accessChanged` (`app/router.tsx`), as the 401 is with `endSession`.
+- A 403 on the account's own load is the account route's, not this handler's. The account's queries
+  carry `meta: { isAccount: true }`, which is how the handler finds them.
+- The route checks again only when an account answered differently, or now refuses you. Otherwise a
+  loader whose call keeps answering 403 would load again forever.
+- Until the shell's page-failed and page-bug come (LUME-65), `PageError` shows the router's own error
+  for any failure other than `NoAccess`.
+- A form shows no alert for these two codes: the toast says it.
+- The toast is Sonner's plain `toast()`, bottom-right, with the fixed id `access-changed`, so several
+  403s together show one.
 
 ## On screen
 

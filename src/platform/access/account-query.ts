@@ -5,5 +5,6 @@ export function accountQuery(accountId: string) {
   return queryOptions({
     queryKey: getGetAccountQueryKey(accountId),
     queryFn: ({ signal }) => getAccount(accountId, { signal }),
+    meta: { isAccount: true },
   });
 }

@@ -1,6 +1,9 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, type RouterHistory } from "@tanstack/react-router";
+import i18next from "i18next";
+import { toast } from "sonner";
 import { routeTree } from "./route-tree.gen";
+import { PageError } from "@/platform/errors/page-error";
 import { setSentryUser } from "@/platform/errors/sentry";
 import { pendingMinMs, pendingMs } from "@/platform/loading/use-delayed-pending";
 
@@ -15,12 +18,18 @@ export function makeRouter(queryClient: QueryClient, history?: RouterHistory) {
     history,
     defaultPendingMs: pendingMs,
     defaultPendingMinMs: pendingMinMs,
+    defaultErrorComponent: PageError,
   });
 }
 
 export function endSession(router: ReturnType<typeof makeRouter>) {
   setSentryUser(null);
   void router.navigate({ href: "/sign-in?ended" });
+}
+
+export function accessChanged(router: ReturnType<typeof makeRouter>, changed: boolean) {
+  if (changed) void router.invalidate();
+  toast(i18next.t("accessChanged", { ns: "platform" }), { id: "access-changed" });
 }
 
 declare module "@tanstack/react-router" {

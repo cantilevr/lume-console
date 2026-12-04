@@ -82,7 +82,9 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   `accessibilityViolations()` runs `axe` over the page and lists what it finds. The jsdom tests start MSW in `test/setup-api.ts`, with the
   client pointed at a test address and its retries off; a call no handler answers fails the test.
   `test/setup-i18n.ts` starts i18next, and each test begins in English. `test/setup.ts` clears
-  `localStorage` after each test.
+  `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
+  Sonner's toaster reads. Until a page needs a permission, `platform/access`'s tests draw their page in
+  a small route tree written in the tests (`test/platform/access/in-account.tsx`).
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by
 `vite preview`, and `lume-api`'s image, with Postgres, RustFS for storage, standing in for R2 as

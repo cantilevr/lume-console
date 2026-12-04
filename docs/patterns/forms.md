@@ -23,6 +23,8 @@ const form = useLumeForm({ schema: changeAccountDetailsSchema, defaults: account
   own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the link. Try
   again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and the page
   places it.
+- A 403 `access.denied` or `product.off` shows no alert: the toast says it, and the route checks
+  again (`access.md`).
 
 ## Checking
 
