@@ -15,6 +15,7 @@ import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInAccountsIndexRouteImport } from './routes/_signedIn/accounts/index'
 import { Route as SignedInAccountsAccountIdRouteImport } from './routes/_signedIn/accounts/$accountId'
 import { Route as SignedInAccountsAccountIdIndexRouteImport } from './routes/_signedIn/accounts/$accountId/index'
+import { Route as SignedInAccountsAccountIdSettingsDetailsRouteImport } from './routes/_signedIn/accounts/$accountId/settings/details'
 
 const SignedInRoute = SignedInRouteImport.update({
   id: '/_signedIn',
@@ -47,6 +48,12 @@ const SignedInAccountsAccountIdIndexRoute =
     path: '/',
     getParentRoute: () => SignedInAccountsAccountIdRoute,
   } as any)
+const SignedInAccountsAccountIdSettingsDetailsRoute =
+  SignedInAccountsAccountIdSettingsDetailsRouteImport.update({
+    id: '/settings/details',
+    path: '/settings/details',
+    getParentRoute: () => SignedInAccountsAccountIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInIndexRoute
@@ -54,12 +61,14 @@ export interface FileRoutesByFullPath {
   '/accounts/$accountId': typeof SignedInAccountsAccountIdRouteWithChildren
   '/accounts/': typeof SignedInAccountsIndexRoute
   '/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
+  '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/': typeof SignedInIndexRoute
   '/accounts': typeof SignedInAccountsIndexRoute
   '/accounts/$accountId': typeof SignedInAccountsAccountIdIndexRoute
+  '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,6 +78,7 @@ export interface FileRoutesById {
   '/_signedIn/accounts/$accountId': typeof SignedInAccountsAccountIdRouteWithChildren
   '/_signedIn/accounts/': typeof SignedInAccountsIndexRoute
   '/_signedIn/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
+  '/_signedIn/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -78,8 +88,14 @@ export interface FileRouteTypes {
     | '/accounts/$accountId'
     | '/accounts/'
     | '/accounts/$accountId/'
+    | '/accounts/$accountId/settings/details'
   fileRoutesByTo: FileRoutesByTo
-  to: '/sign-in' | '/' | '/accounts' | '/accounts/$accountId'
+  to:
+    | '/sign-in'
+    | '/'
+    | '/accounts'
+    | '/accounts/$accountId'
+    | '/accounts/$accountId/settings/details'
   id:
     | '__root__'
     | '/_signedIn'
@@ -88,6 +104,7 @@ export interface FileRouteTypes {
     | '/_signedIn/accounts/$accountId'
     | '/_signedIn/accounts/'
     | '/_signedIn/accounts/$accountId/'
+    | '/_signedIn/accounts/$accountId/settings/details'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,16 +156,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInAccountsAccountIdIndexRouteImport
       parentRoute: typeof SignedInAccountsAccountIdRoute
     }
+    '/_signedIn/accounts/$accountId/settings/details': {
+      id: '/_signedIn/accounts/$accountId/settings/details'
+      path: '/settings/details'
+      fullPath: '/accounts/$accountId/settings/details'
+      preLoaderRoute: typeof SignedInAccountsAccountIdSettingsDetailsRouteImport
+      parentRoute: typeof SignedInAccountsAccountIdRoute
+    }
   }
 }
 
 interface SignedInAccountsAccountIdRouteChildren {
   SignedInAccountsAccountIdIndexRoute: typeof SignedInAccountsAccountIdIndexRoute
+  SignedInAccountsAccountIdSettingsDetailsRoute: typeof SignedInAccountsAccountIdSettingsDetailsRoute
 }
 
 const SignedInAccountsAccountIdRouteChildren: SignedInAccountsAccountIdRouteChildren =
   {
     SignedInAccountsAccountIdIndexRoute: SignedInAccountsAccountIdIndexRoute,
+    SignedInAccountsAccountIdSettingsDetailsRoute:
+      SignedInAccountsAccountIdSettingsDetailsRoute,
   }
 
 const SignedInAccountsAccountIdRouteWithChildren =

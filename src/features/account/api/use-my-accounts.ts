@@ -26,6 +26,10 @@ async function everyAccountOf(signal: AbortSignal) {
   return accounts;
 }
 
+export function loadMyAccounts(queryClient: QueryClient) {
+  return queryClient.ensureQueryData(myAccountsQuery());
+}
+
 export function useMyAccounts() {
   return useSuspenseQuery(myAccountsQuery()).data;
 }

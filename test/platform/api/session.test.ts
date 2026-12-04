@@ -30,6 +30,21 @@ describe("endSessionOn401", () => {
     expect(queryClient.getQueryCache().getAll()).toEqual([]);
   });
 
+  it("leaves a 401 on a call that ends the session itself to that call", () => {
+    // given
+    const queryClient = signedIn();
+    const onSessionEnded = vi.fn();
+
+    // when
+    endSessionOn401(refusal(401, "auth.required"), queryClient, onSessionEnded, {
+      endsSession: true,
+    });
+
+    // then
+    expect(onSessionEnded).not.toHaveBeenCalled();
+    expect(queryClient.getQueryData(getGetMeQueryKey())).toBeDefined();
+  });
+
   it("leaves a 401 before you have answered to the signed-in layout", () => {
     // given
     const queryClient = new QueryClient();

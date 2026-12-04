@@ -20,3 +20,7 @@ export function reportToSentry(error: unknown) {
   if (!(error instanceof LumeApiError) || !causedByConsole(error)) return;
   Sentry.captureException(error, { tags: { trace_id: error.traceId ?? undefined } });
 }
+
+export function reportBug(error: unknown) {
+  Sentry.captureException(error);
+}

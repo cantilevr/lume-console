@@ -1,0 +1,28 @@
+import { useRouter } from "@tanstack/react-router";
+import { TriangleAlert } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Reference } from "./reference";
+import { referenceOf } from "./reference-of";
+import type { LumeApiError } from "@/platform/api/failures";
+import { Button } from "@/ui/button";
+import { PageMessage } from "@/ui/page-message";
+
+type Props = {
+  error: LumeApiError;
+};
+
+export function PageFailed({ error }: Props) {
+  const { t } = useTranslation("platform");
+  const router = useRouter();
+  const traceId = referenceOf(error);
+  return (
+    <PageMessage
+      isPageTitle
+      icon={<TriangleAlert />}
+      title={t("pageFailed")}
+      description={t("checkConnection")}
+      action={<Button onClick={() => router.invalidate()}>{t("tryAgain")}</Button>}
+      footer={traceId && <Reference traceId={traceId} />}
+    />
+  );
+}

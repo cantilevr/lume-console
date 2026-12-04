@@ -39,8 +39,7 @@ All in `platform/access/`:
 | `NoAccessPage` | "No access", naming the account, with "Go to home" |
 
 The router's `defaultErrorComponent`, `platform/errors/page-error.tsx`, shows `NoAccessPage` for
-`NoAccess` and rethrows anything else. Until the shell (LUME-65), it shows under the account route
-without the sidebar.
+`NoAccess`, inside the shell, where the page would be; other failures are in `errors.md`.
 
 ```mermaid
 sequenceDiagram
@@ -63,8 +62,6 @@ sequenceDiagram
   carry `meta: { isAccount: true }`, which is how the handler finds them.
 - The route checks again only when an account answered differently, or now refuses you. Otherwise a
   loader whose call keeps answering 403 would load again forever.
-- Until the shell's page-failed and page-bug come (LUME-65), `PageError` shows the router's own error
-  for any failure other than `NoAccess`.
 - A form shows no alert for these two codes: the toast says it.
 - The toast is Sonner's plain `toast()`, bottom-right, with the fixed id `access-changed`, so several
   403s together show one.

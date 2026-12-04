@@ -1,5 +1,5 @@
 import { getGetMeQueryKey, LumeApiError } from "@cantilevr/lume-api-client";
-import type { QueryClient } from "@tanstack/react-query";
+import type { QueryClient, QueryMeta } from "@tanstack/react-query";
 
 export function isSignedOut(error: unknown) {
   return error instanceof LumeApiError && error.status === 401 && error.code === "auth.required";
@@ -13,8 +13,9 @@ export function endSessionOn401(
   error: unknown,
   queryClient: QueryClient,
   onSessionEnded: () => void,
+  meta?: QueryMeta,
 ) {
-  if (!isSignedOut(error) || !hasMeAnswered(queryClient)) return;
+  if (!isSignedOut(error) || !hasMeAnswered(queryClient) || meta?.endsSession) return;
   queryClient.clear();
   onSessionEnded();
 }

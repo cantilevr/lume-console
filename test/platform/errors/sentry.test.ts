@@ -1,7 +1,7 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { reportToSentry } from "@/platform/errors/sentry";
+import { reportBug, reportToSentry } from "@/platform/errors/sentry";
 
 const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
 
@@ -66,5 +66,16 @@ describe("reportToSentry", () => {
 
     // then
     expect(sent).toEqual([]);
+  });
+});
+
+describe("reportBug", () => {
+  it("sends a bug in Console", async () => {
+    // when
+    reportBug(new TypeError("a bug"));
+    await Sentry.flush();
+
+    // then
+    expect(sent.map((event) => event.exception?.values?.[0]?.value)).toEqual(["a bug"]);
   });
 });

@@ -13,11 +13,26 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | You, at the bottom | Your name and email. It opens a menu with your language, ticked, and Sign out |
 | The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A section with no page of its own, Settings, isn't a link |
 
-- The sidebar is open on a laptop and starts collapsed to its icons on a touch screen; you can open
-  or close it, and the choice is kept in shadcn's sidebar cookie.
-- Choosing a language switches the pages at once and saves it to you (see `language.md`).
-- Signing out sends `DELETE /identity/sessions/current`, clears the cache and goes to `/sign-in`, even
-  if the call fails or answers 401.
+- The sidebar is open on a laptop and starts collapsed to its icons on a touch screen (`data-pointer`
+  on `<html>`, see `features.md`); you can open or close it, and the choice is kept in shadcn's
+  sidebar cookie, which wins for the seven days it's kept. On a phone the sidebar is a sheet, which
+  closes when you move to another page.
+- The account route loads your accounts with the account, for the account menu; if they don't load,
+  the account shows "This account couldn't load", as when the account itself doesn't (`errors.md`).
+- The top bar reads where you are from each route's `staticData.place` (`app/shell/place.ts`): its
+  section, if any, and its page.
+- Choosing a language switches the pages at once and saves it to you (see `language.md`):
+  `identity`'s `useChangeMyLanguage`, which also switches back and shows the toast when it fails. Choosing
+  the language you already have, or one while another is still being saved, sends nothing; a 401
+  switches back and ends the session, with no toast.
+- Signing out sends `DELETE /identity/sessions/current`; once it answers, or answers 401, it clears the
+  cache, Sentry's user and the last account, and goes to `/sign-in`. Its mutation carries
+  `meta: { endsSession: true }`, which the 401 handler leaves alone, so no "Your session ended" shows.
+  With no answer or a 5xx you're still signed in: you stay where you are, with the toast "Couldn't
+  sign you out. Try again." (`identity`'s `signOutFailed`).
+- Below 768px wide (a phone) the sidebar is shadcn's sheet, named "Menu" (`menu`), the navigation
+  landmark as on a laptop. The designs cover only a laptop and a landscape tablet; the phone isn't
+  designed yet.
 - Where there's no logo, an account shows its initials: the first letters of its name's first and last
   words, Casa Ferreira as CF, Adega do Porto as AP. You show yours the same way, from your name.
 
@@ -31,6 +46,8 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | `language` | Language | Idioma |
 | `signOut` | Sign out | Terminar sessão |
 | `toggleSidebar` | Show or hide the menu | Mostrar ou esconder o menu |
+| `menu`, the sidebar's name on a phone | Menu | Menu |
+| `signOutFailed`, in `identity` | Couldn't sign you out. Try again. | Não foi possível terminar a sessão. Tente de novo. |
 
 "Português" and "English" are each written in its own language, in both.
 
