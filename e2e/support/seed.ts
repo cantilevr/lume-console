@@ -1,0 +1,35 @@
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { promisify } from "node:util";
+import { adminKey, apiUrl } from "./services.ts";
+
+const run = promisify(execFile);
+
+export type Owner = { email: string; accountId: string };
+
+export function aFreshEmail(): string {
+  return `owner-${randomUUID()}@lume.test`;
+}
+
+export async function inviteOwner(email = aFreshEmail()): Promise<Owner> {
+  const { stdout } = await run(
+    "pnpm",
+    [
+      "exec",
+      "lume",
+      "invite",
+      "--json",
+      "--email",
+      email,
+      "--owner-name",
+      "Ana Ferreira",
+      "--account-name",
+      "Casa Ferreira",
+      "--products",
+      "cellar,menu",
+    ],
+    { env: { ...process.env, LUME_API_URL: apiUrl, LUME_API_KEY: adminKey } },
+  );
+  const { account } = JSON.parse(stdout) as { account: string };
+  return { email, accountId: account };
+}

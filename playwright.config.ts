@@ -1,6 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-
-const url = "http://localhost:4173";
+import { consoleUrl as url } from "./e2e/support/services.ts";
 
 export default defineConfig({
   testDir: "e2e",

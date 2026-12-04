@@ -84,22 +84,35 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   `test/setup-i18n.ts` starts i18next, and each test begins in English.
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by
-`vite preview`, and `lume-api`'s image, with Postgres, MinIO for storage, and Mailpit, which catches
-the email so the test can open its link:
+`vite preview`, and `lume-api`'s image, with Postgres, RustFS for storage, standing in for R2 as
+MinIO's images can no longer be pulled, and Mailpit, which catches the email so the test can open its
+link:
 
 - Console is the built app, served with the same `/api` proxy as in development, so the cookie works.
-- Each test seeds its owner and account with `lume-cli`'s `invite`, against that API.
-- The API's sign-in links point at the test's Console address; MinIO accepts uploads from it.
+- Each test seeds its owner and account with `lume-cli`'s `invite`, against that API, with a fresh
+  email (`e2e/support/seed.ts`), and reads the email's sign-in link from Mailpit's API
+  (`e2e/support/mailpit.ts`). The addresses and the test admin key are in `e2e/support/services.ts`.
+- The API's sign-in links point at the test's Console address, `http://localhost:4173/sign-in`;
+  RustFS accepts uploads from it.
 - The API runs with `lume.web.cookie-domain` unset and `lume.web.allowed-origin` at the test's
   Console address, so the cookie works through the proxy.
 - The API runs with `lume.email.sender` set to `smtp`, sending to Mailpit; its files settings point at
-  MinIO; its admin key's hash is a fixed test key's, which `lume-cli` is given (see `lume-api`'s
+  RustFS; its admin key's hash is a fixed test key's, which `lume-cli` is given (see `lume-api`'s
   `docs/configuration.md`).
-- The API's image is the latest version published from the running milestone's integration branch,
-  or `main` outside one; `lume-cli` is installed from GitHub Packages. CI reads both with a
-  `read:packages` token in the repo's secrets.
-- The services run with Docker Compose, from `e2e/compose.yaml`, locally and in CI. MinIO starts with
-  the `lume-files` bucket and a CORS rule allowing the test's Console address. Postgres starts
+- The API's image is the highest version tag of `ghcr.io/cantilevr/lume-api`, which
+  `e2e/api-version.sh` reads from GHCR. Versions are only published from milestones' integration
+  branches, so it is the running milestone's latest. `lume-cli` is a pinned dev dependency from
+  GitHub Packages. CI reads both with `PACKAGES_READ_TOKEN`, a `read:packages` token in the repo's
+  secrets; locally, export one under that name and `docker login ghcr.io` with it.
+- The services run with Docker Compose, from `e2e/compose.yaml`, locally and in CI:
+  `pnpm e2e:up` picks the API's version and starts them, waiting until the API is ready;
+  `pnpm e2e:down` stops them and drops their data. `pnpm e2e` only runs Playwright.
+- The API shares RustFS's network (it runs with `network_mode: service:files`), so
+  `http://localhost:9000` is storage both to the API and to the browser: the upload URLs the API
+  signs work from the test. The API is published at `localhost:8080`, Mailpit's API at
+  `localhost:8025`.
+- `e2e/files-setup.sh` creates the `lume-files` bucket, a CORS rule allowing the test's Console
+  address to `PUT` and `GET`, and public reads of its objects, as R2's public bucket. Postgres starts
   with `e2e/postgres-init.sql`, which creates the `lume` database, `lume_owner` and `lume_app`, and
   grants `lume_owner` `CREATE` on it, as production's grant Job does.
 

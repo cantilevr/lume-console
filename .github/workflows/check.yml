@@ -41,5 +41,17 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: pnpm exec playwright install --with-deps chromium webkit
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.PACKAGES_READ_TOKEN }}
+      - run: pnpm e2e:up
+        env:
+          PACKAGES_READ_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: pnpm build
       - run: pnpm e2e
+      - if: failure()
+        run: docker compose -f e2e/compose.yaml logs
+        env:
+          LUME_API_VERSION: unused
