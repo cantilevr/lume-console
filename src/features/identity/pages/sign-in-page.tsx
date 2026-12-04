@@ -1,12 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  heldSignInToken,
-  isDeadLink,
-  releaseSignInToken,
-  useSignIn,
-} from "@/features/identity/api/use-sign-in";
+import { isDeadLink, releaseSignInToken, useSignIn } from "@/features/identity/api/use-sign-in";
 import { AskForLink } from "@/features/identity/components/ask-for-link";
 import { CheckEmail, type Sent } from "@/features/identity/components/check-email";
 import { SignInFailed } from "@/features/identity/components/sign-in-failed";
@@ -16,6 +11,7 @@ import { referenceOf } from "@/platform/errors/reference-of";
 import { Announcement } from "@/ui/announcement";
 
 type Props = {
+  token: string | null;
   isEnded: boolean;
 };
 
@@ -27,9 +23,9 @@ type Said = {
 type Opening =
   { stage: "signing" } | { stage: "dead" } | { stage: "failed"; traceId: string | null } | null;
 
-export function SignInPage({ isEnded }: Props) {
+export function SignInPage({ token, isEnded }: Props) {
   const { t } = useTranslation("identity");
-  const opening = useOpenLink();
+  const opening = useOpenLink(token);
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState<Sent | null>(null);
   const [said, setSaid] = useState<Said>({ message: "", round: 0 });
@@ -77,17 +73,17 @@ export function SignInPage({ isEnded }: Props) {
   );
 }
 
-function useOpenLink() {
+function useOpenLink(token: string | null) {
   const signIn = useSignIn();
   const navigate = useNavigate();
-  const [token] = useState(heldSignInToken);
   const [state, setState] = useState<Opening>(token ? { stage: "signing" } : null);
-  const hasSent = useRef(false);
+  const sentToken = useRef<string | null>(null);
 
   async function open(token: string) {
     setState({ stage: "signing" });
     try {
       await signIn.run(token);
+      releaseSignInToken();
       await navigate({ to: "/" });
     } catch (error) {
       if (!isApiFailure(error)) throw error;
@@ -98,15 +94,17 @@ function useOpenLink() {
   }
 
   useEffect(() => {
-    if (!token || hasSent.current) return;
-    hasSent.current = true;
-    releaseSignInToken();
+    if (!token || sentToken.current === token) return;
+    sentToken.current = token;
     void open(token);
   });
 
   return {
     state,
-    tryAgain: () => token && void open(token),
-    forget: () => setState(null),
+    tryAgain: () => sentToken.current && void open(sentToken.current),
+    forget: () => {
+      releaseSignInToken();
+      setState(null);
+    },
   };
 }

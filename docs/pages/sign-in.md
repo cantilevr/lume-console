@@ -18,11 +18,14 @@ language below it: "Português · English", the language in effect as text and t
   (`holdSignInToken`), and removed from the address at once by a redirect to `/sign-in` with
   `replace: true` (`history.replaceState`), before it's sent, so it never stays in the history. An
   empty `#token=`, or any other fragment, is ignored.
-- While a token is held, `beforeLoad` skips the "signed in already" check. The page reads it, then
-  releases it and sends it once, even when React runs the effect twice in development.
+- While a token is held, `beforeLoad` skips the "signed in already" check. The page sends each held
+  token once, even when React runs the effect twice in development, and a link opened in a tab
+  already on `/sign-in` is sent too. The token is released once you're signed in,
+  or once you've asked for a new link; until then, "This link no longer works" and "Couldn't sign you
+  in" stay put when the language changes.
 - Sign-in uses the client's usual retries. Any failure but `identity.link.invalid` shows "Couldn't
   sign you in": the API refuses a token that isn't a token's form as `identity.link.invalid`, so any
-  other refusal is a bug in Console, and shows the reference.
+  other refusal is a bug in Console, and shows the reference when there's one.
 - Opening "This link no longer works" or "Couldn't sign you in" moves focus to its title. "Try
   again" sends the same token.
 - Sign-in's own 401, `identity.link.invalid`, is this page's refusal, not the "session ended" rule

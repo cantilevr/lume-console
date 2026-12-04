@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aMe } from "../../../builders/identity";
+import { releaseSignInToken } from "@/features/identity/api/use-sign-in";
 import { changeLanguage } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
@@ -43,6 +44,7 @@ async function waitSeconds(seconds: number) {
 }
 
 afterEach(() => {
+  releaseSignInToken();
   vi.useRealTimers();
 });
 
@@ -530,7 +532,7 @@ describe("opening the email's link", () => {
     // then
     const title = await screen.findByRole("heading", { level: 1, name: "Couldn't sign you in" });
     expect(screen.getByText("Check your connection and try again.")).toBeDefined();
-    expect(screen.queryByText("Reference")).toBeNull();
+    expect(screen.queryByText(/Reference/)).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(title));
   });
 
@@ -605,5 +607,36 @@ describe("opening the email's link", () => {
     expect(await screen.findByRole("heading", { name: "Não foi possível entrar" })).toBeDefined();
     expect(screen.getByText("Verifique a ligação e tente de novo.")).toBeDefined();
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeDefined();
+  });
+
+  it("sends a link opened in a tab already on the sign-in page", async () => {
+    // given
+    const { sent } = signIns();
+    api.use(answer("get", "/identity/me", aMe()));
+    const { router } = openSignIn();
+    await screen.findByRole("heading", { name: "Sign in to lume" });
+    api.use(answer("get", "/identity/me", aMe()));
+
+    // when
+    await act(() => router.navigate({ href: `/sign-in#token=${token}` }));
+
+    // then
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    expect(sent.map(({ body }) => body)).toEqual([{ token }]);
+  });
+
+  it("keeps the dead link's page when you change language, signed in already", async () => {
+    // given
+    api.use(refuse("post", "/identity/sessions", 401, "identity.link.invalid"));
+    const { router } = openLink({ as: aMe() });
+    await screen.findByRole("heading", { name: "This link no longer works" });
+    const user = userEvent.setup();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Português" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Este link já não funciona" })).toBeDefined();
+    expect(router.state.location.pathname).toBe("/sign-in");
   });
 });
