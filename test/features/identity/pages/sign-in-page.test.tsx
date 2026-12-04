@@ -1,11 +1,11 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aMe } from "../../../builders/identity";
 import { changeLanguage } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
@@ -412,5 +412,197 @@ describe("the sign-in page", () => {
     expect(await screen.findByRole("heading", { name: "Entrar no lume" })).toBeDefined();
     expect(localStorage.getItem("lume.language")).toBe("pt");
     await waitFor(() => expect(document.title).toBe("Entrar · lume"));
+  });
+});
+
+const token = "a-sign-in-token";
+
+function openLink({ as }: { as?: ReturnType<typeof aMe> } = {}) {
+  return renderRoute(`/sign-in#token=${token}`, { as });
+}
+
+function signIns(answers: (() => Response | Promise<Response>)[] = []) {
+  const sent: { body: unknown; address: string }[] = [];
+  const world: { address: () => string } = { address: () => "" };
+  api.use(
+    http.post(`${apiUrl}/identity/sessions`, async ({ request }) => {
+      sent.push({ body: await request.json(), address: world.address() });
+      const next = answers[sent.length - 1];
+      return next ? next() : new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return { sent, world };
+}
+
+async function neverAnswer(): Promise<Response> {
+  await delay("infinite");
+  return new HttpResponse(null);
+}
+
+describe("opening the email's link", () => {
+  it("takes the token out of the address, sends it once, clears the cache and goes to /", async () => {
+    // given
+    const { sent, world } = signIns();
+    api.use(answer("get", "/identity/me", aMe()));
+
+    // when
+    const { router, queryClient } = openLink();
+    world.address = () => router.history.location.href;
+    queryClient.setQueryData(["someone else's"], "data");
+
+    // then
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    expect(sent).toEqual([{ body: { token }, address: "/sign-in" }]);
+    expect(queryClient.getQueryData(["someone else's"])).toBeUndefined();
+  });
+
+  it("signs you in again when you're signed in already", async () => {
+    // given
+    const { sent } = signIns();
+
+    // when
+    const { router } = openLink({ as: aMe() });
+
+    // then
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+  });
+
+  it("shows the spinner only after 300 ms", async () => {
+    // given
+    withFakeTime();
+    signIns([neverAnswer]);
+    openLink();
+    const status = await screen.findByRole("status");
+    expect(status.textContent).toBe("");
+
+    // when
+    act(() => vi.advanceTimersByTime(300));
+
+    // then
+    expect(screen.getByRole("status").textContent).toBe("Signing you in…");
+  });
+
+  it("says the link no longer works, with its title focused, and asks for your email", async () => {
+    // given
+    api.use(refuse("post", "/identity/sessions", 401, "identity.link.invalid"));
+
+    // when
+    openLink();
+
+    // then
+    const title = await screen.findByRole("heading", {
+      level: 1,
+      name: "This link no longer works",
+    });
+    expect(
+      screen.getByText("Sign-in links work once, and only for a while. Ask for a new one."),
+    ).toBeDefined();
+    expect(screen.getByLabelText("Email")).toBeDefined();
+    await waitFor(() => expect(document.activeElement).toBe(title));
+  });
+
+  it("sends a new link from the dead link's page, and a different email goes back to signing in", async () => {
+    // given
+    api.use(refuse("post", "/identity/sessions", 401, "identity.link.invalid"));
+    sendLinks();
+    openLink();
+    await screen.findByRole("heading", { name: "This link no longer works" });
+
+    // when
+    const user = await askForLink("ana@casa.pt");
+    await screen.findByRole("heading", { name: "Check your email" });
+    await user.click(screen.getByRole("button", { name: "Use a different email" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Sign in to lume" })).toBeDefined();
+    expect(screen.getByLabelText("Email")).toHaveProperty("value", "ana@casa.pt");
+  });
+
+  it("says it couldn't sign you in when the API doesn't answer, with no reference", async () => {
+    // given
+    api.use(noAnswer("post", "/identity/sessions"));
+
+    // when
+    openLink();
+
+    // then
+    const title = await screen.findByRole("heading", { level: 1, name: "Couldn't sign you in" });
+    expect(screen.getByText("Check your connection and try again.")).toBeDefined();
+    expect(screen.queryByText("Reference")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(title));
+  });
+
+  it("says it couldn't sign you in on a 5xx, with the reference", async () => {
+    // given
+    api.use(refuse("post", "/identity/sessions", 503, "server.error", { traceId }));
+
+    // when
+    openLink();
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Couldn't sign you in" })).toBeDefined();
+    expect(screen.getByText(traceId.slice(0, 8))).toBeDefined();
+  });
+
+  it("sends the same token again on Try again", async () => {
+    // given
+    const { sent } = signIns([() => HttpResponse.error()]);
+    api.use(answer("get", "/identity/me", aMe()));
+    const { router } = openLink();
+    const user = userEvent.setup();
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+    // then
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    expect(sent.map(({ body }) => body)).toEqual([{ token }, { token }]);
+  });
+
+  it("shows signing in in Portuguese", async () => {
+    // given
+    await changeLanguage("pt");
+    withFakeTime();
+    signIns([neverAnswer]);
+    openLink();
+    await screen.findByRole("status");
+
+    // when
+    act(() => vi.advanceTimersByTime(300));
+
+    // then
+    expect(screen.getByRole("status").textContent).toBe("A entrar…");
+  });
+
+  it("says the link no longer works in Portuguese", async () => {
+    // given
+    await changeLanguage("pt");
+    api.use(refuse("post", "/identity/sessions", 401, "identity.link.invalid"));
+
+    // when
+    openLink();
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Este link já não funciona" })).toBeDefined();
+    expect(
+      screen.getByText(
+        "Os links de entrada funcionam uma vez, e só durante algum tempo. Peça um novo.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("says it couldn't sign you in in Portuguese", async () => {
+    // given
+    await changeLanguage("pt");
+    api.use(noAnswer("post", "/identity/sessions"));
+
+    // when
+    openLink();
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Não foi possível entrar" })).toBeDefined();
+    expect(screen.getByText("Verifique a ligação e tente de novo.")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeDefined();
   });
 });

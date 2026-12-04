@@ -10,7 +10,7 @@ src/
     router.tsx              makes the router from the route tree, with the query client in its context
     routes/
       __root.tsx            the providers, the tab's title, and the page for an error nothing else caught
-      sign-in.tsx           signed out only; draws identity's SignInPage
+      sign-in.tsx           holds a link's token, else signed out only; draws identity's SignInPage
       _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets Sentry's user and the language
       _signedIn/accounts/$accountId.tsx   loads the account and draws the shell
     shell/                  the sidebar, the account switcher, your menu, the top bar, and its locales/
@@ -22,7 +22,7 @@ src/
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
-    document/               watchPointer: data-pointer on <html>
+    document/               watchPointer: data-pointer on <html>; useFocusOnMount
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
     identity/               signing in, you, your language
@@ -125,7 +125,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `PageHeader` | A title, an optional image before it, an optional line under it, and actions on the right |
 | `DescriptionList`, `DescriptionItem` | A term and its value: the home's summary, read-only details |
 | `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
-| `CardPage` | A card centred on a plain page, as `main`: an optional icon beside its title, the title as the page's `h1` (which can take focus), a line under it, and small print below the card |
+| `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots |
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
@@ -133,6 +133,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
+| `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |
 
 ## How a page is cut into parts
 

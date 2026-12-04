@@ -42,4 +42,18 @@ describe("CardPage", () => {
     // then
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Check your email" }));
   });
+
+  it("shows only its content and small print when it has no title", () => {
+    // when
+    render(
+      <CardPage smallPrint="Português · English">
+        <p>Signing you in…</p>
+      </CardPage>,
+    );
+
+    // then
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getByText("Signing you in…")).toBeDefined();
+    expect(screen.getByText("Português · English")).toBeDefined();
+  });
 });

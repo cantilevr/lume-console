@@ -1,9 +1,10 @@
 import { MailCheck } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageLinks } from "./language-links";
 import { useRequestSignInLink } from "@/features/identity/api/use-request-sign-in-link";
 import { isApiFailure } from "@/platform/api/failures";
+import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
 import { failureOf } from "@/platform/errors/failure-of";
 import { type Failure, FormAlert } from "@/platform/errors/form-alert";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
@@ -29,7 +30,7 @@ export function CheckEmail({ sent, onSentAgain, onOtherEmail }: Props) {
   const countdown = useCountdown(sent.seconds);
   const [failure, setFailure] = useState<Failure | null>(null);
   const showsSpinner = useDelayedPending(request.pending);
-  const titleRef = useFocusOnMount();
+  const titleRef = useFocusOnMount<HTMLHeadingElement>();
 
   async function onSendAgain() {
     setFailure(null);
@@ -105,10 +106,4 @@ function startClock(seconds: number): Clock {
 
 function msToNextSecond({ endsAt, now }: Clock) {
   return (endsAt - now) % 1000 || 1000;
-}
-
-function useFocusOnMount() {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus(), []);
-  return ref;
 }
