@@ -37,7 +37,8 @@ function withFakeTime() {
   return userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 }
 
-function waitSeconds(seconds: number) {
+async function waitSeconds(seconds: number) {
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
   for (let second = 0; second < seconds; second++) act(() => vi.advanceTimersByTime(1000));
 }
 
@@ -190,9 +191,9 @@ describe("the sign-in page", () => {
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
 
     // when
-    waitSeconds(59);
+    await waitSeconds(59);
     expect(screen.getByRole("button", { name: "Send again in 1 second" })).toBeDefined();
-    waitSeconds(1);
+    await waitSeconds(1);
 
     // then
     expect(screen.getByRole("button", { name: "Send again" })).toHaveProperty("disabled", false);
@@ -221,7 +222,7 @@ describe("the sign-in page", () => {
     openSignIn();
     await askForLink("ana@casa.pt", user);
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
-    waitSeconds(60);
+    await waitSeconds(60);
 
     // when
     await user.click(screen.getByRole("button", { name: "Send again" }));
@@ -238,7 +239,7 @@ describe("the sign-in page", () => {
     openSignIn();
     await askForLink("ana@casa.pt", user);
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
-    waitSeconds(60);
+    await waitSeconds(60);
     api.use(
       refuse("post", "/identity/sign-in-links", 429, "identity.link.too_soon", {
         params: { retryAfter: 5 },
@@ -259,7 +260,7 @@ describe("the sign-in page", () => {
     openSignIn();
     await askForLink("ana@casa.pt", user);
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
-    waitSeconds(60);
+    await waitSeconds(60);
     api.use(refuse("post", "/identity/sign-in-links", 503, "server.error", { traceId }));
 
     // when
@@ -280,7 +281,7 @@ describe("the sign-in page", () => {
     openSignIn();
     await askForLink("ana@casa.pt", user);
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
-    waitSeconds(60);
+    await waitSeconds(60);
     api.use(
       refuse("post", "/identity/sign-in-links", 422, "request.invalid", {
         errors: [{ field: "email", code: "identity.email.unknown", params: {} }],
@@ -367,12 +368,12 @@ describe("the sign-in page", () => {
     openSignIn();
     await askForLink("ana@casa.pt", user);
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
-    waitSeconds(60);
+    await waitSeconds(60);
 
     // when
     await user.click(screen.getByRole("button", { name: "Send again" }));
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
-    waitSeconds(1);
+    await waitSeconds(1);
 
     // then
     expect(document.querySelector("[aria-live=polite]")?.textContent).toBe(
