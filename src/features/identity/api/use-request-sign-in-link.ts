@@ -19,7 +19,7 @@ export function useRequestSignInLink() {
       await mutation.mutateAsync({ data: request });
       return secondsBetweenLinks;
     } catch (error) {
-      if (isTooSoon(error)) return Number(error.params.retryAfter);
+      if (isTooSoon(error)) return retryAfterOf(error);
       throw error;
     }
   }
@@ -29,4 +29,9 @@ export function useRequestSignInLink() {
 
 function isTooSoon(error: unknown): error is LumeApiError {
   return error instanceof LumeApiError && error.code === "identity.link.too_soon";
+}
+
+function retryAfterOf(error: LumeApiError) {
+  const { retryAfter } = error.params;
+  return typeof retryAfter === "number" ? retryAfter : secondsBetweenLinks;
 }

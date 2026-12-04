@@ -11,8 +11,7 @@ import {
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
-import { causedByConsole } from "@/platform/errors/caused-by-console";
-import { failureOf } from "@/platform/errors/failure-of";
+import { failureOf, isOnFields } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
 import { textFor } from "@/platform/i18n/text-for";
 
@@ -63,7 +62,7 @@ export function useLumeForm<Schema extends RequestSchema>({
       await action.run(values);
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
-      if (isOnItsFields(error, Object.keys(defaults))) showUnderFields(methods, error);
+      if (isOnFields(error, Object.keys(defaults))) showUnderFields(methods, error);
       else
         setFailure(
           failureOf(error, {
@@ -118,13 +117,5 @@ function showUnderFields<Values extends FieldValues>(
       { type: refusal.code, message: textFor(refusal) },
       { shouldFocus: index === 0 },
     ),
-  );
-}
-
-function isOnItsFields(error: LumeApiError, names: string[]) {
-  return (
-    error.fields.length > 0 &&
-    !causedByConsole(error) &&
-    error.fields.every((refusal) => names.includes(refusal.field))
   );
 }

@@ -57,4 +57,31 @@ describe("failureOf", () => {
       reference: null,
     });
   });
+
+  it("gives a refusal on the fields named their own sentence, with no reference", () => {
+    // given
+    const fields = [{ field: "email", code: "identity.email.unknown", params: {} }];
+    const error = new LumeApiError({ status: 422, code: "request.invalid", fields, traceId });
+
+    // when
+    const failure = failureOf(error, { ...sentences, fields: ["email"] });
+
+    // then
+    expect(failure).toEqual({
+      text: "No account uses this email. Check it, or ask whoever invited you.",
+      reference: null,
+    });
+  });
+
+  it("gives a refusal only a bug in Console can cause the bug sentence, even on a field named", () => {
+    // given
+    const fields = [{ field: "email", code: "request.field.malformed", params: {} }];
+    const error = new LumeApiError({ status: 400, code: "request.malformed", fields, traceId });
+
+    // when
+    const failure = failureOf(error, { ...sentences, fields: ["email"] });
+
+    // then
+    expect(failure).toEqual({ text: "Something went wrong.", reference: traceId });
+  });
 });

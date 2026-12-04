@@ -312,6 +312,74 @@ describe("the sign-in page", () => {
     await waitFor(() => expect(document.activeElement).toBe(field));
   });
 
+  it("doesn't say your session ended again once you've asked for a link", async () => {
+    // given
+    sendLinks();
+    openSignIn("/sign-in?ended");
+    const user = await askForLink("ana@casa.pt");
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Use a different email" }));
+
+    // then
+    await screen.findByLabelText("Email");
+    expect(screen.queryByText("Your session ended. Sign in again.")).toBeNull();
+  });
+
+  it("counts down from 60 when too soon comes without its seconds", async () => {
+    // given
+    api.use(refuse("post", "/identity/sign-in-links", 429, "identity.link.too_soon"));
+    openSignIn();
+
+    // when
+    await askForLink("ana@casa.pt");
+
+    // then
+    expect(await screen.findByRole("button", { name: "Send again in 60 seconds" })).toBeDefined();
+  });
+
+  it("keeps the address and the countdown when you change language while checking", async () => {
+    // given
+    sendLinks();
+    openSignIn();
+    const user = await askForLink("ana@casa.pt");
+    await screen.findByRole("heading", { name: "Check your email" });
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Português" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Veja o seu email" })).toBeDefined();
+    expect(
+      screen.getByText(
+        "Enviámos um link de entrada para ana@casa.pt. Funciona durante 15 minutos.",
+      ),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: /^Enviar de novo daqui a \d+ segundos$/ }),
+    ).toBeDefined();
+  });
+
+  it("announces the countdown again when you send again", async () => {
+    // given
+    const user = withFakeTime();
+    sendLinks();
+    openSignIn();
+    await askForLink("ana@casa.pt", user);
+    await screen.findByRole("button", { name: "Send again in 60 seconds" });
+    waitSeconds(60);
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Send again" }));
+    await screen.findByRole("button", { name: "Send again in 60 seconds" });
+    waitSeconds(1);
+
+    // then
+    expect(document.querySelector("[aria-live=polite]")?.textContent).toBe(
+      "Send again in 60 seconds",
+    );
+  });
+
   it("shows in Portuguese", async () => {
     // given
     await changeLanguage("pt");

@@ -10,7 +10,7 @@ language below it: "Português · English", the language in effect as text and t
 
 | Call | When |
 |---|---|
-| `GET /identity/me`, `isSignedIn`, in the route's `beforeLoad` | Opening `/sign-in`: an answer sends you to `/`; a 401, no answer or a 5xx draws the page |
+| `GET /identity/me`, `isSignedIn`, in the route's `beforeLoad` | Opening `/sign-in`: an answer sends you to `/`; any failure (a 401, no answer, a 5xx) draws the page |
 | `POST /identity/sign-in-links`, `useRequestSignInLink`, with the client's `retry: false` | Asking for a link, and sending it again. Its `run` answers the seconds before another link can be asked: 60 once sent, or `params.retryAfter` on `identity.link.too_soon`, which isn't a failure here |
 | `POST /identity/sessions`, `useSignIn` | Opened with `#token=...` |
 
@@ -28,7 +28,7 @@ language below it: "Português · English", the language in effect as text and t
 - Opening Check your email moves focus to its title. The countdown is announced once, politely, each
   time it starts.
 - Signing in clears the cache, since it may be someone else now.
-- The session-ended alert shows only at `/sign-in?ended`.
+- The session-ended alert shows only at `/sign-in?ended`, until you have asked for a link.
 
 ## States
 
@@ -40,7 +40,7 @@ language below it: "Português · English", the language in effect as text and t
 | Check your email | Its icon beside the title, the address, "Send again" counting down, "Use a different email" | The page | [sign-in-check](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-check) |
 | Check your email, after the minute | "Send again" on | The page | [sign-in-check-ready](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-check-ready) |
 | `identity.link.too_soon` | Check your email, counting down from `Retry-After` | The page | As above |
-| Couldn't send it again: no answer, a 5xx, or a refusal | Check your email, with an alert above the buttons: "Couldn't send the link. Try again." with the reference when there's one, or the refusal's sentence, as `identity.email.unknown`'s; "Send again" stays on | The page | Not designed yet |
+| Couldn't send it again: no answer, a 5xx, or a refusal | Check your email, with an alert above the buttons: "Couldn't send the link. Try again." with the reference when there's one, or, for a refusal on the email, its sentence, as `identity.email.unknown`'s (`failureOf` with `fields`); "Send again" stays on | The page | Not designed yet |
 | Signing you in | The card, then its spinner after 300 ms | The page | [sign-in-signing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-signing) |
 | The link no longer works | Its icon beside the title, and the email form | The page | [sign-in-dead](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-dead) |
 | Couldn't reach the API, or a 5xx, while signing in | Its icon beside the title, "Try again", the reference when there's one | The page | [sign-in-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-failed) |

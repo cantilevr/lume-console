@@ -3,12 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageLinks } from "./language-links";
 import { useRequestSignInLink } from "@/features/identity/api/use-request-sign-in-link";
-import { isApiFailure, type LumeApiError } from "@/platform/api/failures";
+import { isApiFailure } from "@/platform/api/failures";
 import { failureOf } from "@/platform/errors/failure-of";
 import { type Failure, FormAlert } from "@/platform/errors/form-alert";
-import { textFor } from "@/platform/i18n/text-for";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
-import { Announcement } from "@/ui/announcement";
 import { Button } from "@/ui/button";
 import { CardPage } from "@/ui/card-page";
 import { Field, FieldGroup } from "@/ui/field";
@@ -20,37 +18,34 @@ export type Sent = {
 
 type Props = {
   sent: Sent;
+  onSentAgain: (seconds: number) => void;
   onOtherEmail: () => void;
 };
 
-type Wait = {
-  seconds: number;
-  round: number;
-};
-
-export function CheckEmail({ sent, onOtherEmail }: Props) {
+export function CheckEmail({ sent, onSentAgain, onOtherEmail }: Props) {
   const { t } = useTranslation("identity");
   const { t: tPlatform } = useTranslation("platform");
   const request = useRequestSignInLink();
-  const [wait, setWait] = useState<Wait>({ seconds: sent.seconds, round: 0 });
+  const countdown = useCountdown(sent.seconds);
   const [failure, setFailure] = useState<Failure | null>(null);
+  const showsSpinner = useDelayedPending(request.pending);
   const titleRef = useFocusOnMount();
 
   async function onSendAgain() {
     setFailure(null);
     try {
       const seconds = await request.run({ email: sent.email });
-      setWait(({ round }) => ({ seconds, round: round + 1 }));
+      countdown.restart(seconds);
+      onSentAgain(seconds);
     } catch (error) {
       if (!isApiFailure(error)) throw error;
-      setFailure(failureOfSending(error));
+      const sentences = {
+        unreachable: t("linkRequestFailed"),
+        bug: tPlatform("consoleBug"),
+        fields: ["email"],
+      };
+      setFailure(failureOf(error, sentences));
     }
-  }
-
-  function failureOfSending(error: LumeApiError): Failure {
-    const refusal = error.fields.find(({ field }) => field === "email");
-    if (refusal) return { text: textFor(refusal), reference: null };
-    return failureOf(error, { unreachable: t("linkRequestFailed"), bug: tPlatform("consoleBug") });
   }
 
   return (
@@ -64,12 +59,17 @@ export function CheckEmail({ sent, onOtherEmail }: Props) {
       <FieldGroup>
         <FormAlert failure={failure} />
         <Field>
-          <SendAgain
-            key={wait.round}
-            seconds={wait.seconds}
+          <Button
+            variant="outline"
+            disabled={countdown.secondsLeft > 0}
             isPending={request.pending}
-            onSend={onSendAgain}
-          />
+            showsSpinner={showsSpinner}
+            onClick={onSendAgain}
+          >
+            {countdown.secondsLeft > 0
+              ? t("sendAgainIn", { count: countdown.secondsLeft })
+              : t("sendAgain")}
+          </Button>
           <Button variant="ghost" onClick={onOtherEmail}>
             {t("otherEmail")}
           </Button>
@@ -79,48 +79,32 @@ export function CheckEmail({ sent, onOtherEmail }: Props) {
   );
 }
 
-type SendAgainProps = {
-  seconds: number;
-  isPending: boolean;
-  onSend: () => void;
+type Clock = {
+  endsAt: number;
+  now: number;
 };
 
-function SendAgain({ seconds, isPending, onSend }: SendAgainProps) {
-  const { t } = useTranslation("identity");
-  const secondsLeft = useSecondsLeft(seconds);
-  const showsSpinner = useDelayedPending(isPending);
-  return (
-    <>
-      <Button
-        variant="outline"
-        disabled={secondsLeft > 0}
-        isPending={isPending}
-        showsSpinner={showsSpinner}
-        onClick={onSend}
-      >
-        {secondsLeft > 0 ? t("sendAgainIn", { count: secondsLeft }) : t("sendAgain")}
-      </Button>
-      <Announcement message={t("sendAgainIn", { count: seconds })} />
-    </>
-  );
-}
-
-function useSecondsLeft(seconds: number) {
-  const [endsAt] = useState(() => Date.now() + seconds * 1000);
-  const [secondsLeft, setSecondsLeft] = useState(seconds);
+function useCountdown(seconds: number) {
+  const [clock, setClock] = useState(() => startClock(seconds));
+  const secondsLeft = Math.max(0, Math.ceil((clock.endsAt - clock.now) / 1000));
 
   useEffect(() => {
     if (secondsLeft === 0) return;
-    const nextTick = endsAt - (secondsLeft - 1) * 1000 - Date.now();
-    const timer = setTimeout(() => setSecondsLeft(secondsUntil(endsAt)), nextTick);
+    const tick = () => setClock(({ endsAt }) => ({ endsAt, now: Date.now() }));
+    const timer = setTimeout(tick, msToNextSecond(clock));
     return () => clearTimeout(timer);
-  }, [endsAt, secondsLeft]);
+  }, [clock, secondsLeft]);
 
-  return secondsLeft;
+  return { secondsLeft, restart: (seconds: number) => setClock(startClock(seconds)) };
 }
 
-function secondsUntil(endsAt: number) {
-  return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+function startClock(seconds: number): Clock {
+  const now = Date.now();
+  return { endsAt: now + seconds * 1000, now };
+}
+
+function msToNextSecond({ endsAt, now }: Clock) {
+  return (endsAt - now) % 1000 || 1000;
 }
 
 function useFocusOnMount() {

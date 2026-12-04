@@ -2,19 +2,28 @@ import { useEffect, useState } from "react";
 
 type Props = {
   message: string;
+  round: number;
 };
 
-function Announcement({ message }: Props) {
-  const [said, setSaid] = useState("");
+type Said = {
+  message: string;
+  round: number;
+};
+
+const sayAfterMs = 100;
+
+function Announcement({ message, round }: Props) {
+  const [said, setSaid] = useState<Said | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setSaid(message));
+    if (!message) return;
+    const timer = setTimeout(() => setSaid({ message, round }), sayAfterMs);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [message, round]);
 
   return (
     <p data-slot="announcement" aria-live="polite" className="sr-only">
-      {said}
+      {said?.round === round ? said.message : ""}
     </p>
   );
 }
