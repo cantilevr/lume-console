@@ -16,7 +16,7 @@ src/
     shell/                  the sidebar, the account switcher, your menu, the top bar, and its locales/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
-    access/                 use-access.ts, can.tsx, the route checks
+    access/                 account-query.ts, use-access.ts, can.tsx, the route checks
     forms/                  useLumeForm, LumeForm, TextField, FormActions
     i18n/                   i18next's setup, the platform namespace, textFor
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
@@ -65,8 +65,8 @@ their `api/`.
 features/account/
   index.ts                  what other features, and app/'s routes, may use
   api/                      one file per use case
-    use-account.ts
-    use-my-accounts.ts
+    use-account.ts          loadAccount, from platform/access's accountQuery; useAccount with the home
+    use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
     use-change-account-details.ts
     use-prepare-logo-upload.ts
     use-change-logo.ts
@@ -76,10 +76,15 @@ features/account/
     details-page.tsx
     choose-account-page.tsx
     no-account-page.tsx
+    account-no-access-page.tsx
+    account-failed-page.tsx
   components/               the parts its pages are made of
+    outside-shell-page.tsx  the bar outside the shell: lume and your email
     account-logo.tsx
     account-summary.tsx
     logo-field.tsx
+  storage/                  what it keeps in this browser
+    last-account.ts         the last account you opened, as lume.lastAccount
   locales/
     pt.ts
     en.ts
@@ -130,7 +135,10 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
-| `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own |
+| `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
+| `BarPage` | A bar across the top, with a brand and what's beside it, and the page under it as `main`: pages outside the shell |
+| `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
+| `LogoAvatar` | A 40px square logo, or its fallback when there's none |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 | `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |

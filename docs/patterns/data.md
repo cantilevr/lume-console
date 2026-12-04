@@ -8,7 +8,7 @@ store.
 | What the API knows: you, your accounts, the account with your permissions | TanStack Query's cache |
 | Where you are: the account, the page | The address, through TanStack Router |
 | What you're typing | The form, until you save (see `forms.md`) |
-| Browser conveniences: the last account you opened, the language for the sign-in page | `localStorage` |
+| Browser conveniences: the last account you opened, the language for the sign-in page | `localStorage`, through the owning feature's `storage/` or `platform/i18n` |
 | A sign-in link's token, from the address until you're signed in or ask for a new link | `identity`'s `api/use-sign-in.ts`, in memory |
 | Whether the sidebar is open | shadcn's sidebar cookie |
 

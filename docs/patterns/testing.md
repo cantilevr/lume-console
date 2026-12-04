@@ -60,14 +60,13 @@ A dotted arrow is what a file uses without its test checking it again.
 test/builders/
   identity.ts       aMe()
   account.ts        anAccount(), aPageOf(items)
-  people.ts         anOwner(): you, and an account with every permission in it
+  people.ts         aPerson({ me, accounts }): a Person; anOwner(account): you, and an account with every permission in it
 ```
 
 ```ts
-const owner = anOwner()
-const account = anAccount({ whatsapp: null, logoUrl: null })
+const owner = anOwner({ whatsapp: null, logoUrl: null })
+const [account] = owner.accounts
 
-api.use(answer('get', '/accounts/:accountId', account))
 renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
 ```
 
@@ -77,11 +76,13 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   on. A test sets only what it's about.
 - Ids are fresh on every call, so two accounts in one test never clash.
 - `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
-  query client, inside `StrictMode` as `main.tsx` does, signed in as the person given, and three MSW helpers: `answer(method, path, body)`,
+  query client, inside `StrictMode` as `main.tsx` does, signed in as the `Person` given (`{ me, accounts }`: it
+  answers `GET /identity/me`, `GET /accounts` as one page, and `GET /accounts/{id}` for each), and three MSW helpers: `answer(method, path, body)`,
   `refuse(method, path, status, code, { params, errors, traceId })`, and `noAnswer(method, path)`.
   `accessibilityViolations()` runs `axe` over the page and lists what it finds. The jsdom tests start MSW in `test/setup-api.ts`, with the
   client pointed at a test address and its retries off; a call no handler answers fails the test.
-  `test/setup-i18n.ts` starts i18next, and each test begins in English.
+  `test/setup-i18n.ts` starts i18next, and each test begins in English. `test/setup.ts` clears
+  `localStorage` after each test.
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by
 `vite preview`, and `lume-api`'s image, with Postgres, RustFS for storage, standing in for R2 as

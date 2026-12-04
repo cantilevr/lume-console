@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aMe } from "../../../builders/identity";
+import { aPerson } from "../../../builders/people";
 import { releaseSignInToken } from "@/features/identity/api/use-sign-in";
 import { changeLanguage } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
-import { renderRoute } from "@/platform/testing/render-route";
+import { type Person, renderRoute } from "@/platform/testing/render-route";
 
 const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
 
@@ -72,7 +73,7 @@ describe("the sign-in page", () => {
 
   it("sends you to / when you're signed in already", async () => {
     // when
-    const { router } = renderRoute("/sign-in", { as: aMe() });
+    const { router } = renderRoute("/sign-in", { as: aPerson() });
 
     // then
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
@@ -420,7 +421,7 @@ describe("the sign-in page", () => {
 
 const token = "a-sign-in-token";
 
-function openLink({ as }: { as?: ReturnType<typeof aMe> } = {}) {
+function openLink({ as }: { as?: Person } = {}) {
   return renderRoute(`/sign-in#token=${token}`, { as });
 }
 
@@ -464,7 +465,7 @@ describe("opening the email's link", () => {
     const { sent } = signIns();
 
     // when
-    const { router } = openLink({ as: aMe() });
+    const { router } = openLink({ as: aPerson() });
 
     // then
     await waitFor(() => expect(sent).toHaveLength(1));
@@ -628,7 +629,7 @@ describe("opening the email's link", () => {
   it("keeps the dead link's page when you change language, signed in already", async () => {
     // given
     api.use(refuse("post", "/identity/sessions", 401, "identity.link.invalid"));
-    const { router } = openLink({ as: aMe() });
+    const { router } = openLink({ as: aPerson() });
     await screen.findByRole("heading", { name: "This link no longer works" });
     const user = userEvent.setup();
 
