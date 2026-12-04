@@ -14,11 +14,11 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | 401 when Console opens, before that | `/sign-in`, with no message | The signed-in layout |
 | 403 `access.denied` or `product.off` on any call but the account's own load | The account reloads and the route checks again, with a toast | `platform/api` |
 | The account's own load: 403, 404 `account.account.not_found`, or an `accountId` that isn't one | "No access to this account", without the shell | The account layout |
-| The account's own load: no answer, or a 5xx | "This account couldn't load", without the shell, with "Try again" | The account layout |
-| A page's data in the shell: no answer, a 5xx, or any other 4xx | "This page couldn't load.", in the shell, with "Try again" | The route's error page, from `platform/errors` |
+| The account's own load, or your accounts for its menu: no answer, or a 5xx | "This account couldn't load", without the shell, with "Try again" | The account layout |
+| A page's data in the shell: no answer, a 5xx, or any other 4xx | "This page couldn't load.", "Check your connection and try again.", in the shell, with "Try again" and the reference when there's one | `PageError`, the router's default error page, from `platform/errors` |
 | `GET /identity/me` or your accounts: no answer, or a 5xx | "Couldn't reach lume", a page of its own, with "Try again" | The signed-in layout, for you; `/` and `/accounts`, for your accounts (`UnreachableFailure`) |
 | An address that isn't a page | "Page not found", a page of its own | The root route |
-| A bug in Console: a page throws | In the shell: "Something went wrong on this page.", with "Reload" | The route's error boundary |
+| A bug in Console: a page throws | In the shell: "Something went wrong on this page.", with "Reload", and sent to Sentry | `PageError` |
 | A code with no sentence | "This couldn't be done." | `platform/errors` |
 
 ```mermaid

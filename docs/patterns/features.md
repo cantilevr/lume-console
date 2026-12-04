@@ -12,8 +12,9 @@ src/
       __root.tsx            the providers, the tab's title, and the page for an error nothing else caught
       sign-in.tsx           holds a link's token, else signed out only; draws identity's SignInPage
       _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets Sentry's user and the language
-      _signedIn/accounts/$accountId.tsx   loads the account and draws the shell
-    shell/                  the sidebar, the account switcher, your menu, the top bar, and its locales/
+      _signedIn/accounts/$accountId.tsx   loads the account and your accounts, and draws the shell
+    shell/                  account-shell.tsx, account-switcher.tsx, shell-nav.tsx, person-menu.tsx,
+                            top-bar.tsx, place.ts (where a route is, for the top bar), and its locales/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx
@@ -131,14 +132,16 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `DescriptionList`, `DescriptionItem` | A term and its value: the home's summary, read-only details |
 | `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
 | `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |
-| `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots |
+| `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots; the sidebar is the `navigation` landmark, and the page `main`. Its nav's parts: `ShellNavLink`, `ShellNavSection` (opens to its links), `ShellNavSubLink` |
+| `ShellIdentity`, `ShellIdentityButton`, `ShellMenuIdentity` | A picture, a name and a line under it: as a label, as the button that opens a menu, and at the top of that menu |
+| `ShellMenuContent`, `ShellMenuHeading`, `ShellMenuLink` | The shell's menus: opening to the right of the sidebar (below it on a phone), a small heading, and a link with an icon in a box |
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
 | `BarPage` | A bar across the top, with a brand and what's beside it, and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
-| `LogoAvatar` | A 40px square logo, or its fallback when there's none |
+| `LogoAvatar` | A square logo, 24, 32 or 40px, or the initials of its name when there's none |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 | `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |

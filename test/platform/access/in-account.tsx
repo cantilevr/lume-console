@@ -21,12 +21,13 @@ import { api } from "@/platform/testing/api";
 type Options = {
   needing?: Permission;
   loaded?: boolean;
+  load?: () => Promise<unknown>;
 };
 
 export function renderInAccount(
   account: AccountResponse,
   page: () => React.ReactNode,
-  { needing, loaded = true }: Options = {},
+  { needing, loaded = true, load }: Options = {},
 ) {
   const queryClient = makeQueryClient({
     onSessionEnded: vi.fn(),
@@ -46,6 +47,7 @@ export function renderInAccount(
     path: "/page",
     beforeLoad: ({ params }) =>
       needing ? needs(queryClient, params.accountId, needing) : undefined,
+    loader: load,
     component: page,
   });
   const router = createRouter({

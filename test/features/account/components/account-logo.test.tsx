@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AccountLogo, initialsOf } from "@/features/account/components/account-logo";
+import { AccountLogo } from "@/features/account/components/account-logo";
 
 describe("AccountLogo", () => {
   it.each([
@@ -14,6 +14,5 @@ describe("AccountLogo", () => {
 
     // then
     expect(screen.getByText(initials)).toBeDefined();
-    expect(initialsOf(name)).toBe(initials);
   });
 });

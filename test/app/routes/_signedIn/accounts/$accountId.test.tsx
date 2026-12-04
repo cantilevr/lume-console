@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { anAccount } from "../../../../builders/account";
+import { aMe } from "../../../../builders/identity";
 import { aPerson } from "../../../../builders/people";
 import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -77,6 +78,27 @@ describe("an account's route", () => {
 
     // when
     renderRoute(`/accounts/${accountId}`, { as: aPerson() });
+
+    // then
+    expect(
+      await screen.findByRole("heading", { name: "This account couldn't load" }),
+    ).toBeDefined();
+  });
+
+  it.each([
+    ["no answer", noAnswer("get", "/accounts")],
+    ["a 5xx", refuse("get", "/accounts", 500, "server.error")],
+  ])("shows This account couldn't load when your accounts get %s", async (_, failure) => {
+    // given
+    const account = anAccount();
+    api.use(
+      answer("get", "/identity/me", aMe()),
+      answer("get", `/accounts/${account.id}`, account),
+      failure,
+    );
+
+    // when
+    renderRoute(`/accounts/${account.id}`);
 
     // then
     expect(

@@ -1,14 +1,121 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { PageError } from "@/platform/errors/page-error";
+import { LumeApiError } from "@cantilevr/lume-api-client";
+import * as Sentry from "@sentry/react";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { anAccount } from "../../builders/account";
+import { renderInAccount } from "../access/in-account";
+import { accessibilityViolations } from "@/platform/testing/accessibility";
+
+const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+
+let sent: Sentry.ErrorEvent[] = [];
+
+beforeAll(() => {
+  Sentry.init({
+    dsn: "https://public@o0.ingest.de.sentry.io/0",
+    defaultIntegrations: false,
+    beforeSend: (event) => {
+      sent.push(event);
+      return null;
+    },
+  });
+});
+
+beforeEach(() => {
+  sent = [];
+});
+
+function Page() {
+  return <h1>Details</h1>;
+}
+
+function throwing(error: unknown) {
+  return function Broken(): React.ReactNode {
+    throw error;
+  };
+}
+
+function failingToLoad(error: unknown, { times = Infinity } = {}) {
+  let failed = 0;
+  return async () => {
+    if (failed >= times) return;
+    failed += 1;
+    throw error;
+  };
+}
 
 describe("PageError", () => {
-  it("shows the router's own error for any failure that isn't No access", () => {
+  it("shows This page couldn't load where the page would be, with the reference", async () => {
     // when
-    render(<PageError error={new Error("a bug")} reset={vi.fn()} />);
+    renderInAccount(anAccount(), Page, {
+      load: failingToLoad(new LumeApiError({ status: 500, code: "server.error", traceId })),
+    });
 
     // then
-    expect(screen.getByText("Something went wrong!")).toBeDefined();
-    expect(screen.queryByRole("heading", { name: "No access" })).toBeNull();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "This page couldn't load." }),
+    ).toBeDefined();
+    expect(screen.getByText("Check your connection and try again.")).toBeDefined();
+    expect(screen.getByText("4bf92f35")).toBeDefined();
+    expect(screen.getByRole("main").contains(screen.getByRole("heading"))).toBe(true);
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("shows no reference when there was no answer", async () => {
+    // when
+    renderInAccount(anAccount(), Page, {
+      load: failingToLoad(
+        new LumeApiError({ status: null, code: "client.api.unreachable", traceId: null }),
+      ),
+    });
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This page couldn't load." })).toBeDefined();
+    expect(screen.queryByText("Reference")).toBeNull();
+  });
+
+  it("loads the page again on Try again", async () => {
+    // given
+    const user = userEvent.setup();
+    renderInAccount(anAccount(), Page, {
+      load: failingToLoad(new LumeApiError({ status: 503, code: "server.unavailable", traceId }), {
+        times: 1,
+      }),
+    });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Details" })).toBeDefined();
+  });
+
+  it("shows Something went wrong for a bug in Console, with Reload, and sends it to Sentry", async () => {
+    // when
+    renderInAccount(anAccount(), throwing(new TypeError("a bug")));
+
+    // then
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Something went wrong on this page." }),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeDefined();
+    await Sentry.flush();
+    await waitFor(() =>
+      expect(sent.map((event) => event.exception?.values?.[0]?.value)).toContain("a bug"),
+    );
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("sends a failure from the API to no one", async () => {
+    // when
+    renderInAccount(anAccount(), Page, {
+      load: failingToLoad(new LumeApiError({ status: 500, code: "server.error", traceId })),
+    });
+
+    // then
+    await screen.findByRole("heading", { name: "This page couldn't load." });
+    await Sentry.flush();
+    expect(sent).toEqual([]);
   });
 });

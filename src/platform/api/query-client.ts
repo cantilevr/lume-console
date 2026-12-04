@@ -11,12 +11,14 @@ type Handlers = {
 export function makeQueryClient({ onSessionEnded, onAccessChanged }: Handlers) {
   const onError = (error: unknown, query?: { meta?: QueryMeta }) => {
     reportToSentry(error);
-    endSessionOn401(error, queryClient, onSessionEnded);
+    endSessionOn401(error, queryClient, onSessionEnded, query?.meta);
     reloadAccessOn403(error, queryClient, onAccessChanged, query);
   };
   const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: (error, query) => onError(error, query) }),
-    mutationCache: new MutationCache({ onError: (error) => onError(error) }),
+    mutationCache: new MutationCache({
+      onError: (error, _variables, _result, mutation) => onError(error, mutation),
+    }),
     defaultOptions: {
       queries: { staleTime: 30_000, refetchOnWindowFocus: true, retry: false },
       mutations: { retry: false },

@@ -13,11 +13,19 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | You, at the bottom | Your name and email. It opens a menu with your language, ticked, and Sign out |
 | The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A section with no page of its own, Settings, isn't a link |
 
-- The sidebar is open on a laptop and starts collapsed to its icons on a touch screen; you can open
-  or close it, and the choice is kept in shadcn's sidebar cookie.
-- Choosing a language switches the pages at once and saves it to you (see `language.md`).
-- Signing out sends `DELETE /identity/sessions/current`, clears the cache and goes to `/sign-in`, even
-  if the call fails or answers 401.
+- The sidebar is open on a laptop and starts collapsed to its icons on a touch screen (`data-pointer`
+  on `<html>`, see `features.md`); you can open or close it, and the choice is kept in shadcn's
+  sidebar cookie, which wins from then on.
+- The account route loads your accounts with the account, for the account menu; if they don't load,
+  the account shows "This account couldn't load", as when the account itself doesn't (`errors.md`).
+- The top bar reads where you are from each route's `staticData.place` (`app/shell/place.ts`): its
+  section, if any, and its page.
+- Choosing a language switches the pages at once and saves it to you (see `language.md`):
+  `identity`'s `useChangeMyLanguage`, which also switches back and shows the toast when it fails. A
+  choice made while one is still being saved is ignored; a 401 ends the session, with no toast.
+- Signing out sends `DELETE /identity/sessions/current`, clears the cache, Sentry's user and the last
+  account, and goes to `/sign-in`, even if the call fails or answers 401: its mutation carries
+  `meta: { endsSession: true }`, which the 401 handler leaves alone, so no "Your session ended" shows.
 - Where there's no logo, an account shows its initials: the first letters of its name's first and last
   words, Casa Ferreira as CF, Adega do Porto as AP. You show yours the same way, from your name.
 

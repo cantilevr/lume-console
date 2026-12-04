@@ -3,6 +3,7 @@ import { createRouter, type RouterHistory } from "@tanstack/react-router";
 import i18next from "i18next";
 import { toast } from "sonner";
 import { routeTree } from "./route-tree.gen";
+import type { Place } from "./shell/place";
 import { PageError } from "@/platform/errors/page-error";
 import { setSentryUser } from "@/platform/errors/sentry";
 import { pendingMinMs, pendingMs } from "@/platform/loading/use-delayed-pending";
@@ -36,5 +37,10 @@ declare module "@tanstack/react-router" {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation merges only an interface
   interface Register {
     router: ReturnType<typeof makeRouter>;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation merges only an interface
+  interface StaticDataRouteOption {
+    place?: Place;
   }
 }

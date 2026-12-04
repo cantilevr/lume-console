@@ -1,0 +1,151 @@
+import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { anAccount } from "../../builders/account";
+import { aMe } from "../../builders/identity";
+import { aPerson } from "../../builders/people";
+import { api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { renderRoute } from "@/platform/testing/render-route";
+
+async function inAnAccount() {
+  const account = anAccount();
+  const me = aMe({ name: "Ana Ferreira", email: "ana@casaferreira.pt", language: "en" });
+  const rendered = renderRoute(`/accounts/${account.id}`, {
+    as: aPerson({ me, accounts: [account] }),
+  });
+  await screen.findByRole("button", { name: /Ana Ferreira/ });
+  return { ...rendered, account, me };
+}
+
+async function openYourMenu() {
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: /Ana Ferreira/ }));
+  return user;
+}
+
+async function openLanguages() {
+  const user = await openYourMenu();
+  screen.getByRole("menuitem", { name: "Language" }).focus();
+  await user.keyboard("{ArrowRight}");
+  return user;
+}
+
+async function chooseLanguage(name: string) {
+  const user = await openLanguages();
+  (await screen.findByRole("menuitemradio", { name })).focus();
+  await user.keyboard("{Enter}");
+}
+
+async function signOut() {
+  const user = await openYourMenu();
+  await user.click(screen.getByRole("menuitem", { name: "Sign out" }));
+}
+
+describe("Your menu", () => {
+  it("shows your initials, name and email", async () => {
+    // when
+    await inAnAccount();
+
+    // then
+    const you = await screen.findByRole("button", { name: /Ana Ferreira/ });
+    expect(you.textContent).toContain("AF");
+    expect(you.textContent).toContain("ana@casaferreira.pt");
+  });
+
+  it("ticks your language", async () => {
+    // given
+    await inAnAccount();
+
+    // when
+    await openLanguages();
+
+    // then
+    const english = await screen.findByRole("menuitemradio", { name: "English" });
+    expect(english.getAttribute("aria-checked")).toBe("true");
+    expect(
+      screen.getByRole("menuitemradio", { name: "Português" }).getAttribute("aria-checked"),
+    ).toBe("false");
+  });
+
+  it("switches the pages at once and saves your language", async () => {
+    // given
+    const sent: unknown[] = [];
+    const { me, queryClient } = await inAnAccount();
+    api.use(
+      http.patch(`${apiUrl}/identity/me`, async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json({ ...me, language: "pt" });
+      }),
+    );
+
+    // when
+    await chooseLanguage("Português");
+
+    // then
+    expect(await screen.findAllByRole("link", { name: "Início" })).not.toEqual([]);
+    await waitFor(() => expect(sent).toEqual([{ language: "pt" }]));
+    await waitFor(() =>
+      expect(queryClient.getQueryData(getGetMeQueryKey())).toMatchObject({ language: "pt" }),
+    );
+    expect(document.documentElement.lang).toBe("pt-PT");
+  });
+
+  it.each([
+    ["it gets no answer", noAnswer("patch", "/identity/me")],
+    ["it answers a 5xx", refuse("patch", "/identity/me", 500, "server.error")],
+  ])("switches back, with a toast, when %s", async (_, failure) => {
+    // given
+    await inAnAccount();
+    api.use(failure);
+
+    // when
+    await chooseLanguage("Português");
+
+    // then
+    expect(await screen.findByText("Couldn't change the language. Try again.")).toBeDefined();
+    expect(screen.getAllByRole("link", { name: "Home" })).not.toEqual([]);
+    expect(localStorage.getItem("lume.language")).toBe("en");
+  });
+
+  it("signs you out, back to /sign-in, forgetting the cache and the last account", async () => {
+    // given
+    let signedOut = false;
+    const { router, queryClient } = await inAnAccount();
+    api.use(
+      http.delete(`${apiUrl}/identity/sessions/current`, () => {
+        signedOut = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      refuse("get", "/identity/me", 401, "auth.required"),
+    );
+    await waitFor(() => expect(localStorage.getItem("lume.lastAccount")).not.toBeNull());
+
+    // when
+    await signOut();
+
+    // then
+    await waitFor(() => expect(router.state.location.href).toBe("/sign-in"));
+    expect(signedOut).toBe(true);
+    expect(queryClient.getQueryData(getGetMeQueryKey())).toBeUndefined();
+    expect(localStorage.getItem("lume.lastAccount")).toBeNull();
+    expect(localStorage.getItem("lume.language")).toBe("en");
+  });
+
+  it.each([
+    ["answers 401", refuse("delete", "/identity/sessions/current", 401, "auth.required")],
+    ["gets no answer", noAnswer("delete", "/identity/sessions/current")],
+  ])("still signs you out, with no message, when signing out %s", async (_, failure) => {
+    // given
+    const { router } = await inAnAccount();
+    api.use(failure, refuse("get", "/identity/me", 401, "auth.required"));
+
+    // when
+    await signOut();
+
+    // then
+    await waitFor(() => expect(router.state.location.href).toBe("/sign-in"));
+    expect(screen.queryByText("Your session ended. Sign in again.")).toBeNull();
+  });
+});

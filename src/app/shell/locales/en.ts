@@ -1,0 +1,12 @@
+import type { pt } from "./pt";
+
+export const en = {
+  home: "Home",
+  settings: "Settings",
+  details: "Details",
+  yourAccounts: "Your accounts",
+  allAccounts: "All accounts",
+  language: "Language",
+  signOut: "Sign out",
+  toggleSidebar: "Show or hide the menu",
+} satisfies Record<keyof typeof pt, string>;

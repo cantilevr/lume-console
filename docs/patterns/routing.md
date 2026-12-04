@@ -60,7 +60,7 @@ flowchart TB
     subgraph signedIn["_signedIn: loads you, a 401 goes to /sign-in, sets the language"]
       start["/: loads your accounts and sends you on"]
       accounts["/accounts: loads your accounts"]
-      subgraph account["$accountId: loads the account and your permissions, draws the shell"]
+      subgraph account["$accountId: loads the account, with your permissions, and your accounts; draws the shell"]
         homeRoute["/: the home"]
         details["/settings/details: needs account:accounts:view"]
       end
@@ -73,7 +73,7 @@ flowchart TB
 (signed in)                       loads you; a 401 sends you to /sign-in; sets the language
   /                               loads your accounts and sends you on
   /accounts                       loads your accounts; their skeleton while it does
-  /accounts/$accountId            loads the account, with your permissions, and draws the shell
+  /accounts/$accountId            loads the account, with your permissions, and your accounts; draws the shell
     /                             the home
     /settings/details             needs account:accounts:view
 ```
