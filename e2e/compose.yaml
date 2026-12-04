@@ -66,8 +66,8 @@ services:
       LUME_EMAIL_FROM: lume <no-reply@lume.test>
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"
-      LUME_WEB_SIGNINURL: http://localhost:4173/sign-in
-      LUME_WEB_ALLOWEDORIGIN: http://localhost:4173
+      LUME_WEB_SIGNINURL: https://localhost:4173/sign-in
+      LUME_WEB_ALLOWEDORIGIN: https://localhost:4173
       LUME_FILES_BUCKET: lume-files
       LUME_FILES_ENDPOINT: http://localhost:9000
       LUME_FILES_ACCESSKEYID: lume-e2e

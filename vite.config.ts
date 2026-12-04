@@ -1,6 +1,7 @@
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { headersFor } from "./build/headers.ts";
@@ -21,6 +22,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     securityHeaders(),
+    ...(process.env.E2E_HTTPS ? [basicSsl()] : []),
   ],
   define: {
     "import.meta.env.VITE_SENTRY_RELEASE": JSON.stringify(process.env.CF_PAGES_COMMIT_SHA ?? ""),
