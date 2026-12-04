@@ -9,6 +9,7 @@ store.
 | Where you are: the account, the page | The address, through TanStack Router |
 | What you're typing | The form, until you save (see `forms.md`) |
 | Browser conveniences: the last account you opened, the language for the sign-in page | `localStorage` |
+| A sign-in link's token, from the address until you're signed in or ask for a new link | `identity`'s `api/use-sign-in.ts`, in memory |
 | Whether the sidebar is open | shadcn's sidebar cookie |
 
 ## One hook per use case

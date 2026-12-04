@@ -14,9 +14,20 @@ language below it: "Português · English", the language in effect as text and t
 | `POST /identity/sign-in-links`, `useRequestSignInLink`, with the client's `retry: false` | Asking for a link, and sending it again. Its `run` answers the seconds before another link can be asked: 60 once sent, or `params.retryAfter` on `identity.link.too_soon`, which isn't a failure here |
 | `POST /identity/sessions`, `useSignIn` | Opened with `#token=...` |
 
-- The token is read from the fragment and removed from the address at once, with
-  `history.replaceState`, before it's sent, so it never stays in the history.
-- It's sent once, even when React runs the effect twice in development.
+- The token is read from the fragment by the route's `beforeLoad`, held in `identity`
+  (`holdSignInToken`), and removed from the address at once by a redirect to `/sign-in` with
+  `replace: true` (`history.replaceState`), before it's sent, so it never stays in the history. An
+  empty `#token=`, or any other fragment, is ignored.
+- While a token is held, `beforeLoad` skips the "signed in already" check. The page sends each held
+  token once, even when React runs the effect twice in development, and a link opened in a tab
+  already on `/sign-in` is sent too. The token is released once you're signed in,
+  or once you've asked for a new link; until then, "This link no longer works" and "Couldn't sign you
+  in" stay put when the language changes.
+- Sign-in uses the client's usual retries. Any failure but `identity.link.invalid` shows "Couldn't
+  sign you in": the API refuses a token that isn't a token's form as `identity.link.invalid`, so any
+  other refusal is a bug in Console, and shows the reference when there's one.
+- Opening "This link no longer works" or "Couldn't sign you in" moves focus to its title. "Try
+  again" sends the same token.
 - Sign-in's own 401, `identity.link.invalid`, is this page's refusal, not the "session ended" rule
   (see `errors.md`).
 - Signed in already, `/sign-in` without a token sends you to `/`. Opening a link while signed in
@@ -41,9 +52,9 @@ language below it: "Português · English", the language in effect as text and t
 | Check your email, after the minute | "Send again" on | The page | [sign-in-check-ready](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-check-ready) |
 | `identity.link.too_soon` | Check your email, counting down from `Retry-After` | The page | As above |
 | Couldn't send it again: no answer, a 5xx, or a refusal | Check your email, with an alert above the buttons: "Couldn't send the link. Try again." with the reference when there's one, or, for a refusal on the email, its sentence, as `identity.email.unknown`'s (`failureOf` with `fields`); "Send again" stays on | The page | Not designed yet |
-| Signing you in | The card, then its spinner after 300 ms | The page | [sign-in-signing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-signing) |
-| The link no longer works | Its icon beside the title, and the email form | The page | [sign-in-dead](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-dead) |
-| Couldn't reach the API, or a 5xx, while signing in | Its icon beside the title, "Try again", the reference when there's one | The page | [sign-in-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-failed) |
+| Signing you in | The card with no header, empty, then the spinner and "Signing you in…" after 300 ms, in a polite status region | The page | [sign-in-signing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-signing) |
+| The link no longer works | Its icon beside the title, and the email form; once a link is sent, Check your email, whose "Use a different email" goes to Ask for a link | The page | [sign-in-dead](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-dead) |
+| Couldn't reach the API, a 5xx, or any other refusal, while signing in | Its icon beside the title, "Try again", the reference when there's one | The page | [sign-in-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-failed) |
 | Couldn't send the link: no answer, or a 5xx | An alert above the field: "Couldn't send the link. Try again." | The page | [link-request-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#link-request-failed) |
 | A badly formed email | Under the field, before sending | The form pattern | [sign-in-invalid](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-invalid) |
 
@@ -58,7 +69,7 @@ stateDiagram-v2
   [*] --> Home: signed in already, to /
   SigningIn --> [*]: signed in, to /
   SigningIn --> Dead: identity.link.invalid
-  SigningIn --> Failed: no answer, or a 5xx
+  SigningIn --> Failed: no answer, a 5xx, or another refusal
   Failed --> SigningIn: try again
   Dead --> Check: a new link sent
 ```

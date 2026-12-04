@@ -77,7 +77,7 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   on. A test sets only what it's about.
 - Ids are fresh on every call, so two accounts in one test never clash.
 - `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
-  query client, signed in as the person given, and three MSW helpers: `answer(method, path, body)`,
+  query client, inside `StrictMode` as `main.tsx` does, signed in as the person given, and three MSW helpers: `answer(method, path, body)`,
   `refuse(method, path, status, code, { params, errors, traceId })`, and `noAnswer(method, path)`.
   `accessibilityViolations()` runs `axe` over the page and lists what it finds. The jsdom tests start MSW in `test/setup-api.ts`, with the
   client pointed at a test address and its retries off; a call no handler answers fails the test.
@@ -89,10 +89,14 @@ MinIO's images can no longer be pulled, and Mailpit, which catches the email so 
 link:
 
 - Console is the built app, served with the same `/api` proxy as in development, so the cookie works.
+  It's served over https, at `https://localhost:4173`, with a self-signed certificate
+  (`@vitejs/plugin-basic-ssl`, on when Playwright sets `E2E_HTTPS`), which the browsers are told to
+  accept: the API's session cookie is `Secure`, and WebKit drops a `Secure` cookie over
+  `http://localhost`.
 - Each test seeds its owner and account with `lume-cli`'s `invite`, against that API, with a fresh
   email (`e2e/support/seed.ts`), and reads the email's sign-in link from Mailpit's API
   (`e2e/support/mailpit.ts`). The addresses and the test admin key are in `e2e/support/services.ts`.
-- The API's sign-in links point at the test's Console address, `http://localhost:4173/sign-in`;
+- The API's sign-in links point at the test's Console address, `https://localhost:4173/sign-in`;
   RustFS accepts uploads from it.
 - The API runs with `lume.web.cookie-domain` unset and `lume.web.allowed-origin` at the test's
   Console address, so the cookie works through the proxy.

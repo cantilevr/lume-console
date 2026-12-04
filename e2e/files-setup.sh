@@ -3,7 +3,7 @@ set -e
 aws s3api create-bucket --bucket lume-files
 aws s3api put-bucket-cors --bucket lume-files --cors-configuration '{
   "CORSRules": [{
-    "AllowedOrigins": ["http://localhost:4173"],
+    "AllowedOrigins": ["https://localhost:4173"],
     "AllowedMethods": ["PUT", "GET"],
     "AllowedHeaders": ["*"],
     "MaxAgeSeconds": 3000

@@ -13,6 +13,11 @@ export const pt = {
   sendAgainIn_other: "Enviar de novo daqui a {{count}} segundos",
   otherEmail: "Usar outro email",
   linkRequestFailed: "Não foi possível enviar o link. Tente de novo.",
+  signingIn: "A entrar…",
+  deadTitle: "Este link já não funciona",
+  deadBody: "Os links de entrada funcionam uma vez, e só durante algum tempo. Peça um novo.",
+  failedTitle: "Não foi possível entrar",
+  failedBody: "Verifique a ligação e tente de novo.",
   "identity.email.unknown":
     "Nenhuma conta usa este email. Confirme-o, ou fale com quem o convidou.",
   "identity.link.too_soon": "Aguarde um minuto antes de pedir outro link.",

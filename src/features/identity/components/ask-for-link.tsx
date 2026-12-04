@@ -8,6 +8,7 @@ import {
   signInLinkSchema,
   useRequestSignInLink,
 } from "@/features/identity/api/use-request-sign-in-link";
+import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { TextField } from "@/platform/forms/text-field";
@@ -20,12 +21,13 @@ import { Field } from "@/ui/field";
 
 type Props = {
   email: string;
+  isDead: boolean;
   isEnded: boolean;
   focusesEmail: boolean;
   onSent: (sent: Sent) => void;
 };
 
-export function AskForLink({ email, isEnded, focusesEmail, onSent }: Props) {
+export function AskForLink({ email, isDead, isEnded, focusesEmail, onSent }: Props) {
   const { t } = useTranslation("identity");
   const request = useRequestSignInLink();
   const form = useLumeForm({
@@ -36,6 +38,10 @@ export function AskForLink({ email, isEnded, focusesEmail, onSent }: Props) {
   });
   const showsSpinner = useDelayedPending(form.isSaving);
   useFocusOnEmail(form, focusesEmail);
+  const titleRef = useFocusOnMount<HTMLHeadingElement>();
+  const header = isDead
+    ? { icon: <CircleAlert />, title: t("deadTitle"), titleRef, description: t("deadBody") }
+    : { title: t("signInTitle"), description: t("signInHint") };
 
   async function send(values: SignInLinkRequest) {
     const seconds = await request.run(values);
@@ -43,7 +49,7 @@ export function AskForLink({ email, isEnded, focusesEmail, onSent }: Props) {
   }
 
   return (
-    <CardPage title={t("signInTitle")} description={t("signInHint")} smallPrint={<LanguageLinks />}>
+    <CardPage {...header} smallPrint={<LanguageLinks />}>
       <LumeForm form={form}>
         <FormAlert failure={form.failure} />
         {isEnded && (
