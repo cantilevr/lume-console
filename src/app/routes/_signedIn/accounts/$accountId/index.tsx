@@ -12,5 +12,10 @@ export const Route = createFileRoute("/_signedIn/accounts/$accountId/")({
     ],
   }),
   pendingComponent: HomeSkeleton,
-  component: HomePage,
+  component: HomeRoute,
 });
+
+function HomeRoute() {
+  const { accountId } = Route.useParams();
+  return <HomePage accountId={accountId} />;
+}

@@ -9,9 +9,9 @@ import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { renderRoute } from "@/platform/testing/render-route";
 
 describe("Home", () => {
-  it("shows an owner the account's logo, name, Edit details and summary", async () => {
+  it("shows an owner the account's name, Edit details and summary", async () => {
     // given
-    const owner = anOwner({ name: "Casa Ferreira", logoUrl: null });
+    const owner = anOwner();
     const [account] = owner.accounts;
 
     // when
@@ -22,9 +22,8 @@ describe("Home", () => {
     expect(
       await within(main).findByRole("heading", { level: 1, name: "Casa Ferreira" }),
     ).toBeDefined();
-    expect(within(main).getByText("CF")).toBeDefined();
     expect(within(main).getByRole("link", { name: "Edit details" })).toBeDefined();
-    expect(within(main).getByText("+351 912 345 678")).toBeDefined();
+    expect(within(main).getByText("WhatsApp")).toBeDefined();
     await waitFor(() => expect(document.title).toBe("Home · Casa Ferreira · lume"));
     expect(await accessibilityViolations()).toEqual([]);
   });
@@ -38,7 +37,6 @@ describe("Home", () => {
 
     // then
     expect(await screen.findByRole("heading", { level: 1, name: account.name })).toBeDefined();
-    expect(screen.getByText("+351 912 345 678")).toBeDefined();
     expect(screen.queryByRole("link", { name: "Edit details" })).toBeNull();
   });
 
@@ -60,7 +58,7 @@ describe("Home", () => {
 
   it("is in Portuguese for a person who reads Portuguese", async () => {
     // given
-    const account = anAccount({ name: "Casa Ferreira", permissions: ["account:details:change"] });
+    const account = anAccount({ permissions: ["account:details:change"] });
 
     // when
     renderRoute(`/accounts/${account.id}`, {

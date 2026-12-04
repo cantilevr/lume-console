@@ -1,4 +1,4 @@
-import { Link, useParams } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account/api/use-account";
@@ -10,9 +10,12 @@ import { DescriptionListSkeleton } from "@/ui/description-list";
 import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
 
-export function HomePage() {
+type Props = {
+  accountId: string;
+};
+
+export function HomePage({ accountId }: Props) {
   const { t } = useTranslation("account");
-  const { accountId } = useParams({ from: "/_signedIn/accounts/$accountId/" });
   const account = useAccount(accountId);
   const { can } = useAccess();
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Page } from "@/ui/page";
 
 describe("Page", () => {
-  it("holds its sections, at most 768px wide", async () => {
+  it("holds its sections, at most 768px wide", () => {
     // when
     const { container } = render(
       <Page>
