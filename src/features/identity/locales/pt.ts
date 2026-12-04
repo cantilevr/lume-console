@@ -14,6 +14,7 @@ export const pt = {
   otherEmail: "Usar outro email",
   linkRequestFailed: "Não foi possível enviar o link. Tente de novo.",
   languageFailed: "Não foi possível mudar o idioma. Tente de novo.",
+  signOutFailed: "Não foi possível terminar a sessão. Tente de novo.",
   signingIn: "A entrar…",
   deadTitle: "Este link já não funciona",
   deadBody: "Os links de entrada funcionam uma vez, e só durante algum tempo. Peça um novo.",

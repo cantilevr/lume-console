@@ -20,6 +20,7 @@ function Shell({ placeKey = "/home" }: { placeKey?: string }) {
       footer="You"
       topBar="Where you are"
       toggleLabel="Show or hide the menu"
+      sidebarLabel="Menu"
     >
       The page
     </AppShell>
@@ -112,5 +113,18 @@ describe("AppShell", () => {
 
     // then
     await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("names the sheet a phone shows, and makes it the navigation", async () => {
+    // given
+    await page.viewport(375, 800);
+    render(<Shell />);
+
+    // when
+    screen.getAllByRole("button", { name: "Show or hide the menu" })[0].click();
+
+    // then
+    const sheet = await screen.findByRole("dialog", { name: "Menu" });
+    expect(sheet.querySelector('[role="navigation"]')?.textContent).toContain("The account");
   });
 });

@@ -6,5 +6,6 @@ export const pt = {
   allAccounts: "Todas as contas",
   language: "Idioma",
   signOut: "Terminar sessão",
+  menu: "Menu",
   toggleSidebar: "Mostrar ou esconder o menu",
 };

@@ -21,6 +21,7 @@ export function AccountShell({ accountId, children }: Props) {
       footer={<PersonMenu />}
       topBar={<TopBar accountId={accountId} />}
       toggleLabel={t("toggleSidebar")}
+      sidebarLabel={t("menu")}
       placeKey={pathname}
     >
       {children}

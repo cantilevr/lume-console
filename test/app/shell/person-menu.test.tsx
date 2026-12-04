@@ -133,13 +133,13 @@ describe("Your menu", () => {
     expect(localStorage.getItem("lume.language")).toBe("en");
   });
 
-  it.each([
-    ["answers 401", refuse("delete", "/identity/sessions/current", 401, "auth.required")],
-    ["gets no answer", noAnswer("delete", "/identity/sessions/current")],
-  ])("still signs you out, with no message, when signing out %s", async (_, failure) => {
+  it("still signs you out, with no message, when signing out answers 401", async () => {
     // given
     const { router } = await inAnAccount();
-    api.use(failure, refuse("get", "/identity/me", 401, "auth.required"));
+    api.use(
+      refuse("delete", "/identity/sessions/current", 401, "auth.required"),
+      refuse("get", "/identity/me", 401, "auth.required"),
+    );
 
     // when
     await signOut();
@@ -147,5 +147,22 @@ describe("Your menu", () => {
     // then
     await waitFor(() => expect(router.state.location.href).toBe("/sign-in"));
     expect(screen.queryByText("Your session ended. Sign in again.")).toBeNull();
+  });
+
+  it.each([
+    ["answers a 5xx", refuse("delete", "/identity/sessions/current", 500, "server.error")],
+    ["gets no answer", noAnswer("delete", "/identity/sessions/current")],
+  ])("keeps you where you are, with a toast, when signing out %s", async (_, failure) => {
+    // given
+    const { router, account } = await inAnAccount();
+    api.use(failure);
+
+    // when
+    await signOut();
+
+    // then
+    expect(await screen.findByText("Couldn't sign you out. Try again.")).toBeDefined();
+    expect(router.state.location.pathname).toBe(`/accounts/${account.id}`);
+    expect(localStorage.getItem("lume.lastAccount")).toBe(account.id);
   });
 });

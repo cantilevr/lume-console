@@ -16,6 +16,7 @@ export const en = {
   otherEmail: "Use a different email",
   linkRequestFailed: "Couldn't send the link. Try again.",
   languageFailed: "Couldn't change the language. Try again.",
+  signOutFailed: "Couldn't sign you out. Try again.",
   signingIn: "Signing you in…",
   deadTitle: "This link no longer works",
   deadBody: "Sign-in links work once, and only for a while. Ask for a new one.",

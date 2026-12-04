@@ -25,9 +25,14 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
   `identity`'s `useChangeMyLanguage`, which also switches back and shows the toast when it fails. Choosing
   the language you already have, or one while another is still being saved, sends nothing; a 401
   switches back and ends the session, with no toast.
-- Signing out sends `DELETE /identity/sessions/current`, clears the cache, Sentry's user and the last
-  account, and goes to `/sign-in`, even if the call fails or answers 401: its mutation carries
+- Signing out sends `DELETE /identity/sessions/current`; once it answers, or answers 401, it clears the
+  cache, Sentry's user and the last account, and goes to `/sign-in`. Its mutation carries
   `meta: { endsSession: true }`, which the 401 handler leaves alone, so no "Your session ended" shows.
+  With no answer or a 5xx you're still signed in: you stay where you are, with the toast "Couldn't
+  sign you out. Try again." (`identity`'s `signOutFailed`).
+- Below 768px wide (a phone) the sidebar is shadcn's sheet, named "Menu" (`menu`), the navigation
+  landmark as on a laptop. The designs cover only a laptop and a landscape tablet; the phone isn't
+  designed yet.
 - Where there's no logo, an account shows its initials: the first letters of its name's first and last
   words, Casa Ferreira as CF, Adega do Porto as AP. You show yours the same way, from your name.
 
@@ -41,6 +46,8 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | `language` | Language | Idioma |
 | `signOut` | Sign out | Terminar sessão |
 | `toggleSidebar` | Show or hide the menu | Mostrar ou esconder o menu |
+| `menu`, the sidebar's name on a phone | Menu | Menu |
+| `signOutFailed`, in `identity` | Couldn't sign you out. Try again. | Não foi possível terminar a sessão. Tente de novo. |
 
 "Português" and "English" are each written in its own language, in both.
 

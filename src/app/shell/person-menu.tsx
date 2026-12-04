@@ -35,7 +35,7 @@ export function PersonMenu() {
   };
 
   async function onSignOut() {
-    await signOut.run();
+    if (!(await signOut.run())) return;
     forgetLastAccount();
     await navigate({ to: "/sign-in" });
   }

@@ -48,23 +48,33 @@ describe("useSignOut", () => {
     expect(queryClient.getQueryCache().getAll()).toEqual([]);
   });
 
+  it("clears the cache all the same when it answers 401, without ending the session itself", async () => {
+    // given
+    api.use(refuse("delete", "/identity/sessions/current", 401, "auth.required"));
+    const { result, queryClient, onSessionEnded } = renderUseSignOut();
+
+    // when
+    const signedOut = await act(() => result.current.run());
+
+    // then
+    expect(signedOut).toBe(true);
+    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+
   it.each([
-    ["answers 401", refuse("delete", "/identity/sessions/current", 401, "auth.required")],
     ["answers a 5xx", refuse("delete", "/identity/sessions/current", 500, "server.error")],
     ["gets no answer", noAnswer("delete", "/identity/sessions/current")],
-  ])(
-    "clears the cache all the same when it %s, without ending the session itself",
-    async (_, failure) => {
-      // given
-      api.use(failure);
-      const { result, queryClient, onSessionEnded } = renderUseSignOut();
+  ])("keeps you signed in, with the cache, when it %s", async (_, failure) => {
+    // given
+    api.use(failure);
+    const { result, queryClient } = renderUseSignOut();
 
-      // when
-      await act(() => result.current.run());
+    // when
+    const signedOut = await act(() => result.current.run());
 
-      // then
-      expect(queryClient.getQueryCache().getAll()).toEqual([]);
-      expect(onSessionEnded).not.toHaveBeenCalled();
-    },
-  );
+    // then
+    expect(signedOut).toBe(false);
+    expect(queryClient.getQueryData(getGetMeQueryKey())).toBeDefined();
+  });
 });

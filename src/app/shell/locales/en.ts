@@ -8,5 +8,6 @@ export const en = {
   allAccounts: "All accounts",
   language: "Language",
   signOut: "Sign out",
+  menu: "Menu",
   toggleSidebar: "Show or hide the menu",
 } satisfies Record<keyof typeof pt, string>;

@@ -28,17 +28,27 @@ type Props = {
   footer: React.ReactNode;
   topBar: React.ReactNode;
   toggleLabel: string;
+  sidebarLabel: string;
   placeKey: string;
   children: React.ReactNode;
 };
 
-function AppShell({ header, nav, footer, topBar, toggleLabel, placeKey, children }: Props) {
+function AppShell({
+  header,
+  nav,
+  footer,
+  topBar,
+  toggleLabel,
+  sidebarLabel,
+  placeKey,
+  children,
+}: Props) {
   const [startsOpen] = React.useState(isOpenAtFirst);
   return (
     <TooltipProvider delayDuration={0}>
       <SidebarProvider defaultOpen={startsOpen}>
         <ClosesOnPhoneWhenMoving placeKey={placeKey} />
-        <Sidebar collapsible="icon" role="navigation">
+        <Sidebar collapsible="icon" role="navigation" label={sidebarLabel}>
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem>{header}</SidebarMenuItem>
