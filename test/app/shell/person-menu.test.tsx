@@ -1,11 +1,11 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { anAccount } from "../../builders/account";
 import { aMe } from "../../builders/identity";
-import { aPerson } from "../../builders/people";
+import { anOwner, aPerson } from "../../builders/people";
 import { api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
@@ -165,4 +165,37 @@ describe("Your menu", () => {
     expect(router.state.location.pathname).toBe(`/accounts/${account.id}`);
     expect(localStorage.getItem("lume.lastAccount")).toBe(account.id);
   });
+
+  it.each([
+    ["Keep editing", false, "/settings/details"],
+    ["Discard", true, "/sign-in"],
+  ])(
+    "asks before signing out with unsaved changes, and %s decides",
+    async (choice, signsOut, endsAt) => {
+      // given
+      let signedOut = false;
+      const owner = anOwner();
+      owner.me = aMe({ name: "Ana Ferreira" });
+      const [account] = owner.accounts;
+      const { router } = renderRoute(`/accounts/${account?.id}/settings/details`, { as: owner });
+      api.use(
+        http.delete(`${apiUrl}/identity/sessions/current`, () => {
+          signedOut = true;
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText("Name"), "!");
+      api.use(refuse("get", "/identity/me", 401, "auth.required"));
+      await signOut();
+      const dialog = await screen.findByRole("alertdialog", { name: "Discard your changes?" });
+
+      // when
+      await user.click(within(dialog).getByRole("button", { name: choice }));
+
+      // then
+      await waitFor(() => expect(router.state.location.pathname.endsWith(endsAt)).toBe(true));
+      expect(signedOut).toBe(signsOut);
+    },
+  );
 });

@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { FormAlert } from "@/platform/errors/form-alert";
 
 describe("FormAlert", () => {
@@ -25,5 +26,31 @@ describe("FormAlert", () => {
 
     // then
     expect(screen.getByRole("alert").textContent).toContain("Reference: 4bf92f35");
+  });
+});
+
+describe("FormAlert, when someone else changed it", () => {
+  it("offers to load the latest", async () => {
+    // given
+    const loadLatest = vi.fn(async () => undefined);
+    const user = userEvent.setup();
+    render(
+      <FormAlert
+        failure={{
+          text: "This was changed by someone else since you opened it.",
+          reference: null,
+          loadLatest,
+        }}
+      />,
+    );
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Load the latest" }));
+
+    // then
+    expect(screen.getByRole("alert").textContent).toContain(
+      "This was changed by someone else since you opened it.",
+    );
+    expect(loadLatest).toHaveBeenCalled();
   });
 });

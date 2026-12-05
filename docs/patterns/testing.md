@@ -83,7 +83,9 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   client pointed at a test address and its retries off; a call no handler answers fails the test.
   `test/setup-i18n.ts` starts i18next, and each test begins in English. `test/setup.ts` clears
   `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
-  Sonner's toaster reads. `platform/access`'s and `PageError`'s tests draw their page in a small route
+  Sonner's toaster reads. `platform/forms`' tests of a form that edits what's saved draw it in a small
+  route tree written in the tests (`test/platform/forms/editing-form.tsx`), with a link elsewhere to
+  leave by. `platform/access`'s and `PageError`'s tests draw their page in a small route
   tree written in the tests (`test/platform/access/in-account.tsx`), which can make its loader fail.
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by

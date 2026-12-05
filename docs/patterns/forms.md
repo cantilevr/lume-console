@@ -4,13 +4,20 @@ How a form checks, saves and fails. Every form is built from `platform/forms`, s
 its fields.
 
 ```tsx
-const account = useAccount()
-const change = useChangeAccountDetails(account.id)
-const form = useLumeForm({ schema: changeAccountDetailsSchema, defaults: account, action: change })
+const account = useAccount(accountId)
+const change = useChangeAccountDetails(accountId)
+const reload = useReloadAccount(accountId)
+const form = useLumeForm({
+  schema: changeAccountDetailsSchema,
+  defaults: detailsOf(account),
+  action: change,
+  edits: { valuesOf: detailsOf, loadLatest: async () => detailsOf(await reload()) },
+})
 
 <LumeForm form={form}>
   <TextField form={form} name="name" label={t('name')} />
   <TextField form={form} name="whatsapp" label={t('whatsapp')} description={t('whatsappHint')} />
+  <FormAlert failure={form.failure} />
   <FormActions form={form} />
 </LumeForm>
 ```
@@ -23,6 +30,12 @@ const form = useLumeForm({ schema: changeAccountDetailsSchema, defaults: account
   own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the link. Try
   again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and the page
   places it.
+- A form that edits what's saved passes `edits`: `valuesOf`, the form's values from the action's
+  answer, and `loadLatest`, the latest values from the API. It then sends a patch, counts changes,
+  shows Discard and "Saved", treats `conflict.stale` as below, and asks before you leave
+  (`LumeForm` draws `LeaveGuard`). A form without `edits`, such as sign-in, sends every field.
+- Its `defaults` carry the `version` it opened with when the request has one: `version` is never a
+  field, never counts as a change, and is sent with every save.
 - A 403 `access.denied` or `product.off` shows no alert: the toast says it, and the route checks
   again (`access.md`).
 
@@ -35,7 +48,9 @@ const form = useLumeForm({ schema: changeAccountDetailsSchema, defaults: account
   the feature's text, so before sending and after, the same rule reads the same.
 - A rule that depends on what's stored is the API's alone: its field error appears under the same
   field.
-- Text is trimmed before it's checked, compared and sent, so a trailing space isn't a change.
+- Text is trimmed before it's checked, compared and sent, so a trailing space isn't a change. An
+  emptied field whose request accepts `null` is checked and sent as `null`, and counts as no change
+  when it started empty.
 - A phone number starts formatted, `+351 912 345 678`, with `libphonenumber-js`; it may be typed with
   or without spaces, which the API removes.
 - `codeOf(issue)`, from the client, gives a failed check's code, so its sentence is the one the API's
@@ -68,14 +83,14 @@ stateDiagram-v2
 | Nothing changed | Save is disabled |
 | Something changed | Save is on, and Discard appears, which puts back the values the form opened with |
 | You press Save, or Enter | Only the fields you changed are sent, as a merge patch; an emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
-| Saving | The fields and Save are disabled, then Save shows a spinner (see `data.md`) |
-| Saved | The answer is the form's new starting point; "Saved" shows beside Save for 3 seconds; focus stays where it was |
+| Saving | The fields are read-only and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
+| Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds, in a polite status region, and goes as you type; focus stays where it was |
 | A refusal tied to a field | Under the field |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
-| `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which puts the latest values in the form |
+| `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which puts the latest values, and their version, in the form and drops what was typed; if they can't load, `FormAlert` says "Check your connection and try again." |
 | No answer, or a 5xx | `FormAlert`: "Couldn't save. Check your connection and try again.", with the reference when there's one; what you typed stays |
 | The alert, afterwards | Goes as you type, or on the next Save |
-| Leaving with unsaved changes | Any move to another page, switching account and signing out included, asks first: "Discard your changes?", with Discard and Keep editing (TanStack Router's `useBlocker`); closing or reloading the tab shows the browser's own warning |
+| Leaving with unsaved changes | Any move to another page, switching account and signing out included, asks first: "Discard your changes?", with Discard and Keep editing (TanStack Router's `useBlocker`, in `LeaveGuard`); closing or reloading the tab shows the browser's own warning. An action that calls the API before it moves, as signing out does, first awaits `confirmLeaving()` from `platform/forms/leaving.ts`, then navigates with `ignoreBlocker` |
 
 | Text | English | Portuguese |
 |---|---|---|

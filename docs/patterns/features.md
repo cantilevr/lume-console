@@ -84,6 +84,7 @@ features/account/
     account-logo.tsx
     account-summary.tsx
     logo-field.tsx
+    whatsapp.ts             formattedWhatsapp, for the home's summary and the details
   storage/                  what it keeps in this browser
     last-account.ts         the last account you opened, as lume.lastAccount
   locales/
@@ -128,7 +129,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | In `ui/` | For |
 |---|---|
 | `Page` | A page's width, and the space between its sections |
-| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line under it, and actions on the right; its skeleton |
+| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line under it, and actions on the right; its skeleton, with a place for the image and the line when there are ones |
 | `DescriptionList`, `DescriptionItem`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; its skeleton |
 | `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
 | `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |
@@ -136,6 +137,10 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `ShellIdentity`, `ShellIdentityButton`, `ShellMenuIdentity` | A picture, a name and a line under it: as a label, as the button that opens a menu, and at the top of that menu |
 | `ShellMenuContent`, `ShellMenuHeading`, `ShellMenuLink` | The shell's menus: opening to the right of the sidebar (below it on a phone), a small heading, and a link with an icon in a box |
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
+| `FieldActions` | A form's row of buttons, with a polite status beside them: Save, Discard and "Saved" |
+| `FormSkeleton` | A label and an input for each field, and a place for an image and its button when there's one: the details' skeleton |
+| `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
+| `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with a destructive confirm and a cancel; Escape cancels: leaving with changes |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |

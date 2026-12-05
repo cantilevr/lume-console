@@ -1,13 +1,14 @@
 import { requestSignInLink, schemas } from "@cantilevr/lume-api-client";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { TextField } from "@/platform/forms/text-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
-import { api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 
 const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
 
@@ -269,4 +270,151 @@ describe("useLumeForm", () => {
       expect(screen.queryByRole("alert")).toBeNull();
     },
   );
+});
+
+describe("useLumeForm, editing what's saved", () => {
+  async function renderForm() {
+    const user = userEvent.setup();
+    renderEditingForm();
+    await screen.findByLabelText("Name");
+    return user;
+  }
+
+  it("sends only the fields you changed, with the version it opened with", async () => {
+    // given
+    const sent = recordSaves();
+    const user = await renderForm();
+
+    // when
+    await user.clear(screen.getByLabelText("Name"));
+    await user.type(screen.getByLabelText("Name"), "Adega Ferreira");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect.poll(() => sent).toEqual([{ name: "Adega Ferreira", version: 3 }]);
+  });
+
+  it("sends an emptied optional field as null", async () => {
+    // given
+    const sent = recordSaves();
+    const user = await renderForm();
+
+    // when
+    await user.clear(screen.getByLabelText("WhatsApp"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect.poll(() => sent).toEqual([{ whatsapp: null, version: 3 }]);
+  });
+
+  it("counts a trailing space as no change", async () => {
+    // given
+    const user = await renderForm();
+
+    // when
+    await user.type(screen.getByLabelText("Name"), "  ");
+
+    // then
+    expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("starts from the answer, so the next save carries its version", async () => {
+    // given
+    const sent = recordSaves([
+      anAnswer({ name: "Adega Ferreira", version: 4 }),
+      anAnswer({ name: "Adega", version: 5 }),
+    ]);
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Adega Ferreira"),
+    );
+
+    // when
+    await user.clear(screen.getByLabelText("Name"));
+    await user.type(screen.getByLabelText("Name"), "Adega");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect
+      .poll(() => sent)
+      .toEqual([
+        { name: "Casa Ferreira!", version: 3 },
+        { name: "Adega", version: 4 },
+      ]);
+  });
+
+  it("shows a stale save's alert, and Load the latest puts the latest values in the form", async () => {
+    // given
+    api.use(
+      refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"),
+      answer("get", `/accounts/${accountId}`, anAnswer({ name: "Adega do Porto", version: 7 })),
+    );
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Load the latest" }));
+
+    // then
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Adega do Porto"),
+    );
+    expect(screen.queryByText("This was changed by someone else since you opened it.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("says so when the latest can't load", async () => {
+    // given
+    api.use(
+      refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"),
+      noAnswer("get", `/accounts/${accountId}`),
+    );
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Load the latest" }));
+
+    // then
+    expect(await screen.findByText("Check your connection and try again.")).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Casa Ferreira!");
+  });
+
+  it("sends the latest version once it's loaded", async () => {
+    // given
+    let saves = 0;
+    const sent: unknown[] = [];
+    api.use(
+      http.patch(`${apiUrl}/accounts/${accountId}`, async ({ request }) => {
+        sent.push(await request.json());
+        saves += 1;
+        return saves === 1
+          ? HttpResponse.json(
+              { type: "about:blank", status: 409, code: "conflict.stale" },
+              { status: 409, headers: { "Content-Type": "application/problem+json" } },
+            )
+          : HttpResponse.json(anAnswer({ version: 8 }));
+      }),
+      answer("get", `/accounts/${accountId}`, anAnswer({ name: "Adega do Porto", version: 7 })),
+    );
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await screen.findByRole("button", { name: "Load the latest" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Adega do Porto"),
+    );
+
+    // when
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect.poll(() => sent).toHaveLength(2);
+    expect(sent[1]).toEqual({ name: "Adega do Porto!", version: 7 });
+  });
 });
