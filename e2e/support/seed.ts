@@ -23,6 +23,8 @@ export async function inviteOwner(email = aFreshEmail()): Promise<Owner> {
       email,
       "--owner-name",
       "Ana Ferreira",
+      "--language",
+      "en",
       "--account-name",
       "Casa Ferreira",
       "--products",
