@@ -364,6 +364,7 @@ describe("useLumeForm, editing what's saved", () => {
     );
     expect(screen.queryByText("This was changed by someone else since you opened it.")).toBeNull();
     expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
+    expect(document.activeElement).toBe(screen.getByLabelText("Name"));
   });
 
   it("says so when the latest can't load", async () => {

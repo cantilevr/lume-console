@@ -73,6 +73,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const isChanged = edits !== undefined && changedNames(typed, start).length > 0;
   const { isSaved, showSaved } = useSavedFor(savedMs, isChanged);
   useAlertGoesAsYouType(methods, setFailure);
+  const setIsFocusingFirst = useFocusFirstField(methods, fieldNames(start)[0]);
 
   function startFrom(values: DefaultValues<Values>) {
     setStart(values);
@@ -107,6 +108,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     try {
       startFrom(await latest.loadLatest());
       setFailure(null);
+      focusFirstField();
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
       if (isAccessChanged(error)) return;
@@ -128,6 +130,11 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   function discard() {
     methods.reset(start);
     setFailure(null);
+    focusFirstField();
+  }
+
+  function focusFirstField() {
+    setIsFocusingFirst(true);
   }
 
   return {
@@ -152,6 +159,21 @@ function useAlertGoesAsYouType<Values extends FieldValues>(
     });
     return unsubscribe;
   }, [methods, setFailure]);
+}
+
+function useFocusFirstField<Values extends FieldValues>(
+  methods: UseFormReturn<Values, unknown, Values>,
+  first: string | undefined,
+) {
+  const [isFocusingFirst, setIsFocusingFirst] = useState(false);
+
+  useEffect(() => {
+    if (!isFocusingFirst) return;
+    setIsFocusingFirst(false);
+    if (first) methods.setFocus(first as Path<Values>);
+  }, [isFocusingFirst, first, methods]);
+
+  return setIsFocusingFirst;
 }
 
 function useSavedFor(ms: number, isChanged: boolean) {

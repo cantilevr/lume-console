@@ -46,6 +46,7 @@ describe("FormActions", () => {
     // then
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Casa Ferreira");
     expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText("Name"));
   });
 
   it("counts typing a value back as no change", async () => {
