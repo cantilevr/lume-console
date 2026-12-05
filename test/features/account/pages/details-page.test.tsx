@@ -128,12 +128,11 @@ describe("Details", () => {
 
   it("asks before leaving with unsaved changes", async () => {
     // given
-    const { user } = await openAsOwner();
+    const { user, router, account } = await openAsOwner();
     await user.type(screen.getByLabelText("Name"), "!");
 
     // when
-    const [home] = screen.getAllByRole("link", { name: "Home" });
-    await user.click(home as HTMLElement);
+    void router.navigate({ to: "/accounts/$accountId", params: { accountId: account.id } });
 
     // then
     expect(await screen.findByRole("alertdialog", { name: "Discard your changes?" })).toBeDefined();
@@ -161,7 +160,7 @@ describe("Details", () => {
     const owner = anOwner();
     const [account] = owner.accounts;
     const user = userEvent.setup();
-    renderRoute(`/accounts/${account?.id}/settings/details`, {
+    const { router } = renderRoute(`/accounts/${account?.id}/settings/details`, {
       as: { ...owner, me: aMe({ language: "pt" }) },
     });
     api.use(refuse("patch", `/accounts/${account?.id}`, 409, "conflict.stale"));
@@ -176,8 +175,7 @@ describe("Details", () => {
     ).toBeDefined();
     expect(screen.getByRole("button", { name: "Carregar a versão mais recente" })).toBeDefined();
     expect(screen.getByRole("button", { name: "Descartar" })).toBeDefined();
-    const [home] = screen.getAllByRole("link", { name: "Início" });
-    await user.click(home as HTMLElement);
+    void router.navigate({ to: "/accounts/$accountId", params: { accountId: account?.id ?? "" } });
     expect(
       await screen.findByRole("alertdialog", { name: "Descartar as alterações?" }),
     ).toBeDefined();
