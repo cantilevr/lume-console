@@ -3,6 +3,7 @@ import { Languages, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { forgetLastAccount } from "@/features/account";
 import { useChangeMyLanguage, useMe, useSignOut } from "@/features/identity";
+import { confirmLeaving } from "@/platform/forms/leaving";
 import type { Language } from "@/platform/i18n/language";
 import {
   DropdownMenu,
@@ -35,9 +36,10 @@ export function PersonMenu() {
   };
 
   async function onSignOut() {
+    if (!(await confirmLeaving())) return;
     if (!(await signOut.run())) return;
     forgetLastAccount();
-    await navigate({ to: "/sign-in" });
+    await navigate({ to: "/sign-in", ignoreBlocker: true });
   }
 
   return (

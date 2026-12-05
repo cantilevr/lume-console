@@ -11,4 +11,11 @@ export const pt = {
   products: "Produtos",
   notSet: "Não definido",
   noProducts: "Ainda sem produtos ativos",
+  detailsTitle: "Detalhes",
+  detailsHint: "O nome, o logótipo e o contacto que os seus clientes veem.",
+  name: "Nome",
+  whatsappHint: "Em formato internacional, como +351 912 345 678.",
+  "account.name.too_long": "Até {{max}} caracteres.",
+  "account.name.required": "Escreva o nome da conta.",
+  "account.whatsapp.invalid": "Escreva o número em formato internacional, a começar por +.",
 };

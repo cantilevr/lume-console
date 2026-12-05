@@ -4,7 +4,7 @@ import {
   LumeApiError,
   schemas,
 } from "@cantilevr/lume-api-client";
-import { type QueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { forgetLastAccount, rememberLastAccount } from "@/features/account/storage/last-account";
 import { accountQuery } from "@/platform/access/account-query";
 
@@ -12,6 +12,11 @@ export type Account = AccountResponse;
 
 export function useAccount(accountId: string) {
   return useSuspenseQuery(accountQuery(accountId)).data;
+}
+
+export function useReloadAccount(accountId: string) {
+  const queryClient = useQueryClient();
+  return () => queryClient.fetchQuery({ ...accountQuery(accountId), staleTime: 0 });
 }
 
 export function accountName(queryClient: QueryClient, accountId: string) {

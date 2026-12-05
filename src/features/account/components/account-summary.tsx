@@ -1,5 +1,5 @@
-import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { useTranslation } from "react-i18next";
+import { formattedWhatsapp } from "./whatsapp";
 import { useAccount } from "@/features/account/api/use-account";
 import { Badge } from "@/ui/badge";
 import { DescriptionItem, DescriptionList } from "@/ui/description-list";
@@ -16,7 +16,7 @@ export function AccountSummary({ accountId }: Props) {
   return (
     <DescriptionList>
       <DescriptionItem term={t("whatsapp")} isPlaceholder={whatsapp === null}>
-        {whatsapp === null ? t("notSet") : formatted(whatsapp)}
+        {whatsapp === null ? t("notSet") : formattedWhatsapp(whatsapp)}
       </DescriptionItem>
       <DescriptionItem term={t("products")} isPlaceholder={products.length === 0}>
         {products.length === 0
@@ -29,8 +29,4 @@ export function AccountSummary({ accountId }: Props) {
       </DescriptionItem>
     </DescriptionList>
   );
-}
-
-function formatted(phone: string) {
-  return parsePhoneNumberFromString(phone)?.formatInternational() ?? phone;
 }
