@@ -84,13 +84,13 @@ stateDiagram-v2
 | Something changed | Save is on, and Discard appears, which puts back the values the form opened with |
 | You press Save, or Enter | Only the fields you changed are sent, as a merge patch; an emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
 | Saving | The fields are read-only and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
-| Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds, in a polite status region, and goes as you type; focus stays where it was |
+| Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
 | A refusal tied to a field | Under the field |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
-| `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which puts the latest values, and their version, in the form and drops what was typed; if they can't load, `FormAlert` says "Check your connection and try again." |
+| `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which shows a spinner and holds Save while it loads, then puts the latest values, and their version, in the form and drops what was typed; if they can't load, `FormAlert` says "Check your connection and try again." |
 | No answer, or a 5xx | `FormAlert`: "Couldn't save. Check your connection and try again.", with the reference when there's one; what you typed stays |
 | The alert, afterwards | Goes as you type, or on the next Save |
-| Leaving with unsaved changes | Any move to another page, switching account and signing out included, asks first: "Discard your changes?", with Discard and Keep editing (TanStack Router's `useBlocker`, in `LeaveGuard`); closing or reloading the tab shows the browser's own warning. An action that calls the API before it moves, as signing out does, first awaits `confirmLeaving()` from `platform/forms/leaving.ts`, then navigates with `ignoreBlocker` |
+| Leaving with unsaved changes | Any move to another page, switching account and signing out included, asks first: "Discard your changes?", with Discard and Keep editing (TanStack Router's `useBlocker`, in `LeaveGuard`); closing or reloading the tab shows the browser's own warning. An action that calls the API before it moves, as signing out does, first awaits `confirmLeaving()` from `platform/forms/leaving.ts`, then navigates with `ignoreBlocker`. A session that ends goes to `/sign-in?ended` without asking |
 
 | Text | English | Portuguese |
 |---|---|---|

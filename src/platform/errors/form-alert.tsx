@@ -7,6 +7,7 @@ export type Failure = {
   text: string;
   reference: string | null;
   loadLatest?: () => Promise<void>;
+  isLoading?: boolean;
 };
 
 type Props = {
@@ -22,6 +23,7 @@ export function FormAlert({ failure }: Props) {
         message={failure.text}
         action={t("loadLatest")}
         onAction={() => void failure.loadLatest?.()}
+        isPending={failure.isLoading}
       />
     );
   return (

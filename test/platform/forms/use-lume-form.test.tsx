@@ -1,7 +1,7 @@
 import { requestSignInLink, schemas } from "@cantilevr/lume-api-client";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
 import { FormAlert } from "@/platform/errors/form-alert";
@@ -416,5 +416,51 @@ describe("useLumeForm, editing what's saved", () => {
     // then
     await expect.poll(() => sent).toHaveLength(2);
     expect(sent[1]).toEqual({ name: "Adega do Porto!", version: 7 });
+  });
+
+  it("waits on Load the latest while it loads, with Save off", async () => {
+    // given
+    api.use(
+      refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"),
+      http.get(`${apiUrl}/accounts/${accountId}`, async () => {
+        await delay(200);
+        return HttpResponse.json(anAnswer({ version: 7 }));
+      }),
+    );
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Load the latest" }));
+
+    // then
+    expect(screen.getByRole("button", { name: "Load the latest" }).getAttribute("aria-busy")).toBe(
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("shows a refusal on the version, which has no field, in the alert with the reference", async () => {
+    // given
+    api.use(
+      refuse("patch", `/accounts/${accountId}`, 422, "request.invalid", {
+        errors: [{ field: "version", code: "request.field.malformed", params: {} }],
+        traceId,
+      }),
+    );
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "!");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(
+      await screen.findByText(
+        "Something went wrong. Try again, and if it keeps happening, send us the reference.",
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("4bf92f35")).toBeDefined();
   });
 });

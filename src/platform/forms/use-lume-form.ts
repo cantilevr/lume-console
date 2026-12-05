@@ -63,7 +63,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const { t } = useTranslation("platform");
   const [failure, setFailure] = useState<Failure | null>(null);
   const [start, setStart] = useState(defaults);
-  const [isSaved, setIsSaved] = useSavedFor(savedMs);
+  const [isLoadingLatest, setIsLoadingLatest] = useState(false);
   const methods = useForm<Values, unknown, Values>({
     mode: "onTouched",
     defaultValues: defaults,
@@ -71,6 +71,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   });
   const typed = useWatch({ control: methods.control });
   const isChanged = edits !== undefined && changedNames(typed, start).length > 0;
+  const { isSaved, showSaved } = useSavedFor(savedMs, isChanged);
   useAlertGoesAsYouType(methods, setFailure);
 
   function startFrom(values: DefaultValues<Values>) {
@@ -83,11 +84,11 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
       const answer = await action.run(edits ? patchOf(values, start, schema) : values);
       if (!edits) return;
       startFrom(edits.valuesOf(answer));
-      setIsSaved(true);
+      showSaved();
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
       if (isAccessChanged(error)) return;
-      if (isOnFields(error, Object.keys(defaults))) showUnderFields(methods, error);
+      if (isOnFields(error, fieldNames(defaults))) showUnderFields(methods, error);
       else if (edits && error.code === "conflict.stale") setFailure(staleOf(edits, error));
       else setFailure(failureOf(error, sentences()));
     }
@@ -97,7 +98,12 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     return { text: textFor(error), reference: null, loadLatest: () => loadLatest(latest) };
   }
 
+  function withLoading(stale: Failure | null) {
+    return stale?.loadLatest ? { ...stale, isLoading: isLoadingLatest } : stale;
+  }
+
   async function loadLatest(latest: Edits<Values, Answer>) {
+    setIsLoadingLatest(true);
     try {
       startFrom(await latest.loadLatest());
       setFailure(null);
@@ -105,6 +111,8 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
       if (!(error instanceof LumeApiError)) throw error;
       if (isAccessChanged(error)) return;
       setFailure(failureOf(error, { ...sentences(), unreachable: t("checkConnection") }));
+    } finally {
+      setIsLoadingLatest(false);
     }
   }
 
@@ -126,11 +134,11 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     methods,
     submit,
     discard,
-    failure,
-    isSaving: action.pending,
+    failure: withLoading(failure),
+    isSaving: action.pending || isLoadingLatest,
     isEditing: edits !== undefined,
     isChanged,
-    isSaved: isSaved && !isChanged,
+    isSaved,
   };
 }
 
@@ -146,16 +154,24 @@ function useAlertGoesAsYouType<Values extends FieldValues>(
   }, [methods, setFailure]);
 }
 
-function useSavedFor(ms: number) {
-  const [isSaved, setIsSaved] = useState(false);
+function useSavedFor(ms: number, isChanged: boolean) {
+  const [savedAt, setSavedAt] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!isSaved) return;
-    const timer = setTimeout(() => setIsSaved(false), ms);
+    if (savedAt === null) return;
+    const timer = setTimeout(() => setSavedAt(null), ms);
     return () => clearTimeout(timer);
-  }, [isSaved, ms]);
+  }, [savedAt, ms]);
 
-  return [isSaved, setIsSaved] as const;
+  useEffect(() => {
+    if (isChanged) setSavedAt(null);
+  }, [isChanged]);
+
+  return { isSaved: savedAt !== null, showSaved: () => setSavedAt(Date.now()) };
+}
+
+function fieldNames(values: object) {
+  return Object.keys(values).filter((name) => name !== "version");
 }
 
 function apiRules<Schema extends RequestSchema>(schema: Schema) {

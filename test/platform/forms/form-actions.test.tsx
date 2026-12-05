@@ -89,4 +89,40 @@ describe("FormActions", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Saved"));
     expect(document.activeElement).toBe(screen.getByLabelText("Name"));
   });
+
+  it("doesn't say Saved again after you discard what you typed since", async () => {
+    // given
+    recordSaves([anAnswer({ name: "Casa Ferreira!" })]);
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Saved"));
+    await user.type(screen.getByLabelText("Name"), "?");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+
+    // then
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("says Saved for 3 seconds from the latest save", async () => {
+    // given
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    recordSaves([anAnswer({ name: "Casa Ferreira!" }), anAnswer({ name: "Casa Ferreira!?" })]);
+    const user = await renderForm(userEvent.setup({ advanceTimers: vi.advanceTimersByTime }));
+    await user.type(screen.getByLabelText("Name"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Saved"));
+    vi.advanceTimersByTime(2000);
+
+    // when
+    await user.type(screen.getByLabelText("Name"), "?");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Saved"));
+    vi.advanceTimersByTime(2000);
+
+    // then
+    expect(screen.getByRole("status").textContent).toBe("Saved");
+  });
 });

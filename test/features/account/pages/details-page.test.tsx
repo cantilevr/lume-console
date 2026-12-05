@@ -59,6 +59,7 @@ describe("Details", () => {
     expect(screen.getByText("Not set")).toBeDefined();
     expect(screen.queryByLabelText("Name")).toBeNull();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(await accessibilityViolations()).toEqual([]);
   });
 
   it("saves the name and WhatsApp, which then show on the home", async () => {
@@ -83,6 +84,7 @@ describe("Details", () => {
       .poll(() => sent)
       .toEqual([{ name: "Adega Ferreira", whatsapp: "+351 934 567 890", version: 1 }]);
     expect(await screen.findByText("Saved")).toBeDefined();
+    await waitFor(() => expect(document.title).toBe("Details · Adega Ferreira · lume"));
     await router.navigate({ to: "/accounts/$accountId", params: { accountId: account.id } });
     expect(await screen.findByRole("heading", { level: 1, name: "Adega Ferreira" })).toBeDefined();
     expect(screen.getByText("+351 934 567 890")).toBeDefined();
@@ -137,6 +139,51 @@ describe("Details", () => {
     expect(await screen.findByRole("alertdialog", { name: "Discard your changes?" })).toBeDefined();
   });
 
+  it("goes to sign in without asking when your session ends with unsaved changes", async () => {
+    // given
+    const { user, account, router } = await openAsOwner();
+    await user.type(screen.getByLabelText("Name"), "!");
+    api.use(
+      refuse("patch", `/accounts/${account.id}`, 401, "auth.required"),
+      refuse("get", "/identity/me", 401, "auth.required"),
+    );
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await waitFor(() => expect(router.state.location.pathname).toBe("/sign-in"));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("shows its editing states in Portuguese", async () => {
+    // given
+    const owner = anOwner();
+    const [account] = owner.accounts;
+    const user = userEvent.setup();
+    renderRoute(`/accounts/${account?.id}/settings/details`, {
+      as: { ...owner, me: aMe({ language: "pt" }) },
+    });
+    api.use(refuse("patch", `/accounts/${account?.id}`, 409, "conflict.stale"));
+    await user.type(await screen.findByLabelText("Nome"), "!");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    // then
+    expect(
+      await screen.findByText("Isto foi alterado por outra pessoa desde que o abriu."),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Carregar a versão mais recente" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Descartar" })).toBeDefined();
+    const [home] = screen.getAllByRole("link", { name: "Início" });
+    await user.click(home as HTMLElement);
+    expect(
+      await screen.findByRole("alertdialog", { name: "Descartar as alterações?" }),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Continuar a editar" })).toBeDefined();
+  });
+
   it("is in Portuguese for a person who reads Portuguese", async () => {
     // given
     const owner = anOwner();
@@ -149,6 +196,8 @@ describe("Details", () => {
 
     // then
     expect(await screen.findByLabelText("Nome")).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1, name: "Detalhes" })).toBeDefined();
+    expect(screen.getByText("Em formato internacional, como +351 912 345 678.")).toBeDefined();
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDefined();
     await waitFor(() => expect(document.title).toBe("Detalhes · Casa Ferreira · lume"));
   });
