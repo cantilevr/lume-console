@@ -32,6 +32,7 @@ export function TextField<Values extends FieldValues>({
         {...field}
         id={id}
         value={field.value ?? ""}
+        readOnly={form.isSaving}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || description ? `${id}-hint` : undefined}
       />

@@ -1,9 +1,13 @@
+import { useTranslation } from "react-i18next";
 import { Reference } from "./reference";
 import { FailureAlert } from "@/ui/failure-alert";
+import { NoticeAlert } from "@/ui/notice-alert";
 
 export type Failure = {
   text: string;
   reference: string | null;
+  loadLatest?: () => Promise<void>;
+  isLoading?: boolean;
 };
 
 type Props = {
@@ -11,7 +15,17 @@ type Props = {
 };
 
 export function FormAlert({ failure }: Props) {
+  const { t } = useTranslation("platform");
   if (!failure) return null;
+  if (failure.loadLatest)
+    return (
+      <NoticeAlert
+        message={failure.text}
+        action={t("loadLatest")}
+        onAction={() => void failure.loadLatest?.()}
+        isPending={failure.isLoading}
+      />
+    );
   return (
     <FailureAlert
       message={failure.text}

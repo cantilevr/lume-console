@@ -13,4 +13,11 @@ export const en = {
   products: "Products",
   notSet: "Not set",
   noProducts: "No products on yet",
+  detailsTitle: "Details",
+  detailsHint: "The name, logo and contact your customers see.",
+  name: "Name",
+  whatsappHint: "In international form, such as +351 912 345 678.",
+  "account.name.too_long": "Up to {{max}} characters.",
+  "account.name.required": "Enter the account's name.",
+  "account.whatsapp.invalid": "Enter the number in international form, starting with +.",
 } satisfies Record<keyof typeof pt, string>;

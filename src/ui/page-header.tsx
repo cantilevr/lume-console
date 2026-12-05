@@ -20,11 +20,19 @@ function PageHeader({ title, image, description, actions }: Props) {
   );
 }
 
-function PageHeaderSkeleton({ hasImage = false }: { hasImage?: boolean }) {
+type SkeletonProps = {
+  hasImage?: boolean;
+  hasDescription?: boolean;
+};
+
+function PageHeaderSkeleton({ hasImage = false, hasDescription = false }: SkeletonProps) {
   return (
     <div className="flex items-center gap-4">
       {hasImage && <Skeleton className="size-16 rounded-lg" />}
-      <Skeleton className="h-7 w-56" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-7 w-56" />
+        {hasDescription && <Skeleton className="h-4 w-80" />}
+      </div>
     </div>
   );
 }

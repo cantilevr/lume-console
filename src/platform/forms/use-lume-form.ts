@@ -8,6 +8,7 @@ import {
   type Resolver,
   useForm,
   type UseFormReturn,
+  useWatch,
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
@@ -20,59 +21,105 @@ type RequestSchema = Parameters<typeof codeOf>[1] & z.ZodObject;
 
 type Issue = Parameters<typeof codeOf>[0];
 
-export type Action<Values> = {
-  run: (values: Values) => Promise<unknown>;
+export const savedMs = 3000;
+
+export type Action<Values, Answer = unknown> = {
+  run: (values: Values) => Promise<Answer>;
   pending: boolean;
 };
 
-type Options<Schema extends RequestSchema> = {
+export type Edits<Values, Answer> = {
+  valuesOf: (answer: Answer) => DefaultValues<Values>;
+  loadLatest: () => Promise<DefaultValues<Values>>;
+};
+
+type Options<Schema extends RequestSchema, Answer> = {
   schema: Schema;
   defaults: DefaultValues<z.output<Schema>>;
-  action: Action<z.output<Schema>>;
+  action: Action<z.output<Schema>, Answer>;
   unreachableText?: string;
+  edits?: Edits<z.output<Schema>, Answer>;
 };
 
 export type LumeFormState<Values extends FieldValues> = {
   methods: UseFormReturn<Values, unknown, Values>;
   submit: (event?: React.BaseSyntheticEvent) => Promise<void>;
+  discard: () => void;
   failure: Failure | null;
   isSaving: boolean;
+  isEditing: boolean;
+  isChanged: boolean;
+  isSaved: boolean;
 };
 
-export function useLumeForm<Schema extends RequestSchema>({
+export function useLumeForm<Schema extends RequestSchema, Answer>({
   schema,
   defaults,
   action,
   unreachableText,
-}: Options<Schema>): LumeFormState<z.output<Schema>> {
+  edits,
+}: Options<Schema, Answer>): LumeFormState<z.output<Schema>> {
+  type Values = z.output<Schema>;
   const { t } = useTranslation("platform");
   const [failure, setFailure] = useState<Failure | null>(null);
-  const methods = useForm<z.output<Schema>, unknown, z.output<Schema>>({
+  const [start, setStart] = useState(defaults);
+  const [isLoadingLatest, setIsLoadingLatest] = useState(false);
+  const methods = useForm<Values, unknown, Values>({
     mode: "onTouched",
     defaultValues: defaults,
-    resolver: trimmingText(apiRules(schema)),
+    resolver: prepared(apiRules(schema), schema),
   });
+  const typed = useWatch({ control: methods.control });
+  const isChanged = edits !== undefined && changedNames(typed, start).length > 0;
+  const { isSaved, showSaved } = useSavedFor(savedMs, isChanged);
+  useAlertGoesAsYouType(methods, setFailure);
+  const setIsFocusingFirst = useFocusFirstField(methods, fieldNames(start)[0]);
 
-  useEffect(() => {
-    const { unsubscribe } = methods.watch(() => setFailure(null));
-    return unsubscribe;
-  }, [methods]);
+  function startFrom(values: DefaultValues<Values>) {
+    setStart(values);
+    methods.reset(values);
+  }
 
-  async function save(values: z.output<Schema>) {
+  async function save(values: Values) {
     try {
-      await action.run(values);
+      const answer = await action.run(edits ? patchOf(values, start, schema) : values);
+      if (!edits) return;
+      startFrom(edits.valuesOf(answer));
+      showSaved();
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
       if (isAccessChanged(error)) return;
-      if (isOnFields(error, Object.keys(defaults))) showUnderFields(methods, error);
-      else
-        setFailure(
-          failureOf(error, {
-            unreachable: unreachableText ?? t("couldntSave"),
-            bug: t("consoleBug"),
-          }),
-        );
+      if (isOnFields(error, fieldNames(defaults))) showUnderFields(methods, error);
+      else if (edits && error.code === "conflict.stale") setFailure(staleOf(edits, error));
+      else setFailure(failureOf(error, sentences()));
     }
+  }
+
+  function staleOf(latest: Edits<Values, Answer>, error: LumeApiError): Failure {
+    return { text: textFor(error), reference: null, loadLatest: () => loadLatest(latest) };
+  }
+
+  function withLoading(stale: Failure | null) {
+    return stale?.loadLatest ? { ...stale, isLoading: isLoadingLatest } : stale;
+  }
+
+  async function loadLatest(latest: Edits<Values, Answer>) {
+    setIsLoadingLatest(true);
+    try {
+      startFrom(await latest.loadLatest());
+      setFailure(null);
+      focusFirstField();
+    } catch (error) {
+      if (!(error instanceof LumeApiError)) throw error;
+      if (isAccessChanged(error)) return;
+      setFailure(failureOf(error, { ...sentences(), unreachable: t("checkConnection") }));
+    } finally {
+      setIsLoadingLatest(false);
+    }
+  }
+
+  function sentences() {
+    return { unreachable: unreachableText ?? t("couldntSave"), bug: t("consoleBug") };
   }
 
   async function submit(event?: React.BaseSyntheticEvent) {
@@ -80,7 +127,73 @@ export function useLumeForm<Schema extends RequestSchema>({
     await methods.handleSubmit(save)(event);
   }
 
-  return { methods, submit, failure, isSaving: action.pending };
+  function discard() {
+    methods.reset(start);
+    setFailure(null);
+    focusFirstField();
+  }
+
+  function focusFirstField() {
+    setIsFocusingFirst(true);
+  }
+
+  return {
+    methods,
+    submit,
+    discard,
+    failure: withLoading(failure),
+    isSaving: action.pending || isLoadingLatest,
+    isEditing: edits !== undefined,
+    isChanged,
+    isSaved,
+  };
+}
+
+function useAlertGoesAsYouType<Values extends FieldValues>(
+  methods: UseFormReturn<Values, unknown, Values>,
+  setFailure: (failure: null) => void,
+) {
+  useEffect(() => {
+    const { unsubscribe } = methods.watch((_, { type }) => {
+      if (type === "change") setFailure(null);
+    });
+    return unsubscribe;
+  }, [methods, setFailure]);
+}
+
+function useFocusFirstField<Values extends FieldValues>(
+  methods: UseFormReturn<Values, unknown, Values>,
+  first: string | undefined,
+) {
+  const [isFocusingFirst, setIsFocusingFirst] = useState(false);
+
+  useEffect(() => {
+    if (!isFocusingFirst) return;
+    setIsFocusingFirst(false);
+    if (first) methods.setFocus(first as Path<Values>);
+  }, [isFocusingFirst, first, methods]);
+
+  return setIsFocusingFirst;
+}
+
+function useSavedFor(ms: number, isChanged: boolean) {
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (savedAt === null) return;
+    const timer = setTimeout(() => setSavedAt(null), ms);
+    return () => clearTimeout(timer);
+  }, [savedAt, ms]);
+
+  useEffect(() => {
+    if (isChanged) setSavedAt(null);
+  }, [isChanged]);
+
+  return { isSaved: savedAt !== null, showSaved: () => setSavedAt(Date.now()) };
+}
+
+function fieldNames(values: object) {
+  return Object.keys(values).filter((name) => name !== "version");
 }
 
 function apiRules<Schema extends RequestSchema>(schema: Schema) {
@@ -95,18 +208,53 @@ function paramsOf(issue: { code?: string; maximum?: unknown; minimum?: unknown }
   return {};
 }
 
-function trimmingText<Values extends FieldValues>(
+function prepared<Values extends FieldValues>(
   resolver: Resolver<Values, unknown, Values>,
+  schema: z.ZodObject,
 ): Resolver<Values, unknown, Values> {
-  return (values, context, options) => resolver(trimmed(values), context, options);
+  return (values, context, options) => resolver(preparedValues(values, schema), context, options);
 }
 
-function trimmed<Values extends FieldValues>(values: Values) {
+function preparedValues<Values extends FieldValues>(values: Values, schema: z.ZodObject) {
   const entries = Object.entries(values).map(([name, value]) => [
     name,
-    typeof value === "string" ? value.trim() : value,
+    isEmptied(value) && acceptsNull(schema, name) ? null : trimmed(value),
   ]);
   return Object.fromEntries(entries) as Values;
+}
+
+function acceptsNull(schema: z.ZodObject, name: string) {
+  return schema.shape[name]?.safeParse(null).success ?? false;
+}
+
+function trimmed(value: unknown) {
+  return typeof value === "string" ? value.trim() : value;
+}
+
+function isEmptied(value: unknown) {
+  return typeof value === "string" && value.trim() === "";
+}
+
+function comparable(value: unknown) {
+  return isEmptied(value) ? null : (trimmed(value) ?? null);
+}
+
+function changedNames(values: object, start: object) {
+  const typed = values as Record<string, unknown>;
+  return Object.entries(start)
+    .filter(([name]) => name !== "version")
+    .filter(([name, value]) => comparable(typed[name]) !== comparable(value))
+    .map(([name]) => name);
+}
+
+function patchOf<Values extends FieldValues>(values: Values, start: object, schema: z.ZodObject) {
+  const changes = changedNames(values, start).map((name) => [name, values[name]]);
+  const version = "version" in schema.shape ? [["version", versionOf(start)]] : [];
+  return Object.fromEntries([...changes, ...version]) as Values;
+}
+
+function versionOf(start: object) {
+  return (start as { version?: unknown }).version;
 }
 
 function showUnderFields<Values extends FieldValues>(

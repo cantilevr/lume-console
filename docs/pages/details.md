@@ -12,6 +12,7 @@ permission to change, a `DescriptionList`.
 | Call | When |
 |---|---|
 | `PATCH /accounts/{accountId}`, `useChangeAccountDetails` | Save |
+| `GET /accounts/{accountId}`, `useReloadAccount` | "Load the latest", after `conflict.stale` |
 | `POST /accounts/{accountId}/logo/upload`, `usePrepareLogoUpload` | A file picked or dropped |
 | The prepared URL, `PUT`, straight to storage | Then |
 | `PUT /accounts/{accountId}/logo`, `useChangeLogo` | Then, with the key and the version |
@@ -20,7 +21,12 @@ permission to change, a `DescriptionList`.
 - Each answer is the account, with its new version, so changing the logo with unsaved edits in the
   form never conflicts with them.
 - The logo is shown whole, fitted inside a square on a muted background, never cropped.
-- The WhatsApp contact shows, and starts in the form, formatted: `+351 912 345 678`.
+- The WhatsApp contact shows, and starts in the form, formatted: `+351 912 345 678`, with
+  `formattedWhatsapp` (`components/whatsapp.ts`), which the home's summary uses too.
+- The tab's title is "Details · Casa Ferreira · lume", and follows a new name once it's saved
+  (`useChangeAccountDetails` invalidates the router). While it loads it shows its
+  [skeleton](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-details), `DetailsSkeleton`,
+  the route's `pendingComponent`: the header, the logo's place and two fields (see `data.md`).
 - The upload to storage is a plain `fetch` `PUT`, with the declared `Content-Type` and no retries;
   its failure counts as no answer.
 - `LogoField` checks a file before sending anything: its type must be `image/png`, `image/jpeg` or

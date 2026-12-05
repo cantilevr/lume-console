@@ -43,4 +43,12 @@ describe("PageHeader", () => {
     // then
     expect(container.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
   });
+
+  it("has a skeleton with a place for its line when it has one", () => {
+    // when
+    const { container } = render(<PageHeaderSkeleton hasDescription />);
+
+    // then
+    expect(container.querySelectorAll("[data-slot=skeleton]")).toHaveLength(2);
+  });
 });
