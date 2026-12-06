@@ -158,6 +158,11 @@ router's defaults: Console opening is `_signedIn`'s `pendingComponent`, `PageSpi
   overwriting it.
 - A change's answer replaces the cache with the next version, and a form whose own page made that
   change takes its version too: changing the logo with unsaved edits in the form doesn't conflict with
-  them.
+  them. The form takes it with `form.takeVersion(sent, answered)`, only when the change was sent from
+  the version the form holds; a change sent from a newer version, one a background reload brought in,
+  leaves the form's own, so its Save still gets `conflict.stale` rather than overwriting someone else's
+  change.
+- A part that changes what it shows at once, as `LogoField`, sends the version in the cache: the
+  account it's showing.
 - `conflict.stale` shows the form's alert (see `forms.md`).
 - Nothing changes on screen before the API answers, except your language.

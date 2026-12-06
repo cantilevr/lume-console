@@ -34,6 +34,9 @@ const form = useLumeForm({
   answer, and `loadLatest`, the latest values from the API. It then sends a patch, counts changes,
   shows Discard and "Saved", treats `conflict.stale` as below, and asks before you leave
   (`LumeForm` draws `LeaveGuard`). A form without `edits`, such as sign-in, sends every field.
+- `form.takeVersion(sent, answered)` moves the form to the version another change on the same page
+  answered with, keeping what was typed, when that change was sent from the form's own version (see
+  `data.md`, Versions): the details page's logo.
 - Its `defaults` carry the `version` it opened with when the request has one: `version` is never a
   field, never counts as a change, and is sent with every save.
 - A 403 `access.denied` or `product.off` shows no alert: the toast says it, and the route checks
