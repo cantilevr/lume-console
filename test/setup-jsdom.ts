@@ -9,3 +9,6 @@ window.matchMedia ??= (media: string) =>
     removeListener: () => undefined,
     dispatchEvent: () => false,
   }) satisfies MediaQueryList;
+
+URL.createObjectURL ??= () => `blob:${crypto.randomUUID()}`;
+URL.revokeObjectURL ??= () => undefined;

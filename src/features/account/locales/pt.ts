@@ -18,4 +18,18 @@ export const pt = {
   "account.name.too_long": "Até {{max}} caracteres.",
   "account.name.required": "Escreva o nome da conta.",
   "account.whatsapp.invalid": "Escreva o número em formato internacional, a começar por +.",
+  logo: "Logótipo",
+  logoHint: "PNG, JPEG ou WebP, até 2 MB.",
+  uploadLogo: "Carregar logótipo",
+  change: "Alterar",
+  remove: "Remover",
+  "account.logo.wrong_type": "Use um ficheiro PNG, JPEG ou WebP.",
+  "account.logo.too_large":
+    "Até 2 MB. Este ficheiro tem {{size, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} MB.",
+  logoFailed: "Não foi possível carregar o logótipo. Tente de novo.",
+  "account.logo.not_uploaded": "Não foi possível carregar o logótipo. Tente de novo.",
+  logoRemoveFailed: "Não foi possível remover o logótipo. Tente de novo.",
+  removeLogoTitle: "Remover o logótipo?",
+  removeLogoBody: "No seu lugar, aparecem as iniciais da conta.",
+  cancel: "Cancelar",
 };

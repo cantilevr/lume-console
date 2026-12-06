@@ -4,6 +4,7 @@ import {
   changeAccountDetailsSchema,
   useChangeAccountDetails,
 } from "@/features/account/api/use-change-account-details";
+import { LogoField } from "@/features/account/components/logo-field";
 import { formattedWhatsapp } from "@/features/account/components/whatsapp";
 import { useAccess } from "@/platform/access/use-access";
 import { FormAlert } from "@/platform/errors/form-alert";
@@ -15,6 +16,7 @@ import { DescriptionItem, DescriptionList } from "@/ui/description-list";
 import { FormSkeleton } from "@/ui/form-skeleton";
 import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
+import { Separator } from "@/ui/separator";
 
 type Props = {
   accountId: string;
@@ -30,7 +32,11 @@ export function DetailsPage({ accountId }: Props) {
       {can("account:details:change") ? (
         <DetailsForm accountId={accountId} />
       ) : (
-        <DetailsValues accountId={accountId} />
+        <>
+          <LogoField accountId={accountId} />
+          <Separator />
+          <DetailsValues accountId={accountId} />
+        </>
       )}
     </Page>
   );
@@ -58,20 +64,27 @@ function DetailsForm({ accountId }: Props) {
   });
 
   return (
-    <LumeForm form={form}>
-      <TextField form={form} name="name" label={t("name")} autoComplete="organization" />
-      <TextField
-        form={form}
-        name="whatsapp"
-        type="tel"
-        autoComplete="tel"
-        label={t("whatsapp")}
-        description={t("whatsappHint")}
-        placeholder="+351 912 345 678"
+    <>
+      <LogoField
+        accountId={accountId}
+        onChanged={(sent, changed) => form.takeVersion(sent, changed.version)}
       />
-      <FormAlert failure={form.failure} />
-      <FormActions form={form} />
-    </LumeForm>
+      <Separator />
+      <LumeForm form={form}>
+        <TextField form={form} name="name" label={t("name")} autoComplete="organization" />
+        <TextField
+          form={form}
+          name="whatsapp"
+          type="tel"
+          autoComplete="tel"
+          label={t("whatsapp")}
+          description={t("whatsappHint")}
+          placeholder="+351 912 345 678"
+        />
+        <FormAlert failure={form.failure} />
+        <FormActions form={form} />
+      </LumeForm>
+    </>
   );
 }
 

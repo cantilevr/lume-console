@@ -12,6 +12,7 @@ import {
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
+import { savedMs, useSavedFor } from "./use-saved-for";
 import { isAccessChanged } from "@/platform/api/access-changed";
 import { failureOf, isOnFields } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
@@ -20,8 +21,6 @@ import { textFor } from "@/platform/i18n/text-for";
 type RequestSchema = Parameters<typeof codeOf>[1] & z.ZodObject;
 
 type Issue = Parameters<typeof codeOf>[0];
-
-export const savedMs = 3000;
 
 export type Action<Values, Answer = unknown> = {
   run: (values: Values) => Promise<Answer>;
@@ -50,6 +49,7 @@ export type LumeFormState<Values extends FieldValues> = {
   isEditing: boolean;
   isChanged: boolean;
   isSaved: boolean;
+  takeVersion: (sent: number, answered: number) => void;
 };
 
 export function useLumeForm<Schema extends RequestSchema, Answer>({
@@ -137,6 +137,12 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     setIsFocusingFirst(true);
   }
 
+  function takeVersion(sent: number, answered: number) {
+    setStart((current) =>
+      versionOf(current) === sent ? { ...current, version: answered } : current,
+    );
+  }
+
   return {
     methods,
     submit,
@@ -146,6 +152,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     isEditing: edits !== undefined,
     isChanged,
     isSaved,
+    takeVersion,
   };
 }
 
@@ -174,22 +181,6 @@ function useFocusFirstField<Values extends FieldValues>(
   }, [isFocusingFirst, first, methods]);
 
   return setIsFocusingFirst;
-}
-
-function useSavedFor(ms: number, isChanged: boolean) {
-  const [savedAt, setSavedAt] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (savedAt === null) return;
-    const timer = setTimeout(() => setSavedAt(null), ms);
-    return () => clearTimeout(timer);
-  }, [savedAt, ms]);
-
-  useEffect(() => {
-    if (isChanged) setSavedAt(null);
-  }, [isChanged]);
-
-  return { isSaved: savedAt !== null, showSaved: () => setSavedAt(Date.now()) };
 }
 
 function fieldNames(values: object) {

@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { initialsOf } from "@/ui/initials";
 
 type Props = {
   src: string | null;
@@ -21,13 +22,6 @@ function LogoAvatar({ src, name, size = "lg" }: Props) {
       </AvatarFallback>
     </Avatar>
   );
-}
-
-function initialsOf(name: string) {
-  const words = name.trim().split(/\s+/);
-  const first = words[0]?.[0] ?? "";
-  const last = words.length > 1 ? (words.at(-1)?.[0] ?? "") : "";
-  return (first + last).toUpperCase();
 }
 
 export { LogoAvatar };
