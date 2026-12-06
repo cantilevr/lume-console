@@ -73,7 +73,7 @@ services:
     volumes:
       - tls:/tls:ro
     environment:
-      JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/tls/truststore.p12 -Djavax.net.ssl.trustStorePassword=lume-e2e
+      JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/tls/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lume
       SPRING_DATASOURCE_USERNAME: lume_app
       SPRING_DATASOURCE_PASSWORD: lume_app

@@ -140,6 +140,7 @@ A loading indicator appears only after 300 ms, and once shown stays at least 500
 | Moving to another page | The page you're on stays; then the next page's skeleton, in the shell |
 | Data already on screen reloading | Nothing changes until it arrives |
 | An action running | Its button is disabled at once, then shows a spinner: `Button`'s `isPending` and `showsSpinner` |
+| A logo uploading | The exception, as designed: the picked picture shows at once, dimmed, with its spinner, since the picture itself is the change being made (`details.md`) |
 
 Design: [opening](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#opening), skeletons of [the home](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-home), [the details](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-details) and [your accounts](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-accounts).
 

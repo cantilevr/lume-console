@@ -27,7 +27,7 @@ export const en = {
   remove: "Remove",
   "account.logo.wrong_type": "Use a PNG, JPEG or WebP file.",
   "account.logo.too_large":
-    "Up to 2 MB. This file is {{size, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} MB.",
+    "Up to 2 MB. This file is {{size, number(minimumFractionDigits: 1)}} MB.",
   logoFailed: "Couldn't upload the logo. Try again.",
   "account.logo.not_uploaded": "Couldn't upload the logo. Try again.",
   logoRemoveFailed: "Couldn't remove the logo. Try again.",

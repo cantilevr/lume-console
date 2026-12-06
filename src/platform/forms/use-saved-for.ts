@@ -15,5 +15,9 @@ export function useSavedFor(ms: number, isHidden: boolean) {
     if (isHidden) setSavedAt(null);
   }, [isHidden]);
 
-  return { isSaved: savedAt !== null, showSaved: () => setSavedAt(Date.now()) };
+  return {
+    isSaved: savedAt !== null,
+    showSaved: () => setSavedAt(Date.now()),
+    hideSaved: () => setSavedAt(null),
+  };
 }

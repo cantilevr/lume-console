@@ -24,6 +24,18 @@ describe("useSavedFor", () => {
     expect(result.current.isSaved).toBe(false);
   });
 
+  it("stops saying saved when told", () => {
+    // given
+    const { result } = renderHook(() => useSavedFor(3000, false));
+    act(() => result.current.showSaved());
+
+    // when
+    act(() => result.current.hideSaved());
+
+    // then
+    expect(result.current.isSaved).toBe(false);
+  });
+
   it("stops saying saved once hidden", () => {
     // given
     const { result, rerender } = renderHook(({ isHidden }) => useSavedFor(3000, isHidden), {

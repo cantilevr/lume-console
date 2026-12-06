@@ -9,11 +9,12 @@ type Props = {
   error?: string | null;
   footer?: React.ReactNode;
   children?: React.ReactNode;
+  ref?: React.Ref<HTMLFieldSetElement>;
 };
 
-function ImageField({ legend, frame, actions, hint, status, error, footer, children }: Props) {
+function ImageField({ legend, frame, actions, hint, status, error, footer, children, ref }: Props) {
   return (
-    <FieldSet>
+    <FieldSet ref={ref} tabIndex={-1}>
       <FieldLegend>{legend}</FieldLegend>
       <div className="flex items-center gap-4">
         {frame}

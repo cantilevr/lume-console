@@ -25,7 +25,7 @@ export const pt = {
   remove: "Remover",
   "account.logo.wrong_type": "Use um ficheiro PNG, JPEG ou WebP.",
   "account.logo.too_large":
-    "Até 2 MB. Este ficheiro tem {{size, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} MB.",
+    "Até 2 MB. Este ficheiro tem {{size, number(minimumFractionDigits: 1)}} MB.",
   logoFailed: "Não foi possível carregar o logótipo. Tente de novo.",
   "account.logo.not_uploaded": "Não foi possível carregar o logótipo. Tente de novo.",
   logoRemoveFailed: "Não foi possível remover o logótipo. Tente de novo.",

@@ -76,7 +76,7 @@ describe("ImageFrame", () => {
     expect(onDropFile).toHaveBeenCalledExactlyOnceWith(first);
   });
 
-  it("lets the browser have a drop it doesn't take", () => {
+  it("keeps a drop it doesn't take from the browser, which would open the file", () => {
     // given
     const { container } = render(<ImageFrame src={null} name="Casa Ferreira" />);
 
@@ -84,6 +84,6 @@ describe("ImageFrame", () => {
     const isNotCancelled = drop(frame(container), [new File(["a"], "a.png")]);
 
     // then
-    expect(isNotCancelled).toBe(true);
+    expect(isNotCancelled).toBe(false);
   });
 });

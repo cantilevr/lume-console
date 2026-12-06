@@ -33,7 +33,7 @@ type Props = {
 type Problem = {
   text: string;
   reference: string | null;
-  isFile: boolean;
+  isFileRefused: boolean;
 };
 
 const fileCodes = ["account.logo.wrong_type", "account.logo.too_large"];
@@ -53,13 +53,14 @@ export function LogoField({ accountId, onChanged }: Props) {
 
   return (
     <ImageField
+      ref={logo.group}
       legend={t("logo")}
       frame={
         <ImageFrame
           src={logo.preview ?? account.logoUrl}
           name={account.name}
           isBusy={logo.isUploading}
-          isInvalid={logo.problem?.isFile}
+          isInvalid={logo.problem?.isFileRefused}
           onDropFile={canUpload && !isBusy ? logo.upload : undefined}
         />
       }
@@ -128,8 +129,8 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
   const [isStale, setIsStale] = useState(false);
   const [isLoadingLatest, setIsLoadingLatest] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
-  const { isSaved, showSaved } = useSavedFor(savedMs, isUploading);
-  const uploadButton = useFocusAfterRemoving(account.logoUrl === null);
+  const { isSaved, showSaved, hideSaved } = useSavedFor(savedMs, isUploading);
+  const afterRemoving = useFocusAfterRemoving(account.logoUrl === null);
 
   async function upload(file: File) {
     clearFailures();
@@ -145,7 +146,8 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
       const sent = account.version;
       const { url, key } = await prepare.run(checked.upload);
       await uploadToStorage(url, file);
-      onChanged?.(sent, await change.run({ key, version: sent }));
+      const changed = await change.run({ key, version: sent });
+      onChanged?.(sent, changed);
       showSaved();
     } catch (error) {
       showFailure(error, t("logoFailed"), file);
@@ -158,10 +160,12 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
 
   async function remove() {
     clearFailures();
+    hideSaved();
     const sent = account.version;
     try {
-      onChanged?.(sent, await removal.run(sent));
-      uploadButton.focusOnceRemoved();
+      const removed = await removal.run(sent);
+      onChanged?.(sent, removed);
+      afterRemoving.focusOnceRemoved();
     } catch (error) {
       showFailure(error, t("logoRemoveFailed"));
     } finally {
@@ -199,14 +203,14 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
       bug: platformText("consoleBug"),
       fields: ["key"],
     });
-    setProblem({ ...failure, isFile: false });
+    setProblem({ ...failure, isFileRefused: false });
   }
 
   function fileRefusal(code: string, file: File): Problem {
     return {
-      text: textFor({ code, params: { size: file.size / megabyte } }),
+      text: textFor({ code, params: { size: Math.ceil((file.size / megabyte) * 10) / 10 } }),
       reference: null,
-      isFile: true,
+      isFileRefused: true,
     };
   }
 
@@ -232,7 +236,8 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
     isUploading,
     isRemoving: removal.pending,
     isAsking,
-    uploadButton: uploadButton.ref,
+    uploadButton: afterRemoving.uploadButton,
+    group: afterRemoving.group,
     upload: (file: File) => void upload(file),
     remove: () => void remove(),
     ask: () => setIsAsking(true),
@@ -241,14 +246,15 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
 }
 
 function useFocusAfterRemoving(isRemoved: boolean) {
-  const ref = useRef<HTMLButtonElement>(null);
+  const uploadButton = useRef<HTMLButtonElement>(null);
+  const group = useRef<HTMLFieldSetElement>(null);
   const [isFocusing, setIsFocusing] = useState(false);
 
   useEffect(() => {
     if (!isFocusing || !isRemoved) return;
     setIsFocusing(false);
-    ref.current?.focus();
+    (uploadButton.current ?? group.current)?.focus();
   }, [isFocusing, isRemoved]);
 
-  return { ref, focusOnceRemoved: () => setIsFocusing(true) };
+  return { uploadButton, group, focusOnceRemoved: () => setIsFocusing(true) };
 }

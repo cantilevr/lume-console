@@ -19,12 +19,11 @@ function ImageFrame({ src, name, isBusy = false, isInvalid = false, onDropFile }
         "relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted",
         isInvalid && "border-destructive",
       )}
-      onDragOver={(event) => onDropFile && event.preventDefault()}
+      onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
-        if (!onDropFile) return;
         event.preventDefault();
         const file = event.dataTransfer.files[0];
-        if (file) onDropFile(file);
+        if (file) onDropFile?.(file);
       }}
     >
       {src ? (

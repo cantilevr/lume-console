@@ -144,6 +144,23 @@ describe("LogoField", () => {
     expect(within(logoGroup()).getByRole("button", { name: "Change" })).toBeDefined();
   });
 
+  it("changes the logo for someone who may change the logo but not the details", async () => {
+    // given
+    const account = anAccount({
+      logoUrl: null,
+      permissions: ["account:accounts:view", "account:logo:upload", "account:logo:change"],
+    });
+    const { user } = await openAs(account);
+    const calls = acceptUpload(account, { ...account, logoUrl: storedLogo, version: 2 });
+
+    // when
+    await user.upload(fileInput(), aPng());
+
+    // then
+    await waitFor(() => expect(shownLogo()).toBe(storedLogo));
+    expect(calls.changed).toEqual([{ key: "pending/key", version: 1 }]);
+  });
+
   it("shows the picked file dimmed while it uploads, and the buttons wait", async () => {
     // given
     const { user, account } = await openAsOwner({ logoUrl: storedLogo });
@@ -360,12 +377,9 @@ describe("LogoField", () => {
       }),
     );
     await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Remove the logo?" });
 
     // when
-    const dialog = screen.getByRole("alertdialog", { name: "Remove the logo?" });
-    expect(
-      within(dialog).getByText("The account's initials are shown in its place."),
-    ).toBeDefined();
     await user.click(within(dialog).getByRole("button", { name: "Remove" }));
 
     // then
@@ -388,6 +402,11 @@ describe("LogoField", () => {
     // then
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(shownLogo()).toBe(storedLogo);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(logoGroup()).getByRole("button", { name: "Remove" }),
+      ),
+    );
   });
 
   it("holds the dialog's Remove while it removes", async () => {
@@ -434,6 +453,208 @@ describe("LogoField", () => {
     expect(within(logoGroup()).getByText("4bf92f35")).toBeDefined();
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(shownLogo()).toBe(storedLogo);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(logoGroup()).getByRole("button", { name: "Remove" }),
+      ),
+    );
+  });
+
+  it("explains what removing does", async () => {
+    // given
+    const { user } = await openAsOwner({ logoUrl: storedLogo });
+
+    // when
+    await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
+
+    // then
+    const dialog = screen.getByRole("alertdialog", { name: "Remove the logo?" });
+    expect(
+      within(dialog).getByText("The account's initials are shown in its place."),
+    ).toBeDefined();
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDefined();
+  });
+
+  it("holds the dialog open, with a spinner, until the removal answers", async () => {
+    // given
+    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    api.use(
+      http.delete(`${apiUrl}/accounts/${account.id}/logo`, async () => {
+        await delay("infinite");
+        return HttpResponse.json({});
+      }),
+    );
+    await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }),
+    );
+
+    // when
+    await user.keyboard("{Escape}");
+
+    // then
+    const dialog = screen.getByRole("alertdialog");
+    expect(within(dialog).getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Remove" }).querySelector("[data-slot=spinner]"),
+      ).not.toBeNull(),
+    );
+  });
+
+  it("moves focus to the logo when there's no Upload a logo after removing it", async () => {
+    // given
+    const account = anAccount({
+      logoUrl: storedLogo,
+      version: 4,
+      permissions: ["account:accounts:view", "account:logo:remove"],
+    });
+    const { user } = await openAs(account);
+    api.use(
+      answer("delete", `/accounts/${account.id}/logo`, { ...account, logoUrl: null, version: 5 }),
+    );
+    await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
+
+    // when
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }),
+    );
+
+    // then
+    await waitFor(() => expect(document.activeElement).toBe(logoGroup()));
+  });
+
+  it("says the account changed elsewhere when removing", async () => {
+    // given
+    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    api.use(refuse("delete", `/accounts/${account.id}/logo`, 409, "conflict.stale"));
+    await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
+
+    // when
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }),
+    );
+
+    // then
+    expect(
+      await within(logoGroup()).findByText("This was changed by someone else since you opened it."),
+    ).toBeDefined();
+    expect(within(logoGroup()).getByRole("button", { name: "Load the latest" })).toBeDefined();
+  });
+
+  it("says to check the connection when the latest can't load", async () => {
+    // given
+    const { user, account } = await openAsOwner({ logoUrl: null });
+    acceptUpload(account, account);
+    api.use(refuse("put", `/accounts/${account.id}/logo`, 409, "conflict.stale"));
+    await user.upload(fileInput(), aPng());
+    await within(logoGroup()).findByText("This was changed by someone else since you opened it.");
+    api.use(noAnswer("get", `/accounts/${account.id}`));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Load the latest" }));
+
+    // then
+    expect(
+      await within(logoGroup()).findByText("Check your connection and try again."),
+    ).toBeDefined();
+    expect(screen.queryByText("This was changed by someone else since you opened it.")).toBeNull();
+  });
+
+  it("shows a refusal only a bug in Console can cause, with the reference", async () => {
+    // given
+    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    acceptUpload(account, account);
+    api.use(
+      refuse("put", `/accounts/${account.id}/logo`, 400, "request.invalid", {
+        errors: [{ field: "key", code: "request.field.malformed", params: {} }],
+        traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
+      }),
+    );
+
+    // when
+    await user.upload(fileInput(), aPng());
+
+    // then
+    expect(
+      await within(logoGroup()).findByText(
+        "Something went wrong. Try again, and if it keeps happening, send us the reference.",
+      ),
+    ).toBeDefined();
+    expect(within(logoGroup()).getByText("4bf92f35")).toBeDefined();
+  });
+
+  it("doesn't say Saved after removing, even soon after an upload", async () => {
+    // given
+    const { user, account } = await openAsOwner({ logoUrl: null });
+    acceptUpload(account, { ...account, logoUrl: storedLogo, version: 5 });
+    api.use(
+      answer("delete", `/accounts/${account.id}/logo`, { ...account, logoUrl: null, version: 6 }),
+    );
+    await user.upload(fileInput(), aPng());
+    await within(logoGroup()).findByText("Saved");
+
+    // when
+    await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }),
+    );
+
+    // then
+    await waitFor(() => expect(within(logoGroup()).getByText("CF")).toBeDefined());
+    expect(within(logoGroup()).getByRole("status").textContent).toBe("");
+  });
+
+  it("ignores a file dropped while it uploads", async () => {
+    // given
+    const { user, account } = await openAsOwner({ logoUrl: null });
+    let prepared = 0;
+    api.use(
+      http.post(`${apiUrl}/accounts/${account.id}/logo/upload`, async () => {
+        prepared += 1;
+        await delay("infinite");
+        return HttpResponse.json({});
+      }),
+    );
+    await user.upload(fileInput(), aPng());
+    await waitFor(() => expect(prepared).toBe(1));
+
+    // when
+    const isNotCancelled = logoFrame().dispatchEvent(droppedFiles([aPng()]));
+
+    // then
+    expect(isNotCancelled).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(prepared).toBe(1);
+  });
+
+  it("ignores a file dropped by someone who may not upload one", async () => {
+    // given
+    const account = anAccount({
+      logoUrl: storedLogo,
+      permissions: ["account:accounts:view", "account:logo:remove"],
+    });
+    await openAs(account);
+
+    // when
+    const isNotCancelled = logoFrame().dispatchEvent(droppedFiles([aPng()]));
+
+    // then
+    expect(isNotCancelled).toBe(false);
+    expect(within(logoGroup()).getByText("PNG, JPEG or WebP, up to 2 MB.")).toBeDefined();
+  });
+
+  it("rounds the size up, so a file just over 2 MB never reads as 2 MB", async () => {
+    // given
+    const { user } = await openAsOwner({ logoUrl: storedLogo });
+
+    // when
+    await user.upload(fileInput(), aPng(2_100_000));
+
+    // then
+    expect(await within(logoGroup()).findByText("Up to 2 MB. This file is 2.1 MB.")).toBeDefined();
   });
 
   it("is in Portuguese for a person who reads Portuguese", async () => {
@@ -447,6 +668,12 @@ describe("LogoField", () => {
     expect(within(group).getByText("PNG, JPEG ou WebP, até 2 MB.")).toBeDefined();
   });
 });
+
+function logoFrame() {
+  const frame = logoGroup().querySelector("[data-slot=image-frame]");
+  if (!frame) throw new Error("no frame");
+  return frame;
+}
 
 function droppedFiles(files: File[]) {
   const event = new Event("drop", { bubbles: true, cancelable: true });
