@@ -83,7 +83,7 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   client pointed at a test address and its retries off; a call no handler answers fails the test.
   `test/setup-i18n.ts` starts i18next, and each test begins in English. `test/setup.ts` clears
   `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
-  Sonner's toaster reads. `platform/forms`' tests of a form that edits what's saved draw it in a small
+  Sonner's toaster reads, and `URL.createObjectURL`, for a picked logo's preview. `platform/forms`' tests of a form that edits what's saved draw it in a small
   route tree written in the tests (`test/platform/forms/editing-form.tsx`), with a link elsewhere to
   leave by. `platform/access`'s and `PageError`'s tests draw their page in a small route
   tree written in the tests (`test/platform/access/in-account.tsx`), which can make its loader fail.
@@ -117,9 +117,15 @@ link:
   `pnpm e2e:up` picks the API's version and starts them, waiting until the API is ready;
   `pnpm e2e:down` stops them and drops their data. `pnpm e2e` only runs Playwright.
 - The API shares RustFS's network (it runs with `network_mode: service:files`), so
-  `http://localhost:9000` is storage both to the API and to the browser: the upload URLs the API
+  `https://localhost:9000` is storage both to the API and to the browser: the upload URLs the API
   signs work from the test. The API is published at `localhost:8080`, Mailpit's API at
   `localhost:8025`.
+- Storage is served over https, since WebKit blocks an upload from the https Console to an http
+  address as mixed content, `localhost` included. `e2e/files-tls.sh` (the `files-tls` service, run
+  first) writes a self-signed certificate for `localhost` into the `tls` volume, which RustFS serves
+  with (`RUSTFS_TLS_PATH`), and a PKCS12 truststore holding it, which the API's JVM is given through
+  `JAVA_TOOL_OPTIONS`; the AWS CLI trusts it through `AWS_CA_BUNDLE`, and the browsers through
+  Playwright's `ignoreHTTPSErrors`.
 - `e2e/files-setup.sh` creates the `lume-files` bucket, a CORS rule allowing the test's Console
   address to `PUT` and `GET`, and public reads of its objects, as R2's public bucket. Postgres starts
   with `e2e/postgres-init.sql`, which creates the `lume` database, `lume_owner` and `lume_app`, and

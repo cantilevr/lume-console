@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,6 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/ui/alert-dialog";
+import { Spinner } from "@/ui/spinner";
 
 type Props = {
   isOpen: boolean;
@@ -17,6 +19,8 @@ type Props = {
   cancel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  isPending?: boolean;
+  showsSpinner?: boolean;
 };
 
 function ConfirmDialog({
@@ -27,17 +31,39 @@ function ConfirmDialog({
   cancel,
   onConfirm,
   onCancel,
+  isPending = false,
+  showsSpinner = false,
 }: Props) {
+  const opener = useRef<HTMLElement | null>(null);
+
   return (
-    <AlertDialog open={isOpen} onOpenChange={(open) => !open && onCancel()}>
-      <AlertDialogContent>
+    <AlertDialog open={isOpen} onOpenChange={(open) => !open && !isPending && onCancel()}>
+      <AlertDialogContent
+        onOpenAutoFocus={() => {
+          opener.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (opener.current?.isConnected) opener.current.focus();
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancel}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogCancel disabled={isPending}>{cancel}</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={isPending}
+            aria-busy={isPending || undefined}
+            onClick={(event) => {
+              event.preventDefault();
+              onConfirm();
+            }}
+          >
+            {showsSpinner && <Spinner data-icon="inline-start" aria-hidden />}
             {confirm}
           </AlertDialogAction>
         </AlertDialogFooter>

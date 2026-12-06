@@ -18,7 +18,7 @@ src/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx
-    forms/                  useLumeForm, LumeForm, TextField, FormActions
+    forms/                  useLumeForm, LumeForm, TextField, FormActions, useSavedFor
     i18n/                   i18next's setup, the platform namespace, textFor
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
@@ -69,7 +69,8 @@ features/account/
     use-account.ts          loadAccount, from platform/access's accountQuery; useAccount; accountName, for the tab's title
     use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
     use-change-account-details.ts
-    use-prepare-logo-upload.ts
+    use-prepare-logo-upload.ts  usePrepareLogoUpload, and checkedLogo: a file checked against the request's schema
+    upload-to-storage.ts    the plain fetch PUT to a prepared URL, failing as no answer
     use-change-logo.ts
     use-remove-logo.ts
   pages/
@@ -131,7 +132,9 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `Page` | A page's width, and the space between its sections |
 | `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line under it, and actions on the right; its skeleton, with a place for the image and the line when there are ones |
 | `DescriptionList`, `DescriptionItem`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; its skeleton |
-| `ImageFrame` | An image fitted whole inside a square, with a fallback when there's none |
+| `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or the initials of its name when there's none; dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
+| `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |
+| `FileButton` | A `Button` that opens a hidden file input of the types it accepts, and gives the file picked |
 | `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots; the sidebar is the `navigation` landmark, and the page `main`. Its nav's parts: `ShellNavLink`, `ShellNavSection` (opens to its links), `ShellNavSubLink` |
 | `ShellIdentity`, `ShellIdentityButton`, `ShellMenuIdentity` | A picture, a name and a line under it: as a label, as the button that opens a menu, and at the top of that menu |
@@ -140,7 +143,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `FieldActions` | A form's row of buttons, with a polite status beside them: Save, Discard and "Saved" |
 | `FormSkeleton` | A label and an input for each field, and a place for an image and its button when there's one: the details' skeleton |
 | `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
-| `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with a destructive confirm and a cancel; Escape cancels: leaving with changes |
+| `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with a destructive confirm and a cancel; Escape cancels; confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it gives focus back to what had it when it opened, if that's still there: leaving with changes, removing the logo |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |

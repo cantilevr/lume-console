@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
 
-function renderDialog(isOpen = true) {
+function renderDialog(isOpen = true, pending = { isPending: false, showsSpinner: false }) {
   const onConfirm = vi.fn();
   const onCancel = vi.fn();
   render(
@@ -15,6 +16,7 @@ function renderDialog(isOpen = true) {
       cancel="Keep editing"
       onConfirm={onConfirm}
       onCancel={onCancel}
+      {...pending}
     />,
   );
   return { onConfirm, onCancel };
@@ -52,5 +54,75 @@ describe("ConfirmDialog", () => {
 
     // then
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it("stays open after confirming, for its owner to close", async () => {
+    // given
+    const user = userEvent.setup();
+    renderDialog();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+
+    // then
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+  });
+
+  it("holds its confirm button, with a spinner, while pending", () => {
+    // when
+    renderDialog(true, { isPending: true, showsSpinner: true });
+
+    // then
+    const confirm = screen.getByRole("button", { name: "Discard" });
+    expect(confirm.hasAttribute("disabled")).toBe(true);
+    expect(confirm.getAttribute("aria-busy")).toBe("true");
+    expect(confirm.querySelector("[data-slot=spinner]")).not.toBeNull();
+  });
+
+  it("can't be cancelled while pending", async () => {
+    // given
+    const user = userEvent.setup();
+    const { onCancel } = renderDialog(true, { isPending: true, showsSpinner: false });
+
+    // when
+    await user.keyboard("{Escape}");
+
+    // then
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Keep editing" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+  });
+
+  it("gives focus back to what had it when it opened", async () => {
+    // given
+    const user = userEvent.setup();
+    function Opener() {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setIsOpen(true)}>Remove</button>
+          <ConfirmDialog
+            isOpen={isOpen}
+            title="Remove the logo?"
+            description="The initials are shown."
+            confirm="Remove"
+            cancel="Cancel"
+            onConfirm={() => setIsOpen(false)}
+            onCancel={() => setIsOpen(false)}
+          />
+        </>
+      );
+    }
+    render(<Opener />);
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    // then
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove" })),
+    );
   });
 });

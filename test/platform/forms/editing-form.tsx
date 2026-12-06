@@ -43,6 +43,12 @@ function EditingForm() {
       <TextField form={form} name="whatsapp" label="WhatsApp" />
       <FormAlert failure={form.failure} />
       <FormActions form={form} />
+      <button type="button" onClick={() => form.takeVersion(3, 7)}>
+        Changed elsewhere on this page, from 3 to 7
+      </button>
+      <button type="button" onClick={() => form.takeVersion(5, 9)}>
+        Changed elsewhere on this page, from 5 to 9
+      </button>
     </LumeForm>
   );
 }
