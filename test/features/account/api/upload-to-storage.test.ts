@@ -1,0 +1,48 @@
+import { LumeApiError } from "@cantilevr/lume-api-client";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { uploadToStorage } from "@/features/account/api/upload-to-storage";
+import { api } from "@/platform/testing/api";
+
+const url = "http://storage.lume.test/pending/accounts/x?signature=y";
+
+describe("uploadToStorage", () => {
+  it("puts the file at the URL, with its type", async () => {
+    // given
+    const received: { type: string | null; size: number }[] = [];
+    api.use(
+      http.put(url, async ({ request }) => {
+        received.push({
+          type: request.headers.get("Content-Type"),
+          size: (await request.arrayBuffer()).byteLength,
+        });
+        return new HttpResponse(null, { status: 200 });
+      }),
+    );
+
+    // when
+    await uploadToStorage(url, new File([new Uint8Array(12)], "logo.png", { type: "image/png" }));
+
+    // then
+    expect(received).toEqual([{ type: "image/png", size: 12 }]);
+  });
+
+  it.each([
+    ["refuses it", () => new HttpResponse(null, { status: 403 })],
+    ["doesn't answer", () => HttpResponse.error()],
+  ])("fails as no answer when storage %s", async (_, reply) => {
+    // given
+    api.use(http.put(url, reply));
+
+    // when
+    const failure = uploadToStorage(url, new File(["x"], "logo.png", { type: "image/png" }));
+
+    // then
+    await expect(failure).rejects.toBeInstanceOf(LumeApiError);
+    await expect(failure).rejects.toMatchObject({
+      status: null,
+      code: "client.api.unreachable",
+      traceId: null,
+    });
+  });
+});

@@ -1,0 +1,40 @@
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useSavedFor } from "@/platform/forms/use-saved-for";
+
+describe("useSavedFor", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("says saved for its time, from the latest save", () => {
+    // given
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useSavedFor(3000, false));
+    act(() => result.current.showSaved());
+    act(() => vi.advanceTimersByTime(2000));
+
+    // when
+    act(() => result.current.showSaved());
+    act(() => vi.advanceTimersByTime(2000));
+
+    // then
+    expect(result.current.isSaved).toBe(true);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(result.current.isSaved).toBe(false);
+  });
+
+  it("stops saying saved once hidden", () => {
+    // given
+    const { result, rerender } = renderHook(({ isHidden }) => useSavedFor(3000, isHidden), {
+      initialProps: { isHidden: false },
+    });
+    act(() => result.current.showSaved());
+
+    // when
+    rerender({ isHidden: true });
+
+    // then
+    expect(result.current.isSaved).toBe(false);
+  });
+});

@@ -1,3 +1,4 @@
+import { getGetAccountQueryKey } from "@cantilevr/lume-api-client";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -29,6 +30,29 @@ function recordSaves(accountId: string, answer: object) {
     }),
   );
   return sent;
+}
+
+function acceptLogo(accountId: string, answer: object) {
+  const storage = "http://storage.lume.test/pending/upload";
+  const sentVersions: unknown[] = [];
+  api.use(
+    http.post(`${apiUrl}/accounts/${accountId}/logo/upload`, () =>
+      HttpResponse.json({ url: storage, key: "pending/key", expiresAt: "2026-12-06T10:10:00Z" }),
+    ),
+    http.put(storage, () => new HttpResponse(null, { status: 200 })),
+    http.put(`${apiUrl}/accounts/${accountId}/logo`, async ({ request }) => {
+      sentVersions.push(((await request.json()) as { version: number }).version);
+      return HttpResponse.json(answer);
+    }),
+  );
+  return sentVersions;
+}
+
+async function uploadALogo(user: ReturnType<typeof userEvent.setup>) {
+  const input = document.querySelector<HTMLInputElement>("input[type=file]");
+  if (!input) throw new Error("no file input");
+  await user.upload(input, new File([new Uint8Array(8)], "logo.png", { type: "image/png" }));
+  await screen.findByText("Saved");
 }
 
 describe("Details", () => {
@@ -88,6 +112,56 @@ describe("Details", () => {
     await router.navigate({ to: "/accounts/$accountId", params: { accountId: account.id } });
     expect(await screen.findByRole("heading", { level: 1, name: "Adega Ferreira" })).toBeDefined();
     expect(screen.getByText("+351 934 567 890")).toBeDefined();
+  });
+
+  it("shows the logo's buttons, beside the values, to someone who may change only the logo", async () => {
+    // given
+    const account = anAccount({
+      permissions: ["account:accounts:view", "account:logo:upload", "account:logo:change"],
+    });
+
+    // when
+    renderRoute(`/accounts/${account.id}/settings/details`, {
+      as: aPerson({ accounts: [account] }),
+    });
+
+    // then
+    expect(await screen.findByRole("button", { name: "Upload a logo" })).toBeDefined();
+    expect(screen.queryByLabelText("Name")).toBeNull();
+    expect(screen.getByText("+351 912 345 678")).toBeDefined();
+  });
+
+  it("keeps your unsaved edits when the logo changes, and saves them on the logo's version", async () => {
+    // given
+    const { user, account } = await openAsOwner({ version: 1 });
+    acceptLogo(account.id, { ...account, version: 2 });
+    const sent = recordSaves(account.id, { ...account, name: "Adega Ferreira", version: 3 });
+    await user.clear(screen.getByLabelText("Name"));
+    await user.type(screen.getByLabelText("Name"), "Adega Ferreira");
+
+    // when
+    await uploadALogo(user);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect.poll(() => sent).toEqual([{ name: "Adega Ferreira", version: 2 }]);
+  });
+
+  it("keeps the form's version when the logo was changed from a newer one", async () => {
+    // given
+    const { user, account, queryClient } = await openAsOwner({ version: 1 });
+    queryClient.setQueryData(getGetAccountQueryKey(account.id), { ...account, version: 3 });
+    const logoVersions = acceptLogo(account.id, { ...account, version: 4 });
+    const sent = recordSaves(account.id, account);
+    await user.type(screen.getByLabelText("Name"), "!");
+
+    // when
+    await uploadALogo(user);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(logoVersions).toEqual([3]);
+    await expect.poll(() => sent).toEqual([{ name: "Casa Ferreira!", version: 1 }]);
   });
 
   it("refuses a name over 80 characters before sending it", async () => {

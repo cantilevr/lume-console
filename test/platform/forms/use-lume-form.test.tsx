@@ -318,6 +318,40 @@ describe("useLumeForm, editing what's saved", () => {
     expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
   });
 
+  it("takes a version this page moved on from its own, keeping what was typed", async () => {
+    // given
+    const sent = recordSaves();
+    const user = userEvent.setup();
+    renderEditingForm();
+    await user.type(await screen.findByLabelText("Name"), "!");
+
+    // when
+    await user.click(
+      screen.getByRole("button", { name: "Changed elsewhere on this page, from 3 to 7" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect.poll(() => sent).toEqual([{ name: "Casa Ferreira!", version: 7 }]);
+  });
+
+  it("keeps its own version when the page moved on from another", async () => {
+    // given
+    const sent = recordSaves();
+    const user = userEvent.setup();
+    renderEditingForm();
+    await user.type(await screen.findByLabelText("Name"), "!");
+
+    // when
+    await user.click(
+      screen.getByRole("button", { name: "Changed elsewhere on this page, from 5 to 9" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect.poll(() => sent).toEqual([{ name: "Casa Ferreira!", version: 3 }]);
+  });
+
   it("starts from the answer, so the next save carries its version", async () => {
     // given
     const sent = recordSaves([
