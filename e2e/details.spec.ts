@@ -43,9 +43,7 @@ test.describe("Details", () => {
     // then
     const shown = page.getByRole("main").locator("img").first();
     await expect(shown).toHaveAttribute("src", new RegExp(`^${filesUrl}/`));
-    await expect
-      .poll(() => shown.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBe(1);
+    await expect(shown).toHaveJSProperty("naturalWidth", 1);
   });
 });
 
