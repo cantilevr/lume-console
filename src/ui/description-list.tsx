@@ -1,9 +1,21 @@
 import { cn } from "cn";
 import { Skeleton } from "@/ui/skeleton";
 
-function DescriptionList({ children }: { children: React.ReactNode }) {
+type ListProps = {
+  children: React.ReactNode;
+  hasDivider?: boolean;
+};
+
+function DescriptionList({ children, hasDivider = false }: ListProps) {
   return (
-    <dl className="grid grid-cols-[10rem_1fr] gap-x-6 gap-y-4 border-t pt-6 text-sm">{children}</dl>
+    <dl
+      className={cn(
+        "grid grid-cols-[10rem_1fr] gap-x-6 gap-y-4 text-sm",
+        hasDivider && "border-t pt-6",
+      )}
+    >
+      {children}
+    </dl>
   );
 }
 

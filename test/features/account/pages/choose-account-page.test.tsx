@@ -6,7 +6,7 @@ import { anAccount, aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, noAnswer } from "@/platform/testing/api";
+import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const adega = () => anAccount({ name: "Adega do Porto", products: ["cellar"] });
@@ -119,5 +119,29 @@ describe("Choose an account", () => {
 
     // then
     expect(await screen.findByRole("heading", { name: "Couldn't reach lume" })).toBeDefined();
+  });
+
+  it("signs you out from the bar, back to /sign-in, forgetting the last account", async () => {
+    // given
+    let signedOut = false;
+    const user = userEvent.setup();
+    localStorage.setItem("lume.lastAccount", "gone");
+    const { router } = renderRoute("/accounts", { as: aPerson({ accounts: [casa(), adega()] }) });
+    await screen.findByRole("heading", { level: 1, name: "Choose an account" });
+    api.use(
+      http.delete(`${apiUrl}/identity/sessions/current`, () => {
+        signedOut = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      refuse("get", "/identity/me", 401, "auth.required"),
+    );
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+
+    // then
+    await waitFor(() => expect(router.state.location.href).toBe("/sign-in"));
+    expect(signedOut).toBe(true);
+    expect(localStorage.getItem("lume.lastAccount")).toBeNull();
   });
 });

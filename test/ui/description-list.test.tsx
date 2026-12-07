@@ -42,6 +42,25 @@ describe("DescriptionList", () => {
     expect(getComputedStyle(set).color).not.toBe(getComputedStyle(term).color);
   });
 
+  it("draws a line above itself only when asked", () => {
+    // when
+    render(
+      <>
+        <DescriptionList>
+          <DescriptionItem term="Name">Casa Ferreira</DescriptionItem>
+        </DescriptionList>
+        <DescriptionList hasDivider>
+          <DescriptionItem term="WhatsApp">+351 912 345 678</DescriptionItem>
+        </DescriptionList>
+      </>,
+    );
+
+    // then
+    const [plain, divided] = [...document.querySelectorAll("dl")];
+    expect(plain && getComputedStyle(plain).borderTopWidth).toBe("0px");
+    expect(divided && getComputedStyle(divided).borderTopWidth).toBe("1px");
+  });
+
   it("has a skeleton of as many rows as asked", () => {
     // when
     const { container } = render(<DescriptionListSkeleton rows={2} />);

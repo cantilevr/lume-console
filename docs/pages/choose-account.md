@@ -8,6 +8,7 @@ remembered, and where "All accounts" leads. No shell: a bar with lume, your emai
 | Call | When |
 |---|---|
 | `GET /accounts`, `useMyAccounts` | The route's loader |
+| `DELETE /identity/sessions/current`, `useSignOutAndLeave` | Sign out, on the bar: as the shell's (`shell.md`), with the same toast when it fails |
 
 Choosing an account opens its home. With one account, `/accounts` goes to its home; with none, to `/`.
 While your accounts load, after 300 ms, it's the accounts' skeleton, under the bar; if they can't,

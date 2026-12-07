@@ -73,6 +73,7 @@ features/account/
     upload-to-storage.ts    the plain fetch PUT to a prepared URL, failing as no answer
     use-change-logo.ts
     use-remove-logo.ts
+    use-sign-out-and-leave.ts  identity's sign-out, then forgetting the last account and going to /sign-in
   pages/
     home-page.tsx
     details-page.tsx
@@ -81,7 +82,8 @@ features/account/
     account-no-access-page.tsx
     account-failed-page.tsx
   components/               the parts its pages are made of
-    outside-shell-page.tsx  the bar outside the shell: lume and your email
+    outside-shell-page.tsx  the bar outside the shell: lume, your email and Sign out
+    sign-out-button.tsx     Sign out, with its icon, which the spinner replaces: ghost on the bar, outline on No account
     account-logo.tsx
     account-summary.tsx
     logo-field.tsx
@@ -131,7 +133,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 |---|---|
 | `Page` | A page's width, and the space between its sections |
 | `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line under it, and actions on the right; its skeleton, with a place for the image and the line when there are ones |
-| `DescriptionList`, `DescriptionItem`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; its skeleton |
+| `DescriptionList`, `DescriptionItem`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; its skeleton. A line above it only with `hasDivider`, as the home's has; read-only details has the separator under the logo instead |
 | `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or the initials of its name when there's none; dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
 | `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |
 | `FileButton` | A `Button` that opens a hidden file input of the types it accepts, and gives the file picked |
@@ -147,7 +149,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
-| `BarPage` | A bar across the top, with a brand and what's beside it, and the page under it as `main`: pages outside the shell |
+| `BarPage` | A bar across the top, with a brand, what's beside it, muted, and an `action` after it (Sign out), and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
 | `LogoAvatar` | A square logo, 24, 32, 40 or 64px, or the initials of its name when there's none |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
