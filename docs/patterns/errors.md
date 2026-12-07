@@ -55,16 +55,14 @@ flowchart TD
 
 ## Pages of their own
 
-| Page | Shows | Design |
-|---|---|---|
-| Page not found | "Page not found", "There's no page at this address.", "Go to lume" (to `/`) | [page-not-found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-not-found) |
-| Couldn't reach lume | "Couldn't reach lume", "Check your connection and try again.", "Try again" | [unreachable](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#unreachable) |
-| No access to this account | The bar outside the shell; "No access to this account", "You don't have access to this account.", "Go to your accounts" (to `/`) | [account-no-access](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#account-no-access) |
-| This account couldn't load | The bar outside the shell; "This account couldn't load", "Check your connection and try again.", "Try again", the reference if there's one | [account-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#account-failed) |
-| This page couldn't load | In the shell, where the page would be | [page-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-failed) |
-| Something went wrong | In the shell, where the page would be | [page-bug](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-bug) |
-
-Toasts: [you can no longer do this](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#toast-access), [couldn't change the language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#toast-language).
+| Page | Shows |
+|---|---|
+| Page not found | "Page not found", "There's no page at this address.", "Go to lume" (to `/`) |
+| Couldn't reach lume | "Couldn't reach lume", "Check your connection and try again.", "Try again" |
+| No access to this account | The bar outside the shell; "No access to this account", "You don't have access to this account.", "Go to your accounts" (to `/`) |
+| This account couldn't load | The bar outside the shell; "This account couldn't load", "Check your connection and try again.", "Try again", the reference if there's one |
+| This page couldn't load | In the shell, where the page would be |
+| Something went wrong | In the shell, where the page would be |
 
 ## Text
 

@@ -7,7 +7,7 @@ and in which order, is in its Console document.
 |---|---|
 | [Conventions](conventions.md) | The tools, the rules lint enforces, CI and deploys |
 | Patterns, under `patterns/` | How every page behaves |
-| Pages, under `pages/`, one file each | Its address, what it shows, the calls it makes, its states and who owns each, its text in Portuguese and English, and a link to its design in `lume-designs` |
+| Pages, under `pages/`, one file each | Its address, what it shows, the calls it makes, its states and who owns each, its text in Portuguese and English, and, until its milestone lands, a link to its design in `lume-designs` |
 
 ## Patterns
 
@@ -34,6 +34,7 @@ and in which order, is in its Console document.
 | [Home](pages/home.md) | `/accounts/{accountId}` |
 | [Details](pages/details.md) | `/accounts/{accountId}/settings/details` |
 
-The designs of every page are in one place, `Console designs`, built from `lume-designs`:
+The designs of pages not built yet are in one place, `Console designs`, built from `lume-designs`:
 https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs. A page doc links to each of its states, as
-`#<state>`.
+`#<state>`. Once the milestone that builds a page lands, its designs and the links to them are
+deleted, and the page itself is the reference.

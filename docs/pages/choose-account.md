@@ -16,10 +16,10 @@ While your accounts load, after 300 ms, it's the accounts' skeleton, under the b
 
 ## States
 
-| State | Shows | Owner | Design |
-|---|---|---|---|
-| Your accounts | Each account's logo, name and products, sorted by name as the API gives them, each opening its home | The page | [choose-account](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#choose-account) |
-| Loading | The accounts' skeleton: a bar for the title and three rows | The page | [skeleton-accounts](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-accounts) |
+| State | Shows | Owner |
+|---|---|---|
+| Your accounts | Each account's logo, name and products, sorted by name as the API gives them, each opening its home | The page |
+| Loading | The accounts' skeleton: a bar for the title and three rows | The page |
 
 ## Text
 

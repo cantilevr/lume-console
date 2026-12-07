@@ -27,7 +27,7 @@ and a `ConfirmDialog`), a `Separator`, the form (see `forms.md`) and, without pe
   `formattedWhatsapp` (`components/whatsapp.ts`), which the home's summary uses too.
 - The tab's title is "Details · Casa Ferreira · lume", and follows a new name once it's saved
   (`useChangeAccountDetails` invalidates the router). While it loads it shows its
-  [skeleton](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#skeleton-details), `DetailsSkeleton`,
+  skeleton, `DetailsSkeleton`,
   the route's `pendingComponent`: the header, the logo's place and two fields (see `data.md`).
 - The upload to storage is a plain `fetch` `PUT`, with the declared `Content-Type` and no retries;
   its failure counts as no answer.
@@ -81,28 +81,28 @@ sequenceDiagram
 
 ## States
 
-| State | Shows | Owner | Design |
-|---|---|---|---|
-| Nothing changed | Save disabled | The form pattern | [details](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details) |
-| Changed | Save on, Discard | The form pattern | [details-changed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-changed) |
-| Fields refused | The name over 80 characters, the number not in international form | The page: one before sending, one from the API | [details-errors](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-errors) |
-| Saving | Save's spinner | The form pattern | [details-saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-saving) |
-| Saved | "Saved" beside Save | The page: what's sent and what's shown after | [details-saved](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-saved) |
-| Changed by someone else | The alert, with "Load the latest" | The form pattern | [details-stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-stale) |
-| Couldn't save | The alert, with the reference | The form pattern | [details-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-failed) |
-| Leaving with changes | The dialog | The form pattern | [details-leave](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-leave) |
-| Without permission to change | Values only | The page | [details-read-only](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-read-only) |
-| Logo: none yet | The initials, "Upload a logo" | `LogoField` | [logo-none](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-none) |
-| Logo: a logo | The logo, Change, Remove | `LogoField` | [details](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details) |
-| Logo: uploading | The picture, dimmed, with a spinner, at once (an exception to `data.md`'s delay, as designed); the buttons wait | `LogoField` | [logo-uploading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-uploading) |
-| Logo: done | The new logo, "Saved" beside the hint for 3 seconds, in a polite status region; not after removing | `LogoField` | [logo-done](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-done) |
-| Logo: wrong type | Under the logo, before sending; the old logo stays | `LogoField` | [logo-wrong-type](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-wrong-type) |
-| Logo: too large | Under the logo, before sending; the old logo stays | `LogoField` | [logo-too-large](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-too-large) |
-| Logo: failed | The old logo back, with the code's sentence, or "Couldn't upload the logo. Try again." and the reference; for no answer, a 5xx, or storage refusing the `PUT` (no reference then). A 403 `access.denied` or `product.off` shows nothing here: the toast says it | `LogoField` | [logo-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-failed) |
-| Logo: stale | The form's alert, under the logo; "Load the latest" reloads the account, not the form's fields; if it can't load, the alert goes and "Check your connection and try again." shows under the logo | `LogoField` | [logo-stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-stale) |
-| Logo: removing | The dialog, then the initials | `LogoField` | [logo-remove](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-remove) |
-| Logo: removing, waiting | The dialog's Remove shows a spinner, after `data.md`'s delay; Cancel and Escape wait too | `LogoField` | [logo-removing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-removing) |
-| Logo: removing failed | Under the logo: "Couldn't remove the logo. Try again.", the reference when there's one | `LogoField` | [logo-remove-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#logo-remove-failed) |
+| State | Shows | Owner |
+|---|---|---|
+| Nothing changed | Save disabled | The form pattern |
+| Changed | Save on, Discard | The form pattern |
+| Fields refused | The name over 80 characters, the number not in international form | The page: one before sending, one from the API |
+| Saving | Save's spinner | The form pattern |
+| Saved | "Saved" beside Save | The page: what's sent and what's shown after |
+| Changed by someone else | The alert, with "Load the latest" | The form pattern |
+| Couldn't save | The alert, with the reference | The form pattern |
+| Leaving with changes | The dialog | The form pattern |
+| Without permission to change | Values only | The page |
+| Logo: none yet | The initials, "Upload a logo" | `LogoField` |
+| Logo: a logo | The logo, Change, Remove | `LogoField` |
+| Logo: uploading | The picture, dimmed, with a spinner, at once (an exception to `data.md`'s delay, as designed); the buttons wait | `LogoField` |
+| Logo: done | The new logo, "Saved" beside the hint for 3 seconds, in a polite status region; not after removing | `LogoField` |
+| Logo: wrong type | Under the logo, before sending; the old logo stays | `LogoField` |
+| Logo: too large | Under the logo, before sending; the old logo stays | `LogoField` |
+| Logo: failed | The old logo back, with the code's sentence, or "Couldn't upload the logo. Try again." and the reference; for no answer, a 5xx, or storage refusing the `PUT` (no reference then). A 403 `access.denied` or `product.off` shows nothing here: the toast says it | `LogoField` |
+| Logo: stale | The form's alert, under the logo; "Load the latest" reloads the account, not the form's fields; if it can't load, the alert goes and "Check your connection and try again." shows under the logo | `LogoField` |
+| Logo: removing | The dialog, then the initials | `LogoField` |
+| Logo: removing, waiting | The dialog's Remove shows a spinner, after `data.md`'s delay; Cancel and Escape wait too | `LogoField` |
+| Logo: removing failed | Under the logo: "Couldn't remove the logo. Try again.", the reference when there's one | `LogoField` |
 
 ## Text
 

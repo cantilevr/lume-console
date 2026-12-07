@@ -54,5 +54,3 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 
 "Português" and "English" are each written in its own language, in both.
 
-Design: [the shell](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#account-menu),
-[your menu](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#person-menu).

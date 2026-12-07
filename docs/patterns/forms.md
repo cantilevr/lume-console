@@ -107,9 +107,3 @@ stateDiagram-v2
 | Leaving, title | Discard your changes? | Descartar as alterações? |
 | Leaving, text | What you changed on this page hasn't been saved yet. | O que alterou nesta página ainda não foi guardado. |
 | Leaving, buttons | Discard, Keep editing | Descartar, Continuar a editar |
-
-Design, on the details page:
-[changed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-changed),
-[stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-stale),
-[couldn't save](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-failed),
-[leaving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#details-leave).
