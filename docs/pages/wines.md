@@ -28,6 +28,10 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
   with Copy and Open (a new tab). Without one, the line says "Set the shared link to show your
   published wines.", linking to `settings/shared-link`, or, without `account:address:claim`, "No
   shared link yet."
+- **Without a WhatsApp contact,** buyers can't ask about a wine or send a cart, so the page shows a
+  `NoticeAlert` above the table: "Buyers can't contact you or send you a cart until you add your
+  WhatsApp.", with "Add WhatsApp", to `settings/details`, or, without `account:details:change`,
+  without the button. It goes once the account has one.
 - The tab's title is "Wines · Casa Ferreira · lume". While it loads it shows its skeleton,
   `WinesSkeleton`: the header, the filters and five rows.
 
@@ -43,6 +47,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Published | Its row's `Badge` "Published" | `WineTable` |
 | No photo | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
 | Without `cellar:wines:add` | No "Add a wine" | The page |
+| No WhatsApp | The notice above the table | The page |
 | Couldn't load more | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
 
 ## Parts
@@ -88,4 +93,6 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | `copy` | Copy | Copiar |
 | `copied` | Copied | Copiado |
 | `open` | Open | Abrir |
+| `noWhatsapp` | Buyers can't contact you or send you a cart until you add your WhatsApp. | Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp. |
+| `addWhatsapp` | Add WhatsApp | Adicionar WhatsApp |
 | `priceWithSize` | {{price}} · {{size}} | {{price}} · {{size}} |

@@ -25,6 +25,8 @@ product's link with Copy and Open.
   account.", with Change and Cancel. A first address doesn't ask.
 - Under the form, once there's an address, a line per product on that uses it, Cellar for now:
   "Cellar", the link, Copy and Open.
+- **Without a WhatsApp contact,** the Cellar line says "Buyers can browse, but can't contact you or
+  send you a cart until you add your WhatsApp.", with "Add WhatsApp", to Details.
 - Settings shows it as "Shared link", after Details.
 - The tab's title is "Shared link · Casa Ferreira · lume".
 
@@ -38,6 +40,7 @@ product's link with Copy and Open.
 | Refused | Under the field: invalid, reserved or taken | The form pattern |
 | Saving, saved, couldn't save | As every form | The form pattern |
 | Without `account:address:claim` | The address and its links as values, or "Not set" | The page |
+| No WhatsApp | The Cellar line's warning | The page |
 | Cellar off | No Cellar line; the address can still be set | The page |
 
 ## Text
@@ -52,6 +55,7 @@ product's link with Copy and Open.
 | `changeAddressTitle` | Change the shared link? | Alterar o link partilhado? |
 | `changeAddressBody` | Links already sent with {{link}} stop working, and the old address can be taken by another account. | Os links já enviados com {{link}} deixam de funcionar, e o endereço antigo pode ser usado por outra conta. |
 | `changeAddress` | Change | Alterar |
+| `noWhatsappLink` | Buyers can browse, but can't contact you or send you a cart until you add your WhatsApp. | Os compradores podem ver os vinhos, mas não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp. |
 | `account.address.invalid` | Use 3 to 40 lowercase letters, digits and single hyphens, not at the start or end. | Use 3 a 40 letras minúsculas, algarismos e hífenes simples, não no início nem no fim. |
 | `account.address.reserved` | This address is lume's own. Choose another. | Este endereço é do próprio lume. Escolha outro. |
 | `account.address.taken` | Another account has this address. Choose another. | Outra conta tem este endereço. Escolha outro. |
