@@ -56,8 +56,9 @@ const form = useLumeForm({
   when it started empty.
 - A phone number starts formatted, `+351 912 345 678`, with `libphonenumber-js`; it may be typed with
   or without spaces, which the API removes.
-- `codeOf(issue)`, from the client, gives a failed check's code, so its sentence is the one the API's
-  refusal would get.
+- `codeOf(issue, schema)`, from the client, gives a failed check's code, so its sentence is the one the
+  API's refusal would get. It reads fields at the top of a request, or in an object that's always sent,
+  so a form never sends a nullable object.
 
 ## Saving
 

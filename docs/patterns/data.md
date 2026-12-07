@@ -127,7 +127,7 @@ sequenceDiagram
 |---|---|
 | `staleTime` | 30 seconds |
 | `refetchOnWindowFocus` | On, past `staleTime` |
-| `retry` | Off: the client retries already. A call that must see a 429 itself passes `retry: false` to the client |
+| `retry` | Off: the client retries already, on no answer, a 502, 503 or 504, and a command still in progress, never on a 429. A call that must see a failure at once passes `retry: false` to the client |
 | `gcTime` | TanStack Query's default |
 
 ## Loading

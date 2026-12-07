@@ -41,6 +41,8 @@ flowchart TD
   sentence, `client.api.unexpected`, or a code only a bug in Console can cause, whose sentences ask for
   it. Its first 8 characters show, small, with a copy button that copies all of it. A failure
   with no answer has no trace id, and shows no reference.
+- The client reads a 502, 503 or 504, which come from Cloudflare rather than `lume-api`, as no answer:
+  `client.api.unreachable`.
 - `textFor(error)`, in `platform/i18n/`, finds a code's sentence in the namespace its first segment
   names (`identity.link.invalid` in `identity`), then in `platform`'s, and fills in the code's `params`;
   a code with neither reads `noSentence`. Codes are keys as written, `account.logo.too_large`, since i18next
