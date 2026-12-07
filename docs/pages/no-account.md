@@ -3,6 +3,10 @@
 `/`, in `features/account`, for a signed-in person in no account, such as after being removed
 from their only one. No shell: the same bar as choosing an account.
 
+Sign out is on the bar and under the message, both `useSignOutAndLeave`, as the shell's
+(`shell.md`): `DELETE /identity/sessions/current`, then `/sign-in`, or the toast "Couldn't sign you
+out. Try again." when it fails.
+
 ## States
 
 | State | Shows | Owner | Design |

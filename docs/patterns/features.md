@@ -147,7 +147,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
-| `BarPage` | A bar across the top, with a brand and what's beside it, and the page under it as `main`: pages outside the shell |
+| `BarPage` | A bar across the top, with a brand, what's beside it, muted, and an `action` after it (Sign out), and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
 | `LogoAvatar` | A square logo, 24, 32, 40 or 64px, or the initials of its name when there's none |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
