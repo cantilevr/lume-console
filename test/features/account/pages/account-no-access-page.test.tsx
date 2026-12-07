@@ -25,6 +25,7 @@ describe("No access to this account", () => {
     ).toBeDefined();
     expect(screen.getByText("You don't have access to this account.")).toBeDefined();
     expect(screen.getByText("ana@casa.pt")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeDefined();
     expect(await accessibilityViolations()).toEqual([]);
   });
 
