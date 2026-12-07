@@ -1,9 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
 import { Languages, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { forgetLastAccount } from "@/features/account";
-import { useChangeMyLanguage, useMe, useSignOut } from "@/features/identity";
-import { confirmLeaving } from "@/platform/forms/leaving";
+import { useSignOutAndLeave } from "@/features/account";
+import { useChangeMyLanguage, useMe } from "@/features/identity";
 import type { Language } from "@/platform/i18n/language";
 import {
   DropdownMenu,
@@ -27,20 +25,12 @@ export function PersonMenu() {
   const { t: tPlatform } = useTranslation("platform");
   const me = useMe();
   const changeLanguage = useChangeMyLanguage();
-  const signOut = useSignOut();
-  const navigate = useNavigate();
+  const signOut = useSignOutAndLeave();
   const identity = {
     media: <LogoAvatar src={null} name={me.name} size="md" />,
     name: me.name,
     detail: me.email,
   };
-
-  async function onSignOut() {
-    if (!(await confirmLeaving())) return;
-    if (!(await signOut.run())) return;
-    forgetLastAccount();
-    await navigate({ to: "/sign-in", ignoreBlocker: true });
-  }
 
   return (
     <DropdownMenu>
@@ -72,7 +62,7 @@ export function PersonMenu() {
           </DropdownMenuSub>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void onSignOut()}>
+        <DropdownMenuItem onSelect={() => void signOut.run()}>
           <LogOut />
           {t("signOut")}
         </DropdownMenuItem>

@@ -7,6 +7,7 @@ export const en = {
     "You're in more than one account. You can switch at any time, from the top of the menu.",
   noAccountTitle: "You're not in any account yet",
   noAccountBody: "When someone gives you access to an account, it shows up here.",
+  signOut: "Sign out",
   home: "Home",
   editDetails: "Edit details",
   whatsapp: "WhatsApp",
