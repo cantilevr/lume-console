@@ -92,6 +92,5 @@ A page never explains roles; it shows less.
 | Both, button | Go to home | Ir para o início |
 | The toast | You can no longer do this. | Já não pode fazer isto. |
 
-Design: [no access](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#no-access),
-[product off, as an owner](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#product-off-owner),
+Design: [product off, as an owner](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#product-off-owner),
 [as anyone else](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#product-off).

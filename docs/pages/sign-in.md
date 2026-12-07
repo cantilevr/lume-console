@@ -43,20 +43,20 @@ language below it: "Português · English", the language in effect as text and t
 
 ## States
 
-| State | Shows | Owner | Design |
-|---|---|---|---|
-| Ask for a link | The title, the line under it, the email field, "Email me a link" | The page | [sign-in](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in) |
-| Unknown email | `identity.email.unknown` under the field | The page | [sign-in-unknown](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-unknown) |
-| Session ended, at `/sign-in?ended` | An alert above the field | The page | [sign-in-ended](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-ended) |
-| Check your email | Its icon beside the title, the address, "Send again" counting down, "Use a different email" | The page | [sign-in-check](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-check) |
-| Check your email, after the minute | "Send again" on | The page | [sign-in-check-ready](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-check-ready) |
-| `identity.link.too_soon` | Check your email, counting down from `Retry-After` | The page | As above |
-| Couldn't send it again: no answer, a 5xx, or a refusal | Check your email, with an alert above the buttons: "Couldn't send the link. Try again." with the reference when there's one, or, for a refusal on the email, its sentence, as `identity.email.unknown`'s (`failureOf` with `fields`); "Send again" stays on | The page | Not designed yet |
-| Signing you in | The card with no header, empty, then the spinner and "Signing you in…" after 300 ms, in a polite status region | The page | [sign-in-signing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-signing) |
-| The link no longer works | Its icon beside the title, and the email form; once a link is sent, Check your email, whose "Use a different email" goes to Ask for a link | The page | [sign-in-dead](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-dead) |
-| Couldn't reach the API, a 5xx, or any other refusal, while signing in | Its icon beside the title, "Try again", the reference when there's one | The page | [sign-in-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-failed) |
-| Couldn't send the link: no answer, or a 5xx | An alert above the field: "Couldn't send the link. Try again." | The page | [link-request-failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#link-request-failed) |
-| A badly formed email | Under the field, before sending | The form pattern | [sign-in-invalid](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in-invalid) |
+| State | Shows | Owner |
+|---|---|---|
+| Ask for a link | The title, the line under it, the email field, "Email me a link" | The page |
+| Unknown email | `identity.email.unknown` under the field | The page |
+| Session ended, at `/sign-in?ended` | An alert above the field | The page |
+| Check your email | Its icon beside the title, the address, "Send again" counting down, "Use a different email" | The page |
+| Check your email, after the minute | "Send again" on | The page |
+| `identity.link.too_soon` | Check your email, counting down from `Retry-After` | The page |
+| Couldn't send it again: no answer, a 5xx, or a refusal | Check your email, with an alert above the buttons: "Couldn't send the link. Try again." with the reference when there's one, or, for a refusal on the email, its sentence, as `identity.email.unknown`'s (`failureOf` with `fields`); "Send again" stays on | The page |
+| Signing you in | The card with no header, empty, then the spinner and "Signing you in…" after 300 ms, in a polite status region | The page |
+| The link no longer works | Its icon beside the title, and the email form; once a link is sent, Check your email, whose "Use a different email" goes to Ask for a link | The page |
+| Couldn't reach the API, a 5xx, or any other refusal, while signing in | Its icon beside the title, "Try again", the reference when there's one | The page |
+| Couldn't send the link: no answer, or a 5xx | An alert above the field: "Couldn't send the link. Try again." | The page |
+| A badly formed email | Under the field, before sending | The form pattern |
 
 ```mermaid
 stateDiagram-v2

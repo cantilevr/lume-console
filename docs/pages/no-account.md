@@ -9,9 +9,9 @@ out. Try again." when it fails.
 
 ## States
 
-| State | Shows | Owner | Design |
-|---|---|---|---|
-| In no account | The title, the line under it, and Sign out | The page | [no-account](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#no-account) |
+| State | Shows | Owner |
+|---|---|---|
+| In no account | The title, the line under it, and Sign out | The page |
 
 ## Text
 
