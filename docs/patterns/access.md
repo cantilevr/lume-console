@@ -15,8 +15,9 @@ can('account:details:change')
 ```
 
 - `useAccess` reads the route's account (`accountQuery`, by its `accountId`) from the cache. Nothing
-  else reads `permissions` (lint enforces it). `hasModule` comes with Cellar, the first product
-  module.
+  else reads `permissions` (lint enforces it). `hasModule(product)` says whether you may use a product's
+  module: the account has it on and you hold its list permission, `cellar:wines:list` for Cellar.
+  The shell's Products, the home's cards and the `/cellar` route read it.
 - Permissions held outside any account are the client's `ownPermissions`, from the spec's
   `x-held-outside-accounts`, so Console keeps no list of its own.
 - `<Can action={change}>` draws its children only when the action's permission is held.

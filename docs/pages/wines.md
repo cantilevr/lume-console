@@ -1,0 +1,91 @@
+# Wines
+
+`/accounts/{accountId}/cellar/wines`, in `features/cellar`: the seller's catalogue, drafts and
+published wines together. It needs `cellar:wines:list`. It's where Cellar's module opens.
+
+Made of `Page`, `PageHeader` (the title, the shared link under it, "Add a wine" and, from the Import
+milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
+
+## Calls
+
+| Call | When |
+|---|---|
+| `GET /accounts/{accountId}/cellar/wines?limit=50&count=true`, with the filters, `useWines` | Opening, and each filter change |
+| The same, with `after=`, `useWines`' next page | "Load more" |
+| `GET /accounts/{accountId}/cellar/suggestions`, `useSuggestions` | Typing in the producer, region or grape filter |
+
+- The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
+  list can be linked to and survives a reload. A value the address holds that isn't one of the
+  statuses is ignored.
+- The list has one order, the API's: producer, region, vintage, empty values last. Pages are 50 wines,
+  joined into one table by TanStack Query's infinite query; the count comes with the first.
+- Each row opens the wine's page. Its name is in your language, else in the other one; a wine with
+  no name yet shows "No name" muted.
+- The price shown is the cheapest format's, with its size: "12,50 € · 750 ml". A wine with no
+  formats yet shows nothing there.
+- A wine with no vintage shows "NV", the trade's own mark for non-vintage.
+- The shared link shows under the title once the account has an address: `cellar.lumeserve.com/quinta-x`,
+  with Copy and Open (a new tab). Without one, the line says "Set the shared link to show your
+  published wines.", linking to `settings/shared-link`, or, without `account:address:claim`, "No
+  shared link yet."
+- The tab's title is "Wines · Casa Ferreira · lume". While it loads it shows its skeleton,
+  `WinesSkeleton`: the header, the filters and five rows.
+
+## States
+
+| State | Shows | Owner |
+|---|---|---|
+| Wines | The table, "128 wines" above it | The page |
+| More to load | "Load more" under the table; its spinner while loading | The page |
+| No wines yet | `PageMessage`: "No wines yet", "Add your first wine, or import them from a price list.", with "Add a wine" (and "Import", from the Import milestone) | The page |
+| No wines match | `PageMessage`: "No wines match these filters.", with "Clear filters" | The page |
+| A draft | Its row's `Badge` "Draft", outline | `WineTable` |
+| Published | Its row's `Badge` "Published" | `WineTable` |
+| No photo | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
+| Without `cellar:wines:add` | No "Add a wine" | The page |
+| Couldn't load more | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
+
+## Parts
+
+| Part | Holds |
+|---|---|
+| `WineFilters` | Status as a `ToggleGroup` (All, Drafts, Published), and producer, region and grape as `Combobox`es fed by the suggestions; "Clear filters" while any is set |
+| `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price |
+| `WineThumbnail` | The photo fitted in a 40px square, or the bottle icon; also on the wine's page header, at 64px |
+| `SharedLinkLine` | The address with Copy and Open, or the line asking for one; also on the home's Cellar card |
+
+## Text
+
+| Key | English | Portuguese |
+|---|---|---|
+| `wines` | Wines | Vinhos |
+| `addWine` | Add a wine | Adicionar vinho |
+| `import` | Import | Importar |
+| `wineCount_one` | {{count}} wine | {{count}} vinho |
+| `wineCount_other` | {{count}} wines | {{count}} vinhos |
+| `all` | All | Todos |
+| `drafts` | Drafts | Rascunhos |
+| `published` | Published | Publicados |
+| `draft` | Draft | Rascunho |
+| `publishedOne` | Published | Publicado |
+| `producer` | Producer | Produtor |
+| `region` | Region | Região |
+| `grape` | Grape | Casta |
+| `vintage` | Vintage | Colheita |
+| `name` | Name | Nome |
+| `price` | Price | Preço |
+| `status` | Status | Estado |
+| `noVintage` | NV | NV |
+| `noName` | No name | Sem nome |
+| `clearFilters` | Clear filters | Limpar filtros |
+| `loadMore` | Load more | Carregar mais |
+| `noWinesTitle` | No wines yet | Ainda sem vinhos |
+| `noWinesBody` | Add your first wine, or import them from a price list. | Adicione o primeiro vinho, ou importe-os de uma tabela de preços. |
+| `noMatch` | No wines match these filters. | Nenhum vinho corresponde a estes filtros. |
+| `loadMoreFailed` | Couldn't load more wines. Try again. | Não foi possível carregar mais vinhos. Tente de novo. |
+| `sharedLinkNone` | Set the shared link to show your published wines. | Defina o link partilhado para mostrar os vinhos publicados. |
+| `sharedLinkNoneReadOnly` | No shared link yet. | Ainda sem link partilhado. |
+| `copy` | Copy | Copiar |
+| `copied` | Copied | Copiado |
+| `open` | Open | Abrir |
+| `priceWithSize` | {{price}} · {{size}} | {{price}} · {{size}} |

@@ -25,11 +25,18 @@ const form = useLumeForm({
 - `useLumeForm` is react-hook-form with the Zod schema Orval generates for the request. `LumeForm`,
   `TextField` and `FormActions` are built from shadcn's `Field`, `Input`, `Button` and `Alert`, as
   shadcn's forms guide shows.
-- Each kind of field gets its component as it's first needed: text now, the logo with the details.
+- Each kind of field gets its component as it's first needed: text, the logo with the details; with
+  Cellar, `ComboboxField` (text with suggestions), `TagsField` (a list of short texts),
+  `TranslatedField` (one text per language, behind a PT and EN switch), `NumberField` (a number typed
+  with the language's decimal comma or point) and `FormatsField` (rows of formats and prices). A
+  field inside a list is named by its path, `offers.2.price`, as react-hook-form's field arrays name
+  them, and an API error on `offers[2].price` lands on it.
 - `useLumeForm`'s `action` is any `{ run, pending }`, which `useAction` answers. A form may name its
   own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the link. Try
   again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and the page
   places it.
+- A form whose request replaces the whole resource, as a wine's `PUT`, passes `edits` with
+  `sends: 'whole'`: it sends every field, still counting only the changed ones for Save and Discard.
 - A form that edits what's saved passes `edits`: `valuesOf`, the form's values from the action's
   answer, and `loadLatest`, the latest values from the API. It then sends a patch, counts changes,
   shows Discard and "Saved", treats `conflict.stale` as below, and asks before you leave
@@ -91,6 +98,7 @@ stateDiagram-v2
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
 | A refusal tied to a field | Under the field |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
+| A newer version arrives in the cache, from the stream | The same alert as `conflict.stale`, at once, keeping what you typed; Save stays on and would get `conflict.stale` |
 | `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which shows a spinner and holds Save while it loads, then puts the latest values, and their version, in the form, drops what was typed and moves focus to the first field; if they can't load, `FormAlert` says "Check your connection and try again." |
 | No answer, or a 5xx | `FormAlert`: "Couldn't save. Check your connection and try again.", with the reference when there's one; what you typed stays |
 | The alert, afterwards | Goes as you type, or on the next Save |

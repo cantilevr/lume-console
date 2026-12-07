@@ -8,8 +8,8 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 |---|---|
 | The account, at the top | Its logo and name, with its products below. With more than one account, it opens a menu of them, sorted by name as the API gives them, the current one ticked, and "All accounts", which goes to `/accounts`; choosing one opens its home. With one, it's only a label |
 | Home | The link to the home |
-| Products | One entry per product the account has on and that has a module you may use (see `access.md`). Not drawn while there's none, which is all of Foundation |
-| Settings | Opens to the account's settings: Details, for now |
+| Products | One entry per product the account has on and that has a module you may use (see `access.md`). Cellar opens to Wines and, from the Import milestone, Import, each shown with its permission (`cellar:wines:list`, `cellar:imports:start`). Not drawn while there's none |
+| Settings | Opens to the account's settings: Details and Shared link |
 | You, at the bottom | Your name and email. It opens a menu with your language, ticked, and Sign out |
 | The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A section with no page of its own, Settings, isn't a link |
 
@@ -17,6 +17,7 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
   on `<html>`, see `features.md`); you can open or close it, and the choice is kept in shadcn's
   sidebar cookie, which wins for the seven days it's kept. On a phone the sidebar is a sheet, which
   closes when you move to another page.
+- The account route opens the account's stream, which keeps its pages current (see `live.md`).
 - The account route loads your accounts with the account, for the account menu; if they don't load,
   the account shows "This account couldn't load", as when the account itself doesn't (`errors.md`).
 - The top bar reads where you are from each route's `staticData.place` (`app/shell/place.ts`): its
@@ -44,6 +45,9 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | `home` | Home | Início |
 | `settings` | Settings | Definições |
 | `details` | Details | Detalhes |
+| `sharedLink` | Shared link | Link partilhado |
+| `wines` | Wines | Vinhos |
+| `import` | Import | Importar |
 | `yourAccounts` | Your accounts | As suas contas |
 | `allAccounts` | All accounts | Todas as contas |
 | `language` | Language | Idioma |

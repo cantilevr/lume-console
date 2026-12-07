@@ -1,16 +1,26 @@
 # Home
 
-`/accounts/{accountId}`, in `features/account`. Foundation's home: the account at a glance. When
-Cellar brings the first module, it's replaced by the home of modules and apps, which has a place for
-each module the account has on and each app its team uses.
+`/accounts/{accountId}`, in `features/account`: the account at a glance, and a card for each module
+you may use. Cellar's card is the first.
 
-Made of `Page`, `PageHeader` (the logo in its image slot, the name, "Edit details") and
+Made of `Page`, `PageHeader` (the logo in its image slot, the name, "Edit details"),
 `AccountSummary`, a `DescriptionList`: the WhatsApp contact, formatted as `+351 912 345 678` with
-`libphonenumber-js`, and each product on as a `Badge` with its name (see `language.md`).
+`libphonenumber-js`, and each product on as a `Badge` with its name (see `language.md`); then the
+modules' cards, a `ModuleCard` each, which each feature exports from its `index.ts`.
 
 ## Calls
 
-None of its own: it shows the account the route loaded.
+| Call | When |
+|---|---|
+| `GET /accounts/{accountId}/cellar/wines?status=PUBLISHED&limit=1&count=true` and `?status=DRAFT&...`, `cellar`'s `useWineCounts` | Opening, with `cellar:wines:list` |
+
+- **Cellar's card,** `CellarCard`, from `features/cellar`: "Cellar", "12 published, 3 drafts", the
+  shared link (`SharedLinkLine`, see `wines.md`), and "Open Cellar", to Wines. With no wines yet it
+  says "No wines yet." with "Add a wine". It shows only with Cellar's module (`hasModule('cellar')`,
+  see `access.md`).
+- The counts load in the route's loader, so the home shows its skeleton while they do; if they can't
+  load, the card shows "Couldn't load the wines." in place of the counts, and the rest of the home
+  shows. A stream message about a wine refreshes them.
 
 ## States
 
@@ -20,6 +30,8 @@ None of its own: it shows the account the route loaded.
 | Without `account:details:change` | The same, without "Edit details" | The page |
 | Nothing set yet | The initials for the logo, "Not set" for WhatsApp, "No products on yet" | `AccountLogo`, for the initials; `AccountSummary` |
 | In one account only | The account at the top of the sidebar is only a label | The shell |
+| Cellar on | The Cellar card | `CellarCard` |
+| No module you may use | No cards | The page |
 
 "Edit details" goes to `/accounts/{accountId}/settings/details`. The tab's title is "Home · Casa Ferreira
 · lume". While it loads it shows its skeleton,
@@ -35,3 +47,7 @@ None of its own: it shows the account the route loaded.
 | `products` | Products | Produtos |
 | `notSet` | Not set | Não definido |
 | `noProducts` | No products on yet | Ainda sem produtos ativos |
+| `cellarCounts`, in `cellar` | {{published}} published, {{drafts}} drafts | {{published}} publicados, {{drafts}} rascunhos |
+| `openCellar`, in `cellar` | Open Cellar | Abrir Cellar |
+| `noWinesShort`, in `cellar` | No wines yet. | Ainda sem vinhos. |
+| `countsFailed`, in `cellar` | Couldn't load the wines. | Não foi possível carregar os vinhos. |
