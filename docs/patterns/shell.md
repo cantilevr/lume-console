@@ -26,8 +26,10 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
   the language you already have, or one while another is still being saved, sends nothing; a 401
   switches back and ends the session, with no toast.
 - Signing out sends `DELETE /identity/sessions/current`; once it answers, or answers 401, it clears the
-  cache, Sentry's user and the last account, and goes to `/sign-in`. It's `features/account`'s
-  `useSignOutAndLeave`, which the bar outside the shell and No account use too. Its mutation carries
+  cache, Sentry's user and the last account, and goes to `/sign-in`. `identity`'s `useSignOut` sends it
+  and clears the cache and Sentry's user; `features/account`'s `useSignOutAndLeave` wraps it, forgets
+  the last account and goes to `/sign-in`, for the person menu, the bar outside the shell and No
+  account alike. Its mutation carries
   `meta: { endsSession: true }`, which the 401 handler leaves alone, so no "Your session ended" shows.
   With no answer or a 5xx you're still signed in: you stay where you are, with the toast "Couldn't
   sign you out. Try again." (`identity`'s `signOutFailed`).

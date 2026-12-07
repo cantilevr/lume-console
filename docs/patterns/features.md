@@ -73,6 +73,7 @@ features/account/
     upload-to-storage.ts    the plain fetch PUT to a prepared URL, failing as no answer
     use-change-logo.ts
     use-remove-logo.ts
+    use-sign-out-and-leave.ts  identity's sign-out, then forgetting the last account and going to /sign-in
   pages/
     home-page.tsx
     details-page.tsx
@@ -81,7 +82,8 @@ features/account/
     account-no-access-page.tsx
     account-failed-page.tsx
   components/               the parts its pages are made of
-    outside-shell-page.tsx  the bar outside the shell: lume and your email
+    outside-shell-page.tsx  the bar outside the shell: lume, your email and Sign out
+    sign-out-button.tsx     Sign out, with its icon: ghost on the bar, outline on No account
     account-logo.tsx
     account-summary.tsx
     logo-field.tsx
