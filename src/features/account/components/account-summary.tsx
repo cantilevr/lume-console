@@ -14,7 +14,7 @@ export function AccountSummary({ accountId }: Props) {
   const { whatsapp, products } = useAccount(accountId);
 
   return (
-    <DescriptionList>
+    <DescriptionList hasDivider>
       <DescriptionItem term={t("whatsapp")} isPlaceholder={whatsapp === null}>
         {whatsapp === null ? t("notSet") : formattedWhatsapp(whatsapp)}
       </DescriptionItem>
