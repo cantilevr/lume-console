@@ -20,7 +20,7 @@ export function SignOutButton({ variant }: Props) {
       showsSpinner={showsSpinner}
       onClick={() => void signOut.run()}
     >
-      <LogOut data-icon="inline-start" />
+      {!showsSpinner && <LogOut data-icon="inline-start" />}
       {t("signOut")}
     </Button>
   );

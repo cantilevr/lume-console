@@ -83,7 +83,7 @@ features/account/
     account-failed-page.tsx
   components/               the parts its pages are made of
     outside-shell-page.tsx  the bar outside the shell: lume, your email and Sign out
-    sign-out-button.tsx     Sign out, with its icon: ghost on the bar, outline on No account
+    sign-out-button.tsx     Sign out, with its icon, which the spinner replaces: ghost on the bar, outline on No account
     account-logo.tsx
     account-summary.tsx
     logo-field.tsx
