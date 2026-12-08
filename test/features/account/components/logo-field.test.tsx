@@ -1,5 +1,5 @@
 import type { AccountResponse } from "@cantilevr/lume-api-client";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -620,13 +620,17 @@ describe("LogoField", () => {
     );
     await user.upload(fileInput(), aPng());
     await waitFor(() => expect(prepared).toBe(1));
+    const uploading = shownLogo();
 
     // when
-    const isNotCancelled = logoFrame().dispatchEvent(droppedFiles([aPng()]));
+    let isNotCancelled = true;
+    act(() => {
+      isNotCancelled = logoFrame().dispatchEvent(droppedFiles([aPng()]));
+    });
 
     // then
     expect(isNotCancelled).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(shownLogo()).toBe(uploading);
     expect(prepared).toBe(1);
   });
 

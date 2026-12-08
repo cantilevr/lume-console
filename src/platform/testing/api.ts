@@ -1,6 +1,7 @@
 import { configure } from "@cantilevr/lume-api-client";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { setupServer } from "msw/node";
+import { onTestFinished } from "vitest";
 
 export const apiUrl = "http://api.lume.test";
 
@@ -31,6 +32,17 @@ export function refuse(
       { status, headers: problemHeaders(traceId) },
     ),
   );
+}
+
+export function answerOnRelease(method: Method, path: string, body: JsonBodyType) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  onTestFinished(release);
+  const handler = http[method](`${apiUrl}${path}`, async () => {
+    await released;
+    return HttpResponse.json(body);
+  });
+  return { handler, release };
 }
 
 export function noAnswer(method: Method, path: string) {

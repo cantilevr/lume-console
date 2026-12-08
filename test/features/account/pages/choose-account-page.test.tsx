@@ -6,7 +6,7 @@ import { anAccount, aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const adega = () => anAccount({ name: "Adega do Porto", products: ["cellar"] });
@@ -74,15 +74,8 @@ describe("Choose an account", () => {
 
   it("shows the accounts' skeleton while they load", async () => {
     // given
-    let release = () => {};
-    const held = new Promise<void>((resolve) => (release = resolve));
-    api.use(
-      answer("get", "/identity/me", aMe({ email: "ana@casa.pt" })),
-      http.get(`${apiUrl}/accounts`, async () => {
-        await held;
-        return HttpResponse.json(aPageOf([casa(), adega()]));
-      }),
-    );
+    const accounts = answerOnRelease("get", "/accounts", aPageOf([casa(), adega()]));
+    api.use(answer("get", "/identity/me", aMe({ email: "ana@casa.pt" })), accounts.handler);
 
     // when
     renderRoute("/accounts");
@@ -90,7 +83,7 @@ describe("Choose an account", () => {
     // then
     await waitFor(() => expect(document.querySelectorAll("[data-slot=skeleton]")).toHaveLength(4));
     expect(screen.getByText("ana@casa.pt")).toBeDefined();
-    release();
+    accounts.release();
     expect(await screen.findByRole("heading", { name: "Choose an account" })).toBeDefined();
   });
 

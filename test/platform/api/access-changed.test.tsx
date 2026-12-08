@@ -105,7 +105,7 @@ describe("reloadAccessOn403", () => {
     });
 
     // then
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(queryClient.isFetching()).toBe(0);
     expect(onAccessChanged).not.toHaveBeenCalled();
     expect(loads[0]).not.toHaveBeenCalled();
   });
@@ -123,7 +123,7 @@ describe("reloadAccessOn403", () => {
     reloadAccessOn403(refusal(status, code), queryClient, onAccessChanged);
 
     // then
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(queryClient.isFetching()).toBe(0);
     expect(onAccessChanged).not.toHaveBeenCalled();
   });
 });

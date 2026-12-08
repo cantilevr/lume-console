@@ -1,13 +1,13 @@
 import { permissionOf, useChangeMe } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { delay, http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { aMe } from "../../builders/identity";
 import { useAction } from "@/platform/access/use-action";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 
 function renderAction(onDone?: () => void) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
@@ -46,12 +46,8 @@ describe("useAction", () => {
 
   it("is pending while the call runs", async () => {
     // given
-    api.use(
-      http.patch(`${apiUrl}/identity/me`, async () => {
-        await delay(100);
-        return HttpResponse.json(aMe());
-      }),
-    );
+    const me = answerOnRelease("patch", "/identity/me", aMe());
+    api.use(me.handler);
     const { result } = renderAction();
 
     // when
@@ -59,6 +55,7 @@ describe("useAction", () => {
 
     // then
     await waitFor(() => expect(result.current.pending).toBe(true));
+    me.release();
     await waitFor(() => expect(result.current.pending).toBe(false));
   });
 
