@@ -259,8 +259,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cantilevr/lume-cli':
-        specifier: 0.2.0
-        version: 0.2.0(@types/node@24.19.4)
+        specifier: 0.4.4
+        version: 0.4.4(@types/node@24.19.4)
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))
@@ -505,8 +505,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@cantilevr/lume-api-admin-client@1.0.0':
-    resolution: {integrity: sha512-0b6BzIsjD4nUNGauQS3M5FKVy0anD/lm5GJR5fZSPSCZXJNr0mh7tVfUzWc4XOGtf9dtv19lCuJVqI/P+/dsWg==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-api-admin-client/1.0.0/b2fa3591efe42749a507e056f2090363971efb90}
+  '@cantilevr/lume-api-admin-client@1.6.0':
+    resolution: {integrity: sha512-01lutKfMF2xskl1qFwNztGCvrxa8/ZOkq0uCrMdTujpOamcHyAQT8+kKkNIgAj5yjHYc0q36zzjCN79G8qYTFA==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-api-admin-client/1.6.0/ec80a83d186a3e732610596d94a7d7158bff5e45}
     peerDependencies:
       zod: ^4.6.7
 
@@ -516,8 +516,8 @@ packages:
       '@tanstack/react-query': ^5.108.4
       zod: ^4.6.7
 
-  '@cantilevr/lume-cli@0.2.0':
-    resolution: {integrity: sha512-tmpEZZLsi1K3G1OI4oxbBUDCkoinaacDvUTbGKy/FH+Lj7zqcFe4GQQn4ZV+bCYhUrP/ZHPwZYszSzfkJvt/SQ==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-cli/0.2.0/679e79017a0ddd1a5c4ef6c563de8829146c6030}
+  '@cantilevr/lume-cli@0.4.4':
+    resolution: {integrity: sha512-01Wwvcowcj7GAeTbi4PHz/ZL3zaLET6h5LxmLcUe3barPwIfMRIP9H1nJJSfQUlX1F0nEh5ZbYsUzJdYVWkW/Q==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-cli/0.4.4/9abefe1fba6efb93a955fe5cc61a901ed61e4fc3}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -4823,7 +4823,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@cantilevr/lume-api-admin-client@1.0.0(zod@4.6.7)':
+  '@cantilevr/lume-api-admin-client@1.6.0(zod@4.6.7)':
     dependencies:
       uuid: 14.0.3
       zod: 4.6.7
@@ -4834,9 +4834,9 @@ snapshots:
       uuid: 14.0.3
       zod: 4.6.7
 
-  '@cantilevr/lume-cli@0.2.0(@types/node@24.19.4)':
+  '@cantilevr/lume-cli@0.4.4(@types/node@24.19.4)':
     dependencies:
-      '@cantilevr/lume-api-admin-client': 1.0.0(zod@4.6.7)
+      '@cantilevr/lume-api-admin-client': 1.6.0(zod@4.6.7)
       '@inquirer/prompts': 8.8.1(@types/node@24.19.4)
       '@oclif/core': 5.1.12
       zod: 4.6.7
