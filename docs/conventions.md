@@ -90,7 +90,8 @@ back to the repo. `scripts/version.sh` computes the version.
 
 After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
 release. `release.yml` run by hand, given the branch, releases that head as a merge would: the next
-patch, tagged on the head, with notes saying it was rebuilt by hand. Given `main`, it fails.
+patch, tagged on the head, with the notes "Rebuild of <branch> at <short sha> (patch)". Given
+`main`, it fails.
 
 ```sh
 gh workflow run release.yml -f branch=<integration branch>

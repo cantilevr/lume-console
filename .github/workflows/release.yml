@@ -42,7 +42,7 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
           if [ "$EVENT" = workflow_dispatch ]; then
-            notes="Rebuilt $BRANCH by hand"
+            notes="Rebuild of $BRANCH at $(git rev-parse --short HEAD) (patch)"
           else
             notes="#$PR $TITLE"
           fi
