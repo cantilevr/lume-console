@@ -14,6 +14,11 @@ check in the pull request.
 is laid out; every other test runs in jsdom. Its tests share `test/ui/control-height.ts`, which sets
 the pointer and measures a control.
 
+A test waits up to 3 seconds for what it finds (`test/setup.ts` sets Testing Library's wait), so a
+page behind the router's spinner, shown after 300 ms and held for 500, is still found on a slow
+runner. A test as a whole has 10 seconds (`vitest.config.ts`), so a slow one ends on what it waited
+for, not on Vitest's limit.
+
 | Kind | Owns | Never tests |
 |---|---|---|
 | A page's test | What the page decides: which parts it shows for which permission, what its actions send, where they lead, which refusals its use cases give and where they show | Its parts' own states; `platform`'s machinery; styles, layout, wording |

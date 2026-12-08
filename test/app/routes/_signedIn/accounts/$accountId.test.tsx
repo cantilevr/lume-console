@@ -1,6 +1,6 @@
 import { getGetAccountQueryKey } from "@cantilevr/lume-api-client";
 import { screen, waitFor } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { anAccount } from "../../../../builders/account";
 import { aMe } from "../../../../builders/identity";
@@ -21,6 +21,27 @@ describe("an account's route", () => {
     // then
     await waitFor(() => expect(router.state.status).toBe("idle"));
     expect(localStorage.getItem("lume.lastAccount")).toBe(account.id);
+  });
+
+  it("shows the account once it loads, more than a second after the spinner shows", async () => {
+    // given
+    const account = anAccount();
+    api.use(
+      answer("get", "/identity/me", aMe()),
+      answer("get", "/accounts", { items: [account], next: null, total: null }),
+      http.get(`${apiUrl}/accounts/${account.id}`, async () => {
+        await delay(2000);
+        return HttpResponse.json(account);
+      }),
+    );
+
+    // when
+    const { router } = renderRoute(`/accounts/${account.id}`);
+
+    // then
+    expect(await screen.findByRole("status")).toBeDefined();
+    expect(await screen.findByRole("heading", { name: account.name })).toBeDefined();
+    expect(router.state.location.pathname).toBe(`/accounts/${account.id}`);
   });
 
   it.each([
