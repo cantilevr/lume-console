@@ -51,7 +51,7 @@ Made of `Page`, `PageHeader`, and, by the import's status, `ImportRunning`, `Win
 | `cellar.import.no_wines` | No wines found | Nenhum vinho encontrado |
 | `noWinesHint` | These files don't seem to list any wines. | Estes ficheiros não parecem ter vinhos. |
 | `takingLonger` | This is taking longer than usual. You can leave this page and come back later. | Está a demorar mais do que o costume. Pode sair desta página e voltar mais tarde. |
-| `importTooLarge`, for the failure `cellar.import.too_large` | These files hold too much to read at once | Estes ficheiros têm demasiado para ler de uma vez |
+| `cellar.import.too_much`, the failure | These files hold too much to read at once | Estes ficheiros têm demasiado para ler de uma vez |
 | `tooLargeHint` | Try fewer files, or split the list. | Experimente menos ficheiros, ou divida a lista. |
 | `tryOtherFiles` | Try with other files | Experimentar outros ficheiros |
 | `cellar.import.not_found` | This import is no longer available. | Esta importação já não está disponível. |
