@@ -26,7 +26,8 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
 ## Milestones
 
 The Cellar card comes with the Catalogue milestone, without the shared link, which comes with Shared
-catalogue.
+catalogue. Its counts refresh on a stream message from the Import milestone, which brings live updates;
+until then, when the page is opened or the tab comes back.
 
 ## States
 

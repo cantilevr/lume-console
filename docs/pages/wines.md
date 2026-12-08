@@ -63,6 +63,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Catalogue | The page, the table, the filters, "Add a wine" |
 | Shared catalogue | The shared link line, and the WhatsApp notice, as `noWhatsappContact` |
 | Cart | The notice's words name the cart: `noWhatsapp` |
+| Import | Live updates: the list refreshes on a stream message (`live.md`) |
 | Import | "Import", in the header and in "No wines yet" |
 
 ## Parts

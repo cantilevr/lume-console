@@ -73,7 +73,9 @@ The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 
 The page comes with the Catalogue milestone, publishing included: published is what the shared link
 will show. Until the Shared catalogue milestone, `removeWineBody` and `removeSheetBody` don't name the
-shared link: `removeWineBodyEarly` and `removeSheetBodyEarly`.
+shared link: `removeWineBodyEarly` and `removeSheetBodyEarly`. Live updates come with the Import
+milestone: until then, no stream message reloads the wine or shows the stale alert at once, and a
+stale form is found by the 409 on saving.
 
 ## States
 

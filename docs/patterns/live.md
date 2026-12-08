@@ -2,6 +2,8 @@
 
 How a change made elsewhere, in another tab, by another owner, or by an import running on the API,
 reaches the page you're on. The API's side is in `lume-api`'s `patterns/live-updates.md`.
+It comes with Cellar's Import milestone; until then, pages refetch when opened and when the tab
+comes back.
 
 Each open account keeps one stream, `GET /accounts/{accountId}/stream`, through the browser's
 `EventSource`. A message names what changed, never the data, and Console refetches it with the query
