@@ -88,6 +88,20 @@ first. `version.yml` comments the version a pull request releases; `release.yml`
 the merge commit `v<version>` with a GitHub release. Nothing runs on `main`, and nothing is written
 back to the repo. `scripts/version.sh` computes the version.
 
+After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
+release. `release.yml` run by hand, given the branch, releases that head as a merge would: the next
+patch, tagged on the head, with the notes "Rebuild of <branch> at <short sha> (patch)". It takes only
+an integration branch that exists, named `<a>/<b>` and not `main`, `refs/…`, a task branch (`lume-…`)
+or a Renovate branch (`renovate/…`), and releases the commit the branch's head was when the run's job
+started, which can be after it waited for another release. A head that already carries a `v…` tag is
+already released, and the run refuses it. Anything it refuses fails before it checks out. A run that
+fails is recovered with "Re-run failed jobs"; once the head is tagged, a re-run refuses it as
+released.
+
+```sh
+gh workflow run release.yml -f branch=<integration branch>
+```
+
 | Environment | Console | Built from | API |
 |---|---|---|---|
 | Production | `console.lumeserve.com` | `main`, so a version reaches it when `main` is fast-forwarded (doc-6, Until staging exists) | `api.lumeserve.com` |
