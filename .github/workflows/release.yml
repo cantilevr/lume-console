@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: The integration branch whose head to release, never main
+        description: The integration branch whose head to release (<a>/<b>, never main)
         required: true
         type: string
 concurrency:
@@ -18,14 +18,43 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.base_ref != 'main')
     runs-on: ubuntu-latest
     steps:
-      - name: Refuse main
-        if: github.event_name == 'workflow_dispatch' && inputs.branch == 'main'
+      - id: target
+        name: Target
+        env:
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
         run: |
-          echo "::error::main is never released; give an integration branch"
-          exit 1
+          if [ "$EVENT" != workflow_dispatch ]; then
+            {
+              echo "sha=$MERGE_SHA"
+              echo "notes<<EOF"
+              echo "#$PR $TITLE"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! $BRANCH =~ ^[^/]+/[^/]+$ || $BRANCH == refs/* || $BRANCH == lume-* || $BRANCH == main ]]; then
+            echo "::error::$BRANCH is not an integration branch: give one named <a>/<b>, never main"
+            exit 1
+          fi
+          heads=$(git ls-remote --exit-code --heads \
+            "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "refs/heads/$BRANCH") || {
+            echo "::error::no branch $BRANCH in $GITHUB_REPOSITORY"
+            exit 1
+          }
+          sha=$(printf '%s\n' "$heads" | awk -v ref="refs/heads/$BRANCH" '$2 == ref { print $1 }')
+          [ -n "$sha" ] || { echo "::error::no branch $BRANCH in $GITHUB_REPOSITORY"; exit 1; }
+          {
+            echo "sha=$sha"
+            echo "notes=Rebuild of $BRANCH at ${sha:0:7} (patch)"
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/heads/{0}', inputs.branch) || github.event.pull_request.merge_commit_sha }}
+          ref: ${{ steps.target.outputs.sha }}
       - id: next
         name: Next version
         env:
@@ -33,25 +62,6 @@ jobs:
         run: |
           tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
           scripts/version.sh "$tag" >> "$GITHUB_OUTPUT"
-      - id: target
-        name: Commit and notes
-        env:
-          EVENT: ${{ github.event_name }}
-          BRANCH: ${{ inputs.branch }}
-          PR: ${{ github.event.pull_request.number }}
-          TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          if [ "$EVENT" = workflow_dispatch ]; then
-            notes="Rebuild of $BRANCH at $(git rev-parse --short HEAD) (patch)"
-          else
-            notes="#$PR $TITLE"
-          fi
-          {
-            echo "sha=$(git rev-parse HEAD)"
-            echo "notes<<EOF"
-            echo "$notes"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
