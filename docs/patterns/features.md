@@ -49,6 +49,7 @@ flowchart TB
   app --> platform
   cellar["features/cellar"]
   cellar -- "index.ts only" --> account
+  app -- "modules.ts: each module's card and link line" --> account
   cellar --> platform
   cellar -- "api/ only" --> client
   cellar --> ui
@@ -109,7 +110,13 @@ features/account/
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
 - A product is a folder in the same shape: `features/cellar/`, whose `api/live.ts` maps its stream
-  messages (see `live.md`), and whose `index.ts` exports `CellarCard` for the home.
+  messages (see `live.md`), and whose `index.ts` exports `CellarCard`, for the home, and
+  `CellarLinkLine`, for Shared link.
+- **`account` never imports a product,** since a product imports `account`. `app/modules.ts` lists each
+  product module's parts for the account's pages, `{ product, card, linkLine, namedOnlyIn }`, and the
+  home, Shared link and Languages routes pass them to their pages as props: the home draws each `card` it's given,
+  Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count. A new product adds
+  its line to `modules.ts`, and `account` doesn't change.
 
 ## File names
 

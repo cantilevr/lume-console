@@ -17,10 +17,10 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
 | `PUT .../published`, `usePublishWine` | Publish, with the cache's version |
 | `DELETE .../published?version=`, `useUnpublishWine` | Unpublish |
 | `DELETE .../{wineId}?version=`, `useRemoveWine` | Remove, once confirmed |
-| `POST .../photo/upload`, `usePreparePhotoUpload`, then the `PUT` to storage, then `PUT .../photo`, `useChangePhoto` | A photo picked or dropped |
-| `DELETE .../photo?version=`, `useRemovePhoto` | Remove the photo, once confirmed |
-| `POST .../sheet/upload`, `usePrepareSheetUpload`, then the `PUT` to storage, then `PUT .../sheet`, `useChangeSheet` | A PDF picked or dropped |
-| `DELETE .../sheet?version=`, `useRemoveSheet` | Remove the sheet, once confirmed |
+| `POST .../photo/upload`, `usePreparePhotoUpload`, then the `PUT` to storage, then `PUT .../photo`, `useChangePhoto` | A photo picked or dropped, with `cellar:photos:upload` and `cellar:photos:change` |
+| `DELETE .../photo?version=`, `useRemovePhoto` | Remove the photo, once confirmed, with `cellar:photos:remove` |
+| `POST .../sheet/upload`, `usePrepareSheetUpload`, then the `PUT` to storage, then `PUT .../sheet`, `useChangeSheet` | A PDF picked or dropped, with `cellar:sheets:upload` and `cellar:sheets:change` |
+| `DELETE .../sheet?version=`, `useRemoveSheet` | Remove the sheet, once confirmed, with `cellar:sheets:remove` |
 
 - **Save sends the whole wine,** `ChangeWineRequest`, since the API replaces it: every field, the
   unchanged ones too, and each format with its `id`, so a format keeps its id while its price changes.
@@ -29,14 +29,21 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   never conflict with each other: each sends the cache's version, and the form takes the answer's with
   `takeVersion` when it was sent from the form's own (see `data.md`, Versions).
 - **Publish is disabled while the wine is missing something,** and `MissingAlert` lists what, from the
-  wine's `missing`: "To publish, add the producer, the alcohol and a format." It reads the saved wine,
+  wine's `missing`: "To publish, add the producer, the alcohol and a format.": each of `missing`'s
+  names read as its `missing.*` key, in the API's order, joined with `Intl.ListFormat` in the page's
+  language (`{{fields}}`). It reads the saved wine,
   so typing a producer doesn't enable Publish until it's saved. With unsaved changes, Publish asks
   first: "Save your changes before publishing?", with Save and publish, and Cancel.
 - **Unpublish** takes the wine off the shared link at once, without asking: publishing it again puts
   it back. A seller hides a sold-out wine this way.
 - **A published wine's form refuses a change that would leave it incomplete,** with
-  `cellar.wine.incomplete`: the form's alert names what's missing, "A published wine needs the
-  producer. Unpublish it first, or fill it in."
+  `cellar.wine.incomplete`: the form's `FormAlert` names what's missing, the same way, "A published
+  wine needs the producer. Unpublish it first, or fill it in." Publish refused as incomplete, a draft
+  that changed elsewhere, shows its `missing` in `MissingAlert` instead, and the wine reloads.
+- **A 409 `conflict.stale` on a button,** Publish, Unpublish, Remove, or the photo's or sheet's, means
+  the wine changed elsewhere since the cache's version: the wine refetches, and a toast says "This wine
+  was changed by someone else. Check it and try again." What's typed in the form stays. The form's
+  stale alert is only for the form's own saves.
 - **Remove** asks first, then goes to Wines, with a toast, "Wine removed.". Its photo and sheet go with
   it.
 - **Changed by someone else:** when a stream message brings a newer version than the form's, the form
@@ -51,7 +58,8 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
 
 `PhotoField`, built as `LogoField` is (an `ImageField` around an `ImageFrame`, a `FileButton` and a
 `ConfirmDialog`), with the photo's rules: PNG, JPEG or WebP, up to 5 MB, checked before sending
-from the request's schema. The photo is shown whole, fitted inside the square, never cropped. Its
+from the request's schema. A size refusal's `{{size}}` comes from the picked file, which Console has
+whether the refusal is its own or the API's. The photo is shown whole, fitted inside the square, never cropped. Its
 upload to storage gives up after 60 seconds. Its states are `LogoField`'s, with "photo" for "logo".
 
 ### The technical sheet
@@ -61,6 +69,12 @@ new tab; Change and Remove beside it. With none, "Upload a technical sheet", a `
 A PDF up to 10 MB, checked before sending. While it uploads, the row shows a spinner and "Uploading".
 The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 
+## Milestones
+
+The page comes with the Catalogue milestone, publishing included: published is what the shared link
+will show. Until the Shared catalogue milestone, `removeWineBody` and `removeSheetBody` don't name the
+shared link: `removeWineBodyEarly` and `removeSheetBodyEarly`.
+
 ## States
 
 | State | Shows | Owner |
@@ -69,16 +83,38 @@ The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 | A draft, complete | The "Draft" badge; Publish on | The page |
 | Published | The "Published" badge; Unpublish | The page |
 | Publishing, unpublishing | The button's spinner, after `data.md`'s delay | The page |
+| Publishing with changes | "Save your changes before publishing?", with Save and publish, and Cancel | The page |
 | Couldn't publish | A toast: "Couldn't publish the wine. Try again.", the reference when there's one | The page |
+| Couldn't unpublish | A toast: "Couldn't unpublish the wine. Try again.", the reference when there's one | The page |
 | Publish refused as incomplete | `MissingAlert` from the refusal's `missing`; the wine reloads | The page |
-| Stale on publishing | The form's stale alert | The page |
-| Removing | The dialog, its Remove's spinner; Cancel and Escape wait | The page |
+| Refused as incomplete, on saving | The form's `FormAlert`, from the refusal's `missing` | `WineForm`, the form pattern |
+| Changed by someone else, on a button | The wine refetched, and the toast | The page |
+| Removing | The dialog | The page |
+| Removing, waiting | The dialog's Remove shows a spinner, after `data.md`'s delay; Cancel and Escape wait | The page |
+| Couldn't remove | A toast: "Couldn't remove the wine. Try again.", the reference when there's one | The page |
 | Removed by someone else | `PageMessage` "This wine was removed." | The page |
 | The form's states | As `add-wine.md`, and the stale alert at once on a stream message | `WineForm`, the form pattern |
 | Without `cellar:wines:change` | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page |
 | Without `cellar:wines:publish` or `:unpublish` | No Publish or Unpublish | The page |
 | Without `cellar:wines:remove` | No menu | The page |
-| Photo, sheet | As `LogoField`'s states, each with its own words | `PhotoField`, `SheetField` |
+| Photo: none yet | A bottle, "Upload a photo" | `PhotoField` |
+| Photo: uploading | The picture, dimmed, with a spinner, at once; the buttons wait | `PhotoField` |
+| Photo: done | The new photo, "Saved" beside the hint for 3 seconds | `PhotoField` |
+| Photo: wrong type | Under the photo, before sending; the old photo stays | `PhotoField` |
+| Photo: too large | Under the photo, before sending, with the file's size | `PhotoField` |
+| Photo: failed | The old photo back, with the sentence and the reference when there's one | `PhotoField` |
+| Photo: removing | The dialog | `PhotoField` |
+| Photo: removing failed | Under the photo: "Couldn't remove the photo. Try again." | `PhotoField` |
+| Without the photo's permissions | The photo, without Upload, Change or Remove | `PhotoField` |
+| Sheet: none yet | "Upload a technical sheet" | `SheetField` |
+| Sheet: uploading | The row, with a spinner and "Uploading" | `SheetField` |
+| Sheet: done | The new row, "Saved" beside the hint for 3 seconds | `SheetField` |
+| Sheet: wrong type | Under the row, before sending; the old sheet stays | `SheetField` |
+| Sheet: too large | Under the row, before sending, with the file's size | `SheetField` |
+| Sheet: failed | The old sheet stays, with the sentence and the reference when there's one | `SheetField` |
+| Sheet: removing | The dialog | `SheetField` |
+| Sheet: removing failed | Under the row: "Couldn't remove the technical sheet. Try again." | `SheetField` |
+| Without the sheet's permissions | The row, without Change or Remove; none, "Not set" | `SheetField` |
 
 ## Text
 
@@ -103,6 +139,8 @@ The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 | `removeWineTitle` | Remove this wine? | Remover este vinho? |
 | `removeWineBody` | It leaves the shared link, with its photo and technical sheet. This can't be undone. | Sai do link partilhado, com a fotografia e a ficha técnica. Não é possível desfazer. |
 | `wineRemoved` | Wine removed. | Vinho removido. |
+| `removeWineBodyEarly`, before Shared catalogue | Its photo and technical sheet go with it. This can't be undone. | A fotografia e a ficha técnica vão com ele. Não é possível desfazer. |
+| `changedElsewhere` | This wine was changed by someone else. Check it and try again. | Este vinho foi alterado por outra pessoa. Verifique-o e tente de novo. |
 | `removeFailed` | Couldn't remove the wine. Try again. | Não foi possível remover o vinho. Tente de novo. |
 | `cellar.wine.not_found` | This wine was removed. | Este vinho foi removido. |
 | `goToWines` | Go to Wines | Ir para Vinhos |
@@ -124,6 +162,7 @@ The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 | `sheetFailed`, also `cellar.sheet.not_uploaded` | Couldn't upload the technical sheet. Try again. | Não foi possível carregar a ficha técnica. Tente de novo. |
 | `removeSheetTitle` | Remove the technical sheet? | Remover a ficha técnica? |
 | `removeSheetBody` | Buyers won't see it on the shared link. | Os compradores deixam de a ver no link partilhado. |
+| `removeSheetBodyEarly`, before Shared catalogue | It's removed from the wine. | É removida do vinho. |
 | `sheetRemoveFailed` | Couldn't remove the technical sheet. Try again. | Não foi possível remover a ficha técnica. Tente de novo. |
 | `change` | Change | Alterar |
 | `notSet` | Not set | Não definido |

@@ -46,6 +46,10 @@ sequenceDiagram
   | `cellar`, `import`, an id | That import |
 
   A message for a module Console doesn't know, or a kind its feature doesn't map, is ignored.
+- **Messages come in bursts:** an import that makes 200 drafts sends 200 `wine` messages at once.
+  `platform/live` gathers what arrives within 250 ms and runs each handler once per distinct message,
+  then invalidates each query key once, with `cancelRefetch: false`, so a refetch already running
+  isn't cancelled and started again. One import is one refetch of each list on screen.
 - **Invalidating refetches only what's on screen.** A query no page is using is only marked stale, and
   loads when a page next needs it. What's on screen stays until the new data arrives, so nothing
   flickers (see `data.md`, Loading).

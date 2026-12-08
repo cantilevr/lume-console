@@ -29,6 +29,8 @@ Made of `Page`, `PageHeader`, and, by the import's status, `ImportRunning`, `Win
 | State | Shows | Owner |
 |---|---|---|
 | Running | A spinner, "Reading your files", and "This usually takes a minute or two. You can leave this page: the drafts will be in Wines." | `ImportRunning` |
+| Taking longer | After 5 minutes running, by the import's `startedAt`, which `ImportResponse` needs to carry: "This is taking longer than usual. You can leave this page and come back later." | `ImportRunning` |
+| Failed, too much | `PageMessage`: "These files hold too much to read at once", "Try fewer files, or split the list.", with "Try with other files" | The page |
 | Done | "{{count}} draft wines", "Check each one and publish it when it's ready.", and the table | The page |
 | Failed, unreadable | `PageMessage`: "Couldn't read these files", "Try clearer photos, or a spreadsheet.", with "Try with other files" | The page |
 | Failed, no wines | `PageMessage`: "No wines found", "These files don't seem to list any wines.", with "Try with other files" | The page |
@@ -48,6 +50,9 @@ Made of `Page`, `PageHeader`, and, by the import's status, `ImportRunning`, `Win
 | `unreadableHint` | Try clearer photos, or a spreadsheet. | Experimente fotografias mais nítidas, ou uma folha de cálculo. |
 | `cellar.import.no_wines` | No wines found | Nenhum vinho encontrado |
 | `noWinesHint` | These files don't seem to list any wines. | Estes ficheiros não parecem ter vinhos. |
+| `takingLonger` | This is taking longer than usual. You can leave this page and come back later. | Está a demorar mais do que o costume. Pode sair desta página e voltar mais tarde. |
+| `importTooLarge`, for the failure `cellar.import.too_large` | These files hold too much to read at once | Estes ficheiros têm demasiado para ler de uma vez |
+| `tooLargeHint` | Try fewer files, or split the list. | Experimente menos ficheiros, ou divida a lista. |
 | `tryOtherFiles` | Try with other files | Experimentar outros ficheiros |
 | `cellar.import.not_found` | This import is no longer available. | Esta importação já não está disponível. |
 | `goToWines` | Go to Wines | Ir para Vinhos |

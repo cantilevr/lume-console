@@ -24,7 +24,8 @@ product's link with Copy and Open.
   sent with cellar.lumeserve.com/quinta-x stop working, and the old address can be taken by another
   account.", with Change and Cancel. A first address doesn't ask.
 - Under the form, once there's an address, a line per product on that uses it, Cellar for now:
-  "Cellar", the link, Copy and Open.
+  "Cellar", the link, Copy and Open: each product's `linkLine`, which the route passes in from
+  `app/modules.ts` (see `features.md`).
 - **Without a WhatsApp contact,** the Cellar line says "Buyers can browse, but can't contact you or
   send you a cart until you add your WhatsApp.", with "Add WhatsApp", to Details.
 - Settings shows it as "Shared link", after Details.

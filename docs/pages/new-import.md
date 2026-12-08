@@ -2,7 +2,8 @@
 
 `/accounts/{accountId}/cellar/imports/new`, in `features/cellar`: the seller hands over their own
 files, a price list, a PDF catalogue or photos of labels, and an AI model reads them into draft wines.
-It needs `cellar:imports:start`.
+It needs `cellar:imports:start`, and uploading a file `cellar:imports:upload`, which every role
+that starts imports holds.
 
 Made of `Page`, `PageHeader` ("Import wines", a line under it), `ImportFiles` (a `DropZone` and a
 `FileRow` per file) and "Start the import".
@@ -24,7 +25,13 @@ Made of `Page`, `PageHeader` ("Import wines", a line under it), `ImportFiles` (a
   keys in the order shown. The answer is the import, `RUNNING`, and Console goes to its page,
   replacing this one in the history.
 - **A refusal on a file,** `keys[2]`, shows on that file's row: the API checks every file again when
-  it starts.
+  it starts. `keys` holds only the uploaded files, in the order shown, so `keys[i]` is the i-th
+  uploaded row, not counting rows refused before sending.
+- **One import at a time:** while another is running, Start is refused with 409
+  `cellar.import.running`. A `FormAlert` above Start says so, with "See the running import", to its
+  page when the answer names it, otherwise "Go to Wines". The files stay, to start once it's done.
+- A size refusal's `{{size}}` comes from the picked file, which Console has whether the refusal is its
+  own or the API's.
 - A file that can't upload shows "Couldn't upload this file." on its row, with Try again.
 - Leaving with files picked but not started asks first: "Leave without importing?", since the
   uploads would be lost.
@@ -42,6 +49,8 @@ Made of `Page`, `PageHeader` ("Import wines", a line under it), `ImportFiles` (a
 | A file that couldn't upload | Its row, with Try again | `ImportFiles` |
 | Ten files | The drop zone disabled, "Up to 10 files." | `ImportFiles` |
 | Starting | Start's spinner | The page |
+| A file refused on starting | Its row, with the API's sentence; Start stays on once it's removed | `ImportFiles` |
+| Another import running | `FormAlert` above Start, with "See the running import" | The page |
 | Couldn't start | `FailureAlert` above Start, with the reference | The page |
 
 ## Text
@@ -67,4 +76,6 @@ Made of `Page`, `PageHeader` ("Import wines", a line under it), `ImportFiles` (a
 | `cellar.import.files_required` | Add a file first. | Adicione primeiro um ficheiro. |
 | `cellar.import.wrong_type` | Use an XLSX, CSV, PDF, PNG, JPEG or WebP file. | Use um ficheiro XLSX, CSV, PDF, PNG, JPEG ou WebP. |
 | `cellar.import.too_large` | Up to 10 MB. This file is {{size}} MB. | Até 10 MB. Este ficheiro tem {{size}} MB. |
+| `cellar.import.running` | Another import is still running. Start this one once it's done. | Outra importação ainda está a decorrer. Inicie esta quando terminar. |
+| `seeRunningImport` | See the running import | Ver a importação em curso |
 | `cellar.import.not_uploaded` | This file didn't arrive. Remove it and add it again. | Este ficheiro não chegou. Remova-o e adicione-o de novo. |

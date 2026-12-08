@@ -12,14 +12,18 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 |---|---|
 | `GET /accounts/{accountId}/cellar/wines?limit=50&count=true`, with the filters, `useWines` | Opening, and each filter change |
 | The same, with `after=`, `useWines`' next page | "Load more" |
-| `GET /accounts/{accountId}/cellar/suggestions`, `useSuggestions` | Typing in the producer, region or grape filter |
+| `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or grape filter |
 
 - The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
   list can be linked to and survives a reload. A value the address holds that isn't one of the
   statuses is ignored.
+- **A filter matches an exact value,** case and accents ignored, as the API does: picking a suggestion
+  sends it as spelt; a value typed and not picked is sent as typed, and matches only wines with exactly
+  that value.
 - The list has one order, the API's: producer, region, vintage, empty values last. Pages are 50 wines,
   joined into one table by TanStack Query's infinite query; the count comes with the first.
-- Each row opens the wine's page. Its name is in your language, else in the account's main one; a wine with
+- Each row opens the wine's page. Its name is in your language when the account has it, else in the account's main one, never in a
+  language the account removed; a wine with
   no name yet shows "No name" muted.
 - The price shown is the cheapest format's, with its size: "12,50 € · 750 ml". A wine with no
   formats yet shows nothing there.
@@ -40,15 +44,26 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | State | Shows | Owner |
 |---|---|---|
 | Wines | The table, "128 wines" above it | The page |
-| More to load | "Load more" under the table; its spinner while loading | The page |
+| More to load | "Load more" under the table | The page |
+| Loading more | "Load more"'s spinner, after `data.md`'s delay | The page |
 | No wines yet | `PageMessage`: "No wines yet", "Add your first wine, or import them from a price list.", with "Add a wine" (and "Import", from the Import milestone) | The page |
 | No wines match | `PageMessage`: "No wines match these filters.", with "Clear filters" | The page |
 | A draft | Its row's `Badge` "Draft", outline | `WineTable` |
 | Published | Its row's `Badge` "Published" | `WineTable` |
 | No photo | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
-| Without `cellar:wines:add` | No "Add a wine" | The page |
+| Without `cellar:wines:add` | No "Add a wine"; "Import" stays with `cellar:imports:start` | The page |
+| No shared link yet | Under the title, "Set the shared link to show your published wines.", linking to Shared link; without `account:address:claim`, "No shared link yet." | `SharedLinkLine` |
 | No WhatsApp | The notice above the table | The page |
 | Couldn't load more | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
+
+## Milestones
+
+| Milestone | Brings here |
+|---|---|
+| Catalogue | The page, the table, the filters, "Add a wine" |
+| Shared catalogue | The shared link line, and the WhatsApp notice, as `noWhatsappContact` |
+| Cart | The notice's words name the cart: `noWhatsapp` |
+| Import | "Import", in the header and in "No wines yet" |
 
 ## Parts
 
@@ -94,5 +109,6 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | `copied` | Copied | Copiado |
 | `open` | Open | Abrir |
 | `noWhatsapp` | Buyers can't contact you or send you a cart until you add your WhatsApp. | Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp. |
+| `noWhatsappContact`, before the Cart milestone | Buyers can't contact you until you add your WhatsApp. | Os compradores não o podem contactar até adicionar o seu WhatsApp. |
 | `addWhatsapp` | Add WhatsApp | Adicionar WhatsApp |
 | `priceWithSize` | {{price}} · {{size}} | {{price}} · {{size}} |

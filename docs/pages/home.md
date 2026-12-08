@@ -14,13 +14,19 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
 |---|---|
 | `GET /accounts/{accountId}/cellar/wines?status=PUBLISHED&limit=1&count=true` and `?status=DRAFT&...`, `cellar`'s `useWineCounts` | Opening, with `cellar:wines:list` |
 
-- **Cellar's card,** `CellarCard`, from `features/cellar`: "Cellar", "12 published, 3 drafts", the
+- **Cellar's card,** `CellarCard`, from `features/cellar`, handed to the home by `app/modules.ts` (see
+  `features.md`): "Cellar", "12 published, 3 drafts", the
   shared link (`SharedLinkLine`, see `wines.md`), and "Open Cellar", to Wines. With no wines yet it
   says "No wines yet." with "Add a wine". It shows only with Cellar's module (`hasModule('cellar')`,
   see `access.md`).
 - The counts load in the route's loader, so the home shows its skeleton while they do; if they can't
   load, the card shows "Couldn't load the wines." in place of the counts, and the rest of the home
   shows. A stream message about a wine refreshes them.
+
+## Milestones
+
+The Cellar card comes with the Catalogue milestone, without the shared link, which comes with Shared
+catalogue.
 
 ## States
 
@@ -30,7 +36,9 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
 | Without `account:details:change` | The same, without "Edit details" | The page |
 | Nothing set yet | The initials for the logo, "Not set" for WhatsApp, "No products on yet" | `AccountLogo`, for the initials; `AccountSummary` |
 | In one account only | The account at the top of the sidebar is only a label | The shell |
-| Cellar on | The Cellar card | `CellarCard` |
+| Cellar on | The Cellar card: the counts, the shared link, "Open Cellar" | `CellarCard` |
+| Cellar, no wines yet | The card's "No wines yet.", with "Add a wine" | `CellarCard` |
+| Counts couldn't load | The card's "Couldn't load the wines." in place of the counts; the rest of the home shows | `CellarCard` |
 | No module you may use | No cards | The page |
 
 "Edit details" goes to `/accounts/{accountId}/settings/details`. The tab's title is "Home · Casa Ferreira

@@ -11,7 +11,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Call | When |
 |---|---|
 | `POST /accounts/{accountId}/cellar/wines`, `useAddWine` | Save |
-| `GET /accounts/{accountId}/cellar/suggestions`, `useSuggestions` | Typing in the producer, region or a grape |
+| `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or a grape, with `cellar:wines:list`; without it, the fields take no suggestions |
 
 - Save sends the whole form, as `AddWineRequest`. A draft may be incomplete, so nothing is required
   to save; the API refuses only what breaks a rule.
@@ -31,8 +31,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Name | `TranslatedField`: one input, and a PT and EN switch with two languages | `name`, `{pt, en}`, the account's languages only, a blank one left out | Up to 120 characters each |
 | Region | `ComboboxField`, with the suggestions | `region` | Up to 120 characters |
 | Grapes | `TagsField`, with the suggestions: Enter or a comma adds one, Backspace removes the last | `grapes`, in the order typed | Up to 10; no grape twice, case and accents ignored; each up to 120 characters |
-| Vintage | `TextField`, numeric | `vintage`, or `null` | 1800 to this year |
-| Alcohol | `TextField`, numeric, with "%" after it, one decimal: "13,5" | `alcohol`, in tenths: `135` | 0 to 25 |
+| Vintage | `TextField`, numeric | `vintage`, or `null` | From 1800; a year after this one is the API's to refuse |
+| Alcohol | `NumberField`, with "%" after it, one decimal: "13,5" | `alcohol`, in tenths: `135` | 0 to 25: the schema's 0 to 250 tenths, checked after converting what's typed |
 | Tasting notes | `TranslatedField`, a `Textarea` | `notes`, the account's languages | Up to 2,000 characters each |
 | Formats | `FormatsField` | `offers` | See below |
 
@@ -45,6 +45,9 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 - **Suggestions** come after two characters, 250 ms after typing stops, up to 10, as the seller has
   typed them before. Picking one fills it exactly, so a producer is spelt the same way on every wine.
   Typing something new is fine: it's suggested next time.
+- **`listing.language.unused`** comes when another owner removed a language while this form was open:
+  the account reloads, its translated fields drop that language, and the sentence shows under the
+  field it was on, `{{language}}` being the language's name, `platform`'s.
 - **Alcohol** is typed as a percentage, with a comma or a point, and sent in tenths; more than one
   decimal is refused before sending: "Up to one decimal, such as 13,5."
 - **The year's limit** isn't in the spec, so a vintage after this year is refused by the API, and its
@@ -65,8 +68,9 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Other | The millilitres and units typed |
 
 - Each row: the size, a `Select` of the presets above; with "Other", the millilitres and the units;
-  the price in euros, "12,50", sent in cents as `Money`; an optional label, a `TranslatedField`, such
-  as "Garrafeira"; and Remove. "Add a format" adds a 750 ml row.
+  the price in euros, "12,50", sent in cents as `Money`, with "VAT included." under it, since the
+  shared link shows it so; an optional label, a `TranslatedField`, such as "Garrafeira", up to 80
+  characters each; and Remove. "Add a format" adds a 750 ml row.
 - A new wine starts with one 750 ml row and no price, since almost every wine has one; a row left
   without a price is refused before sending, so a seller who doesn't want it removes it.
 - A row whose size and units match a preset shows that preset; the label stays the seller's.
@@ -78,7 +82,11 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | State | Shows | Owner |
 |---|---|---|
 | Empty | Every field empty, one 750 ml format without a price | `WineForm` |
-| Changed, saving, refused, couldn't save, leaving with changes | As every form | The form pattern |
+| Changed | Save on, Cancel asks first | The form pattern |
+| Suggestions | The list under the field, what's typed before; the first highlighted | `ComboboxField`, `TagsField` |
+| Saving | The fields read-only, Save's spinner | The form pattern |
+| Couldn't save | `FormAlert` above the buttons, with the reference when there's one; what's typed stays | The form pattern |
+| Leaving with changes | "Discard your changes?" | The form pattern |
 | One language | No switch: each translated field a plain field | `TranslatedField` |
 | A refusal in English | Under the field, and the EN switch marked | `TranslatedField` |
 | A refusal on a format | Under its row's field: `offers[2].price` under the third row's price | `FormatsField` |
@@ -86,6 +94,11 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Too many formats | "Add a format" disabled at 20, with "Up to 20 formats." | `FormatsField` |
 | Too many grapes | The input disabled at 10, with "Up to 10 grapes." | `TagsField` |
 | No suggestions | The list closes; what's typed stays | `ComboboxField`, `TagsField` |
+
+## Milestones
+
+The form comes with the Catalogue milestone, when every account has Portuguese alone, so its translated
+fields are plain fields. Their PT and EN switch comes with the Languages milestone.
 
 ## Text
 
@@ -123,6 +136,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | `noSuggestions` | Nothing typed before | Nada escrito antes |
 | `alcoholDecimals` | Up to one decimal, such as 13,5. | Até uma casa decimal, como 13,5. |
 | `priceRequired` | Enter the price. | Escreva o preço. |
+| `priceHint` | VAT included. | IVA incluído. |
+| `listing.language.unused` | This account no longer writes in {{language}}. | Esta conta já não escreve em {{language}}. |
 | `formatDuplicate`, also `listing.offer.duplicate` | This format is already listed. | Este formato já está na lista. |
 | `cellar.producer.too_long`, `cellar.region.too_long`, `cellar.grape.too_long`, `listing.name.too_long`, `listing.label.too_long`, `listing.description.too_long` | Up to {{max}} characters. | Até {{max}} caracteres. |
 | `cellar.grape.required` | Enter the grape, or remove it. | Escreva a casta, ou remova-a. |
