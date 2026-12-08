@@ -35,6 +35,7 @@ and in which order, is in its Console document.
 | [Home](pages/home.md) | `/accounts/{accountId}` |
 | [Details](pages/details.md) | `/accounts/{accountId}/settings/details` |
 | [Shared link](pages/shared-link.md) | `/accounts/{accountId}/settings/shared-link` |
+| [Languages](pages/languages.md) | `/accounts/{accountId}/settings/languages` |
 | [Wines](pages/wines.md) | `/accounts/{accountId}/cellar/wines` |
 | [Add a wine](pages/add-wine.md) | `/accounts/{accountId}/cellar/wines/new` |
 | [A wine](pages/wine.md) | `/accounts/{accountId}/cellar/wines/{wineId}` |

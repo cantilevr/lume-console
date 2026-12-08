@@ -1,6 +1,7 @@
 # Language
 
-Console is in Portuguese and English.
+Console is in Portuguese and English. This is your language, Console's; the account's own languages,
+which its content is written in, are its settings' (see `pages/languages.md`).
 
 | Moment | Language |
 |---|---|

@@ -13,6 +13,7 @@ show two accounts.
 | `/accounts/{accountId}` | The home |
 | `/accounts/{accountId}/settings/details` | The account's details |
 | `/accounts/{accountId}/settings/shared-link` | The account's public address |
+| `/accounts/{accountId}/settings/languages` | The account's languages |
 | `/accounts/{accountId}/cellar/wines` | Cellar's wines, with filters in the query string |
 | `/accounts/{accountId}/cellar/wines/new` | Adding a wine |
 | `/accounts/{accountId}/cellar/wines/{wineId}` | A wine |
@@ -70,6 +71,7 @@ flowchart TB
         homeRoute["/: the home"]
         details["/settings/details: needs account:accounts:view"]
         sharedLink["/settings/shared-link: needs account:accounts:view"]
+        languages["/settings/languages: needs account:accounts:view"]
         subgraph cellar["/cellar: needs Cellar's module"]
           wines["/wines: needs cellar:wines:list"]
           newWine["/wines/new: needs cellar:wines:add"]
@@ -91,6 +93,7 @@ flowchart TB
     /                             the home
     /settings/details             needs account:accounts:view
     /settings/shared-link         needs account:accounts:view
+    /settings/languages           needs account:accounts:view
     /cellar                       needs Cellar's module; goes to /cellar/wines
       /wines                      needs cellar:wines:list; the filters from the query string
       /wines/new                  needs cellar:wines:add

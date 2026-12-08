@@ -28,18 +28,20 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Field | Component | Sent as | Rules shown before sending |
 |---|---|---|---|
 | Producer | `ComboboxField`, with the suggestions | `producer`, trimmed, or `null` | Up to 120 characters |
-| Name | `TranslatedField`: one input, and a PT and EN switch | `name`, `{pt, en}`, a blank language left out | Up to 120 characters each |
+| Name | `TranslatedField`: one input, and a PT and EN switch with two languages | `name`, `{pt, en}`, the account's languages only, a blank one left out | Up to 120 characters each |
 | Region | `ComboboxField`, with the suggestions | `region` | Up to 120 characters |
 | Grapes | `TagsField`, with the suggestions: Enter or a comma adds one, Backspace removes the last | `grapes`, in the order typed | Up to 10; no grape twice, case and accents ignored; each up to 120 characters |
 | Vintage | `TextField`, numeric | `vintage`, or `null` | 1800 to this year |
 | Alcohol | `TextField`, numeric, with "%" after it, one decimal: "13,5" | `alcohol`, in tenths: `135` | 0 to 25 |
-| Tasting notes | `TranslatedField`, a `Textarea` | `notes`, `{pt, en}` | Up to 2,000 characters each |
+| Tasting notes | `TranslatedField`, a `Textarea` | `notes`, the account's languages | Up to 2,000 characters each |
 | Formats | `FormatsField` | `offers` | See below |
 
-- **Two languages:** `TranslatedField` shows one language at a time, Portuguese first. Its switch marks
-  a language that holds text, and one with an error, so an error in English isn't hidden while
-  Portuguese shows. A wine needs a name in either to be published; the shared link shows each buyer
-  their language, else the other.
+- **The account's languages** (see `languages.md`): with one, `TranslatedField` is a plain field, with
+  no switch, and sends that language alone. With two, it shows one at a time, the main one first; its
+  switch marks a language that holds text, and one with an error, so an error in English isn't hidden
+  while Portuguese shows. A wine needs a name in either to be published; the shared link shows each
+  buyer their language, else the main one. A text kept in a language the account removed isn't shown,
+  and saving keeps it.
 - **Suggestions** come after two characters, 250 ms after typing stops, up to 10, as the seller has
   typed them before. Picking one fills it exactly, so a producer is spelt the same way on every wine.
   Typing something new is fine: it's suggested next time.
@@ -77,6 +79,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 |---|---|---|
 | Empty | Every field empty, one 750 ml format without a price | `WineForm` |
 | Changed, saving, refused, couldn't save, leaving with changes | As every form | The form pattern |
+| One language | No switch: each translated field a plain field | `TranslatedField` |
 | A refusal in English | Under the field, and the EN switch marked | `TranslatedField` |
 | A refusal on a format | Under its row's field: `offers[2].price` under the third row's price | `FormatsField` |
 | Another size | "Other", with the millilitres and the units under it | `FormatsField` |

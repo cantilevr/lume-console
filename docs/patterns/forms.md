@@ -27,7 +27,7 @@ const form = useLumeForm({
   shadcn's forms guide shows.
 - Each kind of field gets its component as it's first needed: text, the logo with the details; with
   Cellar, `ComboboxField` (text with suggestions), `TagsField` (a list of short texts),
-  `TranslatedField` (one text per language, behind a PT and EN switch), `NumberField` (a number typed
+  `TranslatedField` (one text per account language, behind a PT and EN switch when the account has two), `NumberField` (a number typed
   with the language's decimal comma or point) and `FormatsField` (rows of formats and prices). A
   field inside a list is named by its path, `offers.2.price`, as react-hook-form's field arrays name
   them, and an API error on `offers[2].price` lands on it.

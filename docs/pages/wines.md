@@ -19,7 +19,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
   statuses is ignored.
 - The list has one order, the API's: producer, region, vintage, empty values last. Pages are 50 wines,
   joined into one table by TanStack Query's infinite query; the count comes with the first.
-- Each row opens the wine's page. Its name is in your language, else in the other one; a wine with
+- Each row opens the wine's page. Its name is in your language, else in the account's main one; a wine with
   no name yet shows "No name" muted.
 - The price shown is the cheapest format's, with its size: "12,50 € · 750 ml". A wine with no
   formats yet shows nothing there.
