@@ -19,6 +19,12 @@ page behind the router's spinner, shown after 300 ms and held for 500, is still 
 runner. A test as a whole has 10 seconds (`vitest.config.ts`), so a slow one ends on what it waited
 for, not on Vitest's limit.
 
+A test never races the clock. To see what shows while a call runs, it holds the API's answer with
+`answerOnRelease` (`platform/testing/api.ts`), inside the test, and releases it once it has seen it;
+that answer is released when the test ends, even when it fails. A test that checks something didn't happen checks
+it once the work that would have done it has settled, never after a fixed sleep. A timing test takes
+`pendingMs` and `pendingMinMs` rather than writing 300 and 500.
+
 | Kind | Owns | Never tests |
 |---|---|---|
 | A page's test | What the page decides: which parts it shows for which permission, what its actions send, where they lead, which refusals its use cases give and where they show | Its parts' own states; `platform`'s machinery; styles, layout, wording |

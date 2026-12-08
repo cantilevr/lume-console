@@ -3,22 +3,13 @@ import * as Sentry from "@sentry/react";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18next from "i18next";
-import { delay, http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { aMe } from "../../builders/identity";
 import { aPerson } from "../../builders/people";
+import { pendingMinMs, pendingMs } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
-
-function answerMeAfter(ms: number) {
-  api.use(
-    http.get(`${apiUrl}/identity/me`, async () => {
-      await delay(ms);
-      return HttpResponse.json(aMe());
-    }),
-  );
-}
 
 function watchSpinner() {
   let shownAt: number | null = null;
@@ -29,10 +20,14 @@ function watchSpinner() {
     if (!shown && shownAt !== null && hiddenAt === null) hiddenAt = performance.now();
   });
   observer.observe(document.body, { childList: true, subtree: true });
-  return {
-    shownFor: () => (shownAt !== null && hiddenAt !== null ? hiddenAt - shownAt : null),
-    stop: () => observer.disconnect(),
-  };
+  onTestFinished(() => observer.disconnect());
+  return () => (shownAt !== null && hiddenAt !== null ? hiddenAt - shownAt : null);
+}
+
+function holdMe() {
+  const held = answerOnRelease("get", "/identity/me", aMe());
+  api.use(held.handler);
+  return held.release;
 }
 
 describe("the signed-in layout", () => {
@@ -89,7 +84,7 @@ describe("the signed-in layout", () => {
 
   it("shows a blank page for the first 300 ms of opening", async () => {
     // given
-    answerMeAfter(1000);
+    holdMe();
     const opened = performance.now();
 
     // when
@@ -97,34 +92,36 @@ describe("the signed-in layout", () => {
     await screen.findByRole("status");
 
     // then
-    expect(performance.now() - opened).toBeGreaterThanOrEqual(300);
+    expect(performance.now() - opened).toBeGreaterThanOrEqual(pendingMs);
   });
 
   it("shows the spinner from 300 ms until you are known", async () => {
     // given
-    answerMeAfter(600);
+    const release = holdMe();
 
     // when
     const { router } = renderRoute("/");
+    expect(await screen.findByRole("status")).toBeDefined();
+    release();
 
     // then
-    expect(await screen.findByRole("status")).toBeDefined();
     await waitFor(() => expect(router.state.status).toBe("idle"));
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
   });
 
   it("keeps the spinner for at least 500 ms once shown", async () => {
     // given
-    answerMeAfter(350);
-    const spinner = watchSpinner();
+    const release = holdMe();
+    const shownFor = watchSpinner();
+    renderRoute("/");
+    await screen.findByRole("status");
 
     // when
-    renderRoute("/");
-    await waitFor(() => expect(spinner.shownFor()).not.toBeNull());
+    release();
 
     // then
-    expect(spinner.shownFor() ?? 0).toBeGreaterThanOrEqual(500);
-    spinner.stop();
+    await waitFor(() => expect(shownFor()).not.toBeNull());
+    expect(shownFor()).toBeGreaterThanOrEqual(pendingMinMs - 1);
   });
 
   it("shows Couldn't reach lume when you get no answer", async () => {

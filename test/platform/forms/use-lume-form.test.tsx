@@ -1,14 +1,14 @@
 import { requestSignInLink, schemas } from "@cantilevr/lume-api-client";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { delay, http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { TextField } from "@/platform/forms/text-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
-import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 
 const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
 
@@ -28,6 +28,7 @@ function EmailForm({ unreachableText }: Props) {
       <FormAlert failure={form.failure} />
       <TextField form={form} name="email" label="Email" />
       <button type="submit">Send</button>
+      {form.methods.formState.isSubmitSuccessful && <p>Submitted</p>}
     </LumeForm>
   );
 }
@@ -266,7 +267,7 @@ describe("useLumeForm", () => {
       await sendEmail("ana@casaferreira.pt");
 
       // then
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await screen.findByText("Submitted");
       expect(screen.queryByRole("alert")).toBeNull();
     },
   );
@@ -455,13 +456,8 @@ describe("useLumeForm, editing what's saved", () => {
 
   it("waits on Load the latest while it loads, with Save off", async () => {
     // given
-    api.use(
-      refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"),
-      http.get(`${apiUrl}/accounts/${accountId}`, async () => {
-        await delay(200);
-        return HttpResponse.json(anAnswer({ version: 7 }));
-      }),
-    );
+    const latest = answerOnRelease("get", `/accounts/${accountId}`, anAnswer({ version: 7 }));
+    api.use(refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"), latest.handler);
     const user = await renderForm();
     await user.type(screen.getByLabelText("Name"), "!");
     await user.click(screen.getByRole("button", { name: "Save" }));
