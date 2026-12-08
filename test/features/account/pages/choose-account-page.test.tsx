@@ -74,11 +74,12 @@ describe("Choose an account", () => {
 
   it("shows the accounts' skeleton while they load", async () => {
     // given
-    const accounts = Promise.withResolvers<void>();
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
     api.use(
       answer("get", "/identity/me", aMe({ email: "ana@casa.pt" })),
       http.get(`${apiUrl}/accounts`, async () => {
-        await accounts.promise;
+        await held;
         return HttpResponse.json(aPageOf([casa(), adega()]));
       }),
     );
@@ -89,7 +90,7 @@ describe("Choose an account", () => {
     // then
     await waitFor(() => expect(document.querySelectorAll("[data-slot=skeleton]")).toHaveLength(4));
     expect(screen.getByText("ana@casa.pt")).toBeDefined();
-    accounts.resolve();
+    release();
     expect(await screen.findByRole("heading", { name: "Choose an account" })).toBeDefined();
   });
 
