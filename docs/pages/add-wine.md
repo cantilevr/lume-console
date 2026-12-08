@@ -79,6 +79,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Changed, saving, refused, couldn't save, leaving with changes | As every form | The form pattern |
 | A refusal in English | Under the field, and the EN switch marked | `TranslatedField` |
 | A refusal on a format | Under its row's field: `offers[2].price` under the third row's price | `FormatsField` |
+| Another size | "Other", with the millilitres and the units under it | `FormatsField` |
 | Too many formats | "Add a format" disabled at 20, with "Up to 20 formats." | `FormatsField` |
 | Too many grapes | The input disabled at 10, with "Up to 10 grapes." | `TagsField` |
 | No suggestions | The list closes; what's typed stays | `ComboboxField`, `TagsField` |

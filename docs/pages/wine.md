@@ -75,10 +75,10 @@ The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 | Removing | The dialog, its Remove's spinner; Cancel and Escape wait | The page |
 | Removed by someone else | `PageMessage` "This wine was removed." | The page |
 | The form's states | As `add-wine.md`, and the stale alert at once on a stream message | `WineForm`, the form pattern |
-| Without `cellar:wines:change` | `WineDetails`: the values, "Not set" muted where empty, the formats as a list | The page |
+| Without `cellar:wines:change` | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page |
 | Without `cellar:wines:publish` or `:unpublish` | No Publish or Unpublish | The page |
 | Without `cellar:wines:remove` | No menu | The page |
-| Photo, sheet | As `LogoField`'s states, each with its own words; without its permissions, only shown | `PhotoField`, `SheetField` |
+| Photo, sheet | As `LogoField`'s states, each with its own words | `PhotoField`, `SheetField` |
 
 ## Text
 
