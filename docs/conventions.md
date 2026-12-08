@@ -1,6 +1,6 @@
 # Conventions
 
-The tools, the rules lint enforces, CI and deploys. What every lume repo follows is in `lume-backlog`'s
+The tools, the rules lint enforces, CI, Renovate and deploys. What every lume repo follows is in `lume-backlog`'s
 Engineering conventions.
 
 | Piece | Choice |
@@ -52,6 +52,14 @@ Engineering conventions.
   `JSXOpeningElement[name.name=/^[a-z]/]`) and pass no `className` or `style`
   (`react/forbid-component-props`; one passed through a spread is left to review). They're made only
   of `ui/`, `platform/` and their feature's components (see `patterns/features.md`).
+
+## Renovate
+
+Renovate reads our `@cantilevr` packages from GitHub Packages with `PACKAGES_READ_TOKEN`, an org secret
+in Mend's developer portal holding a `read:packages` token, named in `renovate.json`'s `hostRules`. A
+new version of one of them gets a pull request of its own as soon as it's published, outside the weekly
+group of minor and patch updates; `pnpm-workspace.yaml` exempts them from pnpm's release-age wait, so
+that pull request can install it.
 
 ## shadcn's components
 
