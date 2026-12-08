@@ -63,8 +63,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Catalogue | The page, the table, the filters, "Add a wine" |
 | Shared catalogue | The shared link line, and the WhatsApp notice, as `noWhatsappContact` |
 | Cart | The notice's words name the cart: `noWhatsapp` |
-| Import | Live updates: the list refreshes on a stream message (`live.md`) |
-| Import | "Import", in the header and in "No wines yet" |
+| Import | "Import", in the header and in "No wines yet", whose text becomes `noWinesBody` (before, `noWinesBodyEarly`); live updates: the list refreshes on a stream message (`live.md`) |
 
 ## Parts
 
@@ -102,6 +101,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | `loadMore` | Load more | Carregar mais |
 | `noWinesTitle` | No wines yet | Ainda sem vinhos |
 | `noWinesBody` | Add your first wine, or import them from a price list. | Adicione o primeiro vinho, ou importe-os de uma tabela de preços. |
+| `noWinesBodyEarly`, until Import | Add your first wine. | Adicione o primeiro vinho. |
 | `noMatch` | No wines match these filters. | Nenhum vinho corresponde a estes filtros. |
 | `loadMoreFailed` | Couldn't load more wines. Try again. | Não foi possível carregar mais vinhos. Tente de novo. |
 | `sharedLinkNone` | Set the shared link to show your published wines. | Defina o link partilhado para mostrar os vinhos publicados. |

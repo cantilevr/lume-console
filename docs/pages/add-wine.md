@@ -143,7 +143,7 @@ fields are plain fields. Their PT and EN switch comes with the Languages milesto
 | `cellar.grape.required` | Enter the grape, or remove it. | Escreva a casta, ou remova-a. |
 | `cellar.grapes.duplicate` | This grape is already listed. | Esta casta já está na lista. |
 | `cellar.grapes.too_many` | Up to {{max}} grapes. | Até {{max}} castas. |
-| `cellar.vintage.invalid` | Enter a year from {{min}} to {{max}}. | Escreva um ano de {{min}} a {{max}}. |
+| `cellar.vintage.invalid` | Enter a year from 1800 to next year. | Escreva um ano entre 1800 e o próximo. |
 | `cellar.alcohol.invalid` | Enter a percentage from 0 to 25. | Escreva uma percentagem de 0 a 25. |
 | `listing.offers.too_many` | Up to {{max}} formats. | Até {{max}} formatos. |
 | `listing.offer.price_invalid` | Enter a price above zero. | Escreva um preço acima de zero. |
