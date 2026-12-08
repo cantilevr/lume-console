@@ -88,6 +88,14 @@ first. `version.yml` comments the version a pull request releases; `release.yml`
 the merge commit `v<version>` with a GitHub release. Nothing runs on `main`, and nothing is written
 back to the repo. `scripts/version.sh` computes the version.
 
+After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
+release. `release.yml` run by hand, given the branch, releases that head as a merge would: the next
+patch, tagged on the head, with notes saying it was rebuilt by hand. Given `main`, it fails.
+
+```sh
+gh workflow run release.yml -f branch=<integration branch>
+```
+
 | Environment | Console | Built from | API |
 |---|---|---|---|
 | Production | `console.lumeserve.com` | `main`, so a version reaches it when `main` is fast-forwarded (doc-6, Until staging exists) | `api.lumeserve.com` |

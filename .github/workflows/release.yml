@@ -2,6 +2,12 @@ name: release
 on:
   pull_request:
     types: [closed]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The integration branch whose head to release, never main
+        required: true
+        type: string
 concurrency:
   group: release
   cancel-in-progress: false
@@ -9,12 +15,17 @@ permissions:
   contents: write
 jobs:
   release:
-    if: github.event.pull_request.merged && github.base_ref != 'main'
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.base_ref != 'main')
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse main
+        if: github.event_name == 'workflow_dispatch' && inputs.branch == 'main'
+        run: |
+          echo "::error::main is never released; give an integration branch"
+          exit 1
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/heads/{0}', inputs.branch) || github.event.pull_request.merge_commit_sha }}
       - id: next
         name: Next version
         env:
@@ -22,11 +33,29 @@ jobs:
         run: |
           tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
           scripts/version.sh "$tag" >> "$GITHUB_OUTPUT"
+      - id: target
+        name: Commit and notes
+        env:
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ inputs.branch }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            notes="Rebuilt $BRANCH by hand"
+          else
+            notes="#$PR $TITLE"
+          fi
+          {
+            echo "sha=$(git rev-parse HEAD)"
+            echo "notes<<EOF"
+            echo "$notes"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          SHA: ${{ steps.target.outputs.sha }}
           VERSION: ${{ steps.next.outputs.version }}
-          PR: ${{ github.event.pull_request.number }}
-          TITLE: ${{ github.event.pull_request.title }}
-        run: gh release create "v$VERSION" --target "$SHA" --title "v$VERSION" --notes "#$PR $TITLE"
+          NOTES: ${{ steps.target.outputs.notes }}
+        run: gh release create "v$VERSION" --target "$SHA" --title "v$VERSION" --notes "$NOTES"
