@@ -97,7 +97,7 @@ describe("the signed-in layout", () => {
 
     // then
     expect(await screen.findByRole("status")).toBeDefined();
-    await waitFor(() => expect(router.state.status).toBe("idle"), { timeout: 2000 });
+    await waitFor(() => expect(router.state.status).toBe("idle"));
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
   });
 
