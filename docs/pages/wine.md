@@ -79,42 +79,42 @@ shared link: `removeWineBodyEarly` and `removeSheetBodyEarly`.
 
 | State | Shows | Owner |
 |---|---|---|
-| A draft, missing something | The "Draft" badge; `MissingAlert` listing what; Publish disabled | The page |
-| A draft, complete | The "Draft" badge; Publish on | The page |
-| Published | The "Published" badge; Unpublish | The page |
-| Publishing, unpublishing | The button's spinner, after `data.md`'s delay | The page |
-| Publishing with changes | "Save your changes before publishing?", with Save and publish, and Cancel | The page |
-| Couldn't publish | A toast: "Couldn't publish the wine. Try again.", the reference when there's one | The page |
-| Couldn't unpublish | A toast: "Couldn't unpublish the wine. Try again.", the reference when there's one | The page |
-| Publish refused as incomplete | `MissingAlert` from the refusal's `missing`; the wine reloads | The page |
-| Refused as incomplete, on saving | The form's `FormAlert`, from the refusal's `missing` | `WineForm`, the form pattern |
-| Changed by someone else, on a button | The wine refetched, and the toast | The page |
-| Removing | The dialog | The page |
-| Removing, waiting | The dialog's Remove shows a spinner, after `data.md`'s delay; Cancel and Escape wait | The page |
-| Couldn't remove | A toast: "Couldn't remove the wine. Try again.", the reference when there's one | The page |
-| Removed by someone else | `PageMessage` "This wine was removed." | The page |
-| The form's states | As `add-wine.md`, and the stale alert at once on a stream message | `WineForm`, the form pattern |
-| Without `cellar:wines:change` | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page |
-| Without `cellar:wines:publish` or `:unpublish` | No Publish or Unpublish | The page |
-| Without `cellar:wines:remove` | No menu | The page |
-| Photo: none yet | A bottle, "Upload a photo" | `PhotoField` |
-| Photo: uploading | The picture, dimmed, with a spinner, at once; the buttons wait | `PhotoField` |
-| Photo: done | The new photo, "Saved" beside the hint for 3 seconds | `PhotoField` |
-| Photo: wrong type | Under the photo, before sending; the old photo stays | `PhotoField` |
-| Photo: too large | Under the photo, before sending, with the file's size | `PhotoField` |
-| Photo: failed | The old photo back, with the sentence and the reference when there's one | `PhotoField` |
-| Photo: removing | The dialog | `PhotoField` |
-| Photo: removing failed | Under the photo: "Couldn't remove the photo. Try again." | `PhotoField` |
-| Without the photo's permissions | The photo, without Upload, Change or Remove | `PhotoField` |
-| Sheet: none yet | "Upload a technical sheet" | `SheetField` |
-| Sheet: uploading | The row, with a spinner and "Uploading" | `SheetField` |
-| Sheet: done | The new row, "Saved" beside the hint for 3 seconds | `SheetField` |
-| Sheet: wrong type | Under the row, before sending; the old sheet stays | `SheetField` |
-| Sheet: too large | Under the row, before sending, with the file's size | `SheetField` |
-| Sheet: failed | The old sheet stays, with the sentence and the reference when there's one | `SheetField` |
-| Sheet: removing | The dialog | `SheetField` |
-| Sheet: removing failed | Under the row: "Couldn't remove the technical sheet. Try again." | `SheetField` |
-| Without the sheet's permissions | The row, without Change or Remove; none, "Not set" | `SheetField` |
+| [A draft, missing something](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-draft-missing) | The "Draft" badge; `MissingAlert` listing what; Publish disabled | The page |
+| [A draft, complete](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-draft-complete) | The "Draft" badge; Publish on | The page |
+| [Published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine) | The "Published" badge; Unpublish | The page |
+| [Publishing, unpublishing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publishing) | The button's spinner, after `data.md`'s delay | The page |
+| [Publishing with changes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-save-before-publish) | "Save your changes before publishing?", with Save and publish, and Cancel | The page |
+| [Couldn't publish](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publish-failed) | A toast: "Couldn't publish the wine. Try again.", the reference when there's one | The page |
+| [Couldn't unpublish](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-unpublish-failed) | A toast: "Couldn't unpublish the wine. Try again.", the reference when there's one | The page |
+| [Publish refused as incomplete](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publish-incomplete) | `MissingAlert` from the refusal's `missing`; the wine reloads | The page |
+| [Refused as incomplete, on saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-save-incomplete) | The form's `FormAlert`, from the refusal's `missing` | `WineForm`, the form pattern |
+| [Changed by someone else, on a button](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-changed-on-button) | The wine refetched, and the toast | The page |
+| [Removing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-remove) | The dialog | The page |
+| [Removing, waiting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-removing) | The dialog's Remove shows a spinner, after `data.md`'s delay; Cancel and Escape wait | The page |
+| [Couldn't remove](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-remove-failed) | A toast: "Couldn't remove the wine. Try again.", the reference when there's one | The page |
+| [Removed by someone else](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-gone) | `PageMessage` "This wine was removed." | The page |
+| The form's states: [stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-stale), [one language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-one-language) | As `add-wine.md`, and the stale alert at once on a stream message | `WineForm`, the form pattern |
+| [Without `cellar:wines:change`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-read-only) | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page |
+| [Without `cellar:wines:publish` or `:unpublish`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-no-publish) | No Publish or Unpublish | The page |
+| [Without `cellar:wines:remove`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-no-remove) | No menu | The page |
+| [Photo: none yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-none) | A bottle, "Upload a photo" | `PhotoField` |
+| [Photo: uploading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-uploading) | The picture, dimmed, with a spinner, at once; the buttons wait | `PhotoField` |
+| [Photo: done](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-done) | The new photo, "Saved" beside the hint for 3 seconds | `PhotoField` |
+| [Photo: wrong type](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-wrong-type) | Under the photo, before sending; the old photo stays | `PhotoField` |
+| [Photo: too large](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-too-large) | Under the photo, before sending, with the file's size | `PhotoField` |
+| [Photo: failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-failed) | The old photo back, with the sentence and the reference when there's one | `PhotoField` |
+| [Photo: removing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-remove) | The dialog | `PhotoField` |
+| [Photo: removing failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-remove-failed) | Under the photo: "Couldn't remove the photo. Try again." | `PhotoField` |
+| [Without the photo's permissions](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-no-permission) | The photo, without Upload, Change or Remove | `PhotoField` |
+| [Sheet: none yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-none) | "Upload a technical sheet" | `SheetField` |
+| [Sheet: uploading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-uploading) | The row, with a spinner and "Uploading" | `SheetField` |
+| [Sheet: done](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-done) | The new row, "Saved" beside the hint for 3 seconds | `SheetField` |
+| [Sheet: wrong type](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-wrong-type) | Under the row, before sending; the old sheet stays | `SheetField` |
+| [Sheet: too large](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-too-large) | Under the row, before sending, with the file's size | `SheetField` |
+| [Sheet: failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-failed) | The old sheet stays, with the sentence and the reference when there's one | `SheetField` |
+| [Sheet: removing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-remove) | The dialog | `SheetField` |
+| [Sheet: removing failed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-remove-failed) | Under the row: "Couldn't remove the technical sheet. Try again." | `SheetField` |
+| [Without the sheet's permissions](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-sheet-no-permission) | The row, without Change or Remove; none, "Not set" | `SheetField` |
 
 ## Text
 

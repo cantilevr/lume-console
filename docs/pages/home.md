@@ -36,9 +36,9 @@ catalogue.
 | Without `account:details:change` | The same, without "Edit details" | The page |
 | Nothing set yet | The initials for the logo, "Not set" for WhatsApp, "No products on yet" | `AccountLogo`, for the initials; `AccountSummary` |
 | In one account only | The account at the top of the sidebar is only a label | The shell |
-| Cellar on | The Cellar card: the counts, the shared link, "Open Cellar" | `CellarCard` |
-| Cellar, no wines yet | The card's "No wines yet.", with "Add a wine" | `CellarCard` |
-| Counts couldn't load | The card's "Couldn't load the wines." in place of the counts; the rest of the home shows | `CellarCard` |
+| [Cellar on](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-cellar) | The Cellar card: the counts, the shared link, "Open Cellar" | `CellarCard` |
+| [Cellar, no wines yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-cellar-empty) | The card's "No wines yet.", with "Add a wine" | `CellarCard` |
+| [Counts couldn't load](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-cellar-failed) | The card's "Couldn't load the wines." in place of the counts; the rest of the home shows | `CellarCard` |
 | No module you may use | No cards | The page |
 
 "Edit details" goes to `/accounts/{accountId}/settings/details`. The tab's title is "Home · Casa Ferreira

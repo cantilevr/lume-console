@@ -81,19 +81,19 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 
 | State | Shows | Owner |
 |---|---|---|
-| Empty | Every field empty, one 750 ml format without a price | `WineForm` |
-| Changed | Save on, Cancel asks first | The form pattern |
-| Suggestions | The list under the field, what's typed before; the first highlighted | `ComboboxField`, `TagsField` |
-| Saving | The fields read-only, Save's spinner | The form pattern |
-| Couldn't save | `FormAlert` above the buttons, with the reference when there's one; what's typed stays | The form pattern |
-| Leaving with changes | "Discard your changes?" | The form pattern |
-| One language | No switch: each translated field a plain field | `TranslatedField` |
-| A refusal in English | Under the field, and the EN switch marked | `TranslatedField` |
-| A refusal on a format | Under its row's field: `offers[2].price` under the third row's price | `FormatsField` |
-| Another size | "Other", with the millilitres and the units under it | `FormatsField` |
-| Too many formats | "Add a format" disabled at 20, with "Up to 20 formats." | `FormatsField` |
-| Too many grapes | The input disabled at 10, with "Up to 10 grapes." | `TagsField` |
-| No suggestions | The list closes; what's typed stays | `ComboboxField`, `TagsField` |
+| [Empty](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine) | Every field empty, one 750 ml format without a price | `WineForm` |
+| [Changed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-filled) | Save on, Cancel asks first | The form pattern |
+| [Suggestions](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-suggestions) | The list under the field, what's typed before; the first highlighted | `ComboboxField`, `TagsField` |
+| [Saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-saving) | The fields read-only, Save's spinner | The form pattern |
+| [Couldn't save](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-failed) | `FormAlert` above the buttons, with the reference when there's one; what's typed stays | The form pattern |
+| [Leaving with changes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-leave) | "Discard your changes?" | The form pattern |
+| [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-one-language) | No switch: each translated field a plain field | `TranslatedField` |
+| [A refusal in English](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-en) | Under the field, and the EN switch marked | `TranslatedField` |
+| [A refusal on a format](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-format) | Under its row's field: `offers[2].price` under the third row's price | `FormatsField` |
+| [Another size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-other-size) | "Other", with the millilitres and the units under it | `FormatsField` |
+| [Too many formats](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-formats) | "Add a format" disabled at 20, with "Up to 20 formats." | `FormatsField` |
+| [Too many grapes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-grapes) | The input disabled at 10, with "Up to 10 grapes." | `TagsField` |
+| [No suggestions](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-no-suggestions) | The list closes; what's typed stays | `ComboboxField`, `TagsField` |
 
 ## Milestones
 

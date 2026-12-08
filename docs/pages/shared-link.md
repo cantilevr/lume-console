@@ -35,14 +35,14 @@ product's link with Copy and Open.
 
 | State | Shows | Owner |
 |---|---|---|
-| None yet | The empty field, "Choose the address buyers will see." | The page |
-| Set | The address, and the links | The page |
-| Changing a set one | The dialog | The page |
-| Refused | Under the field: invalid, reserved or taken | The form pattern |
-| Saving, saved, couldn't save | As every form | The form pattern |
-| Without `account:address:claim` | The address and its links as values, or "Not set" | The page |
-| No WhatsApp | The Cellar line's warning | The page |
-| Cellar off | No Cellar line; the address can still be set | The page |
+| [None yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-none) | The empty field, "Choose the address buyers will see." | The page |
+| [Set](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link) | The address, and the links | The page |
+| [Changing a set one](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-changing) | The dialog | The page |
+| [Refused](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-taken) | Under the field: invalid, reserved or taken | The form pattern |
+| [Saving, saved, couldn't save](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-saving) | As every form | The form pattern |
+| [Without `account:address:claim`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-read-only) | The address and its links as values, or "Not set" | The page |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-no-whatsapp) | The Cellar line's warning | The page |
+| [Cellar off](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-cellar-off) | No Cellar line; the address can still be set | The page |
 
 ## Text
 

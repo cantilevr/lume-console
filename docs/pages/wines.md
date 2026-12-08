@@ -43,18 +43,18 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 
 | State | Shows | Owner |
 |---|---|---|
-| Wines | The table, "128 wines" above it | The page |
-| More to load | "Load more" under the table | The page |
-| Loading more | "Load more"'s spinner, after `data.md`'s delay | The page |
-| No wines yet | `PageMessage`: "No wines yet", "Add your first wine, or import them from a price list.", with "Add a wine" (and "Import", from the Import milestone) | The page |
-| No wines match | `PageMessage`: "No wines match these filters.", with "Clear filters" | The page |
-| A draft | Its row's `Badge` "Draft", outline | `WineTable` |
-| Published | Its row's `Badge` "Published" | `WineTable` |
-| No photo | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
-| Without `cellar:wines:add` | No "Add a wine"; "Import" stays with `cellar:imports:start` | The page |
-| No shared link yet | Under the title, "Set the shared link to show your published wines.", linking to Shared link; without `account:address:claim`, "No shared link yet." | `SharedLinkLine` |
-| No WhatsApp | The notice above the table | The page |
-| Couldn't load more | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
+| [Wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | The table, "128 wines" above it | The page |
+| [More to load](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-more) | "Load more" under the table | The page |
+| [Loading more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-loading-more) | "Load more"'s spinner, after `data.md`'s delay | The page |
+| [No wines yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-none) | `PageMessage`: "No wines yet", "Add your first wine, or import them from a price list.", with "Add a wine" (and "Import", from the Import milestone) | The page |
+| [No wines match](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-match) | `PageMessage`: "No wines match these filters.", with "Clear filters" | The page |
+| [A draft](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | Its row's `Badge` "Draft", outline | `WineTable` |
+| [Published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | Its row's `Badge` "Published" | `WineTable` |
+| [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
+| [Without `cellar:wines:add`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-read-only) | No "Add a wine"; "Import" stays with `cellar:imports:start` | The page |
+| [No shared link yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-address) | Under the title, "Set the shared link to show your published wines.", linking to Shared link; without `account:address:claim`, "No shared link yet." | `SharedLinkLine` |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-whatsapp) | The notice above the table | The page |
+| [Couldn't load more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-load-more-failed) | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
 
 ## Milestones
 

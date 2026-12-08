@@ -41,17 +41,17 @@ Made of `Page`, `PageHeader` ("Import wines", a line under it), `ImportFiles` (a
 
 | State | Shows | Owner |
 |---|---|---|
-| Nothing yet | The drop zone, with "Choose files" | `ImportFiles` |
-| Dragging over | The drop zone highlighted | `DropZone` |
-| Uploading | Each row's spinner; Start waits | `ImportFiles` |
-| Uploaded | Each row's tick; Start on | `ImportFiles` |
-| A file refused before sending | Its row, with the sentence; it doesn't count | `ImportFiles` |
-| A file that couldn't upload | Its row, with Try again | `ImportFiles` |
-| Ten files | The drop zone disabled, "Up to 10 files." | `ImportFiles` |
-| Starting | Start's spinner | The page |
-| A file refused on starting | Its row, with the API's sentence; Start stays on once it's removed | `ImportFiles` |
-| Another import running | `FormAlert` above Start, with "See the running import" | The page |
-| Couldn't start | `FailureAlert` above Start, with the reference | The page |
+| [Nothing yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import) | The drop zone, with "Choose files" | `ImportFiles` |
+| [Dragging over](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-dragging) | The drop zone highlighted | `DropZone` |
+| [Uploading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-uploading) | Each row's spinner; Start waits | `ImportFiles` |
+| [Uploaded](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-uploaded) | Each row's tick; Start on | `ImportFiles` |
+| [A file refused before sending](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-refused) | Its row, with the sentence; it doesn't count | `ImportFiles` |
+| [A file that couldn't upload](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-failed-upload) | Its row, with Try again | `ImportFiles` |
+| [Ten files](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-ten) | The drop zone disabled, "Up to 10 files." | `ImportFiles` |
+| [Starting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-starting) | Start's spinner | The page |
+| [A file refused on starting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-refused-on-start) | Its row, with the API's sentence; Start stays on once it's removed | `ImportFiles` |
+| [Another import running](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-running) | `FormAlert` above Start, with "See the running import" | The page |
+| [Couldn't start](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#new-import-start-failed) | `FailureAlert` above Start, with the reference | The page |
 
 ## Text
 

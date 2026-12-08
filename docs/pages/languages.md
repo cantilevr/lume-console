@@ -37,13 +37,13 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField`.
 
 | State | Shows | Owner |
 |---|---|---|
-| One language | Its box ticked and disabled; no main language | The page |
-| Two languages | Both ticked, and "Main language" | The page |
-| Removing a language | The dialog, on Save | The page |
-| Removing, counting | Save's spinner while the count loads, then the dialog | The page |
-| Removing, wines go back | The dialog, with the count's sentence | The page |
-| Saving, saved, couldn't save, stale | As every form | The form pattern |
-| Without `account:languages:change` | The languages as a value, the main one first: "Português, English" | The page |
+| [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages) | Its box ticked and disabled; no main language | The page |
+| [Two languages](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-two) | Both ticked, and "Main language" | The page |
+| [Removing a language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-removing) | The dialog, on Save | The page |
+| [Removing, counting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-counting) | Save's spinner while the count loads, then the dialog | The page |
+| [Removing, wines go back](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-drafted) | The dialog, with the count's sentence | The page |
+| [Saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-saving), [saved](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-saved), [couldn't save](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-failed), [stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-stale) | As every form | The form pattern |
+| [Without `account:languages:change`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-read-only) | The languages as a value, the main one first: "Português, English" | The page |
 
 ## Text
 

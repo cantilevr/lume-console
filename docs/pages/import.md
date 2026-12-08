@@ -28,13 +28,13 @@ Made of `Page`, `PageHeader`, and, by the import's status, `ImportRunning`, `Win
 
 | State | Shows | Owner |
 |---|---|---|
-| Running | A spinner, "Reading your files", and "This usually takes a minute or two. You can leave this page: the drafts will be in Wines." | `ImportRunning` |
-| Taking longer | After 5 minutes running, by the import's `startedAt`, which `ImportResponse` needs to carry: "This is taking longer than usual. You can leave this page and come back later." | `ImportRunning` |
-| Failed, too much | `PageMessage`: "These files hold too much to read at once", "Try fewer files, or split the list.", with "Try with other files" | The page |
-| Done | "{{count}} draft wines", "Check each one and publish it when it's ready.", and the table | The page |
-| Failed, unreadable | `PageMessage`: "Couldn't read these files", "Try clearer photos, or a spreadsheet.", with "Try with other files" | The page |
-| Failed, no wines | `PageMessage`: "No wines found", "These files don't seem to list any wines.", with "Try with other files" | The page |
-| Not found | `PageMessage` "This import is no longer available.", with "Go to Wines": imports are deleted 30 days after they finish | The page |
+| [Running](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#import-running) | A spinner, "Reading your files", and "This usually takes a minute or two. You can leave this page: the drafts will be in Wines." | `ImportRunning` |
+| [Taking longer](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#import-taking-longer) | After 5 minutes running, by the import's `startedAt`, which `ImportResponse` needs to carry: "This is taking longer than usual. You can leave this page and come back later." | `ImportRunning` |
+| [Failed, too much](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#import-too-much) | `PageMessage`: "These files hold too much to read at once", "Try fewer files, or split the list.", with "Try with other files" | The page |
+| [Done](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#import-done) | "{{count}} draft wines", "Check each one and publish it when it's ready.", and the table | The page |
+| [Failed, unreadable](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#import-unreadable) | `PageMessage`: "Couldn't read these files", "Try clearer photos, or a spreadsheet.", with "Try with other files" | The page |
+| [Failed, no wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#import-no-wines) | `PageMessage`: "No wines found", "These files don't seem to list any wines.", with "Try with other files" | The page |
+| [Not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#import-gone) | `PageMessage` "This import is no longer available.", with "Go to Wines": imports are deleted 30 days after they finish | The page |
 
 ## Text
 
