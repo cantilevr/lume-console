@@ -1,6 +1,6 @@
 # Conventions
 
-The tools, the rules lint enforces, CI and deploys. What every lume repo follows is in `lume-backlog`'s
+The tools, the rules lint enforces, CI, Renovate and deploys. What every lume repo follows is in `lume-backlog`'s
 Engineering conventions.
 
 | Piece | Choice |
