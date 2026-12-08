@@ -116,7 +116,7 @@ describe("reloadAccessOn403", () => {
     [401, "auth.required"],
   ])("ignores a %i %s", async (status, code) => {
     // given
-    const { queryClient } = withAccounts(anAccount());
+    const { queryClient, loads } = withAccounts(anAccount());
     const onAccessChanged = vi.fn();
 
     // when
@@ -125,6 +125,7 @@ describe("reloadAccessOn403", () => {
     // then
     expect(queryClient.isFetching()).toBe(0);
     expect(onAccessChanged).not.toHaveBeenCalled();
+    expect(loads[0]).not.toHaveBeenCalled();
   });
 });
 

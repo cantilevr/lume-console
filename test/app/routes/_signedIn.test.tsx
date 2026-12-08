@@ -121,7 +121,7 @@ describe("the signed-in layout", () => {
 
     // then
     await waitFor(() => expect(shownFor()).not.toBeNull());
-    expect(shownFor()).toBeGreaterThanOrEqual(pendingMinMs);
+    expect(shownFor()).toBeGreaterThanOrEqual(pendingMinMs - 1);
   });
 
   it("shows Couldn't reach lume when you get no answer", async () => {

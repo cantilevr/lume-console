@@ -20,8 +20,8 @@ runner. A test as a whole has 10 seconds (`vitest.config.ts`), so a slow one end
 for, not on Vitest's limit.
 
 A test never races the clock. To see what shows while a call runs, it holds the API's answer with
-`answerOnRelease` (`platform/testing/api.ts`) and releases it once it has seen it; a held answer is
-released when the test ends, even when it fails. A test that checks something didn't happen checks
+`answerOnRelease` (`platform/testing/api.ts`), inside the test, and releases it once it has seen it;
+that answer is released when the test ends, even when it fails. A test that checks something didn't happen checks
 it once the work that would have done it has settled, never after a fixed sleep. A timing test takes
 `pendingMs` and `pendingMinMs` rather than writing 300 and 500.
 
