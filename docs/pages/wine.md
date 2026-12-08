@@ -64,8 +64,8 @@ upload to storage gives up after 60 seconds. Its states are `LogoField`'s, with 
 
 ### The technical sheet
 
-`SheetField`: a `FileRow` with a PDF icon, "Technical sheet", and the file's size, opening the PDF in a
-new tab; Change and Remove beside it. With none, "Upload a technical sheet", a `FileButton` for PDFs.
+`SheetField`: a `FileRow` with a PDF icon, "Technical sheet" and "PDF", opening the PDF in a new
+tab; Change and Remove beside it. With none, "Upload a technical sheet", a `FileButton` for PDFs.
 A PDF up to 10 MB, checked before sending. While it uploads, the row shows a spinner and "Uploading".
 The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 

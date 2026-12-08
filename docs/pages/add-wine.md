@@ -150,4 +150,3 @@ fields are plain fields. Their PT and EN switch comes with the Languages milesto
 | `listing.offer.units_invalid` | Enter 1 or more. | Escreva 1 ou mais. |
 | `listing.quantity.invalid` | Enter the millilitres. | Escreva os mililitros. |
 | `listing.offer.not_found` | This format was removed by someone else. Load the latest. | Este formato foi removido por outra pessoa. Carregue a versão mais recente. |
-| `language.invalid` | Portuguese or English only. | Só português ou inglês. |
