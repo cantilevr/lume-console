@@ -37,8 +37,8 @@ jobs:
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [[ ! $BRANCH =~ ^[^/]+/[^/]+$ || $BRANCH == refs/* || $BRANCH == lume-* || $BRANCH == main ]]; then
-            echo "::error::$BRANCH is not an integration branch: give one named <a>/<b>, never main"
+          if [[ ! $BRANCH =~ ^[^/]+/[^/]+$ || $BRANCH == refs/* || $BRANCH == lume-* || $BRANCH == renovate/* || $BRANCH == main ]]; then
+            echo "::error::$BRANCH is not an integration branch: give one named <a>/<b>, never main, a task branch or a Renovate branch"
             exit 1
           fi
           heads=$(git ls-remote --exit-code --heads \
@@ -48,6 +48,12 @@ jobs:
           }
           sha=$(printf '%s\n' "$heads" | awk -v ref="refs/heads/$BRANCH" '$2 == ref { print $1 }')
           [ -n "$sha" ] || { echo "::error::no branch $BRANCH in $GITHUB_REPOSITORY"; exit 1; }
+          released=$(git ls-remote --tags "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" |
+            awk -v sha="$sha" '$1 == sha && $2 ~ /^refs\/tags\/v/ { sub(/^refs\/tags\//, "", $2); sub(/\^\{\}$/, "", $2); if (!found++) print $2 }')
+          if [ -n "$released" ]; then
+            echo "::error::$BRANCH's head $sha is already released as $released"
+            exit 1
+          fi
           {
             echo "sha=$sha"
             echo "notes=Rebuild of $BRANCH at ${sha:0:7} (patch)"
