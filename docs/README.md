@@ -22,6 +22,7 @@ and in which order, is in its Console document.
 | [Errors](patterns/errors.md) | Where each failure shows, the reference, Sentry |
 | [Language](patterns/language.md) | Which language is in effect, i18next, formats, the text for each code |
 | [Accessibility](patterns/accessibility.md) | What shadcn gives, and the four rules `platform` adds |
+| [Live updates](patterns/live.md) | The account's stream: what a message refetches, reconnecting, a form edited elsewhere |
 | [Testing](patterns/testing.md) | What each kind of test owns, and the rules that keep them few |
 
 ## Pages
@@ -33,6 +34,13 @@ and in which order, is in its Console document.
 | [No account](pages/no-account.md) | `/`, when you're in none |
 | [Home](pages/home.md) | `/accounts/{accountId}` |
 | [Details](pages/details.md) | `/accounts/{accountId}/settings/details` |
+| [Shared link](pages/shared-link.md) | `/accounts/{accountId}/settings/shared-link` |
+| [Languages](pages/languages.md) | `/accounts/{accountId}/settings/languages` |
+| [Wines](pages/wines.md) | `/accounts/{accountId}/cellar/wines` |
+| [Add a wine](pages/add-wine.md) | `/accounts/{accountId}/cellar/wines/new` |
+| [A wine](pages/wine.md) | `/accounts/{accountId}/cellar/wines/{wineId}` |
+| [Import](pages/new-import.md) | `/accounts/{accountId}/cellar/imports/new` |
+| [An import](pages/import.md) | `/accounts/{accountId}/cellar/imports/{importId}` |
 
 The designs of pages not built yet are in one place, `Console designs`, built from `lume-designs`:
 https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs. A page doc links to each of its states, as

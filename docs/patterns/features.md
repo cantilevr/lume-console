@@ -24,10 +24,12 @@ src/
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
     document/               watchPointer: data-pointer on <html>; useFocusOnMount
+    live/                   the account's stream: useAccountStream, onChange, openStream
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
     identity/               signing in, you, your language
-    account/                the home, the details, the logo, choosing an account
+    account/                the home, the details, the logo, the shared link, choosing an account
+    cellar/                 the wines, their photos and sheets, publishing, imports, the home's card
 test/                       the tests, mirroring src/ path for path, and builders/ for their data
 ```
 
@@ -43,7 +45,14 @@ flowchart TB
   tokens["lume-tokens"]
   app --> identity
   app --> account
+  app --> cellar
   app --> platform
+  cellar["features/cellar"]
+  cellar -- "index.ts only" --> account
+  app -- "modules.ts: each module's card and link line" --> account
+  cellar --> platform
+  cellar -- "api/ only" --> client
+  cellar --> ui
   account -- "index.ts only" --> identity
   identity --> platform
   account --> platform
@@ -100,7 +109,14 @@ features/account/
 - Routes live in `app/routes/`, since TanStack Router's plugin reads them only there. Each is a thin
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
-- A later product is a new folder, `features/cellar/`, in the same shape.
+- A product is a folder in the same shape: `features/cellar/`, whose `api/live.ts` maps its stream
+  messages (see `live.md`), and whose `index.ts` exports `CellarCard`, for the home, and
+  `CellarLinkLine`, for Shared link.
+- **`account` never imports a product,** since a product imports `account`. `app/modules.ts` lists each
+  product module's parts for the account's pages, `{ product, card, linkLine, namedOnlyIn }`, and the
+  home, Shared link and Languages routes pass them to their pages as props: the home draws each `card` it's given,
+  Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count. A new product adds
+  its line to `modules.ts`, and `account` doesn't change.
 
 ## File names
 
@@ -155,6 +171,21 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 | `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |
+
+Cellar's pages need these too:
+
+| In `ui/` | For |
+|---|---|
+| `DataTable`, `DataTableSkeleton` | shadcn's `Table`, a row a link to its page, and its skeleton: Wines, an import's drafts |
+| `ToggleGroup` | shadcn's: the status filter |
+| `Combobox` | shadcn's `Popover` and `Command`: a text with suggestions, typed freely; the filters and `ComboboxField` |
+| `TagInput` | Short texts as removable chips in one input, with suggestions: grapes |
+| `LanguageSwitch` | A small PT and EN switch beside a field's label, marking a language that holds text or an error |
+| `RepeatedRows` | A list of rows, each with its fields and Remove, and an "Add" under them: formats |
+| `Thumbnail` | An image fitted in a 40 or 64px square on a muted background, or an icon: a wine's photo |
+| `DropZone` | A dashed area that takes the files dropped on it, with a `FileButton` inside |
+| `FileRow` | A file's icon, name and size, its status (a spinner, a tick, an error) and its actions |
+| `ModuleCard` | A card with a module's name, a line of figures, a link and an action: the home's |
 
 ## How a page is cut into parts
 

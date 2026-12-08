@@ -15,8 +15,9 @@ can('account:details:change')
 ```
 
 - `useAccess` reads the route's account (`accountQuery`, by its `accountId`) from the cache. Nothing
-  else reads `permissions` (lint enforces it). `hasModule` comes with Cellar, the first product
-  module.
+  else reads `permissions` (lint enforces it). `hasModule(product)` says whether you may use a product's
+  module: the account has it on and you hold its list permission, `cellar:wines:list` for Cellar.
+  The shell's Products, the home's cards and the `/cellar` route read it.
 - Permissions held outside any account are the client's `ownPermissions`, from the spec's
   `x-held-outside-accounts`, so Console keeps no list of its own.
 - `<Can action={change}>` draws its children only when the action's permission is held.
@@ -70,12 +71,12 @@ sequenceDiagram
 
 | Case | Shows |
 |---|---|
-| A module | In the sidebar and the home when its product is on and you hold at least one of its permissions (any `cellar:...`) |
+| A module | In the sidebar and the home when `hasModule`: its product is on and you hold its list permission, `cellar:wines:list` |
 | An action you can't take | Hidden, never disabled |
 | A page you may see but not change | Its values, read-only, with no controls |
 | A page you may not open, in an account that loaded | "No access", in the shell, where the page would be; "Go to home" opens that account's home |
 | The account itself, not yours | "No access to this account", without the shell (see `errors.md`) |
-| A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on. Built with the first product module, Cellar |
+| A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on. Every `/cellar/...` address shows it while Cellar is off; with Cellar on but without `cellar:wines:list`, it shows "No access" |
 | Your access changing while you're in | The API's next answer is 403 `access.denied` or `product.off`: the account reloads, with its permissions, and the route checks again; a toast says "You can no longer do this." |
 
 A page never explains roles; it shows less.

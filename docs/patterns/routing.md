@@ -12,10 +12,17 @@ show two accounts.
 | `/accounts` | Choosing an account |
 | `/accounts/{accountId}` | The home |
 | `/accounts/{accountId}/settings/details` | The account's details |
+| `/accounts/{accountId}/settings/shared-link` | The account's public address |
+| `/accounts/{accountId}/settings/languages` | The account's languages |
+| `/accounts/{accountId}/cellar/wines` | Cellar's wines, with filters in the query string |
+| `/accounts/{accountId}/cellar/wines/new` | Adding a wine |
+| `/accounts/{accountId}/cellar/wines/{wineId}` | A wine |
+| `/accounts/{accountId}/cellar/imports/new` | Starting an import |
+| `/accounts/{accountId}/cellar/imports/{importId}` | An import |
 | Any other | "Page not found" (see `errors.md`) |
 
 Later settings are added under `/accounts/{accountId}/settings/`, and each product's module under its
-key, `/accounts/{accountId}/cellar/...`.
+key. `/accounts/{accountId}/cellar` goes to its wines.
 
 ## Where `/` sends you
 
@@ -63,6 +70,15 @@ flowchart TB
       subgraph account["$accountId: loads the account, with your permissions, and your accounts; draws the shell"]
         homeRoute["/: the home"]
         details["/settings/details: needs account:accounts:view"]
+        sharedLink["/settings/shared-link: needs account:accounts:view"]
+        languages["/settings/languages: needs account:accounts:view"]
+        subgraph cellar["/cellar: needs Cellar's module"]
+          wines["/wines: needs cellar:wines:list"]
+          newWine["/wines/new: needs cellar:wines:add"]
+          wine["/wines/$wineId: needs cellar:wines:view"]
+          newImport["/imports/new: needs cellar:imports:start"]
+          anImport["/imports/$importId: needs cellar:imports:view"]
+        end
       end
     end
   end
@@ -76,11 +92,21 @@ flowchart TB
   /accounts/$accountId            loads the account, with your permissions, and your accounts; draws the shell
     /                             the home
     /settings/details             needs account:accounts:view
+    /settings/shared-link         needs account:accounts:view
+    /settings/languages           needs account:accounts:view
+    /cellar                       needs Cellar's module; goes to /cellar/wines
+      /wines                      needs cellar:wines:list; the filters from the query string
+      /wines/new                  needs cellar:wines:add
+      /wines/$wineId              needs cellar:wines:view; loads the wine
+      /imports/new                needs cellar:imports:start
+      /imports/$importId          needs cellar:imports:view; loads the import
 ```
 
 - Each route states what it needs, and its `beforeLoad` checks it before anything is drawn, so a
   page you can't open never shows (see `access.md`).
 - A route loads its data in its loader, so its page never waits for it (see `data.md`).
+- A `wineId` or `importId` that isn't a UUID is refused before any call, as `accountId` is, and shows
+  "Page not found".
 - When the account itself can't load, the shell can't be drawn: a 403 or 404, or an `accountId` that
   isn't one, shows "No access to this account", and no answer or a 5xx "This account couldn't load",
   both without the shell (see `errors.md`). An `accountId` that isn't a UUID is refused before any

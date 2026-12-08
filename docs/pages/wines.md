@@ -1,0 +1,115 @@
+# Wines
+
+`/accounts/{accountId}/cellar/wines`, in `features/cellar`: the seller's catalogue, drafts and
+published wines together. It needs `cellar:wines:list`. It's where Cellar's module opens.
+
+Made of `Page`, `PageHeader` (the title, the shared link under it, "Add a wine" and, from the Import
+milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
+
+## Calls
+
+| Call | When |
+|---|---|
+| `GET /accounts/{accountId}/cellar/wines?limit=50&count=true`, with the filters, `useWines` | Opening, and each filter change |
+| The same, with `after=`, `useWines`' next page | "Load more" |
+| `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or grape filter |
+
+- The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
+  list can be linked to and survives a reload. A value the address holds that isn't one of the
+  statuses is ignored.
+- **A filter matches an exact value,** case and accents ignored, as the API does: picking a suggestion
+  sends it as spelt; a value typed and not picked is sent as typed, and matches only wines with exactly
+  that value.
+- The list has one order, the API's: producer, region, vintage, empty values last. Pages are 50 wines,
+  joined into one table by TanStack Query's infinite query; the count comes with the first.
+- Each row opens the wine's page. Its name is in your language when the account has it, else in the account's main one, never in a
+  language the account removed; a wine with
+  no name yet shows "No name" muted.
+- The price shown is the cheapest format's, with its size: "12,50 € · 750 ml". A wine with no
+  formats yet shows nothing there.
+- A wine with no vintage shows "NV", the trade's own mark for non-vintage.
+- The shared link shows under the title once the account has an address: `cellar.lumeserve.com/quinta-x`,
+  with Copy and Open (a new tab). Without one, the line says "Set the shared link to show your
+  published wines.", linking to `settings/shared-link`, or, without `account:address:claim`, "No
+  shared link yet."
+- **Without a WhatsApp contact,** buyers can't ask about a wine or send a cart, so the page shows a
+  `NoticeAlert` above the table: "Buyers can't contact you or send you a cart until you add your
+  WhatsApp.", with "Add WhatsApp", to `settings/details`, or, without `account:details:change`,
+  without the button. It goes once the account has one.
+- The tab's title is "Wines · Casa Ferreira · lume". While it loads it shows its skeleton,
+  `WinesSkeleton`: the header, the filters and five rows.
+
+## States
+
+| State | Shows | Owner |
+|---|---|---|
+| [Wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | The table, "128 wines" above it | The page |
+| [More to load](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-more) | "Load more" under the table | The page |
+| [Loading more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-loading-more) | "Load more"'s spinner, after `data.md`'s delay | The page |
+| [No wines yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-none) | `PageMessage`: "No wines yet", "Add your first wine, or import them from a price list.", with "Add a wine" (and "Import", from the Import milestone) | The page |
+| [No wines match](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-match) | `PageMessage`: "No wines match these filters.", with "Clear filters" | The page |
+| [A draft](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | Its row's `Badge` "Draft", outline | `WineTable` |
+| [Published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | Its row's `Badge` "Published" | `WineTable` |
+| [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
+| [Without `cellar:wines:add`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-read-only) | No "Add a wine"; "Import" stays with `cellar:imports:start` | The page |
+| [No shared link yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-address) | Under the title, "Set the shared link to show your published wines.", linking to Shared link; without `account:address:claim`, "No shared link yet." | `SharedLinkLine` |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-whatsapp) | The notice above the table | The page |
+| [Couldn't load more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-load-more-failed) | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
+
+## Milestones
+
+| Milestone | Brings here |
+|---|---|
+| Catalogue | The page, the table, the filters, "Add a wine" |
+| Shared catalogue | The shared link line, and the WhatsApp notice, as `noWhatsappContact` |
+| Cart | The notice's words name the cart: `noWhatsapp` |
+| Import | "Import", in the header and in "No wines yet", whose text becomes `noWinesBody` (before, `noWinesBodyEarly`); live updates: the list refreshes on a stream message (`live.md`) |
+
+## Parts
+
+| Part | Holds |
+|---|---|
+| `WineFilters` | Status as a `ToggleGroup` (All, Drafts, Published), and producer, region and grape as `Combobox`es fed by the suggestions; "Clear filters" while any is set |
+| `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price |
+| `WineThumbnail` | The photo fitted in a 40px square, or the bottle icon; also on the wine's page header, at 64px |
+| `SharedLinkLine` | The address with Copy and Open, or the line asking for one; also on the home's Cellar card |
+
+## Text
+
+| Key | English | Portuguese |
+|---|---|---|
+| `wines` | Wines | Vinhos |
+| `addWine` | Add a wine | Adicionar vinho |
+| `import` | Import | Importar |
+| `wineCount_one` | {{count}} wine | {{count}} vinho |
+| `wineCount_other` | {{count}} wines | {{count}} vinhos |
+| `all` | All | Todos |
+| `drafts` | Drafts | Rascunhos |
+| `published` | Published | Publicados |
+| `draft` | Draft | Rascunho |
+| `publishedOne` | Published | Publicado |
+| `producer` | Producer | Produtor |
+| `region` | Region | Região |
+| `grape` | Grape | Casta |
+| `vintage` | Vintage | Colheita |
+| `name` | Name | Nome |
+| `price` | Price | Preço |
+| `status` | Status | Estado |
+| `noVintage` | NV | NV |
+| `noName` | No name | Sem nome |
+| `clearFilters` | Clear filters | Limpar filtros |
+| `loadMore` | Load more | Carregar mais |
+| `noWinesTitle` | No wines yet | Ainda sem vinhos |
+| `noWinesBody` | Add your first wine, or import them from a price list. | Adicione o primeiro vinho, ou importe-os de uma tabela de preços. |
+| `noWinesBodyEarly`, until Import | Add your first wine. | Adicione o primeiro vinho. |
+| `noMatch` | No wines match these filters. | Nenhum vinho corresponde a estes filtros. |
+| `loadMoreFailed` | Couldn't load more wines. Try again. | Não foi possível carregar mais vinhos. Tente de novo. |
+| `sharedLinkNone` | Set the shared link to show your published wines. | Defina o link partilhado para mostrar os vinhos publicados. |
+| `sharedLinkNoneReadOnly` | No shared link yet. | Ainda sem link partilhado. |
+| `copy` | Copy | Copiar |
+| `copied` | Copied | Copiado |
+| `open` | Open | Abrir |
+| `noWhatsapp` | Buyers can't contact you or send you a cart until you add your WhatsApp. | Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp. |
+| `noWhatsappContact`, before the Cart milestone | Buyers can't contact you until you add your WhatsApp. | Os compradores não o podem contactar até adicionar o seu WhatsApp. |
+| `addWhatsapp` | Add WhatsApp | Adicionar WhatsApp |
+| `priceWithSize` | {{price}} · {{size}} | {{price}} · {{size}} |

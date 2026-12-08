@@ -82,8 +82,8 @@ back to the repo. `scripts/version.sh` computes the version.
 
 | Environment | Console | Built from | API |
 |---|---|---|---|
-| Production | `app.lumeserve.com` | `main`, so a version reaches it when `main` is fast-forwarded (doc-6, Until staging exists) | `api.lumeserve.com` |
-| Staging, once it exists | `app.staging.lumeserve.com` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.lumeserve.com` |
+| Production | `console.lumeserve.com` | `main`, so a version reaches it when `main` is fast-forwarded (doc-6, Until staging exists) | `api.lumeserve.com` |
+| Staging, once it exists | `console.staging.lumeserve.com` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.lumeserve.com` |
 
 Staging's addresses are under lume's domain so that the session cookie, `SameSite=Lax`, reaches the
 API. A pull request into the integration branch gets Cloudflare's own preview address, which shows
@@ -114,5 +114,5 @@ Cloudflare sends HSTS for the domain.
 
 The dev server reaches a local API through a `/api` proxy on its own origin, to `localhost:8080` with
 `/api` taken off, and `VITE_API_URL=/api` from `.env`, so the session cookie works without
-`app.lumeserve.com`. `vite preview`, and so the end-to-end tests, use the same proxy. A deploy sets its
+`console.lumeserve.com`. `vite preview`, and so the end-to-end tests, use the same proxy. A deploy sets its
 own `VITE_API_URL`, which wins over `.env`.

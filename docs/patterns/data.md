@@ -5,7 +5,7 @@ store.
 
 | State | Lives in |
 |---|---|
-| What the API knows: you, your accounts, the account with your permissions | TanStack Query's cache |
+| What the API knows: you, your accounts, the account with your permissions, Cellar's wines and imports | TanStack Query's cache |
 | Where you are: the account, the page | The address, through TanStack Router |
 | What you're typing | The form, until you save (see `forms.md`) |
 | Browser conveniences: the last account you opened, the language for the sign-in page | `localStorage`, through the owning feature's `storage/` or `platform/i18n` |
@@ -119,7 +119,9 @@ sequenceDiagram
 | Any call but the account's own load gets 403 `access.denied` or `product.off` | Every account in the cache reloads at once; if any answers differently, the route checks again. The toast shows either way (`access.md`) |
 | Any call but signing out gets 401 `auth.required`, once `GET /identity/me` has answered in this tab | The cache is cleared, Sentry's user with it, and you're sent to `/sign-in?ended`. You stay in the cache for as long as the tab is open (`gcTime: Infinity`), so "has answered" holds however long you stay on a page |
 | You sign in | The cache is cleared, since it may be someone else now |
-| You come back to the tab | You and the account reload, if older than 30 seconds |
+| You come back to the tab | You and the account reload, if older than 30 seconds; what's on screen too |
+| A message on the account's stream | What its feature maps it to is invalidated, and refetched if a page shows it (see `live.md`) |
+| The account's stream reconnects | Every query of that account is invalidated |
 | You sign out | The cache is cleared |
 
 | Setting | Value |
@@ -162,5 +164,8 @@ router's defaults: Console opening is `_signedIn`'s `pendingComponent`, `PageSpi
   change.
 - A part that changes what it shows at once, as `LogoField`, sends the version in the cache: the
   account it's showing.
-- `conflict.stale` shows the form's alert (see `forms.md`).
+- `conflict.stale` shows the form's alert (see `forms.md`). So does a stream message that brings a
+  newer version than the form's, at once (see `live.md`).
+- A list with "Load more" is a TanStack Query infinite query; invalidating it refetches its pages
+  from the first, so a page never shows a wine twice.
 - Nothing changes on screen before the API answers, except your language.
