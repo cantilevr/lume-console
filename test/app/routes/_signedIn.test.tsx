@@ -20,8 +20,19 @@ function answerMeAfter(ms: number) {
   );
 }
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function watchSpinner() {
+  let shownAt: number | null = null;
+  let hiddenAt: number | null = null;
+  const observer = new MutationObserver(() => {
+    const shown = document.querySelector("[role=status]") !== null;
+    if (shown && shownAt === null) shownAt = performance.now();
+    if (!shown && shownAt !== null && hiddenAt === null) hiddenAt = performance.now();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  return {
+    shownFor: () => (shownAt !== null && hiddenAt !== null ? hiddenAt - shownAt : null),
+    stop: () => observer.disconnect(),
+  };
 }
 
 describe("the signed-in layout", () => {
@@ -79,13 +90,14 @@ describe("the signed-in layout", () => {
   it("shows a blank page for the first 300 ms of opening", async () => {
     // given
     answerMeAfter(1000);
+    const opened = performance.now();
 
     // when
     renderRoute("/");
-    await sleep(200);
+    await screen.findByRole("status");
 
     // then
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(performance.now() - opened).toBeGreaterThanOrEqual(300);
   });
 
   it("shows the spinner from 300 ms until you are known", async () => {
@@ -104,14 +116,15 @@ describe("the signed-in layout", () => {
   it("keeps the spinner for at least 500 ms once shown", async () => {
     // given
     answerMeAfter(350);
+    const spinner = watchSpinner();
 
     // when
     renderRoute("/");
-    await screen.findByRole("status");
-    await sleep(250);
+    await waitFor(() => expect(spinner.shownFor()).not.toBeNull());
 
     // then
-    expect(screen.queryByRole("status")).not.toBeNull();
+    expect(spinner.shownFor() ?? 0).toBeGreaterThanOrEqual(500);
+    spinner.stop();
   });
 
   it("shows Couldn't reach lume when you get no answer", async () => {

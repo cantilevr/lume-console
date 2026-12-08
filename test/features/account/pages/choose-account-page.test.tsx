@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { delay, http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { anAccount, aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
@@ -74,10 +74,11 @@ describe("Choose an account", () => {
 
   it("shows the accounts' skeleton while they load", async () => {
     // given
+    const accounts = Promise.withResolvers<void>();
     api.use(
       answer("get", "/identity/me", aMe({ email: "ana@casa.pt" })),
       http.get(`${apiUrl}/accounts`, async () => {
-        await delay(1000);
+        await accounts.promise;
         return HttpResponse.json(aPageOf([casa(), adega()]));
       }),
     );
@@ -88,6 +89,7 @@ describe("Choose an account", () => {
     // then
     await waitFor(() => expect(document.querySelectorAll("[data-slot=skeleton]")).toHaveLength(4));
     expect(screen.getByText("ana@casa.pt")).toBeDefined();
+    accounts.resolve();
     expect(await screen.findByRole("heading", { name: "Choose an account" })).toBeDefined();
   });
 
