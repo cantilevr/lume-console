@@ -23,14 +23,14 @@ describe("an account's route", () => {
     expect(localStorage.getItem("lume.lastAccount")).toBe(account.id);
   });
 
-  it("shows the account once it loads, after the spinner has shown and held", async () => {
+  it("shows the account once it loads, more than a second after the spinner shows", async () => {
     // given
     const account = anAccount();
     api.use(
       answer("get", "/identity/me", aMe()),
       answer("get", "/accounts", { items: [account], next: null, total: null }),
       http.get(`${apiUrl}/accounts/${account.id}`, async () => {
-        await delay(1500);
+        await delay(2000);
         return HttpResponse.json(account);
       }),
     );

@@ -15,7 +15,9 @@ is laid out; every other test runs in jsdom. Its tests share `test/ui/control-he
 the pointer and measures a control.
 
 A test waits up to 3 seconds for what it finds (`test/setup.ts` sets Testing Library's wait), so a
-page behind the spinner, shown after 300 ms and held for 500, is still found on a slow runner.
+page behind the router's spinner, shown after 300 ms and held for 500, is still found on a slow
+runner. A test as a whole has 10 seconds (`vitest.config.ts`), so a slow one ends on what it waited
+for, not on Vitest's limit.
 
 | Kind | Owns | Never tests |
 |---|---|---|
