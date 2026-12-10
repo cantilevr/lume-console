@@ -33,7 +33,7 @@ describe("Thumbnail", () => {
 
     // then
     const image = container.querySelector("img");
-    await expect.poll(() => image?.complete).toBe(true);
+    await expect.poll(() => image?.naturalWidth).toBeGreaterThan(0);
     const box = thumbnail(container).getBoundingClientRect();
     expect([box.width, box.height]).toEqual([px, px]);
     expect(image && getComputedStyle(image).objectFit).toBe("contain");

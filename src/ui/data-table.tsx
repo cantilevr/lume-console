@@ -66,9 +66,9 @@ function DataTableSkeleton({ columns, rows = 5, hasMedia = false }: SkeletonProp
         <TableRow>
           {hasMedia && <MediaHead />}
           {cells.map((cell) => (
-            <TableHead key={cell}>
+            <td key={cell} data-slot="data-table-skeleton-head" className="h-10 px-2">
               <Skeleton className="h-4 w-16" />
-            </TableHead>
+            </td>
           ))}
         </TableRow>
       </TableHeader>
@@ -82,7 +82,7 @@ function DataTableSkeleton({ columns, rows = 5, hasMedia = false }: SkeletonProp
             )}
             {cells.map((cell) => (
               <TableCell key={cell}>
-                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-5 w-24" />
               </TableCell>
             ))}
           </TableRow>
@@ -94,14 +94,14 @@ function DataTableSkeleton({ columns, rows = 5, hasMedia = false }: SkeletonProp
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div data-slot="data-table" className="rounded-lg border">
+    <div data-slot="data-table" className="overflow-hidden rounded-lg border">
       <Table className="tabular-nums">{children}</Table>
     </div>
   );
 }
 
 function MediaHead() {
-  return <td data-slot="table-head" className="h-10 w-14 px-2" />;
+  return <td data-slot="data-table-media-head" className="h-10 w-14 px-2" />;
 }
 
 type RowLinkProps = {
@@ -118,7 +118,7 @@ function RowLink({ link, children }: RowLinkProps) {
 }
 
 function alignOf<Row>(column: Column<Row>) {
-  return cn(column.align === "end" && "text-right");
+  return cn(column.align === "end" && "text-end");
 }
 
 export { type Column, DataTable, DataTableSkeleton };
