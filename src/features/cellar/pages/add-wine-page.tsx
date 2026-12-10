@@ -1,12 +1,14 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { addWineSchema, type NewWine, useAddWine } from "@/features/cellar/api/use-add-wine";
-import { WineForm } from "@/features/cellar/components/wine-form";
+import { newFormat, WineForm } from "@/features/cellar/components/wine-form";
+import { duplicateOffers } from "@/platform/forms/formats-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
 import { Page } from "@/ui/page";
 import { PageHeader } from "@/ui/page-header";
 
-const newWine: NewWine = {
+const newWine: DefaultValues<NewWine> = {
   producer: null,
   name: null,
   region: null,
@@ -14,7 +16,7 @@ const newWine: NewWine = {
   vintage: null,
   alcohol: null,
   notes: null,
-  offers: [],
+  offers: [newFormat],
 };
 
 type Props = {
@@ -29,6 +31,7 @@ export function AddWinePage({ accountId }: Props) {
     schema: addWineSchema,
     defaults: newWine,
     action: add,
+    checks: (wine) => duplicateOffers(wine.offers, "offers"),
     adds: {
       onAdded: () =>
         navigate({

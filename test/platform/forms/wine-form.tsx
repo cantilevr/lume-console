@@ -1,8 +1,9 @@
 import { addWine, type AddWineRequest, schemas } from "@cantilevr/lume-api-client";
 import { render } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import type { DefaultValues } from "react-hook-form";
 import { LumeForm } from "@/platform/forms/lume-form";
-import { type LumeFormState, useLumeForm } from "@/platform/forms/use-lume-form";
+import { type Checks, type LumeFormState, useLumeForm } from "@/platform/forms/use-lume-form";
 import { api, apiUrl } from "@/platform/testing/api";
 
 export const accountId = "0f8fad5b-d9cb-469f-a165-70867728950e";
@@ -13,15 +14,17 @@ type Fields = (form: LumeFormState<AddWineRequest>) => React.ReactNode;
 
 type Props = {
   fields: Fields;
-  defaults?: Partial<AddWineRequest>;
+  defaults?: DefaultValues<AddWineRequest>;
   isSaving?: boolean;
+  checks?: Checks<AddWineRequest>;
 };
 
-function WineForm({ fields, defaults = {}, isSaving = false }: Props) {
+function WineForm({ fields, defaults = {}, isSaving = false, checks }: Props) {
   const form = useLumeForm({
     schema: schemas.AddWineBody,
     defaults: { grapes: [], offers: [], ...defaults },
     action: { run: (values) => addWine(accountId, values), pending: isSaving },
+    checks,
   });
   return (
     <LumeForm form={form}>

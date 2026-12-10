@@ -86,7 +86,7 @@ test.describe("Cellar", () => {
     ]);
   });
 
-  test("adds a wine from Wines and finds it there", async ({ page }) => {
+  test("adds a wine with two formats from Wines and finds it there, priced", async ({ page }) => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
@@ -104,6 +104,11 @@ test.describe("Cellar", () => {
     await page.getByLabel("Vintage").fill("2020");
     await page.getByLabel("Alcohol").fill("14,5");
     await page.getByLabel("Tasting notes").fill("Ripe plum and violets.");
+    await page.getByLabel("Price").fill("12,50");
+    await page.getByRole("button", { name: "Add a format" }).click();
+    await page.getByRole("combobox", { name: "Size" }).nth(1).click();
+    await page.getByRole("option", { name: "Case of 6 x 750 ml" }).click();
+    await page.getByLabel("Price").nth(1).fill("70");
     await page.getByRole("button", { name: "Save" }).click();
 
     // then
@@ -116,7 +121,7 @@ test.describe("Cellar", () => {
       "Douro",
       "2020",
       "Draft",
-      "",
+      "€12.50 · 750 ml",
     ]);
   });
 });

@@ -48,7 +48,7 @@ describe("Add a wine", () => {
     expect(await accessibilityViolations()).toEqual([]);
   });
 
-  it("adds the wine as a draft, sending the whole form, and lands on Wines with it listed, in its place in the history", async () => {
+  it("adds the wine as a draft, sending the whole form with its formats, and lands on Wines with it listed, in its place in the history", async () => {
     // given
     const { user, router, account } = await openAddWine();
     const sent = recordAdds(account.id);
@@ -66,6 +66,12 @@ describe("Add a wine", () => {
     await user.type(screen.getByLabelText("Vintage"), "2020");
     await user.type(screen.getByLabelText("Alcohol"), "13,5");
     await user.type(screen.getByLabelText("Tasting notes"), "Ripe plum.");
+    await user.type(screen.getByLabelText("Price"), "12,50");
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+    await user.click(screen.getAllByRole("combobox", { name: "Size" })[1]);
+    await user.click(await screen.findByRole("option", { name: "Case of 6 x 750 ml" }));
+    await user.type(screen.getAllByLabelText("Price")[1], "70");
+    await user.type(screen.getAllByLabelText("Label")[1], "Garrafeira");
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -82,7 +88,15 @@ describe("Add a wine", () => {
         vintage: 2020,
         alcohol: 135,
         notes: { pt: "Ripe plum." },
-        offers: [],
+        offers: [
+          { volumeMl: 750, units: 1, price: { cents: 1250, currency: "EUR" } },
+          {
+            volumeMl: 750,
+            units: 6,
+            price: { cents: 7000, currency: "EUR" },
+            label: { pt: "Garrafeira" },
+          },
+        ],
       },
     ]);
     expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`);
@@ -96,6 +110,7 @@ describe("Add a wine", () => {
     const sent = recordAdds(account.id);
     api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([aWine()])));
     await user.type(screen.getByLabelText("Producer"), "Niepoort");
+    await user.click(screen.getByRole("button", { name: "Remove this format" }));
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -130,6 +145,23 @@ describe("Add a wine", () => {
     expect(sent).toEqual([]);
   });
 
+  it("refuses a format listed twice before sending it", async () => {
+    // given
+    const { user, account } = await openAddWine();
+    const sent = recordAdds(account.id);
+    await user.type(screen.getByLabelText("Price"), "12,50");
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+    await user.type(screen.getAllByLabelText("Price")[1], "13");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+    expect(screen.getAllByLabelText("Label")[1].getAttribute("aria-invalid")).toBe("true");
+    expect(sent).toEqual([]);
+  });
+
   it("shows the API's refusal of the vintage under it", async () => {
     // given
     const { user, account } = await openAddWine();
@@ -139,6 +171,7 @@ describe("Add a wine", () => {
       }),
     );
     await user.type(screen.getByLabelText("Vintage"), "2099");
+    await user.click(screen.getByRole("button", { name: "Remove this format" }));
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));
