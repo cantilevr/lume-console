@@ -17,7 +17,10 @@ can('account:details:change')
 - `useAccess` reads the route's account (`accountQuery`, by its `accountId`) from the cache. Nothing
   else reads `permissions` (lint enforces it). `hasModule(product)` says whether you may use a product's
   module: the account has it on and you hold its list permission, `cellar:wines:list` for Cellar.
-  The shell's Products, the home's cards and the `/cellar` route read it.
+  Each product with a module, and its list permission, is in `held.ts`; a product with none has no
+  module. The shell's Products, the home's cards and the `/cellar` route read it.
+- **An owner** is whoever holds `account:details:change`, which only `OWNER` holds today. Product off
+  reads it; it's looked at again when the Team release adds roles.
 - Permissions held outside any account are the client's `ownPermissions`, from the spec's
   `x-held-outside-accounts`, so Console keeps no list of its own.
 - `<Can action={change}>` draws its children only when the action's permission is held.
@@ -32,15 +35,17 @@ All in `platform/access/`:
 
 | Piece | Does |
 |---|---|
-| `isHeld(permission, account)` | Held outside any account, or in the account's `permissions` |
-| `useAccess()` | `can(permission)` for the route's account |
+| `isHeld(permission, account)`, `hasModule(product, account)` | In `held.ts`: held outside any account, or in the account's `permissions`; the product on, with its list permission held |
+| `useAccess()` | `can(permission)` and `hasModule(product)` for the route's account |
 | `<Can action>` | Its children, or nothing |
 | `useAction({ permission, mutation, onDone })` | Runs the mutation (`run`), then `onDone`; answers `{ run, permission, pending, error }`. Only `platform/access/` calls `mutate` or `mutateAsync`, and `permission` is written in the call as `permissionOf.<x>` (lint enforces both) |
 | `needs(queryClient, accountId, permission)` | A route's `beforeLoad`: reads the account and throws `NoAccess` when the permission isn't held |
+| `needsModule(queryClient, accountId, product)` | A module's route's `beforeLoad`: throws `ProductOff` while the product is off, else `NoAccess` without its list permission |
 | `NoAccessPage` | "No access", naming the account, with "Go to home" |
+| `ProductOffPage` | "Product off", naming the product and the account, and to an owner how to turn it on, with "Go to home" |
 
 The router's `defaultErrorComponent`, `platform/errors/page-error.tsx`, shows `NoAccessPage` for
-`NoAccess`, inside the shell, where the page would be; other failures are in `errors.md`.
+`NoAccess`, and `ProductOffPage` for `ProductOff`, inside the shell, where the page would be; other failures are in `errors.md`.
 
 ```mermaid
 sequenceDiagram

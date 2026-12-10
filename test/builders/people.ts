@@ -9,6 +9,9 @@ const everyOwnerPermission: Permission[] = [
   "account:logo:change",
   "account:logo:remove",
   "account:logo:upload",
+  "cellar:wines:add",
+  "cellar:wines:list",
+  "cellar:wines:view",
 ];
 
 export function aPerson({

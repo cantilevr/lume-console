@@ -8,6 +8,7 @@ import react from "eslint-plugin-react";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 
+const products = ["cellar"];
 const views = ["src/features/*/pages/**", "src/features/*/components/**", "src/app/shell/**"];
 const clientUsers = ["src/features/*/api/**", "src/platform/**"];
 
@@ -161,7 +162,15 @@ export default tseslint.config(
                     },
                   },
                 },
-                { to: { element: { type: "feature", fileInternalPath: "index.ts" } } },
+                {
+                  to: {
+                    element: {
+                      type: "feature",
+                      fileInternalPath: "index.ts",
+                      captured: { feature: `!(${products.join("|")})` },
+                    },
+                  },
+                },
                 { to: { element: { types: ["platform", "ui"] } } },
               ],
             },

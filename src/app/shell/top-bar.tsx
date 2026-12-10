@@ -17,6 +17,8 @@ type Props = {
 
 export function TopBar({ accountId }: Props) {
   const { t } = useTranslation("shell");
+  const { t: tPlatform } = useTranslation("platform");
+  const sections = { settings: t("settings"), cellar: tPlatform("cellar") };
   const account = useAccount(accountId);
   const place = useMatches({
     select: (matches) => matches.findLast((match) => match.staticData.place)?.staticData.place,
@@ -34,10 +36,16 @@ export function TopBar({ accountId }: Props) {
         {place?.section && (
           <Fragment>
             <BreadcrumbSeparator />
-            <BreadcrumbItem>{t(place.section)}</BreadcrumbItem>
+            <BreadcrumbItem>
+              {place.page ? (
+                sections[place.section]
+              ) : (
+                <BreadcrumbPage>{sections[place.section]}</BreadcrumbPage>
+              )}
+            </BreadcrumbItem>
           </Fragment>
         )}
-        {place && (
+        {place?.page && (
           <Fragment>
             <BreadcrumbSeparator />
             <BreadcrumbItem>

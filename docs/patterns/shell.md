@@ -21,7 +21,9 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 - The account route loads your accounts with the account, for the account menu; if they don't load,
   the account shows "This account couldn't load", as when the account itself doesn't (`errors.md`).
 - The top bar reads where you are from each route's `staticData.place` (`app/shell/place.ts`): its
-  section, if any, and its page.
+  section, if any, and its page. A section shows its name from `shell`'s keys, or, for a product,
+  `platform`'s product names. Where a route has a section but no page, as `/cellar`, the section is where
+  you are.
 - Choosing a language switches the pages at once and saves it to you (see `language.md`):
   `identity`'s `useChangeMyLanguage`, which also switches back and shows the toast when it fails. Choosing
   the language you already have, or one while another is still being saved, sends nothing; a 401

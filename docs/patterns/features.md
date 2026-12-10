@@ -17,7 +17,8 @@ src/
                             top-bar.tsx, place.ts (where a route is, for the top bar), and its locales/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
-    access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx
+    access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
+                            product-off-page.tsx
     forms/                  useLumeForm, LumeForm, TextField, FormActions, useSavedFor
     i18n/                   i18next's setup, the platform namespace, textFor
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry

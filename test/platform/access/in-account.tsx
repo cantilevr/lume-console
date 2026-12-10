@@ -1,4 +1,4 @@
-import type { AccountResponse, Permission } from "@cantilevr/lume-api-client";
+import type { AccountProduct, AccountResponse, Permission } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -12,7 +12,7 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { accessChanged } from "@/app/router";
 import { accountQuery } from "@/platform/access/account-query";
-import { needs } from "@/platform/access/needs";
+import { needs, needsModule } from "@/platform/access/needs";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { PageError } from "@/platform/errors/page-error";
 import { answer } from "@/platform/testing/api";
@@ -20,6 +20,7 @@ import { api } from "@/platform/testing/api";
 
 type Options = {
   needing?: Permission;
+  needingModule?: AccountProduct;
   loaded?: boolean;
   load?: () => Promise<unknown>;
 };
@@ -27,7 +28,7 @@ type Options = {
 export function renderInAccount(
   account: AccountResponse,
   page: () => React.ReactNode,
-  { needing, loaded = true, load }: Options = {},
+  { needing, needingModule, loaded = true, load }: Options = {},
 ) {
   const queryClient = makeQueryClient({
     onSessionEnded: vi.fn(),
@@ -45,8 +46,10 @@ export function renderInAccount(
   const guarded = createRoute({
     getParentRoute: () => inAccount,
     path: "/page",
-    beforeLoad: ({ params }) =>
-      needing ? needs(queryClient, params.accountId, needing) : undefined,
+    beforeLoad: async ({ params }) => {
+      if (needingModule) await needsModule(queryClient, params.accountId, needingModule);
+      if (needing) await needs(queryClient, params.accountId, needing);
+    },
     loader: load,
     component: page,
   });

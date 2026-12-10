@@ -1,4 +1,4 @@
 export type Place = {
-  section?: "settings";
-  page: "home" | "details";
+  section?: "settings" | "cellar";
+  page?: "home" | "details";
 };

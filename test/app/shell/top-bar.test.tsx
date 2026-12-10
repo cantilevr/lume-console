@@ -42,4 +42,22 @@ describe("The top bar", () => {
       "Details",
     ]);
   });
+
+  it("shows Cellar as where you are on Cellar", async () => {
+    // given
+    const owner = anOwner({ name: "Casa Ferreira", products: ["cellar"] });
+    const [account] = owner.accounts;
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar`, { as: owner });
+
+    // then
+    const where = await breadcrumb();
+    expect(await where.findByText("Cellar")).toBeDefined();
+    expect(where.getByText("Cellar").getAttribute("aria-current")).toBe("page");
+    expect(where.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Casa Ferreira",
+      "Cellar",
+    ]);
+  });
 });

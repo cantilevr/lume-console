@@ -15,6 +15,8 @@ import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInAccountsIndexRouteImport } from './routes/_signedIn/accounts/index'
 import { Route as SignedInAccountsAccountIdRouteImport } from './routes/_signedIn/accounts/$accountId'
 import { Route as SignedInAccountsAccountIdIndexRouteImport } from './routes/_signedIn/accounts/$accountId/index'
+import { Route as SignedInAccountsAccountIdCellarRouteImport } from './routes/_signedIn/accounts/$accountId/cellar'
+import { Route as SignedInAccountsAccountIdCellarIndexRouteImport } from './routes/_signedIn/accounts/$accountId/cellar/index'
 import { Route as SignedInAccountsAccountIdSettingsDetailsRouteImport } from './routes/_signedIn/accounts/$accountId/settings/details'
 
 const SignedInRoute = SignedInRouteImport.update({
@@ -48,6 +50,18 @@ const SignedInAccountsAccountIdIndexRoute =
     path: '/',
     getParentRoute: () => SignedInAccountsAccountIdRoute,
   } as any)
+const SignedInAccountsAccountIdCellarRoute =
+  SignedInAccountsAccountIdCellarRouteImport.update({
+    id: '/cellar',
+    path: '/cellar',
+    getParentRoute: () => SignedInAccountsAccountIdRoute,
+  } as any)
+const SignedInAccountsAccountIdCellarIndexRoute =
+  SignedInAccountsAccountIdCellarIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => SignedInAccountsAccountIdCellarRoute,
+  } as any)
 const SignedInAccountsAccountIdSettingsDetailsRoute =
   SignedInAccountsAccountIdSettingsDetailsRouteImport.update({
     id: '/settings/details',
@@ -60,8 +74,10 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/accounts/$accountId': typeof SignedInAccountsAccountIdRouteWithChildren
   '/accounts/': typeof SignedInAccountsIndexRoute
+  '/accounts/$accountId/cellar': typeof SignedInAccountsAccountIdCellarRouteWithChildren
   '/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
   '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
+  '/accounts/$accountId/cellar/': typeof SignedInAccountsAccountIdCellarIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
@@ -69,6 +85,7 @@ export interface FileRoutesByTo {
   '/accounts': typeof SignedInAccountsIndexRoute
   '/accounts/$accountId': typeof SignedInAccountsAccountIdIndexRoute
   '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
+  '/accounts/$accountId/cellar': typeof SignedInAccountsAccountIdCellarIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,8 +94,10 @@ export interface FileRoutesById {
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/accounts/$accountId': typeof SignedInAccountsAccountIdRouteWithChildren
   '/_signedIn/accounts/': typeof SignedInAccountsIndexRoute
+  '/_signedIn/accounts/$accountId/cellar': typeof SignedInAccountsAccountIdCellarRouteWithChildren
   '/_signedIn/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
   '/_signedIn/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
+  '/_signedIn/accounts/$accountId/cellar/': typeof SignedInAccountsAccountIdCellarIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,8 +106,10 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/accounts/$accountId'
     | '/accounts/'
+    | '/accounts/$accountId/cellar'
     | '/accounts/$accountId/'
     | '/accounts/$accountId/settings/details'
+    | '/accounts/$accountId/cellar/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
@@ -96,6 +117,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/accounts/$accountId'
     | '/accounts/$accountId/settings/details'
+    | '/accounts/$accountId/cellar'
   id:
     | '__root__'
     | '/_signedIn'
@@ -103,8 +125,10 @@ export interface FileRouteTypes {
     | '/_signedIn/'
     | '/_signedIn/accounts/$accountId'
     | '/_signedIn/accounts/'
+    | '/_signedIn/accounts/$accountId/cellar'
     | '/_signedIn/accounts/$accountId/'
     | '/_signedIn/accounts/$accountId/settings/details'
+    | '/_signedIn/accounts/$accountId/cellar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -156,6 +180,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInAccountsAccountIdIndexRouteImport
       parentRoute: typeof SignedInAccountsAccountIdRoute
     }
+    '/_signedIn/accounts/$accountId/cellar': {
+      id: '/_signedIn/accounts/$accountId/cellar'
+      path: '/cellar'
+      fullPath: '/accounts/$accountId/cellar'
+      preLoaderRoute: typeof SignedInAccountsAccountIdCellarRouteImport
+      parentRoute: typeof SignedInAccountsAccountIdRoute
+    }
+    '/_signedIn/accounts/$accountId/cellar/': {
+      id: '/_signedIn/accounts/$accountId/cellar/'
+      path: '/'
+      fullPath: '/accounts/$accountId/cellar/'
+      preLoaderRoute: typeof SignedInAccountsAccountIdCellarIndexRouteImport
+      parentRoute: typeof SignedInAccountsAccountIdCellarRoute
+    }
     '/_signedIn/accounts/$accountId/settings/details': {
       id: '/_signedIn/accounts/$accountId/settings/details'
       path: '/settings/details'
@@ -166,13 +204,31 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface SignedInAccountsAccountIdCellarRouteChildren {
+  SignedInAccountsAccountIdCellarIndexRoute: typeof SignedInAccountsAccountIdCellarIndexRoute
+}
+
+const SignedInAccountsAccountIdCellarRouteChildren: SignedInAccountsAccountIdCellarRouteChildren =
+  {
+    SignedInAccountsAccountIdCellarIndexRoute:
+      SignedInAccountsAccountIdCellarIndexRoute,
+  }
+
+const SignedInAccountsAccountIdCellarRouteWithChildren =
+  SignedInAccountsAccountIdCellarRoute._addFileChildren(
+    SignedInAccountsAccountIdCellarRouteChildren,
+  )
+
 interface SignedInAccountsAccountIdRouteChildren {
+  SignedInAccountsAccountIdCellarRoute: typeof SignedInAccountsAccountIdCellarRouteWithChildren
   SignedInAccountsAccountIdIndexRoute: typeof SignedInAccountsAccountIdIndexRoute
   SignedInAccountsAccountIdSettingsDetailsRoute: typeof SignedInAccountsAccountIdSettingsDetailsRoute
 }
 
 const SignedInAccountsAccountIdRouteChildren: SignedInAccountsAccountIdRouteChildren =
   {
+    SignedInAccountsAccountIdCellarRoute:
+      SignedInAccountsAccountIdCellarRouteWithChildren,
     SignedInAccountsAccountIdIndexRoute: SignedInAccountsAccountIdIndexRoute,
     SignedInAccountsAccountIdSettingsDetailsRoute:
       SignedInAccountsAccountIdSettingsDetailsRoute,
