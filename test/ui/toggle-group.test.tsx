@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { heightOf, pointers, setPointer } from "./control-height";
-import { ToggleGroup, ToggleGroupItem } from "@/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem, ToggleGroupSkeleton } from "@/ui/toggle-group";
 
 type StatusProps = {
   value: string;
@@ -96,5 +96,19 @@ describe.each(pointers)("ToggleGroupItem with a $pointer", ({ pointer, height })
 
     // then
     expect(heightOf(screen.getByRole("radio", { name: "All" }))).toBe(height);
+  });
+});
+
+describe.each(pointers)("ToggleGroupSkeleton with a $pointer", ({ pointer, height }) => {
+  it(`stands in a group ${height}px tall`, () => {
+    // given
+    setPointer(pointer);
+
+    // when
+    const { container } = render(<ToggleGroupSkeleton />);
+
+    // then
+    const skeleton = container.querySelector("[data-slot=skeleton]");
+    expect(skeleton && heightOf(skeleton)).toBe(height);
   });
 });

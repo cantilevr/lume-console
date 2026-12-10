@@ -2,6 +2,7 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 import * as React from "react";
+import { Skeleton } from "@/ui/skeleton";
 import { toggleVariants } from "@/ui/toggle";
 
 const ToggleGroupContext = React.createContext<
@@ -94,4 +95,8 @@ function ToggleGroupItem({
   );
 }
 
-export { ToggleGroup, ToggleGroupItem };
+function ToggleGroupSkeleton() {
+  return <Skeleton className="h-(--control-height) w-64" />;
+}
+
+export { ToggleGroup, ToggleGroupItem, ToggleGroupSkeleton };

@@ -38,6 +38,10 @@ export async function changeLanguage(language: Language) {
   await i18next.changeLanguage(language);
 }
 
+export function localeOf(language: Language) {
+  return htmlLang[language];
+}
+
 export function firstSupported(preferred: readonly string[]) {
   return preferred.map((tag) => tag.split("-")[0].toLowerCase()).find(isLanguage);
 }

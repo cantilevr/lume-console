@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
 import { consoleUrl } from "./support/services.ts";
+import { addWine } from "./support/wines.ts";
 
 test.describe("Cellar", () => {
   test("opens Wines from the sidebar in a new account", async ({ page }) => {
@@ -20,5 +21,45 @@ test.describe("Cellar", () => {
     await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}/cellar/wines`);
     await expect(page.getByRole("heading", { level: 1, name: "Wines" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "No wines yet" })).toBeVisible();
+  });
+
+  test("lists the wines added through the API", async ({ page }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await addWine(page, owner.accountId, {
+      producer: "Quinta do Crasto",
+      name: { pt: "Reserva Vinhas Velhas" },
+      region: "Douro",
+      vintage: 2020,
+      offers: [{ price: { cents: 1250, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    });
+    await addWine(page, owner.accountId, { producer: "Niepoort" });
+
+    // when
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
+
+    // then
+    await expect(page.getByText("2 wines")).toBeVisible();
+    const rows = page.getByRole("table").getByRole("row");
+    await expect(rows.nth(1).getByRole("cell")).toHaveText([
+      "",
+      "No name",
+      "Niepoort",
+      "",
+      "NV",
+      "Draft",
+      "",
+    ]);
+    await expect(rows.nth(2).getByRole("cell")).toHaveText([
+      "",
+      "Reserva Vinhas Velhas",
+      "Quinta do Crasto",
+      "Douro",
+      "2020",
+      "Draft",
+      "€12.50 · 750 ml",
+    ]);
   });
 });

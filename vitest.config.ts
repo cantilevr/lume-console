@@ -25,6 +25,23 @@ export default mergeConfig(
         },
         {
           extends: true,
+          optimizeDeps: {
+            include: [
+              "@cantilevr/lume-api-client",
+              "@hookform/resolvers/zod",
+              "@sentry/react",
+              "@tanstack/react-query",
+              "@tanstack/react-router",
+              "i18next-browser-languagedetector",
+              "i18next",
+              "libphonenumber-js",
+              "next-themes",
+              "react-dom/client",
+              "react-hook-form",
+              "react-i18next",
+              "sonner",
+            ],
+          },
           test: {
             name: "ui",
             include: ["test/ui/**/*.test.tsx"],

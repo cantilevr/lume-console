@@ -11,22 +11,29 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Call | When |
 |---|---|
 | `GET /accounts/{accountId}/cellar/wines?limit=50&count=true`, with the filters, `useWines` | Opening, and each filter change |
-| The same, with `after=`, `useWines`' next page | "Load more" |
+| The same, with `after=` and `count=false`, `useWines`' next page | "Load more" |
 | `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or grape filter |
 
 - The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
   list can be linked to and survives a reload. A value the address holds that isn't one of the
   statuses is ignored.
+- **Changing a filter is a page change:** the route's loader depends on the filters, so the list
+  stays, then the skeleton after `data.md`'s delay, until the filtered list arrives.
 - **A filter matches an exact value,** case and accents ignored, as the API does: picking a suggestion
   sends it as spelt; a value typed and not picked is sent as typed, and matches only wines with exactly
   that value.
 - The list has one order, the API's: producer, region, vintage, empty values last. Pages are 50 wines,
   joined into one table by TanStack Query's infinite query; the count comes with the first.
-- Each row opens the wine's page. Its name is in your language when the account has it, else in the account's main one, never in a
-  language the account removed; a wine with
-  no name yet shows "No name" muted.
-- The price shown is the cheapest format's, with its size: "12,50 € · 750 ml". A wine with no
-  formats yet shows nothing there.
+- Each row opens the wine's page. Its name is in your language when the account has it and the wine
+  is named in it, else in the account's main one, never in a language the account removed; a wine
+  with no name in either shows "No name" muted.
+- The price shown is the cheapest format's, by its price, with its size: "12,50 € · 750 ml", in
+  litres from a litre, "1,5 l", and with its units when there's more than one, "60,00 € · 6 × 750
+  ml". A wine with no formats yet shows nothing there.
+- "128 wines" above the table counts every wine the filters match, not only the pages loaded.
+- "No wines yet" shows only with no filter set; with one, a list matching nothing is "No wines
+  match", whose "Clear filters" goes back to every wine. The filters show in both, not in "No wines
+  yet".
 - A wine with no vintage shows "NV", the trade's own mark for non-vintage.
 - The shared link shows under the title once the account has an address: `cellar.lumeserve.com/quinta-x`,
   with Copy and Open (a new tab). Without one, the line says "Set the shared link to show your
@@ -113,3 +120,4 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | `noWhatsappContact`, before the Cart milestone | Buyers can't contact you until you add your WhatsApp. | Os compradores não o podem contactar até adicionar o seu WhatsApp. |
 | `addWhatsapp` | Add WhatsApp | Adicionar WhatsApp |
 | `priceWithSize` | {{price}} · {{size}} | {{price}} · {{size}} |
+| `sizeWithUnits` | {{units}} × {{size}} | {{units}} × {{size}} |
