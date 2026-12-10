@@ -7,10 +7,11 @@ import { TagInput } from "@/ui/tag-input";
 
 type Props = {
   tags?: string[];
-  onAdd?: (texts: string[]) => void;
+  onAdd?: (texts: string[], rest: string) => void;
   onRemove?: (index: number) => void;
   invalidIndex?: number;
   isReadOnly?: boolean;
+  isFull?: boolean;
 };
 
 function Grapes({
@@ -19,6 +20,7 @@ function Grapes({
   onRemove = () => {},
   invalidIndex,
   isReadOnly,
+  isFull,
 }: Props) {
   const [value, setValue] = useState("");
   return (
@@ -27,11 +29,15 @@ function Grapes({
       tags={tags}
       value={value}
       onValueChange={setValue}
-      onAdd={onAdd}
+      onAdd={(texts, rest) => {
+        onAdd(texts, rest);
+        setValue(rest);
+      }}
       onRemove={onRemove}
       removeLabel={(tag) => `Remove ${tag}`}
       invalidIndex={invalidIndex}
       isReadOnly={isReadOnly}
+      isFull={isFull}
     />
   );
 }
@@ -61,7 +67,7 @@ describe("TagInput", () => {
     await user.type(screen.getByLabelText("Grapes"), "Baga{Enter}");
 
     // then
-    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Baga"]);
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Baga"], "");
   });
 
   it("gives what's before a comma, keeping what's after it", async () => {
@@ -75,7 +81,7 @@ describe("TagInput", () => {
     await user.paste("Baga, Tinta Roriz, Rufe");
 
     // then
-    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Baga", " Tinta Roriz"]);
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Baga", " Tinta Roriz"], " Rufe");
     expect(screen.getByLabelText("Grapes")).toHaveProperty("value", " Rufe");
   });
 
@@ -90,7 +96,7 @@ describe("TagInput", () => {
     await user.tab();
 
     // then
-    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Baga"]);
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Baga"], "");
   });
 
   it("removes the last tag on Backspace when nothing is typed", async () => {
@@ -115,6 +121,23 @@ describe("TagInput", () => {
       screen.getByRole("button", { name: `Remove ${tag}` }).parentElement?.dataset.variant;
     expect(variantOf("Baga")).toBe("secondary");
     expect(variantOf("Touriga Nacional")).toBe("destructive");
+  });
+
+  it("takes no text when full, but keeps focus and removes the last on Backspace", async () => {
+    // given
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
+    render(<Grapes tags={["Baga"]} onRemove={onRemove} isFull />);
+
+    // when
+    await user.type(screen.getByLabelText("Grapes"), "Rufete{Backspace}");
+
+    // then
+    const input = screen.getByLabelText("Grapes");
+    expect(input).toHaveProperty("value", "");
+    expect(input.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(input);
+    expect(onRemove).toHaveBeenCalledExactlyOnceWith(0);
   });
 
   it("takes nothing while read-only", async () => {

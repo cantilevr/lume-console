@@ -61,6 +61,7 @@ function withText(texts: Texts | null, language: Language, text: string): Texts 
 }
 
 function errorIn(error: FieldError | undefined, language: Language) {
-  const inLanguage = (error as Partial<Record<Language, FieldError>> | undefined)?.[language];
-  return inLanguage?.message ?? error?.message;
+  const byLanguage = (error ?? {}) as Partial<Record<string, FieldError>>;
+  const other = Object.values(byLanguage).find((each) => typeof each?.message === "string");
+  return byLanguage[language]?.message ?? error?.message ?? other?.message;
 }

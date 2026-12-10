@@ -1,16 +1,18 @@
 import { X } from "lucide-react";
 import { useRef } from "react";
+import { flushSync } from "react-dom";
 import { Badge } from "@/ui/badge";
 
 type Props = Omit<React.ComponentProps<"input">, "value" | "onChange" | "readOnly"> & {
   tags: string[];
   value: string;
   onValueChange: (value: string) => void;
-  onAdd: (texts: string[]) => void;
+  onAdd: (texts: string[], rest: string) => void;
   onRemove: (index: number) => void;
   removeLabel: (tag: string) => string;
   invalidIndex?: number;
   isReadOnly?: boolean;
+  isFull?: boolean;
 };
 
 export function TagInput({
@@ -22,6 +24,7 @@ export function TagInput({
   removeLabel,
   invalidIndex,
   isReadOnly = false,
+  isFull = false,
   ref,
   onBlur,
   onKeyDown,
@@ -31,16 +34,17 @@ export function TagInput({
 
   function onTextChange(event: React.ChangeEvent<HTMLInputElement>) {
     const pieces = event.target.value.split(",");
-    onValueChange(pieces[pieces.length - 1]);
-    if (pieces.length > 1) onAdd(pieces.slice(0, -1));
+    const rest = pieces[pieces.length - 1];
+    if (pieces.length > 1) onAdd(pieces.slice(0, -1), rest);
+    else onValueChange(rest);
   }
 
   function onKey(event: React.KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
     if (isReadOnly) return;
-    if (event.key === "Enter" && value.trim() !== "") {
+    if (event.key === "Enter" && !event.nativeEvent.isComposing && value.trim() !== "") {
       event.preventDefault();
-      onAdd([value]);
+      onAdd([value], "");
     }
     if (event.key === "Backspace" && value === "" && tags.length > 0) {
       onRemove(tags.length - 1);
@@ -48,12 +52,12 @@ export function TagInput({
   }
 
   function onLeave(event: React.FocusEvent<HTMLInputElement>) {
-    if (!isReadOnly && value.trim() !== "") onAdd([value]);
+    if (!isReadOnly && value.trim() !== "") onAdd([value], "");
     onBlur?.(event);
   }
 
   function onRemoveChip(index: number) {
-    onRemove(index);
+    flushSync(() => onRemove(index));
     inputRef.current?.focus();
   }
 
@@ -66,7 +70,7 @@ export function TagInput({
   return (
     <div
       data-slot="tag-input"
-      className="flex min-h-(--control-height) w-full flex-wrap items-center gap-1.5 rounded-lg border border-input px-2 py-1 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-3 has-[input[aria-invalid=true]]:ring-destructive/20 dark:bg-input/30"
+      className="flex min-h-(--control-height) w-full flex-wrap items-center gap-1.5 rounded-lg border border-input px-2 py-1 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-3 has-[input[aria-invalid=true]]:ring-destructive/20 has-[input[aria-disabled=true]]:bg-input/50 dark:bg-input/30"
     >
       {tags.map((tag, index) => (
         <Badge
@@ -90,11 +94,12 @@ export function TagInput({
         {...input}
         ref={setRefs}
         value={value}
-        readOnly={isReadOnly}
+        readOnly={isReadOnly || isFull}
+        aria-disabled={isFull || undefined}
         onChange={onTextChange}
         onKeyDown={onKey}
         onBlur={onLeave}
-        className="h-6 min-w-24 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
+        className="h-6 min-w-24 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground aria-disabled:cursor-not-allowed md:text-sm"
       />
     </div>
   );

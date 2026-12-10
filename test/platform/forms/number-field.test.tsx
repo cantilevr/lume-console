@@ -140,6 +140,30 @@ describe("NumberField", () => {
     expect(screen.getByLabelText("Alcohol").getAttribute("aria-invalid")).toBe("true");
   });
 
+  it("shows the value it opened with, in the language in effect, on Discard", async () => {
+    // given
+    const user = userEvent.setup();
+    await changeLanguage("pt");
+    renderAlcohol(135);
+    await user.clear(screen.getByLabelText("Alcohol"));
+    await user.type(screen.getByLabelText("Alcohol"), "12.5");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+
+    // then
+    expect(screen.getByLabelText<HTMLInputElement>("Alcohol").value).toBe("13,5");
+  });
+
+  it("is described by its suffix", () => {
+    // when
+    renderAlcohol(135);
+
+    // then
+    const described = screen.getByLabelText("Alcohol").getAttribute("aria-describedby") ?? "";
+    expect(described.split(" ")).toContain(screen.getByText("%").id);
+  });
+
   it("is read-only while saving", () => {
     // when
     renderAlcohol(135, true);

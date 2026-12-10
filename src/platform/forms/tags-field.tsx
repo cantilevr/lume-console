@@ -17,6 +17,8 @@ type Props<Values extends FieldValues> = {
 
 type TagError = { message: string; index?: number };
 
+type Draft = { text: string; isRefused: boolean; typedOn: string[] };
+
 export function TagsField<Values extends FieldValues>({
   form,
   name,
@@ -29,31 +31,29 @@ export function TagsField<Values extends FieldValues>({
   const id = useId();
   const { t } = useTranslation("platform");
   const { field, fieldState } = useController({ control: form.methods.control, name });
-  const [text, setText] = useState("");
-  const [isDuplicate, setIsDuplicate] = useState(false);
   const tags = (field.value ?? []) as string[];
+  const [draft, setDraft] = useState<Draft>({ text: "", isRefused: false, typedOn: tags });
+  const text = sameTags(draft.typedOn, tags) ? draft.text : "";
+  const isDuplicate = draft.isRefused && tags.some((tag) => isSame(tag, text));
   const isFull = tags.length >= max;
   const tagError = isDuplicate ? { message: duplicateText } : errorIn(fieldState.error);
   const hint = isFull ? (maxText ?? description) : description;
 
   function onValueChange(value: string) {
-    setText(value);
-    setIsDuplicate(false);
+    setDraft({ text: value, isRefused: false, typedOn: tags });
   }
 
-  function onAdd(texts: string[]) {
+  function onAdd(texts: string[], rest: string) {
     const { added, refused } = addable(tags, texts, max);
-    if (added.length > 0) field.onChange([...tags, ...added]);
-    if (refused !== undefined) {
-      setText(refused);
-      setIsDuplicate(true);
-    } else if (added.length > 0) {
-      setText("");
-    }
+    const next = added.length > 0 ? [...tags, ...added] : tags;
+    if (added.length > 0) field.onChange(next);
+    setDraft({ text: refused ?? rest, isRefused: refused !== undefined, typedOn: next });
   }
 
   function onRemove(index: number) {
-    field.onChange(tags.filter((_, each) => each !== index));
+    const next = tags.filter((_, each) => each !== index);
+    field.onChange(next);
+    setDraft((current) => ({ ...current, typedOn: next }));
   }
 
   return (
@@ -70,7 +70,7 @@ export function TagsField<Values extends FieldValues>({
         onBlur={field.onBlur}
         removeLabel={(tag) => t("removeTag", { tag })}
         invalidIndex={tagError?.index}
-        disabled={isFull}
+        isFull={isFull}
         isReadOnly={form.isSaving}
         {...describedBy(id, tagError?.message, hint)}
       />
@@ -86,6 +86,10 @@ function addable(tags: string[], texts: string[], max: number) {
     else if (tags.length + added.length < max) added.push(tag);
   }
   return { added, refused };
+}
+
+function sameTags(one: string[], other: string[]) {
+  return one.length === other.length && one.every((tag, index) => tag === other[index]);
 }
 
 function isSame(one: string, other: string) {

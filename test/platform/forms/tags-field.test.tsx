@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { recordAdds, renderWineForm, winesPath } from "./wine-form";
@@ -126,18 +126,92 @@ describe("TagsField", () => {
     expect(screen.queryByText("This grape is already listed.")).toBeNull();
   });
 
-  it("disables its input at its max, saying so in place of the description", async () => {
+  it("takes no more at its max, keeping focus, saying so in place of the description", async () => {
     // given
     const user = userEvent.setup();
     renderGrapes({ grapes: ["Touriga Nacional"], max: 2 });
 
     // when
-    await user.type(grapesInput(), "Baga{Enter}");
+    await user.type(grapesInput(), "Baga{Enter}Rufete");
 
     // then
-    expect(grapesInput()).toHaveProperty("disabled", true);
+    expect(chips()).toEqual(["Touriga Nacional", "Baga"]);
+    expect(grapesInput().getAttribute("aria-disabled")).toBe("true");
+    expect(grapesInput()).toHaveProperty("value", "");
+    expect(document.activeElement).toBe(grapesInput());
     expect(screen.getByText("Up to 2 grapes.")).toBeDefined();
     expect(screen.queryByText("Press Enter after each.")).toBeNull();
+  });
+
+  it("takes text again once a chip is removed at its max, focus back on the input", async () => {
+    // given
+    const user = userEvent.setup();
+    renderGrapes({ grapes: ["Touriga Nacional", "Baga"], max: 2 });
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Remove Baga" }));
+    await user.keyboard("Rufete{Enter}");
+
+    // then
+    expect(document.activeElement).toBe(grapesInput());
+    expect(chips()).toEqual(["Touriga Nacional", "Rufete"]);
+  });
+
+  it("adds each grape of a pasted list, keeping what's after its last comma", async () => {
+    // given
+    const user = userEvent.setup();
+    renderGrapes({ grapes: ["Baga"] });
+
+    // when
+    await user.click(grapesInput());
+    await user.paste("Touriga Nacional, baga, Tou");
+
+    // then
+    expect(chips()).toEqual(["Baga", "Touriga Nacional"]);
+    expect(grapesInput()).toHaveProperty("value", "baga");
+    expect(screen.getByText("This grape is already listed.")).toBeDefined();
+  });
+
+  it("keeps what's after a pasted list's last comma", async () => {
+    // given
+    const user = userEvent.setup();
+    renderGrapes();
+
+    // when
+    await user.click(grapesInput());
+    await user.paste("Baga, Tinta Roriz, Rufe");
+
+    // then
+    expect(chips()).toEqual(["Baga", "Tinta Roriz"]);
+    expect(grapesInput()).toHaveProperty("value", " Rufe");
+  });
+
+  it("drops the duplicate's sentence and what was typed on Discard", async () => {
+    // given
+    const user = userEvent.setup();
+    renderGrapes();
+    await user.type(grapesInput(), "Baga{Enter}baga{Enter}");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+
+    // then
+    expect(chips()).toEqual([]);
+    expect(grapesInput()).toHaveProperty("value", "");
+    expect(screen.queryByText("This grape is already listed.")).toBeNull();
+  });
+
+  it("drops the duplicate's sentence once the chip it repeats goes", async () => {
+    // given
+    const user = userEvent.setup();
+    renderGrapes({ grapes: ["Baga", "Rufete"] });
+    await user.type(grapesInput(), "baga{Enter}");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Remove Baga" }));
+
+    // then
+    expect(screen.queryByText("This grape is already listed.")).toBeNull();
   });
 
   it("shows a grape refused before sending under it, and marks its chip", async () => {
@@ -189,6 +263,6 @@ describe("TagsField", () => {
     renderGrapes({ grapes: ["Baga"] });
 
     // then
-    expect(within(document.body).getByRole("button", { name: "Remover Baga" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Remover Baga" })).toBeDefined();
   });
 });

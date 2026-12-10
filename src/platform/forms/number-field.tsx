@@ -57,16 +57,21 @@ export function NumberField<Values extends FieldValues>({
           onChange={onChange}
           onBlur={field.onBlur}
           readOnly={form.isSaving}
-          {...describedBy(id, error, description)}
+          {...withSuffix(describedBy(id, error, description), suffix && `${id}-suffix`)}
         />
         {suffix && (
           <InputGroupAddon align="inline-end">
-            <InputGroupText>{suffix}</InputGroupText>
+            <InputGroupText id={`${id}-suffix`}>{suffix}</InputGroupText>
           </InputGroupAddon>
         )}
       </InputGroup>
     </FieldFrame>
   );
+}
+
+function withSuffix(described: ReturnType<typeof describedBy>, suffixId: string | undefined) {
+  const ids = [described["aria-describedby"], suffixId].filter(Boolean).join(" ");
+  return { ...described, "aria-describedby": ids || undefined };
 }
 
 function isShowing(typed: string, value: unknown, decimals: number) {

@@ -27,6 +27,9 @@ function WineForm({ fields, defaults = {}, isSaving = false }: Props) {
     <LumeForm form={form}>
       {fields(form)}
       <button type="submit">Save</button>
+      <button type="button" onClick={form.discard}>
+        Discard
+      </button>
     </LumeForm>
   );
 }

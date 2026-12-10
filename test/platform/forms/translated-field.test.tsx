@@ -105,6 +105,18 @@ describe("TranslatedField", () => {
     expect(screen.getByLabelText("Name").getAttribute("aria-invalid")).toBe("true");
   });
 
+  it("shows an error in a language it doesn't show", async () => {
+    // given
+    const user = userEvent.setup();
+    renderName({ name: { pt: "Reserva", en: "R".repeat(121) } });
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Up to 120 characters.")).toBeDefined();
+  });
+
   it("is a text area when it's multiline", () => {
     // when
     renderNotes();
