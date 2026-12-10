@@ -54,7 +54,19 @@ function problemHeaders(traceId: string | undefined): Record<string, string> {
   return traceId ? { ...headers, "Lume-Trace-Id": traceId } : headers;
 }
 
+const unanswered: string[] = [];
+
 export function startApi() {
   configure({ baseUrl: apiUrl, retries: 0 });
   api.listen({ onUnhandledFrame: "error" });
+  api.events.on("request:unhandled", ({ request }) => {
+    unanswered.push(`${request.method} ${new URL(request.url).pathname}`);
+  });
+}
+
+export function failOnUnanswered() {
+  const calls = unanswered.splice(0);
+  if (calls.length > 0) {
+    throw new Error(`No answer for ${calls.join(", ")}: answer every call the test makes`);
+  }
 }

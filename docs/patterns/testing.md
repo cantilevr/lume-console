@@ -92,10 +92,13 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
 - Ids are fresh on every call, so two accounts in one test never clash.
 - `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
   query client, inside `StrictMode` as `main.tsx` does, signed in as the `Person` given (`{ me, accounts }`: it
-  answers `GET /identity/me`, `GET /accounts` as one page, and `GET /accounts/{id}` for each), and three MSW helpers: `answer(method, path, body)`,
+  answers `GET /identity/me`, `GET /accounts` as one page, `GET /accounts/{id}` for each, and each account's home counts, `GET .../cellar/wines?limit=1&count=true`, as no wines; what a test answered before calling it wins over these), and three MSW helpers: `answer(method, path, body)`,
   `refuse(method, path, status, code, { params, errors, traceId })`, and `noAnswer(method, path)`.
   `accessibilityViolations()` runs `axe` over the page and lists what it finds. The jsdom tests start MSW in `test/setup-api.ts`, with the
-  client pointed at a test address and its retries off; a call no handler answers fails the test.
+  client pointed at a test address and its retries off; a call no handler answers fails the test,
+  naming the call, once it ends (`failOnUnanswered`, after each test), even when the page coped with
+  the call failing, as the home's card does. A test answers the calls it's about; `renderRoute`
+  answers those every signed-in page makes.
   `test/setup-i18n.ts` starts i18next, and each test begins in English. `test/setup.ts` clears
   `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
   Sonner's toaster reads, and `URL.createObjectURL`, for a picked logo's preview. `platform/forms`' tests of a form that edits what's saved draw it in a small

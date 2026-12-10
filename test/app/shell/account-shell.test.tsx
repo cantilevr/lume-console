@@ -3,9 +3,7 @@ import { describe, expect, it } from "vitest";
 import { anAccount } from "../../builders/account";
 import { aMe } from "../../builders/identity";
 import { anOwner, aPerson } from "../../builders/people";
-import { answerWineCounts } from "../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 describe("The shell", () => {
@@ -13,7 +11,6 @@ describe("The shell", () => {
     // given
     const owner = anOwner({ name: "Casa Ferreira" });
     const [account] = owner.accounts;
-    api.use(answerWineCounts(account.id));
 
     // when
     renderRoute(`/accounts/${account.id}`, { as: owner });

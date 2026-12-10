@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { anAccount } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
-import { answerWineCounts } from "../../../builders/wine";
 import { DetailsSkeleton } from "@/features/account";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { api, apiUrl, refuse } from "@/platform/testing/api";
@@ -110,7 +109,6 @@ describe("Details", () => {
       .toEqual([{ name: "Adega Ferreira", whatsapp: "+351 934 567 890", version: 1 }]);
     expect(await screen.findByText("Saved")).toBeDefined();
     await waitFor(() => expect(document.title).toBe("Details · Adega Ferreira · lume"));
-    api.use(answerWineCounts(account.id));
     await router.navigate({ to: "/accounts/$accountId", params: { accountId: account.id } });
     expect(await screen.findByRole("heading", { level: 1, name: "Adega Ferreira" })).toBeDefined();
     expect(screen.getByText("+351 934 567 890")).toBeDefined();

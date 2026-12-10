@@ -1,6 +1,9 @@
 import { afterAll, afterEach, beforeAll } from "vitest";
-import { api, startApi } from "@/platform/testing/api";
+import { api, failOnUnanswered, startApi } from "@/platform/testing/api";
 
 beforeAll(startApi);
-afterEach(() => api.resetHandlers());
+afterEach(() => {
+  api.resetHandlers();
+  failOnUnanswered();
+});
 afterAll(() => api.close());

@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
 import { releaseSignInToken } from "@/features/identity/api/use-sign-in";
@@ -447,7 +448,7 @@ describe("opening the email's link", () => {
   it("takes the token out of the address, sends it once, clears the cache and goes to /", async () => {
     // given
     const { sent, world } = signIns();
-    api.use(answer("get", "/identity/me", aMe()));
+    api.use(answer("get", "/identity/me", aMe()), answer("get", "/accounts", aPageOf([])));
 
     // when
     const { router, queryClient } = openLink();
@@ -552,7 +553,7 @@ describe("opening the email's link", () => {
   it("sends the same token again on Try again", async () => {
     // given
     const { sent } = signIns([() => HttpResponse.error()]);
-    api.use(answer("get", "/identity/me", aMe()));
+    api.use(answer("get", "/identity/me", aMe()), answer("get", "/accounts", aPageOf([])));
     const { router } = openLink();
     const user = userEvent.setup();
 
@@ -613,7 +614,7 @@ describe("opening the email's link", () => {
   it("sends a link opened in a tab already on the sign-in page", async () => {
     // given
     const { sent } = signIns();
-    api.use(answer("get", "/identity/me", aMe()));
+    api.use(answer("get", "/identity/me", aMe()), answer("get", "/accounts", aPageOf([])));
     const { router } = openSignIn();
     await screen.findByRole("heading", { name: "Sign in to lume" });
     api.use(answer("get", "/identity/me", aMe()));

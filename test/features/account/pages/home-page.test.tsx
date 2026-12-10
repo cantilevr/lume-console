@@ -4,7 +4,6 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { anAccount } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
-import { answerWineCounts } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
@@ -26,7 +25,6 @@ describe("Home", () => {
     // given
     const owner = anOwner();
     const [account] = owner.accounts;
-    api.use(answerWineCounts(account.id));
 
     // when
     renderRoute(`/accounts/${account.id}`, { as: owner });
@@ -59,7 +57,6 @@ describe("Home", () => {
     const user = userEvent.setup();
     const owner = anOwner();
     const [account] = owner.accounts;
-    api.use(answerWineCounts(account.id));
     const { router } = renderRoute(`/accounts/${account.id}`, { as: owner });
 
     // when
@@ -89,7 +86,6 @@ describe("Home", () => {
     // given
     const owner = anOwner({ products: ["cellar"] });
     const [account] = owner.accounts;
-    api.use(answerWineCounts(account.id));
 
     // when
     renderRoute(`/accounts/${account.id}`, { as: owner });

@@ -2,8 +2,9 @@ import type { AccountResponse, MeResponse } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { StrictMode } from "react";
-import { answer, api } from "./api";
+import { answer, api, apiUrl } from "./api";
 import { accessChanged, endSession, makeRouter } from "@/app/router";
 import { makeQueryClient } from "@/platform/api/query-client";
 
@@ -34,9 +35,20 @@ export function renderRoute(path: string, { as }: Options = {}) {
 }
 
 function signIn({ me, accounts }: Person) {
+  const ownAnswers = api.listHandlers();
   api.use(
     answer("get", "/identity/me", me),
     answer("get", "/accounts", { items: accounts, next: null, total: null }),
     ...accounts.map((account) => answer("get", `/accounts/${account.id}`, account)),
+    ...accounts.map((account) => noWinesCounted(account.id)),
   );
+  api.use(...ownAnswers);
+}
+
+function noWinesCounted(accountId: string) {
+  return http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, ({ request }) => {
+    const query = new URL(request.url).searchParams;
+    if (query.get("limit") !== "1" || query.get("count") !== "true") return undefined;
+    return HttpResponse.json({ items: [], next: null, total: 0 });
+  });
 }

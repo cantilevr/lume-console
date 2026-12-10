@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { anAccount, aPageOf } from "../../builders/account";
 import { anOwner, aPerson } from "../../builders/people";
-import { answerWineCounts } from "../../builders/wine";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
@@ -18,7 +17,6 @@ describe("The sidebar's links", () => {
     // given
     const owner = anOwner();
     const [account] = owner.accounts;
-    api.use(answerWineCounts(account.id));
 
     // when
     renderRoute(`/accounts/${account.id}`, { as: owner });
@@ -34,7 +32,6 @@ describe("The sidebar's links", () => {
     const user = userEvent.setup();
     const owner = anOwner();
     const [account] = owner.accounts;
-    api.use(answerWineCounts(account.id));
     const { router } = renderRoute(`/accounts/${account.id}`, { as: owner });
     await screen.findAllByRole("link", { name: "Home" });
 
