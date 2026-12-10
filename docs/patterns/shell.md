@@ -11,7 +11,7 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | Products | One entry per product the account has on and that has a module you may use (see `access.md`). Cellar opens to Wines and, from the Import milestone, Import, each shown with its permission (`cellar:wines:list`, `cellar:imports:start`). Not drawn while there's none |
 | Settings | Opens to the account's settings: Details, Shared link and Languages |
 | You, at the bottom | Your name and email. It opens a menu with your language, ticked, and Sign out |
-| The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A section with no page of its own, Settings, isn't a link |
+| The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A section with no page of its own, Settings or Cellar, isn't a link |
 
 - The sidebar is open on a laptop and starts collapsed to its icons on a touch screen (`data-pointer`
   on `<html>`, see `features.md`); you can open or close it, and the choice is kept in shadcn's
@@ -22,8 +22,8 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
   the account shows "This account couldn't load", as when the account itself doesn't (`errors.md`).
 - The top bar reads where you are from each route's `staticData.place` (`app/shell/place.ts`): its
   section, if any, and its page. A section shows its name from `shell`'s keys, or, for a product,
-  `platform`'s product names. Where a route has a section but no page, as `/cellar`, the section is where
-  you are.
+  `platform`'s product names. Where a route has a section but no page, as `/cellar` showing Product off or No
+  access before it can go to Wines, the section is where you are.
 - Choosing a language switches the pages at once and saves it to you (see `language.md`):
   `identity`'s `useChangeMyLanguage`, which also switches back and shows the toast when it fails. Choosing
   the language you already have, or one while another is still being saved, sends nothing; a 401

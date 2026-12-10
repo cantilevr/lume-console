@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { anOwner } from "../../../builders/people";
+import { anAccount, aPageOf } from "../../../builders/account";
+import { aMe } from "../../../builders/identity";
+import { anOwner, aPerson } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api } from "@/platform/testing/api";
@@ -27,6 +28,7 @@ describe("Wines", () => {
     expect(await main.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
     expect(main.getByRole("heading", { level: 2, name: "No wines yet" })).toBeDefined();
     expect(main.getByText("Add your first wine.")).toBeDefined();
+    await waitFor(() => expect(document.title).toBe("Wines · Casa Ferreira · lume"));
     expect(await accessibilityViolations()).toEqual([]);
   });
 
@@ -41,6 +43,23 @@ describe("Wines", () => {
     // then
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
     expect(screen.queryByRole("heading", { name: "No wines yet" })).toBeNull();
+  });
+
+  it("is in Portuguese for a person who reads Portuguese", async () => {
+    // given
+    const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, {
+      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
+    });
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Vinhos" })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 2, name: "Ainda sem vinhos" })).toBeDefined();
+    expect(screen.getByText("Adicione o primeiro vinho.")).toBeDefined();
+    await waitFor(() => expect(document.title).toBe("Vinhos · Casa Ferreira · lume"));
   });
 
   it("shows its skeleton while the wines load", async () => {

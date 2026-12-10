@@ -59,9 +59,8 @@ describe("The sidebar's links", () => {
     await user.click(sidebarLink("Wines"));
 
     // then
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`),
-    );
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`);
     expect(screen.getByRole("button", { name: "Cellar" })).toBeDefined();
     expect(sidebarLink("Wines").dataset.active).toBe("true");
     expect(sidebarLink("Home").dataset.active).toBe("false");

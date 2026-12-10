@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { aPageOf } from "../../../../../builders/account";
 import { anOwner } from "../../../../../builders/people";
@@ -18,7 +18,6 @@ describe("Cellar's route", () => {
     // then
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
     expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`);
-    await waitFor(() => expect(document.title).toBe(`Wines · ${account.name} · lume`));
   });
 
   it("shows Product off, in the shell, while Cellar is off", async () => {
