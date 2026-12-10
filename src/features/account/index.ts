@@ -1,3 +1,4 @@
+export { type HomeModule, loadHome } from "./api/load-home";
 export { accountName, isNoAccessToAccount, loadAccount, useAccount } from "./api/use-account";
 export { loadMyAccounts, startingPoint, useMyAccounts } from "./api/use-my-accounts";
 export { useSignOutAndLeave } from "./api/use-sign-out-and-leave";

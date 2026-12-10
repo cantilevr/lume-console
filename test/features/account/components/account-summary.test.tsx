@@ -2,10 +2,13 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { aMe } from "../../../builders/identity";
 import { anOwner } from "../../../builders/people";
+import { answerWineCounts } from "../../../builders/wine";
+import { api } from "@/platform/testing/api";
 import type { Person } from "@/platform/testing/render-route";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function summaryOf(person: Person) {
+  api.use(answerWineCounts(person.accounts[0]?.id ?? ""));
   renderRoute(`/accounts/${person.accounts[0]?.id}`, { as: person });
   const main = await screen.findByRole("main");
   return within(main);
@@ -22,7 +25,7 @@ describe("AccountSummary", () => {
     expect(summary.getByText("WhatsApp")).toBeDefined();
     expect(summary.getByText("+351 912 345 678")).toBeDefined();
     expect(summary.getByText("Products")).toBeDefined();
-    expect(summary.getByText("Cellar")).toBeDefined();
+    expect(summary.getByText("Cellar", { selector: "[data-slot=badge]" })).toBeDefined();
     expect(summary.getByText("Menu")).toBeDefined();
   });
 

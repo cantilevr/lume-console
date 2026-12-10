@@ -11,6 +11,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { anAccount } from "../../builders/account";
 import { anOwner } from "../../builders/people";
+import { answerWineCounts } from "../../builders/wine";
 import { reloadAccessOn403 } from "@/platform/api/access-changed";
 import { api, apiUrl, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -145,6 +146,7 @@ describe("your access changing while you're in", () => {
     // given
     const owner = anOwner();
     const [account] = owner.accounts as [AccountResponse];
+    api.use(answerWineCounts(account.id));
     let loads = 0;
     const { router, queryClient } = renderRoute(`/accounts/${account.id}`, { as: owner });
     await vi.waitFor(() => expect(router.state.status).toBe("idle"));
@@ -177,6 +179,7 @@ describe("your access changing while you're in", () => {
       // given
       const owner = anOwner();
       const [account] = owner.accounts as [AccountResponse];
+      api.use(answerWineCounts(account.id));
       const { router, queryClient } = renderRoute(`/accounts/${account.id}`, { as: owner });
       await vi.waitFor(() => expect(router.state.status).toBe("idle"));
       api.use(

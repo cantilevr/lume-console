@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { aPageOf } from "../../builders/account";
 import { anOwner } from "../../builders/people";
+import { answerWineCounts } from "../../builders/wine";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
@@ -14,6 +15,7 @@ describe("The top bar", () => {
     // given
     const owner = anOwner({ name: "Casa Ferreira" });
     const [account] = owner.accounts;
+    api.use(answerWineCounts(account.id));
 
     // when
     renderRoute(`/accounts/${account.id}`, { as: owner });

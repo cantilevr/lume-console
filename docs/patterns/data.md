@@ -36,6 +36,9 @@ export function useChangeAccountDetails(accountId: AccountId) {
 - A query's hook reads with `useSuspenseQuery`, through `queryOptions` built from Orval's query key
   and function (Orval's own query options allow `skipToken`, which `useSuspenseQuery` refuses): `useMe()`,
   `useAccount()`, `useMyAccounts()`. The route has already loaded it, so it's never `undefined`.
+- The exception is a home card's figures, `useWineCounts()`: its failure shows in the card, not as the
+  page's error, so the route prefetches it (`prefetchQuery`, which never throws) and the card reads it
+  with `useQuery`, `retryOnMount` off, as loaded, failed, or loading.
 - A component reads server data through its hook: never through the generated functions, never
   copied into its own state, never passed down as a prop only to be passed on. A form takes its
   starting values from the hook, then owns what's typed.
@@ -145,8 +148,8 @@ A loading indicator appears only after 300 ms, and once shown stays at least 500
 | A logo uploading | The exception, as designed: the picked picture shows at once, dimmed, with its spinner, since the picture itself is the change being made (`details.md`) |
 
 A page's skeleton is its route's `pendingComponent`, so it shows only while that page loads something of
-its own. The home has no call of its own yet, and switching accounts waits on the account's route,
-which shows the spinner, so the home's skeleton shows once a home loads its own data, as Cellar's will.
+its own: the home's shows while it loads its cards' figures, as Cellar's counts. Switching accounts
+waits on the account's route, which shows the spinner first.
 
 Pages and the first load use TanStack Router's `pendingMs: 300` and `pendingMinMs: 500`, set as the
 router's defaults: Console opening is `_signedIn`'s `pendingComponent`, `PageSpinner`. Buttons use

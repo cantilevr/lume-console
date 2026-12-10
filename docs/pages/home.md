@@ -19,9 +19,11 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
   shared link (`SharedLinkLine`, see `wines.md`), and "Open Cellar", to Wines. With no wines yet it
   says "No wines yet." with "Add a wine". It shows only with Cellar's module (`hasModule('cellar')`,
   see `access.md`).
-- The counts load in the route's loader, so the home shows its skeleton while they do; if they can't
-  load, the card shows "Couldn't load the wines." in place of the counts, and the rest of the home
-  shows. A stream message about a wine refreshes them.
+- The counts load in the route's loader, `account`'s `loadHome`, which loads each module's card you
+  have, so the home shows its skeleton while they do; if they can't load, the card shows "Couldn't
+  load the wines." in place of the counts, and the rest of the home shows. A stream message about a
+  wine refreshes them. When they reload with nothing on screen, after a failure, a bar stands in for
+  them until they arrive.
 
 ## Milestones
 
@@ -44,7 +46,8 @@ until then, when the page is opened or the tab comes back.
 
 "Edit details" goes to `/accounts/{accountId}/settings/details`. The tab's title is "Home · Casa Ferreira
 · lume". While it loads it shows its skeleton,
-`HomeSkeleton`, the route's `pendingComponent` (see `data.md`).
+`HomeSkeleton`, the route's `pendingComponent` (see `data.md`): the header, the summary, and a
+`ModuleCardSkeleton` for each module you have.
 
 ## Text
 
@@ -56,7 +59,9 @@ until then, when the page is opened or the tab comes back.
 | `products` | Products | Produtos |
 | `notSet` | Not set | Não definido |
 | `noProducts` | No products on yet | Ainda sem produtos ativos |
-| `cellarCounts`, in `cellar` | {{published}} published, {{drafts}} drafts | {{published}} publicados, {{drafts}} rascunhos |
+| `cellarCounts`, in `cellar` | {{published}}, {{drafts}} | {{published}}, {{drafts}} |
+| `publishedCount`, in `cellar` | {{count}} published | {{count}} publicado, {{count}} publicados |
+| `draftCount`, in `cellar` | {{count}} draft, {{count}} drafts | {{count}} rascunho, {{count}} rascunhos |
 | `openCellar`, in `cellar` | Open Cellar | Abrir Cellar |
 | `noWinesShort`, in `cellar` | No wines yet. | Ainda sem vinhos. |
 | `countsFailed`, in `cellar` | Couldn't load the wines. | Não foi possível carregar os vinhos. |

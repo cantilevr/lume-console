@@ -3,6 +3,8 @@ import { reloadAccessOn403 } from "./access-changed";
 import { endSessionOn401, keepYouWhileOpen } from "./session";
 import { reportToSentry } from "@/platform/errors/sentry";
 
+export const staleTime = 30_000;
+
 type Handlers = {
   onSessionEnded: () => void;
   onAccessChanged: (changed: boolean) => void;
@@ -20,7 +22,7 @@ export function makeQueryClient({ onSessionEnded, onAccessChanged }: Handlers) {
       onError: (error, _variables, _result, mutation) => onError(error, mutation),
     }),
     defaultOptions: {
-      queries: { staleTime: 30_000, refetchOnWindowFocus: true, retry: false },
+      queries: { staleTime, refetchOnWindowFocus: true, retry: false },
       mutations: { retry: false },
     },
   });
