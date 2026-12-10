@@ -69,6 +69,41 @@ describe("DataTable", () => {
     expect(quinta.firstElementChild?.textContent).toBe("photo of Quinta da Pedra");
   });
 
+  it("draws its first column in medium weight", () => {
+    // when
+    render(<DataTable columns={columns} rows={wines} rowKey={(wine) => wine.id} />);
+
+    // then
+    expect(getComputedStyle(screen.getByText("Quinta da Pedra")).fontWeight).toBe("500");
+    expect(getComputedStyle(screen.getByText("Dão")).fontWeight).toBe("400");
+  });
+
+  it("mutes a cell that holds a placeholder, at normal weight", () => {
+    // given
+    const named: Column<Wine> = {
+      key: "name",
+      header: "Name",
+      cell: (wine) => wine.name || "No name",
+      isPlaceholder: (wine) => wine.name === "",
+    };
+    const unnamed = { id: "3", name: "", region: "Douro", price: "" };
+
+    // when
+    render(
+      <DataTable
+        columns={[named, ...columns.slice(1)]}
+        rows={[...wines, unnamed]}
+        rowKey={(wine) => wine.id}
+      />,
+    );
+
+    // then
+    const placeholder = getComputedStyle(screen.getByText("No name"));
+    const name = getComputedStyle(screen.getByText("Quinta da Pedra"));
+    expect(placeholder.fontWeight).toBe("400");
+    expect(placeholder.color).not.toBe(name.color);
+  });
+
   it("has no links when it's given none", () => {
     // when
     render(<DataTable columns={columns} rows={wines} rowKey={(wine) => wine.id} />);

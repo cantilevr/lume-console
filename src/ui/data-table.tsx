@@ -9,6 +9,7 @@ type Column<Row> = {
   header: string;
   cell: (row: Row) => React.ReactNode;
   align?: "start" | "end";
+  isPlaceholder?: (row: Row) => boolean;
 };
 
 type Props<Row> = {
@@ -37,7 +38,14 @@ function DataTable<Row>({ columns, rows, rowKey, media, rowLink }: Props<Row>) {
           <TableRow key={rowKey(row)} className={cn(rowLink && "relative")}>
             {media && <TableCell className="w-14">{media(row)}</TableCell>}
             {columns.map((column, index) => (
-              <TableCell key={column.key} className={alignOf(column)}>
+              <TableCell
+                key={column.key}
+                className={cn(
+                  alignOf(column),
+                  index === 0 && "font-medium",
+                  column.isPlaceholder?.(row) && "font-normal text-muted-foreground",
+                )}
+              >
                 {index === 0 && rowLink ? (
                   <RowLink link={rowLink(row)}>{column.cell(row)}</RowLink>
                 ) : (

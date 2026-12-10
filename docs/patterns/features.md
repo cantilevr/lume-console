@@ -177,7 +177,7 @@ Cellar's pages need these too:
 
 | In `ui/` | For |
 |---|---|
-| `DataTable`, `DataTableSkeleton` | shadcn's `Table` in a bordered box: its columns, each a header and a cell, the numbers tabular, an optional media column first under an empty header; given a link for each row, its first column's cell is the link, which covers the whole row, so a click anywhere on it opens the row's page, with one Tab stop a row. Its skeleton: a header and five rows of bars, the media a 40px square, so a row loading is as tall as one loaded. Wines, an import's drafts |
+| `DataTable`, `DataTableSkeleton` | shadcn's `Table` in a bordered box: its columns, each a header and a cell, the first in medium weight, a cell holding a placeholder ("No name") muted at normal weight, the numbers tabular, an optional media column first under an empty header; given a link for each row, its first column's cell is the link, which covers the whole row, so a click anywhere on it opens the row's page, with one Tab stop a row. Its skeleton: a header and five rows of bars, the media a 40px square, so a row loading is as tall as one loaded. Wines, an import's drafts |
 | `ToggleGroup` | shadcn's, single choice: a group named by its label, marking the choice its value names, and telling its owner the choice pressed, never none, so pressing the marked one changes nothing: the status filter |
 | `Combobox` | shadcn's `Popover` and `Command`: a text with suggestions, typed freely; the filters and `ComboboxField` |
 | `TagInput` | Short texts as removable chips in one input, with suggestions: grapes |
