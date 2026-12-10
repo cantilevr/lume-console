@@ -3,9 +3,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import {
   type DefaultValues,
+  type FieldErrors,
   type FieldValues,
+  get,
   type Path,
   type Resolver,
+  set,
   useForm,
   type UseFormReturn,
   useWatch,
@@ -36,6 +39,14 @@ export type Adds<Answer> = {
   onAdded: (answer: Answer) => Promise<void> | void;
 };
 
+export type CheckRefusal = {
+  field: string;
+  code: string;
+  params?: Record<string, unknown>;
+};
+
+export type Checks<Values> = (values: Values) => CheckRefusal[];
+
 type Options<Schema extends RequestSchema, Answer> = {
   schema: Schema;
   defaults: DefaultValues<z.output<Schema>>;
@@ -43,6 +54,7 @@ type Options<Schema extends RequestSchema, Answer> = {
   unreachableText?: string;
   edits?: Edits<z.output<Schema>, Answer>;
   adds?: Adds<Answer>;
+  checks?: Checks<z.output<Schema>>;
 };
 
 export type LumeFormState<Values extends FieldValues> = {
@@ -65,6 +77,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   unreachableText,
   edits,
   adds,
+  checks,
 }: Options<Schema, Answer>): LumeFormState<z.output<Schema>> {
   type Values = z.output<Schema>;
   const { t } = useTranslation("platform");
@@ -75,7 +88,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const methods = useForm<Values, unknown, Values>({
     mode: "onTouched",
     defaultValues: defaults,
-    resolver: prepared(apiRules(schema), schema),
+    resolver: prepared(withChecks(apiRules(schema), checks), schema),
   });
   const typed = useWatch({ control: methods.control });
   const isChanged =
@@ -221,6 +234,25 @@ function paramsOf(issue: { code?: string; maximum?: unknown; minimum?: unknown }
   return {};
 }
 
+function withChecks<Values extends FieldValues>(
+  resolver: Resolver<Values, unknown, Values>,
+  checks: Checks<Values> | undefined,
+): Resolver<Values, unknown, Values> {
+  if (!checks) return resolver;
+  return async (values, context, options) => {
+    const result = await resolver(values, context, options);
+    const refusals = checks(values);
+    if (refusals.length === 0) return result;
+    const errors = { ...result.errors } as FieldErrors<Values>;
+    refusals
+      .filter((refusal) => get(errors, pathOf(refusal.field)) === undefined)
+      .forEach((refusal) =>
+        set(errors, pathOf(refusal.field), { type: refusal.code, message: textFor(refusal) }),
+      );
+    return { values: {}, errors };
+  };
+}
+
 function prepared<Values extends FieldValues>(
   resolver: Resolver<Values, unknown, Values>,
   schema: z.ZodObject,
@@ -304,5 +336,16 @@ function showUnderFields<Values extends FieldValues>(
       message: textFor(refusal),
     }),
   );
-  methods.setFocus(fieldOf(error.fields[0].field) as Path<Values>);
+  methods.setFocus(registeredOn(methods, pathOf(error.fields[0].field)) as Path<Values>);
+}
+
+function registeredOn<Values extends FieldValues>(
+  methods: UseFormReturn<Values, unknown, Values>,
+  path: string,
+) {
+  const parts = path.split(".");
+  const paths = parts.map((_, index) => parts.slice(0, parts.length - index).join("."));
+  const isField = (each: string) =>
+    (get(methods.control._fields, each) as { _f?: unknown } | undefined)?._f !== undefined;
+  return paths.find(isField) ?? fieldOf(path);
 }

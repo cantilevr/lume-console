@@ -28,15 +28,19 @@ const form = useLumeForm({
 - Each kind of field gets its component as it's first needed: text, the logo with the details; with
   Cellar, `ComboboxField` (text with suggestions), `TagsField` (a list of short texts),
   `TranslatedField` (one text per account language, behind a PT and EN switch when the account has two), `NumberField` (a number typed
-  with the language's decimal comma or point) and `FormatsField` (rows of formats and prices). A
+  with the language's decimal comma or point), `MoneyField` (a price in euros) and `FormatsField`
+  (rows of formats and prices). A
   field inside a list is named by its path, `offers.2.price`, as react-hook-form's field arrays name
   them, and an API error on `offers[2].price` lands on it.
 - Every field holds the request's own value, so the schema checks it as it is, and draws its label,
   its control, and under them its error, else its description (`FieldFrame`). Each shows the error at
   its own path, and read-only while saving:
   - `ComboboxField` is `TextField`'s input until its suggestions come.
-  - `NumberField` (`decimals`, `invalidText`, an optional `suffix` after the input, as "%", which
-    describes it too) holds a
+  - A field in a row, as a format's, may hide its label from sight (`isLabelHidden`): screen readers
+    still read it, `ui/`'s `FieldLabel` `isHidden`.
+  - `NumberField` (`decimals`, `invalidText`, an optional `prefix` before the input and `suffix`
+    after it, as "%", which describe it too, and an optional `requiredText`, shown in place of the
+    schema's sentence when it's emptied and refused) holds a
     whole number of the smallest unit, so alcohol's `decimals={1}` turns "13,5" into `135`. A comma
     or a point is the decimal separator, in either language, with no thousands separator; a leading
     "-" is a number, so the schema's own rule refuses it. It keeps the text as typed, and shows the
@@ -53,7 +57,18 @@ const form = useLumeForm({
     ignored, isn't added: it stays in the input, with `duplicateText` as its error until it changes or
     that chip goes. What's typed and not added goes when the chips change from outside, as Discard does. Its error is the
     list's (`grapes`), else the first item's (`grapes.2`), whose chip is marked.
-  - `TranslatedField` (`languages`, the account's; `isMultiline` for a `Textarea`) shows, for now, the
+  - `MoneyField` holds `Money`, `{cents, currency: 'EUR'}`, typed in euros as `NumberField` types
+    a number, with two decimals, and shown with both ("12,50"), with "€" after it. Emptied, it holds
+    none, and shows `requiredText`; text that isn't a price shows `invalidText`. Its error is the one
+    at `<name>.cents`, as the schema gives it, else at `<name>`, as the API names it.
+  - `FormatsField` (`sizes`, the presets, each a label, millilitres and units; `added`, the size a
+    new row takes; `max`; `languages`; and its `text`) is react-hook-form's `useFieldArray`, drawn
+    with `ui/`'s `RepeatedRows`: each row's size, a `Select` of the presets and Other, which shows
+    two `NumberField`s for the millilitres and the units; its `MoneyField`; its label, a
+    `TranslatedField`; and Remove. Its file exports `duplicateOffers`, the check of two rows alike
+    (see Checking). `add-wine.md` says what it shows and does.
+  - `TranslatedField` (`languages`, the account's; `isMultiline` for a `Textarea`; an optional
+    `placeholder`) shows, for now, the
     first language as a plain field. It writes `{ [language]: text }`, keeping the text of any other
     language the value holds, and `null` once emptied with none other. Its error is the one at
     `name.<language>`, else at `name`, else another language's.
@@ -85,7 +100,11 @@ const form = useLumeForm({
 
 - A field is checked when you first leave it, then as you type, so an error goes once it's fixed
   (react-hook-form's `onTouched`).
-- The rules are the API's, from the spec, so Console writes none. The code a broken rule gives
+- The rules are the API's, from the spec, so Console writes none, except one the spec can't say,
+  such as two formats alike: `useLumeForm`'s `checks`, a function of the values, trimmed, gives
+  refusals shaped as the API's, `{field, code, params}`, with the API's own code, and they show as
+  the API's would. They run after the schema, and don't replace its refusal of the same field. A
+  rule the spec could hold goes into the spec first, through a `lume-api` task. The code a broken rule gives
   follows from the value type's schema (see `lume-api`'s `openapi.md`), and its sentence comes from
   the feature's text, so before sending and after, the same rule reads the same.
 - A rule that depends on what's stored is the API's alone: its field error appears under the same
@@ -134,7 +153,7 @@ stateDiagram-v2
 | Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
 | Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
-| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name. Focus moves to the first |
+| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]` |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
 | A newer version arrives in the cache, from the stream | The same alert as `conflict.stale`, at once, keeping what you typed; Save stays on and would get `conflict.stale` |
 | `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which shows a spinner and holds Save while it loads, then puts the latest values, and their version, in the form, drops what was typed and moves focus to the first field; if they can't load, `FormAlert` says "Check your connection and try again." |

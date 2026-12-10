@@ -172,3 +172,51 @@ describe("NumberField", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Alcohol").readOnly).toBe(true);
   });
 });
+
+describe("NumberField inside a list", () => {
+  function renderUnits() {
+    renderWineForm(
+      (form) => (
+        <NumberField
+          form={form}
+          name="offers.0.units"
+          label="Units"
+          decimals={0}
+          prefix="x"
+          invalidText="Enter a number."
+          requiredText="Enter 1 or more."
+        />
+      ),
+      {
+        defaults: {
+          offers: [{ volumeMl: 750, units: 6, price: { cents: 1250, currency: "EUR" } }],
+        },
+      },
+    );
+  }
+
+  it("shows its prefix before the input, describing it", () => {
+    // when
+    renderUnits();
+
+    // then
+    const units = screen.getByLabelText("Units");
+    const prefix = screen.getByText("x");
+    expect(units.getAttribute("aria-describedby")?.split(" ")).toContain(prefix.id);
+  });
+
+  it("says what's required when emptied and refused", async () => {
+    // given
+    const user = userEvent.setup();
+    const sent = recordAdds();
+    renderUnits();
+
+    // when
+    await user.clear(screen.getByLabelText("Units"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Enter 1 or more.")).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+});

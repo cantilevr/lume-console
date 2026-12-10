@@ -13,7 +13,7 @@ async function openWineForm() {
 }
 
 describe("WineForm", () => {
-  it("shows every field empty, with its hints, and alcohol in percent", async () => {
+  it("shows every field empty, with its hints, alcohol in percent, and one 750 ml format without a price", async () => {
     // when
     const form = await openWineForm();
 
@@ -25,8 +25,38 @@ describe("WineForm", () => {
     expect(form.getByText("Press Enter after each.")).toBeDefined();
     expect(form.getByText("Leave empty for a non-vintage wine.")).toBeDefined();
     expect(form.getByText("%")).toBeDefined();
+    expect(form.getByRole("combobox", { name: "Size" }).textContent).toBe("750 ml");
+    expect((form.getByLabelText("Price") as HTMLInputElement).value).toBe("");
+    expect(form.getByText("VAT included.")).toBeDefined();
     expect(form.getByRole("button", { name: "Save" })).toHaveProperty("disabled", true);
     expect(form.getByRole("link", { name: "Cancel" })).toBeDefined();
+  });
+
+  it("offers the sizes a wine is sold in, and up to 20 formats", async () => {
+    // given
+    const user = userEvent.setup();
+    const form = await openWineForm();
+
+    // when
+    await user.click(form.getByRole("combobox", { name: "Size" }));
+    const options = await screen.findAllByRole("option");
+    await user.keyboard("{Escape}");
+    for (let added = 1; added < 20; added += 1) {
+      await user.click(form.getByRole("button", { name: "Add a format" }));
+    }
+
+    // then
+    expect(options.map((each) => each.textContent)).toEqual([
+      "375 ml",
+      "500 ml",
+      "750 ml",
+      "Magnum, 1.5 l",
+      "Case of 6 x 750 ml",
+      "Case of 12 x 750 ml",
+      "Other",
+    ]);
+    expect(form.getByRole("button", { name: "Add a format" })).toHaveProperty("disabled", true);
+    expect(form.getByText("Up to 20 formats.")).toBeDefined();
   });
 
   it("takes up to 10 grapes, saying so", async () => {

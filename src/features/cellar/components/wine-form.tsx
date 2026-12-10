@@ -4,6 +4,7 @@ import type { NewWine } from "@/features/cellar/api/use-add-wine";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { ComboboxField } from "@/platform/forms/combobox-field";
 import { FormActions } from "@/platform/forms/form-actions";
+import { FormatsField, type Size } from "@/platform/forms/formats-field";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { NumberField } from "@/platform/forms/number-field";
 import { TagsField } from "@/platform/forms/tags-field";
@@ -11,6 +12,10 @@ import { TranslatedField } from "@/platform/forms/translated-field";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
 
 const maxGrapes = 10;
+
+const maxFormats = 20;
+
+export const newFormat = { volumeMl: 750, units: 1 };
 
 type Props = {
   accountId: string;
@@ -21,6 +26,14 @@ type Props = {
 export function WineForm({ accountId, form, cancel }: Props) {
   const { t } = useTranslation("cellar");
   const { languages } = useAccount(accountId);
+  const sizes: Size[] = [
+    { label: t("size375"), volumeMl: 375, units: 1 },
+    { label: t("size500"), volumeMl: 500, units: 1 },
+    { label: t("size750"), volumeMl: 750, units: 1 },
+    { label: t("sizeMagnum"), volumeMl: 1500, units: 1 },
+    { label: t("sizeCase6"), volumeMl: 750, units: 6 },
+    { label: t("sizeCase12"), volumeMl: 750, units: 12 },
+  ];
 
   return (
     <LumeForm form={form}>
@@ -58,6 +71,32 @@ export function WineForm({ accountId, form, cancel }: Props) {
         label={t("notes")}
         languages={languages}
         isMultiline
+      />
+      <FormatsField
+        form={form}
+        name="offers"
+        sizes={sizes}
+        added={{ label: t("size750"), ...newFormat }}
+        max={maxFormats}
+        languages={languages}
+        text={{
+          legend: t("formats"),
+          hint: t("priceHint"),
+          size: t("size"),
+          other: t("sizeOther"),
+          millilitres: t("millilitres"),
+          units: t("units"),
+          price: t("priceEuros"),
+          label: t("label"),
+          labelHint: t("labelHint"),
+          add: t("addFormat"),
+          remove: t("removeFormat"),
+          max: t("listing.offers.too_many", { ns: "listing", max: maxFormats }),
+          priceRequired: t("priceRequired"),
+          priceInvalid: t("priceDecimals"),
+          millilitresInvalid: t("listing.quantity.invalid", { ns: "listing" }),
+          unitsInvalid: t("listing.offer.units_invalid", { ns: "listing" }),
+        }}
       />
       <FormAlert failure={form.failure} />
       <FormActions form={form} cancel={cancel} />

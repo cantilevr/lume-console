@@ -13,8 +13,9 @@ export function numberIn(text: string, decimals: number): NumberText {
   return { isNumber: true, value: sign ? -units : units };
 }
 
-export function textOf(value: number, decimals: number, language: Language) {
+export function textOf(value: number, decimals: number, language: Language, isFixed = false) {
   return new Intl.NumberFormat(localeOf(language), {
+    minimumFractionDigits: isFixed ? decimals : 0,
     maximumFractionDigits: decimals,
     useGrouping: false,
   }).format(value / 10 ** decimals);

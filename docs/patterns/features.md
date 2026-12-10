@@ -20,8 +20,8 @@ src/
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
                             product-off-page.tsx
-    forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, TagsField,
-                            TranslatedField, FormActions, useSavedFor
+    forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
+                            TagsField, TranslatedField, FormatsField, FormActions, useSavedFor
     i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
@@ -188,7 +188,8 @@ Cellar's pages need these too:
 | `Combobox` | shadcn's `Popover` and `Command`: a text with suggestions, typed freely; the filters and `ComboboxField` |
 | `TagInput` | Short texts as removable chips in one input, the chip it's told marked as invalid, with suggestions: grapes. It gives what's typed on Enter, before a comma (with what's after it), and on leaving it, and asks to remove the last chip on Backspace when nothing is typed; when full, its input takes no text but keeps focus |
 | `LanguageSwitch` | A small PT and EN switch beside a field's label, marking a language that holds text or an error |
-| `RepeatedRows` | A list of rows, each with its fields and Remove, and an "Add" under them: formats |
+| `RepeatedRows`, `RepeatedRow`, `RepeatedRowField` | A list of rows, and an "Add" under them, disabled with a hint beside it at a limit; each row its fields, wrapping on a narrow screen, and a Remove icon button; each field narrow, medium or wide: formats |
+| `Select` | shadcn's, its trigger as wide as its field and a control tall: a format's size |
 | `Thumbnail` | An image fitted whole in a 40 or 64px square on a muted background, or an icon when there's none or it doesn't load: a wine's photo |
 | `DropZone` | A dashed area that takes the files dropped on it, with a `FileButton` inside |
 | `FileRow` | A file's icon, name and size, its status (a spinner, a tick, an error) and its actions |

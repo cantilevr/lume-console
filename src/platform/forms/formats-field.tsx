@@ -1,0 +1,259 @@
+import type { NewOfferRequest } from "@cantilevr/lume-api-client";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  type ArrayPath,
+  type FieldError as HookFieldError,
+  type FieldValues,
+  get,
+  type Path,
+  type PathValue,
+  useFieldArray,
+  useWatch,
+} from "react-hook-form";
+import { MoneyField } from "./money-field";
+import { NumberField } from "./number-field";
+import { TranslatedField } from "./translated-field";
+import type { CheckRefusal, LumeFormState } from "./use-lume-form";
+import type { Language } from "@/platform/i18n/language";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/ui/field";
+import { RepeatedRow, RepeatedRowField, RepeatedRows } from "@/ui/repeated-rows";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/select";
+
+export type Size = { label: string; volumeMl: number; units: number };
+
+export type FormatsText = {
+  legend: string;
+  hint: string;
+  size: string;
+  other: string;
+  millilitres: string;
+  units: string;
+  price: string;
+  label: string;
+  labelHint: string;
+  add: string;
+  remove: string;
+  max: string;
+  priceRequired: string;
+  priceInvalid: string;
+  millilitresInvalid: string;
+  unitsInvalid: string;
+};
+
+type Props<Values extends FieldValues> = {
+  form: LumeFormState<Values>;
+  name: ArrayPath<Values>;
+  sizes: Size[];
+  added: Size;
+  max: number;
+  languages: Language[];
+  text: FormatsText;
+};
+
+type Offer = Partial<NewOfferRequest>;
+
+const other = "other";
+
+export function FormatsField<Values extends FieldValues>({
+  form,
+  name,
+  sizes,
+  added,
+  max,
+  languages,
+  text,
+}: Props<Values>) {
+  const { fields, append, remove } = useFieldArray({ control: form.methods.control, name });
+  const [isAdding, setIsAdding] = useState(false);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const triggers = useRef(new Map<string, HTMLButtonElement | null>());
+  const listError = (get(form.methods.formState.errors, name) as HookFieldError | undefined)
+    ?.message;
+  const isFull = fields.length >= max;
+
+  useEffect(() => {
+    if (!isAdding) return;
+    setIsAdding(false);
+    const last = fields.at(-1);
+    if (last) triggers.current.get(last.id)?.focus();
+  }, [isAdding, fields]);
+
+  function onAdd() {
+    append({ volumeMl: added.volumeMl, units: added.units } as never);
+    setIsAdding(true);
+  }
+
+  function onRemove(index: number) {
+    remove(index);
+    addRef.current?.focus();
+  }
+
+  return (
+    <FieldSet>
+      <FieldLegend>{text.legend}</FieldLegend>
+      <FieldDescription>{text.hint}</FieldDescription>
+      <RepeatedRows
+        addLabel={text.add}
+        onAdd={onAdd}
+        isAddDisabled={isFull || form.isSaving}
+        addHint={isFull ? text.max : undefined}
+        addRef={addRef}
+      >
+        {fields.map((field, index) => (
+          <RepeatedRow
+            key={field.id}
+            removeLabel={text.remove}
+            onRemove={() => onRemove(index)}
+            isRemoveDisabled={form.isSaving}
+          >
+            <FormatRow
+              form={form}
+              path={`${name}.${index}`}
+              sizes={sizes}
+              languages={languages}
+              text={text}
+              triggerRef={(trigger) => {
+                triggers.current.set(field.id, trigger);
+              }}
+            />
+          </RepeatedRow>
+        ))}
+      </RepeatedRows>
+      {listError && <FieldError>{listError}</FieldError>}
+    </FieldSet>
+  );
+}
+
+type RowProps<Values extends FieldValues> = {
+  form: LumeFormState<Values>;
+  path: string;
+  sizes: Size[];
+  languages: Language[];
+  text: FormatsText;
+  triggerRef: React.RefCallback<HTMLButtonElement>;
+};
+
+function FormatRow<Values extends FieldValues>({
+  form,
+  path,
+  sizes,
+  languages,
+  text,
+  triggerRef,
+}: RowProps<Values>) {
+  const id = useId();
+  const offer = useWatch({ control: form.methods.control, name: path as Path<Values> }) as Offer;
+  const preset = sizes.findIndex((size) => isSize(offer, size));
+  const [isOther, setIsOther] = useState(preset === -1);
+  const chosen = isOther || preset === -1 ? other : String(preset);
+
+  function onSize(value: string) {
+    setIsOther(value === other);
+    if (value === other) return;
+    const size = sizes[Number(value)];
+    setValue(form, `${path}.volumeMl`, size.volumeMl);
+    setValue(form, `${path}.units`, size.units);
+  }
+
+  return (
+    <>
+      <RepeatedRowField width="medium">
+        <Field>
+          <FieldLabel htmlFor={id} isHidden>
+            {text.size}
+          </FieldLabel>
+          <Select value={chosen} onValueChange={onSize} disabled={form.isSaving}>
+            <SelectTrigger id={id} ref={triggerRef}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {sizes.map((size, index) => (
+                <SelectItem key={size.label} value={String(index)}>
+                  {size.label}
+                </SelectItem>
+              ))}
+              <SelectItem value={other}>{text.other}</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+        {chosen === other && (
+          <>
+            <NumberField
+              form={form}
+              name={`${path}.volumeMl` as Path<Values>}
+              label={text.millilitres}
+              decimals={0}
+              suffix="ml"
+              invalidText={text.millilitresInvalid}
+              requiredText={text.millilitresInvalid}
+              isLabelHidden
+            />
+            <NumberField
+              form={form}
+              name={`${path}.units` as Path<Values>}
+              label={text.units}
+              decimals={0}
+              prefix="x"
+              invalidText={text.unitsInvalid}
+              requiredText={text.unitsInvalid}
+              isLabelHidden
+            />
+          </>
+        )}
+      </RepeatedRowField>
+      <RepeatedRowField width="narrow">
+        <MoneyField
+          form={form}
+          name={`${path}.price` as Path<Values>}
+          label={text.price}
+          requiredText={text.priceRequired}
+          invalidText={text.priceInvalid}
+          isLabelHidden
+        />
+      </RepeatedRowField>
+      <RepeatedRowField width="wide">
+        <TranslatedField
+          form={form}
+          name={`${path}.label` as Path<Values>}
+          label={text.label}
+          languages={languages}
+          placeholder={text.labelHint}
+          isLabelHidden
+        />
+      </RepeatedRowField>
+    </>
+  );
+}
+
+function setValue<Values extends FieldValues>(
+  form: LumeFormState<Values>,
+  path: string,
+  value: number,
+) {
+  form.methods.setValue(path as Path<Values>, value as PathValue<Values, Path<Values>>, {
+    shouldDirty: true,
+  });
+}
+
+function isSize(offer: Offer, size: Size) {
+  return offer.volumeMl === size.volumeMl && offer.units === size.units;
+}
+
+export function duplicateOffers(offers: Offer[], name: string): CheckRefusal[] {
+  return offers.flatMap((offer, index) =>
+    offers.slice(0, index).some((earlier) => isAlike(earlier, offer))
+      ? [{ field: `${name}[${index}].label`, code: "listing.offer.duplicate" }]
+      : [],
+  );
+}
+
+function isAlike(one: Offer, other: Offer) {
+  return (
+    one.volumeMl === other.volumeMl && one.units === other.units && labelOf(one) === labelOf(other)
+  );
+}
+
+function labelOf(offer: Offer) {
+  const entries = Object.entries(offer.label ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify(entries);
+}

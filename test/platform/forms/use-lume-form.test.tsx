@@ -6,9 +6,10 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { aWine } from "../../builders/wine";
 import { renderAddingForm, winesPath as addingPath } from "./adding-form";
 import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
-import { renderWineForm } from "./wine-form";
+import { recordAdds as recordWines, renderWineForm, winesPath } from "./wine-form";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
+import { NumberField } from "@/platform/forms/number-field";
 import { TextField } from "@/platform/forms/text-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
 import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
@@ -647,5 +648,83 @@ describe("useLumeForm, adding", () => {
     expect(await screen.findByText("Up to 120 characters.")).toBeDefined();
     expect(screen.getByLabelText("Name").getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(screen.getByLabelText("Name"));
+  });
+});
+
+describe("useLumeForm, with checks of its own", () => {
+  const producerChecks = (wine: AddWineRequest) =>
+    wine.producer === "Niepoort"
+      ? [{ field: "producer", code: "cellar.producer.too_long", params: { max: 3 } }]
+      : [];
+
+  it("runs them on what's typed, trimmed, and shows their refusal under its field, sending nothing", async () => {
+    // given
+    const user = userEvent.setup();
+    const sent = recordWines();
+    renderWineForm((form) => <TextField form={form} name="producer" label="Producer" />, {
+      checks: producerChecks,
+    });
+    await user.type(screen.getByLabelText("Producer"), "Niepoort ");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Up to 3 characters.")).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByLabelText("Producer"));
+    expect(sent).toEqual([]);
+  });
+
+  it("sends once they pass", async () => {
+    // given
+    const user = userEvent.setup();
+    const sent = recordWines();
+    renderWineForm((form) => <TextField form={form} name="producer" label="Producer" />, {
+      checks: producerChecks,
+    });
+    await user.type(screen.getByLabelText("Producer"), "Quinta do Crasto");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await waitFor(() =>
+      expect(sent).toEqual([{ producer: "Quinta do Crasto", grapes: [], offers: [] }]),
+    );
+  });
+});
+
+describe("useLumeForm, a refusal inside a list", () => {
+  it("moves focus to the field the API's refusal names, not the list", async () => {
+    // given
+    const user = userEvent.setup();
+    api.use(
+      refuse("post", winesPath, 422, "request.invalid", {
+        errors: [{ field: "offers[0].units", code: "listing.offer.units_invalid", params: {} }],
+      }),
+    );
+    renderWineForm(
+      (form) => (
+        <NumberField
+          form={form}
+          name="offers.0.units"
+          label="Units"
+          decimals={0}
+          invalidText="Enter 1 or more."
+        />
+      ),
+      {
+        defaults: {
+          offers: [{ volumeMl: 750, units: 2, price: { cents: 1250, currency: "EUR" } }],
+        },
+      },
+    );
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Enter 1 or more.")).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByLabelText("Units"));
   });
 });

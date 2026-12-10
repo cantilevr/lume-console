@@ -5,13 +5,16 @@ type Props = {
   label: string;
   error?: string;
   description?: string;
+  isLabelHidden?: boolean;
   children: React.ReactNode;
 };
 
-export function FieldFrame({ id, label, error, description, children }: Props) {
+export function FieldFrame({ id, label, error, description, isLabelHidden, children }: Props) {
   return (
     <Field data-invalid={error ? true : undefined}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id} isHidden={isLabelHidden}>
+        {label}
+      </FieldLabel>
       {children}
       {error ? (
         <FieldError id={hintIdOf(id)}>{error}</FieldError>

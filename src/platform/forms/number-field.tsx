@@ -1,10 +1,8 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { type FieldValues, type Path, useController } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { describedBy, FieldFrame } from "./field-frame";
-import { numberIn, textOf } from "./number-text";
 import type { LumeFormState } from "./use-lume-form";
-import type { Language } from "@/platform/i18n/language";
+import { type NumberValue, useNumberText } from "./use-number-text";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/ui/input-group";
 
 type Props<Values extends FieldValues> = {
@@ -13,8 +11,11 @@ type Props<Values extends FieldValues> = {
   label: string;
   decimals: number;
   invalidText: string;
+  requiredText?: string;
   description?: string;
+  prefix?: string;
   suffix?: string;
+  isLabelHidden?: boolean;
 };
 
 export function NumberField<Values extends FieldValues>({
@@ -23,64 +24,86 @@ export function NumberField<Values extends FieldValues>({
   label,
   decimals,
   invalidText,
+  requiredText,
   description,
+  prefix,
   suffix,
+  isLabelHidden,
 }: Props<Values>) {
   const id = useId();
-  const { i18n } = useTranslation();
   const { field, fieldState } = useController({ control: form.methods.control, name });
-  const [typed, setTyped] = useState<string | null>(null);
-  const value: unknown = field.value;
-  const isText = typeof value === "string";
-  const shown =
-    typed !== null && isShowing(typed, value, decimals)
-      ? typed
-      : shownOf(value, decimals, i18n.resolvedLanguage as Language);
-  const error = fieldState.error && (isText ? invalidText : fieldState.error.message);
-
-  function onChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const text = event.target.value;
-    const number = numberIn(text, decimals);
-    setTyped(text);
-    field.onChange(number.isNumber ? number.value : text);
-  }
+  const value = (field.value ?? null) as NumberValue;
+  const { shown, onChange } = useNumberText(value, decimals, field.onChange);
+  const error =
+    fieldState.error && numberError(value, fieldState.error.message, invalidText, requiredText);
 
   return (
-    <FieldFrame id={id} label={label} error={error} description={description}>
-      <InputGroup>
-        <InputGroupInput
-          ref={field.ref}
-          name={field.name}
-          id={id}
-          inputMode="decimal"
-          value={shown}
-          onChange={onChange}
-          onBlur={field.onBlur}
-          readOnly={form.isSaving}
-          {...withSuffix(describedBy(id, error, description), suffix && `${id}-suffix`)}
-        />
-        {suffix && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupText id={`${id}-suffix`}>{suffix}</InputGroupText>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
+    <FieldFrame
+      id={id}
+      label={label}
+      error={error}
+      description={description}
+      isLabelHidden={isLabelHidden}
+    >
+      <NumberInput
+        id={id}
+        input={{
+          ref: field.ref,
+          name: field.name,
+          value: shown,
+          onChange,
+          onBlur: field.onBlur,
+          readOnly: form.isSaving,
+        }}
+        described={describedBy(id, error, description)}
+        prefix={prefix}
+        suffix={suffix}
+      />
     </FieldFrame>
   );
 }
 
-function withSuffix(described: ReturnType<typeof describedBy>, suffixId: string | undefined) {
-  const ids = [described["aria-describedby"], suffixId].filter(Boolean).join(" ");
-  return { ...described, "aria-describedby": ids || undefined };
+export function numberError(
+  value: NumberValue,
+  message: string | undefined,
+  invalidText: string,
+  requiredText?: string,
+) {
+  if (typeof value === "string") return invalidText;
+  if (value === null && requiredText) return requiredText;
+  return message;
 }
 
-function isShowing(typed: string, value: unknown, decimals: number) {
-  const number = numberIn(typed, decimals);
-  return number.isNumber ? number.value === (value ?? null) : typed === value;
-}
+type InputProps = {
+  id: string;
+  input: React.ComponentProps<typeof InputGroupInput>;
+  described: ReturnType<typeof describedBy>;
+  prefix?: string;
+  suffix?: string;
+};
 
-function shownOf(value: unknown, decimals: number, language: Language) {
-  if (typeof value === "number") return textOf(value, decimals, language);
-  if (typeof value === "string") return value;
-  return "";
+export function NumberInput({ id, input, described, prefix, suffix }: InputProps) {
+  const affixes = [prefix && `${id}-prefix`, suffix && `${id}-suffix`].filter(Boolean);
+  const ids = [described["aria-describedby"], ...affixes].filter(Boolean).join(" ");
+  return (
+    <InputGroup>
+      {prefix && (
+        <InputGroupAddon align="inline-start">
+          <InputGroupText id={`${id}-prefix`}>{prefix}</InputGroupText>
+        </InputGroupAddon>
+      )}
+      <InputGroupInput
+        {...input}
+        id={id}
+        inputMode="decimal"
+        {...described}
+        aria-describedby={ids || undefined}
+      />
+      {suffix && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupText id={`${id}-suffix`}>{suffix}</InputGroupText>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
+  );
 }

@@ -67,15 +67,27 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Case of 12 x 750 ml | 750, 12 |
 | Other | The millilitres and units typed |
 
-- Each row: the size, a `Select` of the presets above; with "Other", the millilitres and the units;
-  the price in euros, "12,50", sent in cents as `Money`, with "VAT included." under it, since the
-  shared link shows it so; an optional label, a `TranslatedField`, such as "Garrafeira", up to 80
-  characters each; and Remove. "Add a format" adds a 750 ml row.
+- Each row, as the design draws it: the size, a `Select` of the presets above and "Other"; with
+  "Other", the millilitres ("ml" after) and the units ("x" before) under it; the price in euros,
+  shown with both decimals, "12,50", typed with a comma or a point, sent in cents as `Money`, with
+  "€" after it; an optional label, a `TranslatedField`, such as "Garrafeira", up to 80 characters
+  each, with "Optional, such as Garrafeira." as its placeholder; and Remove. Each field's label is
+  read by screen readers only; "VAT included." shows once, under "Formats and prices", since the
+  shared link shows prices so.
+- "Add a format" adds a 750 ml row without a price and moves focus to its size; Remove moves focus to
+  "Add a format". At 20 rows, "Add a format" is disabled, with "Up to 20 formats." beside it.
 - A new wine starts with one 750 ml row and no price, since almost every wine has one; a row left
-  without a price is refused before sending, so a seller who doesn't want it removes it.
-- A row whose size and units match a preset shows that preset; the label stays the seller's.
-- Price, size and units are checked before sending: above zero; two rows alike (size, units and
-  label) are refused on the second, "This format is already listed."
+  without a price is refused before sending, "Enter the price.", so a seller who doesn't want it
+  removes it.
+- A row whose size and units match a preset opens on that preset, else on "Other"; picking "Other"
+  keeps the row's size in the millilitres and units, to change, and the row stays on "Other" until a
+  preset is picked. The label stays the seller's.
+- Checked before sending: a price above zero, the millilitres and the units, from the spec
+  (`listing.offer.price_invalid`, `listing.quantity.invalid`, `listing.offer.units_invalid`); a price
+  with more than two decimals, or that isn't a number, "Up to two decimals, such as 12,50."; and two
+  rows alike, by size, units and label, trimmed, refused on the second row's label, "This format is
+  already listed.", Console's own check, since the spec can't say it. A refusal of an offer's field
+  shows under that row's field: `offers[2].price` under the third row's price.
 
 ## States
 
@@ -89,7 +101,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | [Leaving with changes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-leave) | "Discard your changes?" | The form pattern |
 | [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-one-language) | No switch: each translated field a plain field | `TranslatedField` |
 | [A refusal in English](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-en) | Under the field, and the EN switch marked | `TranslatedField` |
-| [A refusal on a format](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-format) | Under its row's field: `offers[2].price` under the third row's price | `FormatsField` |
+| [A refusal on a format](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-format) | Under its row's field: `offers[2].price` under the third row's price, which takes focus | `FormatsField` |
 | [Another size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-other-size) | "Other", with the millilitres and the units under it | `FormatsField` |
 | [Too many formats](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-formats) | "Add a format" disabled at 20, with "Up to 20 formats." | `FormatsField` |
 | [Too many grapes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-grapes) | The input disabled at 10, with "Up to 10 grapes." | `TagsField` |
@@ -142,8 +154,9 @@ reads it.
 | `alcoholDecimals` | Up to one decimal, such as 13,5. | Até uma casa decimal, como 13,5. |
 | `priceRequired` | Enter the price. | Escreva o preço. |
 | `priceHint` | VAT included. | IVA incluído. |
+| `priceDecimals` | Up to two decimals, such as 12,50. | Até duas casas decimais, como 12,50. |
 | `listing.language.unused` | This account no longer writes in {{language}}. | Esta conta já não escreve em {{language}}. |
-| `formatDuplicate`, also `listing.offer.duplicate` | This format is already listed. | Este formato já está na lista. |
+| `listing.offer.duplicate` | This format is already listed. | Este formato já está na lista. |
 | `cellar.producer.too_long`, `cellar.region.too_long`, `cellar.grape.too_long`, `listing.name.too_long`, `listing.label.too_long`, `listing.description.too_long` | Up to {{max}} characters. | Até {{max}} caracteres. |
 | `cellar.grape.required` | Enter the grape, or remove it. | Escreva a casta, ou remova-a. |
 | `cellar.grapes.duplicate` | This grape is already listed. | Esta casta já está na lista. |
