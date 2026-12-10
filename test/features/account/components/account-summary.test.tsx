@@ -22,7 +22,7 @@ describe("AccountSummary", () => {
     expect(summary.getByText("WhatsApp")).toBeDefined();
     expect(summary.getByText("+351 912 345 678")).toBeDefined();
     expect(summary.getByText("Products")).toBeDefined();
-    expect(summary.getByText("Cellar")).toBeDefined();
+    expect(summary.getByText("Cellar", { selector: "[data-slot=badge]" })).toBeDefined();
     expect(summary.getByText("Menu")).toBeDefined();
   });
 

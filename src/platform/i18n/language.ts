@@ -30,6 +30,7 @@ export function startI18n(resources: Resource) {
         caches: [],
       },
     });
+  pluraliseAsSpoken();
 }
 
 export async function changeLanguage(language: Language) {
@@ -57,6 +58,17 @@ function browserLanguageDetector() {
     lookup: () => firstSupported(navigator.languages),
   });
   return detector;
+}
+
+type PluralResolver = {
+  getRule: (code: string, options?: object) => Intl.PluralRules | undefined;
+};
+
+function pluraliseAsSpoken() {
+  const resolver = i18next.services.pluralResolver as PluralResolver;
+  const ruleOf = resolver.getRule.bind(resolver);
+  resolver.getRule = (code, options) =>
+    ruleOf(code in htmlLang ? localeOf(code as Language) : code, options);
 }
 
 function setHtmlLang() {

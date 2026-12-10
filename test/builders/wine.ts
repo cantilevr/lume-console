@@ -1,4 +1,6 @@
 import type { WineResponse } from "@cantilevr/lume-api-client";
+import { http, HttpResponse } from "msw";
+import { apiUrl } from "@/platform/testing/api";
 
 export function aWine(wine: Partial<WineResponse> = {}): WineResponse {
   return {
@@ -18,4 +20,14 @@ export function aWine(wine: Partial<WineResponse> = {}): WineResponse {
     version: 1,
     ...wine,
   };
+}
+
+export type Counts = { published: number; drafts: number };
+
+export function answerWineCounts(accountId: string, counts: Counts = { published: 0, drafts: 0 }) {
+  return http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, ({ request }) => {
+    const status = new URL(request.url).searchParams.get("status");
+    const total = status === "PUBLISHED" ? counts.published : counts.drafts;
+    return HttpResponse.json({ items: [], next: null, total });
+  });
 }

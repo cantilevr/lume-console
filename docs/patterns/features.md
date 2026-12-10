@@ -8,6 +8,7 @@ src/
     main.tsx                starts React: Sentry, the query client, the router, i18next
     i18n.ts                 gathers every namespace, starts i18next, and types its keys
     router.tsx              makes the router from the route tree, with the query client in its context
+    modules.ts              each product module's parts for the account's pages (below)
     routes/
       __root.tsx            the providers, the tab's title, and the page for an error nothing else caught
       sign-in.tsx           holds a link's token, else signed out only; draws identity's SignInPage
@@ -50,7 +51,7 @@ flowchart TB
   app --> platform
   cellar["features/cellar"]
   cellar -- "index.ts only" --> account
-  app -- "modules.ts: each module's card and link line" --> account
+  app -- "modules.ts: each module's card, its loader, and link line" --> account
   cellar --> platform
   cellar -- "api/ only" --> client
   cellar --> ui
@@ -78,6 +79,7 @@ features/account/
   api/                      one file per use case
     use-account.ts          loadAccount, from platform/access's accountQuery; useAccount; accountName, for the tab's title
     use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
+    load-home.ts            loadHome, the home's loader, and HomeModule, the type of modules.ts' parts
     use-change-account-details.ts
     use-prepare-logo-upload.ts  usePrepareLogoUpload, and checkedLogo: a file checked against the request's schema
     upload-to-storage.ts    the plain fetch PUT to a prepared URL, failing as no answer
@@ -111,11 +113,13 @@ features/account/
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
 - A product is a folder in the same shape: `features/cellar/`, whose `api/live.ts` maps its stream
-  messages (see `live.md`), and whose `index.ts` exports `CellarCard`, for the home, and
-  `CellarLinkLine`, for Shared link.
+  messages (see `live.md`), and whose `index.ts` exports `CellarCard` and `loadWineCounts`, for the
+  home, and `CellarLinkLine`, for Shared link.
 - **`account` never imports a product** (lint enforces it), since a product imports `account`. `app/modules.ts` lists each
-  product module's parts for the account's pages, `{ product, card, linkLine, namedOnlyIn }`, and the
-  home, Shared link and Languages routes pass them to their pages as props: the home draws each `card` it's given,
+  product module's parts for the account's pages, `{ product, card, loadCard, linkLine, namedOnlyIn }`,
+  typed by `account` (`HomeModule`), and the home, Shared link and Languages routes pass them to their
+  pages as props: the home's loader, `loadHome`, runs each `loadCard` whose module you have, and the
+  home draws each `card` whose module you have,
   Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count. A new product adds
   its line to `modules.ts`, and `account` doesn't change.
 
@@ -187,7 +191,7 @@ Cellar's pages need these too:
 | `Thumbnail` | An image fitted whole in a 40 or 64px square on a muted background, or an icon when there's none or it doesn't load: a wine's photo |
 | `DropZone` | A dashed area that takes the files dropped on it, with a `FileButton` inside |
 | `FileRow` | A file's icon, name and size, its status (a spinner, a tick, an error) and its actions |
-| `ModuleCard` | A card with a module's name, a line of figures, a link and an action: the home's |
+| `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, a link and an action: the home's. Its skeleton: a bar each for the name, the figures and the link |
 
 ## How a page is cut into parts
 

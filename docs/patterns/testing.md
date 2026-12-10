@@ -36,7 +36,7 @@ it once the work that would have done it has settled, never after a fixed sleep.
 | `platform`, file by file | `useDelayedPending` with fake timers; `useAction` with MSW; the forms, with a form of one or two fields written in the test; the route checks and the 401 and 403 handlers, called as the functions they are; `textFor`; switching language | Any feature |
 | Accessibility | No `axe` violations: one check per page, in its main state, inside its test | Anything else |
 | Completeness | Every code the client lists has a sentence in both languages | Whether the sentence is right |
-| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo, opening Wines from the sidebar, listing wines added through the API; and that the built app opens without an error | Refusals, failures, states |
+| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo, opening Wines from the sidebar, listing wines added through the API, Cellar's card counting a wine added through the API; and that the built app opens without an error | Refusals, failures, states |
 
 
 ```mermaid
@@ -75,7 +75,7 @@ test/builders/
   identity.ts       aMe()
   account.ts        anAccount(), aPageOf(items)
   people.ts         aPerson({ me, accounts }): a Person; anOwner(account): you, and an account with every permission in it
-  wine.ts           aWine()
+  wine.ts           aWine(); answerWineCounts(accountId, counts): the home card's counts, none by default
 ```
 
 ```ts
@@ -92,10 +92,13 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
 - Ids are fresh on every call, so two accounts in one test never clash.
 - `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
   query client, inside `StrictMode` as `main.tsx` does, signed in as the `Person` given (`{ me, accounts }`: it
-  answers `GET /identity/me`, `GET /accounts` as one page, and `GET /accounts/{id}` for each), and three MSW helpers: `answer(method, path, body)`,
+  answers `GET /identity/me`, `GET /accounts` as one page, `GET /accounts/{id}` for each, and each account's home counts, `GET .../cellar/wines?limit=1&count=true`, as no wines; what a test answered before calling it wins over these), and three MSW helpers: `answer(method, path, body)`,
   `refuse(method, path, status, code, { params, errors, traceId })`, and `noAnswer(method, path)`.
   `accessibilityViolations()` runs `axe` over the page and lists what it finds. The jsdom tests start MSW in `test/setup-api.ts`, with the
-  client pointed at a test address and its retries off; a call no handler answers fails the test.
+  client pointed at a test address and its retries off; a call no handler answers fails the test,
+  naming the call, once it ends (`failOnUnanswered`, after each test), even when the page coped with
+  the call failing, as the home's card does. A test answers the calls it's about; `renderRoute`
+  answers those every signed-in page makes.
   `test/setup-i18n.ts` starts i18next, and each test begins in English. `test/setup.ts` clears
   `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
   Sonner's toaster reads, and `URL.createObjectURL`, for a picked logo's preview. `platform/forms`' tests of a form that edits what's saved draw it in a small

@@ -4,6 +4,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18next from "i18next";
 import { describe, expect, it, onTestFinished } from "vitest";
+import { aPageOf } from "../../builders/account";
 import { aMe } from "../../builders/identity";
 import { aPerson } from "../../builders/people";
 import { pendingMinMs, pendingMs } from "@/platform/loading/use-delayed-pending";
@@ -24,6 +25,10 @@ function watchSpinner() {
   return () => (shownAt !== null && hiddenAt !== null ? hiddenAt - shownAt : null);
 }
 
+function answerNoAccounts() {
+  api.use(answer("get", "/accounts", aPageOf([])));
+}
+
 function holdMe() {
   const held = answerOnRelease("get", "/identity/me", aMe());
   api.use(held.handler);
@@ -33,6 +38,7 @@ function holdMe() {
 describe("the signed-in layout", () => {
   it("sends you to /sign-in when you aren't signed in", async () => {
     // given
+    answerNoAccounts();
     api.use(refuse("get", "/identity/me", 401, "auth.required"));
 
     // when
@@ -84,6 +90,7 @@ describe("the signed-in layout", () => {
 
   it("shows a blank page for the first 300 ms of opening", async () => {
     // given
+    answerNoAccounts();
     holdMe();
     const opened = performance.now();
 
@@ -97,6 +104,7 @@ describe("the signed-in layout", () => {
 
   it("shows the spinner from 300 ms until you are known", async () => {
     // given
+    answerNoAccounts();
     const release = holdMe();
 
     // when
@@ -111,6 +119,7 @@ describe("the signed-in layout", () => {
 
   it("keeps the spinner for at least 500 ms once shown", async () => {
     // given
+    answerNoAccounts();
     const release = holdMe();
     const shownFor = watchSpinner();
     renderRoute("/");
@@ -126,6 +135,7 @@ describe("the signed-in layout", () => {
 
   it("shows Couldn't reach lume when you get no answer", async () => {
     // given
+    answerNoAccounts();
     api.use(noAnswer("get", "/identity/me"));
 
     // when
@@ -139,6 +149,7 @@ describe("the signed-in layout", () => {
 
   it("shows Couldn't reach lume on a 5xx", async () => {
     // given
+    answerNoAccounts();
     api.use(refuse("get", "/identity/me", 500, "server.error"));
 
     // when
@@ -150,6 +161,7 @@ describe("the signed-in layout", () => {
 
   it("loads you again on Try again", async () => {
     // given
+    answerNoAccounts();
     const user = userEvent.setup();
     api.use(noAnswer("get", "/identity/me"));
     const { router } = renderRoute("/");

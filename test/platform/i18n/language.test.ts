@@ -6,6 +6,8 @@ function preferInBrowser(languages: string[]) {
   vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
 }
 
+type Counting = (key: string, options: { ns: string; count: number }) => string;
+
 async function openConsole() {
   await i18next.changeLanguage();
 }
@@ -102,5 +104,20 @@ describe("the language in effect", () => {
 
     // then
     expect(document.documentElement.lang).toBe("en-GB");
+  });
+
+  it("counts zero in the plural in Portuguese, as Portugal does, and one in the singular", () => {
+    // given
+    i18next.addResources("pt", "counting", {
+      wine_one: "{{count}} vinho",
+      wine_other: "{{count}} vinhos",
+    });
+    const t = i18next.getFixedT("pt") as unknown as Counting;
+
+    // when
+    const counted = [0, 1, 2].map((count) => t("wine", { ns: "counting", count }));
+
+    // then
+    expect(counted).toEqual(["0 vinhos", "1 vinho", "2 vinhos"]);
   });
 });
