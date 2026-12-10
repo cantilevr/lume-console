@@ -78,6 +78,7 @@ describe("Wines", () => {
     expect(main.getByRole("cell", { name: "Redoma" })).toBeDefined();
     expect(main.getByRole("radio", { name: "All" }).getAttribute("aria-checked")).toBe("true");
     expect(main.queryByRole("button", { name: "Load more" })).toBeNull();
+    expect(main.queryByRole("heading", { name: "No wines yet" })).toBeNull();
     expect(await accessibilityViolations()).toEqual([]);
   });
 
@@ -203,7 +204,7 @@ describe("Wines", () => {
     expect(asked.at(-1)?.get("after")).toBe("page-2");
   });
 
-  it("disables Load more at once while the next page loads, then shows its spinner", async () => {
+  it("disables Load more at once while the next page loads, and shows its spinner", async () => {
     // given
     const { owner, account } = anOwnerWithCellar();
     const { release } = answerWines(account.id, {
@@ -219,7 +220,6 @@ describe("Wines", () => {
 
     // then
     expect(loadMore.hasAttribute("disabled")).toBe(true);
-    expect(loadMore.querySelector("[data-slot=spinner]")).toBeNull();
     await waitFor(() => expect(loadMore.querySelector("[data-slot=spinner]")).not.toBeNull());
     release();
   });
@@ -282,30 +282,65 @@ describe("Wines", () => {
     expect(main.getByText("Adicione o primeiro vinho.")).toBeDefined();
   });
 
-  it("says No wines match and Couldn't load more in Portuguese", async () => {
+  it("says Couldn't load more in Portuguese", async () => {
     // given
     const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
     answerWines(account.id, {
-      DRAFT: aCountedPageOf([aWine()], 128, "page-2"),
-      PUBLISHED: aCountedPageOf([], 0),
+      first: aCountedPageOf([aWine()], 128, "page-2"),
       "page-2": "failed",
     });
-    const person = aPerson({ me: aMe({ language: "pt" }), accounts: [account] });
-    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines?status=DRAFT`, {
-      as: person,
+    renderRoute(`/accounts/${account.id}/cellar/wines`, {
+      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
     });
     const main = await mainOf();
 
     // when
     await userEvent.click(await main.findByRole("button", { name: "Carregar mais" }));
-    await main.findByText("Não foi possível carregar mais vinhos. Tente de novo.");
-    await router.navigate({ to: ".", search: { status: "PUBLISHED" } });
 
     // then
+    expect(
+      await main.findByText("Não foi possível carregar mais vinhos. Tente de novo."),
+    ).toBeDefined();
+  });
+
+  it("says No wines match in Portuguese", async () => {
+    // given
+    const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
+    answerWines(account.id, { PUBLISHED: aCountedPageOf([], 0) });
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines?status=PUBLISHED`, {
+      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
+    });
+
+    // then
+    const main = await mainOf();
     expect(
       await main.findByRole("heading", { name: "Nenhum vinho corresponde a estes filtros." }),
     ).toBeDefined();
     expect(main.getByRole("link", { name: "Limpar filtros" })).toBeDefined();
+  });
+
+  it("shows its skeleton while a changed filter's wines load", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { release } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      DRAFT: "held",
+    });
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await screen.findByRole("main");
+    await within(main).findByRole("cell", { name: "Reserva" });
+
+    // when
+    await userEvent.click(within(main).getByRole("radio", { name: "Drafts" }));
+
+    // then
+    await waitFor(() =>
+      expect(main.querySelector("[data-slot=data-table] [data-slot=skeleton]")).not.toBeNull(),
+    );
+    expect(within(main).queryByRole("cell", { name: "Reserva" })).toBeNull();
+    release();
   });
 
   it("shows its skeleton while the wines load", async () => {

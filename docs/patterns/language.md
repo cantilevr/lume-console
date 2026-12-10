@@ -23,7 +23,7 @@ Signing out keeps your language for the sign-in page.
 | Typed keys | i18next's `CustomTypeOptions`, from the Portuguese files, declared in `app/i18n.ts` |
 | In a page | `const { t } = useTranslation('identity')`, then `t('checkBody', { email })` |
 | Values, plurals | `{{email}}`; `_one` and `_other` |
-| Dates and numbers | i18next's `Intl` formatting, as `pt-PT` or `en-GB`: 26/11/2026, the 24-hour clock |
+| Dates and numbers | i18next's `Intl` formatting, as `pt-PT` or `en-GB`: 26/11/2026, the 24-hour clock. A number built into a value, as a wine's size, goes through `platform/i18n`'s `formattedNumber`: "1,5 l" in Portuguese |
 | Codes | `textFor(error)`, with the code's `params`: `account.name.too_long` with `{max: 80}` reads "Up to 80 characters." It looks in the namespace named by the code's first segment, then in `platform`'s (see `errors.md`). `listing`'s codes have no feature of their own, since `listing` has no screens: `features/cellar` declares them in a `listing` namespace of its own, so Menu will declare its own sentences for them when it needs other words |
 | Money | Euros, through `Intl.NumberFormat` with `currency: 'EUR'`, `platform/i18n`'s `formattedMoney`: "12,50 €" in Portuguese, "€12.50" in English. A price is typed in euros with the language's decimal separator and sent in cents |
 | Changing | `platform/i18n`'s `changeLanguage(me.language)`, in the signed-in layout's loader and on every change |

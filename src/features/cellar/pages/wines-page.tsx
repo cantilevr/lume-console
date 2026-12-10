@@ -38,7 +38,7 @@ export function WinesPage({ accountId, status }: Props) {
             void navigate({
               to: "/accounts/$accountId/cellar/wines",
               params: { accountId },
-              search: { status: chosen },
+              search: (current) => ({ ...current, status: chosen }),
             })
           }
         />
@@ -49,7 +49,11 @@ export function WinesPage({ accountId, status }: Props) {
         <PagedList
           count={t("wineCount", { count: wines.total })}
           failure={wines.loadMoreFailure && <LoadMoreFailed error={wines.loadMoreFailure} />}
-          more={wines.hasMore && <LoadMore wines={wines} />}
+          more={
+            wines.hasMore && (
+              <LoadMore isLoading={wines.isLoadingMore} onLoadMore={wines.loadMore} />
+            )
+          }
         >
           <WineTable accountId={accountId} wines={wines.wines} />
         </PagedList>
@@ -87,17 +91,18 @@ function NoMatch({ accountId }: NoMatchProps) {
 }
 
 type LoadMoreProps = {
-  wines: ReturnType<typeof useWines>;
+  isLoading: boolean;
+  onLoadMore: () => void;
 };
 
-function LoadMore({ wines }: LoadMoreProps) {
+function LoadMore({ isLoading, onLoadMore }: LoadMoreProps) {
   const { t } = useTranslation("cellar");
-  const showsSpinner = useDelayedPending(wines.isLoadingMore);
+  const showsSpinner = useDelayedPending(isLoading);
   return (
     <Button
       variant="outline"
-      onClick={wines.loadMore}
-      isPending={wines.isLoadingMore}
+      onClick={onLoadMore}
+      isPending={isLoading}
       showsSpinner={showsSpinner}
     >
       {t("loadMore")}

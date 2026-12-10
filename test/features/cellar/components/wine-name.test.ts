@@ -4,22 +4,57 @@ import { wineName } from "@/features/cellar/components/wine-name";
 
 describe("wineName", () => {
   it("is the name in your language when the account has it", () => {
-    expect(wineName(aWine({ name: { pt: "Tinto", en: "Red" } }), ["pt", "en"], "en")).toBe("Red");
+    // given
+    const wine = aWine({ name: { pt: "Tinto", en: "Red" } });
+
+    // when
+    const name = wineName(wine, ["pt", "en"], "en");
+
+    // then
+    expect(name).toBe("Red");
   });
 
   it("is the name in the main language when the wine isn't named in yours", () => {
-    expect(wineName(aWine({ name: { pt: "Tinto" } }), ["pt", "en"], "en")).toBe("Tinto");
+    // given
+    const wine = aWine({ name: { pt: "Tinto" } });
+
+    // when
+    const name = wineName(wine, ["pt", "en"], "en");
+
+    // then
+    expect(name).toBe("Tinto");
   });
 
   it("is the name in the main language when the account doesn't have yours", () => {
-    expect(wineName(aWine({ name: { pt: "Tinto", en: "Red" } }), ["pt"], "en")).toBe("Tinto");
+    // given
+    const wine = aWine({ name: { pt: "Tinto", en: "Red" } });
+
+    // when
+    const name = wineName(wine, ["pt"], "en");
+
+    // then
+    expect(name).toBe("Tinto");
   });
 
   it("is never a name in a language the account removed", () => {
-    expect(wineName(aWine({ name: { en: "Red" } }), ["pt"], "en")).toBeNull();
+    // given
+    const wine = aWine({ name: { en: "Red" } });
+
+    // when
+    const name = wineName(wine, ["pt"], "en");
+
+    // then
+    expect(name).toBeNull();
   });
 
   it("is none for a wine without a name", () => {
-    expect(wineName(aWine({ name: null }), ["pt", "en"], "pt")).toBeNull();
+    // given
+    const wine = aWine({ name: null });
+
+    // when
+    const name = wineName(wine, ["pt", "en"], "pt");
+
+    // then
+    expect(name).toBeNull();
   });
 });

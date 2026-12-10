@@ -3,17 +3,28 @@ import { formattedMoney, formattedNumber } from "@/platform/i18n/formats";
 
 describe("formattedMoney", () => {
   it("writes euros as Portugal does in Portuguese", () => {
-    expect(formattedMoney({ cents: 1250, currency: "EUR" }, "pt")).toBe("12,50\u00a0€");
+    // when
+    const money = formattedMoney({ cents: 1250, currency: "EUR" }, "pt");
+
+    // then
+    expect(money).toBe("12,50 €");
   });
 
   it("writes euros as Britain does in English", () => {
-    expect(formattedMoney({ cents: 1250, currency: "EUR" }, "en")).toBe("€12.50");
+    // when
+    const money = formattedMoney({ cents: 1250, currency: "EUR" }, "en");
+
+    // then
+    expect(money).toBe("€12.50");
   });
 });
 
 describe("formattedNumber", () => {
   it("writes a decimal with the language's separator", () => {
-    expect(formattedNumber(1.5, "pt")).toBe("1,5");
-    expect(formattedNumber(1.5, "en")).toBe("1.5");
+    // when
+    const numbers = [formattedNumber(1.5, "pt"), formattedNumber(1.5, "en")];
+
+    // then
+    expect(numbers).toEqual(["1,5", "1.5"]);
   });
 });

@@ -2,6 +2,7 @@ import {
   getListWinesQueryKey,
   listWines,
   type ListWinesParams,
+  type OfferResponse,
   type WineResponse,
 } from "@cantilevr/lume-api-client";
 import {
@@ -12,7 +13,7 @@ import {
 
 export type Wine = WineResponse;
 
-export type Offer = WineResponse["offers"][number];
+export type Offer = OfferResponse;
 
 export type WineStatus = "DRAFT" | "PUBLISHED";
 

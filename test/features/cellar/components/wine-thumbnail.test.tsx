@@ -23,5 +23,6 @@ describe("WineThumbnail", () => {
     const thumbnail = row.querySelector("[data-slot=thumbnail]");
     expect(thumbnail?.querySelector("svg.lucide-wine")).not.toBeNull();
     expect(thumbnail?.querySelector("img")).toBeNull();
+    expect(thumbnail?.className).toContain("bg-muted");
   });
 });

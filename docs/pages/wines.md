@@ -11,12 +11,14 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Call | When |
 |---|---|
 | `GET /accounts/{accountId}/cellar/wines?limit=50&count=true`, with the filters, `useWines` | Opening, and each filter change |
-| The same, with `after=`, `useWines`' next page | "Load more" |
+| The same, with `after=` and `count=false`, `useWines`' next page | "Load more" |
 | `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or grape filter |
 
 - The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
   list can be linked to and survives a reload. A value the address holds that isn't one of the
   statuses is ignored.
+- **Changing a filter is a page change:** the route's loader depends on the filters, so the list
+  stays, then the skeleton after `data.md`'s delay, until the filtered list arrives.
 - **A filter matches an exact value,** case and accents ignored, as the API does: picking a suggestion
   sends it as spelt; a value typed and not picked is sent as typed, and matches only wines with exactly
   that value.

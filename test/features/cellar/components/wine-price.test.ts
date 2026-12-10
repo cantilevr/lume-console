@@ -20,22 +20,54 @@ function priceOf(offers: OfferResponse[], language: "pt" | "en" = "en") {
 
 describe("winePrice", () => {
   it("is the cheapest format's price, with its size", () => {
-    expect(priceOf([anOffer(2400, 1500), anOffer(1250), anOffer(3000)])).toBe("€12.50 · 750 ml");
+    // given
+    const offers = [anOffer(2400, 1500), anOffer(1250), anOffer(3000)];
+
+    // when
+    const price = priceOf(offers);
+
+    // then
+    expect(price).toBe("€12.50 · 750 ml");
   });
 
   it("gives a size from a litre in litres", () => {
-    expect(priceOf([anOffer(2400, 1500)])).toBe("€24.00 · 1.5 l");
+    // given
+    const offers = [anOffer(2400, 1500)];
+
+    // when
+    const price = priceOf(offers);
+
+    // then
+    expect(price).toBe("€24.00 · 1.5 l");
   });
 
   it("gives a case's units with its size", () => {
-    expect(priceOf([anOffer(6000, 750, 6)])).toBe("€60.00 · 6 × 750 ml");
+    // given
+    const offers = [anOffer(6000, 750, 6)];
+
+    // when
+    const price = priceOf(offers);
+
+    // then
+    expect(price).toBe("€60.00 · 6 × 750 ml");
   });
 
   it("is written as Portuguese writes it", () => {
-    expect(priceOf([anOffer(2400, 1500)], "pt")).toBe("24,00\u00a0€ · 1,5 l");
+    // given
+    const offers = [anOffer(2400, 1500)];
+
+    // when
+    const price = priceOf(offers, "pt");
+
+    // then
+    expect(price).toBe("24,00 € · 1,5 l");
   });
 
   it("is none for a wine with no formats", () => {
-    expect(priceOf([])).toBeNull();
+    // when
+    const price = priceOf([]);
+
+    // then
+    expect(price).toBeNull();
   });
 });
