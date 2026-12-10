@@ -103,7 +103,8 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
   Sonner's toaster reads, and `URL.createObjectURL`, for a picked logo's preview. `platform/forms`' tests of a form that edits what's saved draw it in a small
   route tree written in the tests (`test/platform/forms/editing-form.tsx`), with a link elsewhere to
-  leave by. `platform/access`'s and `PageError`'s tests draw their page in a small route
+  leave by. The fields' tests draw them in a form of `AddWineBody` written in the tests
+  (`test/platform/forms/wine-form.tsx`), whose saves go to `addWine`. `platform/access`'s and `PageError`'s tests draw their page in a small route
   tree written in the tests (`test/platform/access/in-account.tsx`), which can make its loader fail.
 
 The end-to-end tests live in `e2e/` and run in Chromium and WebKit, against the built app served by

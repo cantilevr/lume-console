@@ -189,8 +189,16 @@ function fieldNames(values: object) {
 
 function apiRules<Schema extends RequestSchema>(schema: Schema) {
   return zodResolver(schema, {
-    error: (issue) => textFor({ code: codeOf(issue as Issue, schema), params: paramsOf(issue) }),
+    error: (issue) => textFor({ code: codeIn(issue, schema), params: paramsOf(issue) }),
   }) as unknown as Resolver<z.output<Schema>, unknown, z.output<Schema>>;
+}
+
+function codeIn(issue: { path?: unknown }, schema: RequestSchema) {
+  return isInsideUnion(issue) ? "request.field.malformed" : codeOf(issue as Issue, schema);
+}
+
+function isInsideUnion(issue: { path?: unknown }) {
+  return issue.path === undefined;
 }
 
 function paramsOf(issue: { code?: string; maximum?: unknown; minimum?: unknown }) {

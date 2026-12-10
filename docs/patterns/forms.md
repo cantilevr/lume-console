@@ -31,6 +31,32 @@ const form = useLumeForm({
   with the language's decimal comma or point) and `FormatsField` (rows of formats and prices). A
   field inside a list is named by its path, `offers.2.price`, as react-hook-form's field arrays name
   them, and an API error on `offers[2].price` lands on it.
+- Every field holds the request's own value, so the schema checks it as it is, and draws its label,
+  its control, and under them its error, else its description (`FieldFrame`). Each shows the error at
+  its own path, and read-only while saving:
+  - `ComboboxField` is `TextField`'s input until its suggestions come.
+  - `NumberField` (`decimals`, `invalidText`, an optional `suffix` after the input, as "%", which
+    describes it too) holds a
+    whole number of the smallest unit, so alcohol's `decimals={1}` turns "13,5" into `135`. A comma
+    or a point is the decimal separator, in either language, with no thousands separator; a leading
+    "-" is a number, so the schema's own rule refuses it. It keeps the text as typed, and shows the
+    value in the language in effect ("13,5", "13.5") when the value changes from outside it, as
+    Discard does. Emptied, it's `null`. Text that isn't a number, or has more decimals than
+    `decimals`, is held as it is, so the schema refuses it, and the field shows `invalidText` in place
+    of the schema's sentence.
+  - `TagsField` (on `ui/`'s `TagInput`) adds what's typed, trimmed, on Enter, a comma, or leaving the
+    field; Backspace in an empty input removes the last, and each chip has its own remove button, after
+    which focus goes back to the input. A pasted "Baga, Rufete, Tou" adds the first two and keeps "Tou".
+    With `max` and `maxText`, its input takes no more text at `max` (read-only and `aria-disabled`,
+    so focus stays in it, and Backspace still removes the last), with `maxText` in place of the
+    description; texts beyond `max` in one paste are dropped. A text already listed, case and accents
+    ignored, isn't added: it stays in the input, with `duplicateText` as its error until it changes or
+    that chip goes. What's typed and not added goes when the chips change from outside, as Discard does. Its error is the
+    list's (`grapes`), else the first item's (`grapes.2`), whose chip is marked.
+  - `TranslatedField` (`languages`, the account's; `isMultiline` for a `Textarea`) shows, for now, the
+    first language as a plain field. It writes `{ [language]: text }`, keeping the text of any other
+    language the value holds, and `null` once emptied with none other. Its error is the one at
+    `name.<language>`, else at `name`, else another language's.
 - `useLumeForm`'s `action` is any `{ run, pending }`, which `useAction` answers. A form may name its
   own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the link. Try
   again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and the page
@@ -63,6 +89,9 @@ const form = useLumeForm({
   when it started empty.
 - A phone number starts formatted, `+351 912 345 678`, with `libphonenumber-js`; it may be typed with
   or without spaces, which the API removes.
+- A value of another type than its schema's, as text where a union of a number and `null` is, is
+  `request.field.malformed`: zod gives such an issue inside a union no path, so Console gives it that
+  code without asking `codeOf`, which would answer the same.
 - `codeOf(issue, schema)`, from the client, gives a failed check's code, so its sentence is the one the
   API's refusal would get. It reads fields at the top of a request, or in an object that's always sent,
   so a form never sends a nullable object.
@@ -115,3 +144,4 @@ stateDiagram-v2
 | Leaving, title | Discard your changes? | Descartar as alterações? |
 | Leaving, text | What you changed on this page hasn't been saved yet. | O que alterou nesta página ainda não foi guardado. |
 | Leaving, buttons | Discard, Keep editing | Descartar, Continuar a editar |
+| A chip's remove button, `removeTag` | Remove {{tag}} | Remover {{tag}} |
