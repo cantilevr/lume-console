@@ -60,13 +60,17 @@ const form = useLumeForm({
   - `MoneyField` holds `Money`, `{cents, currency: 'EUR'}`, typed in euros as `NumberField` types
     a number, with two decimals, and shown with both ("12,50"), with "€" after it. Emptied, it holds
     none, and shows `requiredText`; text that isn't a price shows `invalidText`. Its error is the one
-    at `<name>.cents`, as the schema gives it, else at `<name>`, as the API names it.
+    at `<name>`, as the API names it, else at `<name>.cents`, as the schema gives a price's rule; an
+    optional `alsoDescribedBy` names a hint shown elsewhere, as "VAT included." is for every price.
   - `FormatsField` (`sizes`, the presets, each a label, millilitres and units; `added`, the size a
     new row takes; `max`; `languages`; and its `text`) is react-hook-form's `useFieldArray`, drawn
     with `ui/`'s `RepeatedRows`: each row's size, a `Select` of the presets and Other, which shows
     two `NumberField`s for the millilitres and the units; its `MoneyField`; its label, a
-    `TranslatedField`; and Remove. Its file exports `duplicateOffers`, the check of two rows alike
-    (see Checking). `add-wine.md` says what it shows and does.
+    `TranslatedField`; and Remove. Its file exports `duplicateOffers`, the check of two rows alike,
+    case and accents ignored as the API does (see Checking); once a row is refused as a duplicate,
+    any change to the rows checks it again, so the refusal goes as soon as they're told apart. A
+    size's `Select` is disabled while saving, since Radix's has no read-only. `add-wine.md` says what
+    it shows and does.
   - `TranslatedField` (`languages`, the account's; `isMultiline` for a `Textarea`; an optional
     `placeholder`) shows, for now, the
     first language as a plain field. It writes `{ [language]: text }`, keeping the text of any other
@@ -153,7 +157,7 @@ stateDiagram-v2
 | Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
 | Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
-| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]` |
+| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]`. A refusal of a whole list that has no field of its own, as `offers`, shows under the list and moves no focus |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
 | A newer version arrives in the cache, from the stream | The same alert as `conflict.stale`, at once, keeping what you typed; Save stays on and would get `conflict.stale` |
 | `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which shows a spinner and holds Save while it loads, then puts the latest values, and their version, in the form, drops what was typed and moves focus to the first field; if they can't load, `FormAlert` says "Check your connection and try again." |

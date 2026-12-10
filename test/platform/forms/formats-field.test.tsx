@@ -69,7 +69,7 @@ async function pickSize(user: ReturnType<typeof userEvent.setup>, row: number, s
 }
 
 describe("FormatsField", () => {
-  it("shows each format's size, price and label, with VAT included said once", () => {
+  it("shows each format's size, price and label, with VAT included said once and read with each price", () => {
     // given, when
     renderFormats([
       { volumeMl: 750, units: 1, price: euros(1250) },
@@ -87,7 +87,10 @@ describe("FormatsField", () => {
     expect((screen.getAllByRole("textbox", { name: "Label" })[1] as HTMLInputElement).value).toBe(
       "Garrafeira",
     );
-    expect(screen.getAllByText("VAT included.")).toHaveLength(1);
+    const vat = screen.getByText("VAT included.");
+    for (const price of screen.getAllByRole("textbox", { name: "Price" })) {
+      expect(price.getAttribute("aria-describedby")?.split(" ")).toContain(vat.id);
+    }
   });
 
   it("sends the price in cents, typed with a comma or a point", async () => {
@@ -256,6 +259,55 @@ describe("FormatsField", () => {
     expect(second.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(second);
     expect(sent).toEqual([]);
+  });
+
+  it("takes the refusal of a format listed twice away once they're told apart", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250) },
+      { volumeMl: 750, units: 1, price: euros(1300) },
+    ]);
+    await save(user);
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+
+    // when
+    await pickSize(user, 1, "Case of 6 x 750 ml");
+
+    // then
+    await waitFor(() => expect(screen.queryByText("This format is already listed.")).toBeNull());
+  });
+
+  it("counts two labels apart only in case and accents as alike, as the API does", async () => {
+    // given
+    const sent = recordAdds();
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250), label: { pt: "Garrafeira" } },
+      { volumeMl: 750, units: 1, price: euros(1300), label: { pt: "garrafeirá" } },
+    ]);
+
+    // when
+    await save(user);
+
+    // then
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps focus on Add a format when a format is removed at the limit", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 375, units: 1 },
+      { volumeMl: 750, units: 1 },
+      { volumeMl: 750, units: 6 },
+    ]);
+
+    // when
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[2]);
+
+    // then
+    const add = screen.getByRole("button", { name: "Add a format" }) as HTMLButtonElement;
+    expect(add.disabled).toBe(false);
+    expect(document.activeElement).toBe(add);
   });
 
   it("shows the API's refusal of the third format's price under it, and moves focus there", async () => {

@@ -73,7 +73,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   "€" after it; an optional label, a `TranslatedField`, such as "Garrafeira", up to 80 characters
   each, with "Optional, such as Garrafeira." as its placeholder; and Remove. Each field's label is
   read by screen readers only; "VAT included." shows once, under "Formats and prices", since the
-  shared link shows prices so.
+  shared link shows prices so, and describes each price.
 - "Add a format" adds a 750 ml row without a price and moves focus to its size; Remove moves focus to
   "Add a format". At 20 rows, "Add a format" is disabled, with "Up to 20 formats." beside it.
 - A new wine starts with one 750 ml row and no price, since almost every wine has one; a row left
@@ -85,8 +85,9 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 - Checked before sending: a price above zero, the millilitres and the units, from the spec
   (`listing.offer.price_invalid`, `listing.quantity.invalid`, `listing.offer.units_invalid`); a price
   with more than two decimals, or that isn't a number, "Up to two decimals, such as 12,50."; and two
-  rows alike, by size, units and label, trimmed, refused on the second row's label, "This format is
-  already listed.", Console's own check, since the spec can't say it. A refusal of an offer's field
+  rows alike, by size, units and label, case and accents ignored, as the API compares them, refused
+  on the second row's label, "This format is already listed.", Console's own check, since the spec
+  can't say it; the refusal goes once the rows are told apart. A refusal of an offer's field
   shows under that row's field: `offers[2].price` under the third row's price.
 
 ## States

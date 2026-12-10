@@ -80,10 +80,13 @@ type InputProps = {
   described: ReturnType<typeof describedBy>;
   prefix?: string;
   suffix?: string;
+  alsoDescribedBy?: string;
 };
 
-export function NumberInput({ id, input, described, prefix, suffix }: InputProps) {
-  const affixes = [prefix && `${id}-prefix`, suffix && `${id}-suffix`].filter(Boolean);
+export function NumberInput({ id, input, described, prefix, suffix, alsoDescribedBy }: InputProps) {
+  const affixes = [prefix && `${id}-prefix`, suffix && `${id}-suffix`, alsoDescribedBy].filter(
+    Boolean,
+  );
   const ids = [described["aria-describedby"], ...affixes].filter(Boolean).join(" ");
   return (
     <InputGroup>

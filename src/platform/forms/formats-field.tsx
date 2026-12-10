@@ -44,7 +44,7 @@ type Props<Values extends FieldValues> = {
   form: LumeFormState<Values>;
   name: ArrayPath<Values>;
   sizes: Size[];
-  added: Size;
+  added: Omit<Size, "label">;
   max: number;
   languages: Language[];
   text: FormatsText;
@@ -64,34 +64,38 @@ export function FormatsField<Values extends FieldValues>({
   text,
 }: Props<Values>) {
   const { fields, append, remove } = useFieldArray({ control: form.methods.control, name });
-  const [isAdding, setIsAdding] = useState(false);
+  const [focusing, setFocusing] = useState<"added" | "add" | null>(null);
   const addRef = useRef<HTMLButtonElement>(null);
+  const hintId = useId();
   const triggers = useRef(new Map<string, HTMLButtonElement | null>());
   const listError = (get(form.methods.formState.errors, name) as HookFieldError | undefined)
     ?.message;
   const isFull = fields.length >= max;
 
+  useDuplicatesGoOnceFixed(form, name);
+
   useEffect(() => {
-    if (!isAdding) return;
-    setIsAdding(false);
+    if (!focusing) return;
+    setFocusing(null);
     const last = fields.at(-1);
-    if (last) triggers.current.get(last.id)?.focus();
-  }, [isAdding, fields]);
+    if (focusing === "add") addRef.current?.focus();
+    else if (last) triggers.current.get(last.id)?.focus();
+  }, [focusing, fields]);
 
   function onAdd() {
     append({ volumeMl: added.volumeMl, units: added.units } as never);
-    setIsAdding(true);
+    setFocusing("added");
   }
 
   function onRemove(index: number) {
     remove(index);
-    addRef.current?.focus();
+    setFocusing("add");
   }
 
   return (
     <FieldSet>
       <FieldLegend>{text.legend}</FieldLegend>
-      <FieldDescription>{text.hint}</FieldDescription>
+      <FieldDescription id={hintId}>{text.hint}</FieldDescription>
       <RepeatedRows
         addLabel={text.add}
         onAdd={onAdd}
@@ -112,6 +116,7 @@ export function FormatsField<Values extends FieldValues>({
               sizes={sizes}
               languages={languages}
               text={text}
+              hintId={hintId}
               triggerRef={(trigger) => {
                 triggers.current.set(field.id, trigger);
               }}
@@ -130,6 +135,7 @@ type RowProps<Values extends FieldValues> = {
   sizes: Size[];
   languages: Language[];
   text: FormatsText;
+  hintId: string;
   triggerRef: React.RefCallback<HTMLButtonElement>;
 };
 
@@ -139,6 +145,7 @@ function FormatRow<Values extends FieldValues>({
   sizes,
   languages,
   text,
+  hintId,
   triggerRef,
 }: RowProps<Values>) {
   const id = useId();
@@ -208,6 +215,7 @@ function FormatRow<Values extends FieldValues>({
           label={text.price}
           requiredText={text.priceRequired}
           invalidText={text.priceInvalid}
+          alsoDescribedBy={hintId}
           isLabelHidden
         />
       </RepeatedRowField>
@@ -254,6 +262,37 @@ function isAlike(one: Offer, other: Offer) {
 }
 
 function labelOf(offer: Offer) {
-  const entries = Object.entries(offer.label ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  const entries = Object.entries(offer.label ?? {})
+    .map(([language, label]) => [language, comparable(label)])
+    .sort(([a], [b]) => a.localeCompare(b));
   return JSON.stringify(entries);
+}
+
+function comparable(label: string) {
+  return label
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase();
+}
+
+function useDuplicatesGoOnceFixed<Values extends FieldValues>(
+  form: LumeFormState<Values>,
+  name: string,
+) {
+  const { methods } = form;
+  useEffect(() => {
+    const { unsubscribe } = methods.watch((_, { name: changed }) => {
+      if (!changed?.startsWith(name)) return;
+      const refused = labelsRefusedAsDuplicates(methods.formState.errors, name);
+      if (refused.length > 0) void methods.trigger(refused as Path<Values>[]);
+    });
+    return unsubscribe;
+  }, [methods, name]);
+}
+
+function labelsRefusedAsDuplicates(errors: object, name: string) {
+  const rows = (get(errors, name) ?? []) as ({ label?: HookFieldError } | undefined)[];
+  return Object.entries(rows)
+    .filter(([, row]) => row?.label?.type === "listing.offer.duplicate")
+    .map(([index]) => `${name}.${index}.label`);
 }

@@ -145,6 +145,23 @@ describe("Add a wine", () => {
     expect(sent).toEqual([]);
   });
 
+  it("refuses a format listed twice before sending it", async () => {
+    // given
+    const { user, account } = await openAddWine();
+    const sent = recordAdds(account.id);
+    await user.type(screen.getByLabelText("Price"), "12,50");
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+    await user.type(screen.getAllByLabelText("Price")[1], "13");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+    expect(screen.getAllByLabelText("Label")[1].getAttribute("aria-invalid")).toBe("true");
+    expect(sent).toEqual([]);
+  });
+
   it("shows the API's refusal of the vintage under it", async () => {
     // given
     const { user, account } = await openAddWine();

@@ -76,7 +76,7 @@ export function WineForm({ accountId, form, cancel }: Props) {
         form={form}
         name="offers"
         sizes={sizes}
-        added={{ label: t("size750"), ...newFormat }}
+        added={newFormat}
         max={maxFormats}
         languages={languages}
         text={{

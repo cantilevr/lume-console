@@ -15,6 +15,7 @@ type Props<Values extends FieldValues> = {
   invalidText: string;
   requiredText: string;
   description?: string;
+  alsoDescribedBy?: string;
   isLabelHidden?: boolean;
 };
 
@@ -25,6 +26,7 @@ export function MoneyField<Values extends FieldValues>({
   invalidText,
   requiredText,
   description,
+  alsoDescribedBy,
   isLabelHidden,
 }: Props<Values>) {
   const id = useId();
@@ -59,6 +61,7 @@ export function MoneyField<Values extends FieldValues>({
         }}
         described={describedBy(id, error, description)}
         suffix="€"
+        alsoDescribedBy={alsoDescribedBy}
       />
     </FieldFrame>
   );
