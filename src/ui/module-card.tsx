@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Button } from "@/ui/button";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/ui/card";
+import { Card, CardDescription, CardFooter, CardHeader } from "@/ui/card";
 import { Skeleton } from "@/ui/skeleton";
 
 type Props = {
@@ -14,10 +14,13 @@ function ModuleCard({ icon, name, figures, link }: Props) {
   return (
     <Card className="max-w-md">
       <CardHeader>
-        <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 [&_svg]:size-4">
+        <h2
+          data-slot="card-title"
+          className="flex items-center gap-2 text-base leading-snug font-medium [&_svg]:size-4"
+        >
           {icon}
           {name}
-        </CardTitle>
+        </h2>
         <CardDescription>
           {figures === undefined ? <Skeleton className="h-5 w-40" /> : figures}
         </CardDescription>

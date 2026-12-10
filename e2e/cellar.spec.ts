@@ -5,18 +5,23 @@ import { consoleUrl } from "./support/services.ts";
 import { addWine } from "./support/wines.ts";
 
 test.describe("Cellar", () => {
-  test("shows Cellar's card on the home of a new account", async ({ page }) => {
+  test("shows Cellar's card on the home, counting the wines added through the API", async ({
+    page,
+  }) => {
     // given
     const owner = await inviteOwner();
-
-    // when
     await page.goto(await signInLinkFor(owner.email));
-
-    // then
     await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2, name: "Cellar" })).toBeVisible();
     await expect(main.getByText("No wines yet.")).toBeVisible();
+    await addWine(page, owner.accountId, { producer: "Niepoort" });
+
+    // when
+    await page.reload();
+
+    // then
+    await expect(main.getByRole("heading", { level: 2, name: "Cellar" })).toBeVisible();
+    await expect(main.getByText("0 published, 1 draft")).toBeVisible();
     await expect(main.getByRole("link", { name: "Open Cellar" })).toHaveAttribute(
       "href",
       `/accounts/${owner.accountId}/cellar/wines`,

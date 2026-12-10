@@ -12,7 +12,7 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
 
 | Call | When |
 |---|---|
-| `GET /accounts/{accountId}/cellar/wines?status=PUBLISHED&limit=1&count=true` and `?status=DRAFT&...`, `cellar`'s `useWineCounts` | Opening, with `cellar:wines:list` |
+| `GET /accounts/{accountId}/cellar/wines?status=PUBLISHED&limit=1&count=true` and `?status=DRAFT&...`, `cellar`'s `useWineCounts` | Opening, with Cellar's module (Cellar on and `cellar:wines:list`), and coming back to the tab past `staleTime` |
 
 - **Cellar's card,** `CellarCard`, from `features/cellar`, handed to the home by `app/modules.ts` (see
   `features.md`): "Cellar", "12 published, 3 drafts", the
@@ -22,8 +22,9 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
 - The counts load in the route's loader, `account`'s `loadHome`, which loads each module's card you
   have, so the home shows its skeleton while they do; if they can't load, the card shows "Couldn't
   load the wines." in place of the counts, and the rest of the home shows. A stream message about a
-  wine refreshes them. When they reload with nothing on screen, after a failure, a bar stands in for
-  them until they arrive.
+  wine refreshes them. While they reload after a failure, "Couldn't load the wines." stays until they
+  arrive; if they fail to reload while counts are on screen, the counts stay. A bar stands in for them
+  only while they load with nothing to show, when the card appears without its loader having run.
 
 ## Milestones
 
@@ -42,6 +43,7 @@ until then, when the page is opened or the tab comes back.
 | [Cellar on](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-cellar) | The Cellar card: the counts, the shared link, "Open Cellar" | `CellarCard` |
 | [Cellar, no wines yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-cellar-empty) | The card's "No wines yet.", with "Add a wine" | `CellarCard` |
 | [Counts couldn't load](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#home-cellar-failed) | The card's "Couldn't load the wines." in place of the counts; the rest of the home shows | `CellarCard` |
+| Counts loading again | After a failure, "Couldn't load the wines." until they arrive; with counts on screen, the counts, even if loading them again fails | `CellarCard` |
 | No module you may use | No cards | The page |
 
 "Edit details" goes to `/accounts/{accountId}/settings/details`. The tab's title is "Home · Casa Ferreira
@@ -60,8 +62,10 @@ until then, when the page is opened or the tab comes back.
 | `notSet` | Not set | Não definido |
 | `noProducts` | No products on yet | Ainda sem produtos ativos |
 | `cellarCounts`, in `cellar` | {{published}}, {{drafts}} | {{published}}, {{drafts}} |
-| `publishedCount`, in `cellar` | {{count}} published | {{count}} publicado, {{count}} publicados |
-| `draftCount`, in `cellar` | {{count}} draft, {{count}} drafts | {{count}} rascunho, {{count}} rascunhos |
+| `publishedCount_one`, in `cellar` | {{count}} published | {{count}} publicado |
+| `publishedCount_other`, in `cellar` | {{count}} published | {{count}} publicados |
+| `draftCount_one`, in `cellar` | {{count}} draft | {{count}} rascunho |
+| `draftCount_other`, in `cellar` | {{count}} drafts | {{count}} rascunhos |
 | `openCellar`, in `cellar` | Open Cellar | Abrir Cellar |
 | `noWinesShort`, in `cellar` | No wines yet. | Ainda sem vinhos. |
 | `countsFailed`, in `cellar` | Couldn't load the wines. | Não foi possível carregar os vinhos. |

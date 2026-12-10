@@ -9,7 +9,8 @@ export type WineCounts =
 
 async function countOf(accountId: string, status: WineStatus, signal: AbortSignal) {
   const page = await listWines(accountId, { status, limit: 1, count: true }, { signal });
-  return page.total ?? 0;
+  if (page.total === null) throw new Error("The wines' count was asked for, and none came");
+  return page.total;
 }
 
 export function wineCountsQuery(accountId: string) {
@@ -31,14 +32,7 @@ export function loadWineCounts(queryClient: QueryClient, accountId: string) {
 
 export function useWineCounts(accountId: string): WineCounts {
   const query = useQuery({ ...wineCountsQuery(accountId), retryOnMount: false });
-  switch (query.status) {
-    case "pending":
-      return { status: "loading" };
-    case "error":
-      return { status: "failed" };
-    case "success":
-      return { status: "loaded", ...query.data };
-    default:
-      return query satisfies never;
-  }
+  if (query.data) return { status: "loaded", ...query.data };
+  if (query.errorUpdateCount > 0) return { status: "failed" };
+  return { status: "loading" };
 }

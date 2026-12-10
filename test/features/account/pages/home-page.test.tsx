@@ -85,11 +85,11 @@ describe("Home", () => {
     await waitFor(() => expect(document.title).toBe("Início · Casa Ferreira · lume"));
   });
 
-  it("shows Cellar's card, with its counts and Open Cellar, with Cellar on and cellar:wines:list", async () => {
+  it("shows Cellar's card with Cellar on and cellar:wines:list", async () => {
     // given
     const owner = anOwner({ products: ["cellar"] });
     const [account] = owner.accounts;
-    api.use(answerWineCounts(account.id, { published: 12, drafts: 3 }));
+    api.use(answerWineCounts(account.id));
 
     // when
     renderRoute(`/accounts/${account.id}`, { as: owner });
@@ -97,10 +97,6 @@ describe("Home", () => {
     // then
     const main = within(await screen.findByRole("main"));
     expect(await main.findByRole("heading", { level: 2, name: "Cellar" })).toBeDefined();
-    expect(main.getByText("12 published, 3 drafts")).toBeDefined();
-    expect(main.getByRole("link", { name: "Open Cellar" }).getAttribute("href")).toBe(
-      `/accounts/${account.id}/cellar/wines`,
-    );
   });
 
   it.each([

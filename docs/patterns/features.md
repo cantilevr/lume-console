@@ -113,8 +113,8 @@ features/account/
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
 - A product is a folder in the same shape: `features/cellar/`, whose `api/live.ts` maps its stream
-  messages (see `live.md`), and whose `index.ts` exports `CellarCard`, for the home, and
-  `CellarLinkLine`, for Shared link.
+  messages (see `live.md`), and whose `index.ts` exports `CellarCard` and `loadWineCounts`, for the
+  home, and `CellarLinkLine`, for Shared link.
 - **`account` never imports a product** (lint enforces it), since a product imports `account`. `app/modules.ts` lists each
   product module's parts for the account's pages, `{ product, card, loadCard, linkLine, namedOnlyIn }`,
   typed by `account` (`HomeModule`), and the home, Shared link and Languages routes pass them to their
