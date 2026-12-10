@@ -12,7 +12,10 @@ check in the pull request.
 
 `test/ui/` runs in Vitest's browser mode, in Chromium, since a height can only be measured where CSS
 is laid out; every other test runs in jsdom. Its tests share `test/ui/control-height.ts`, which sets
-the pointer and measures a control.
+the pointer and measures a control. Its project lists the app's dependencies in `optimizeDeps.include`, so Vite
+bundles them before the first test rather than finding them mid-run and reloading the browser, which
+fails whichever test file is loading; a dependency it warns about ("optimized dependencies changed")
+is added there.
 
 A test waits up to 3 seconds for what it finds (`test/setup.ts` sets Testing Library's wait), so a
 page behind the router's spinner, shown after 300 ms and held for 500, is still found on a slow
