@@ -82,6 +82,7 @@ export function anAnswer(account: Partial<AccountResponse> = {}): AccountRespons
   return {
     id: accountId,
     name: "Casa Ferreira",
+    languages: ["pt", "en"],
     logoUrl: null,
     whatsapp: "+351912345678",
     products: [],
