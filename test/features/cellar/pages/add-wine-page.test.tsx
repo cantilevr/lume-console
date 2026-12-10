@@ -1,0 +1,198 @@
+import type { AddWineRequest } from "@cantilevr/lume-api-client";
+import { screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { anAccount, aPageOf } from "../../../builders/account";
+import { aMe } from "../../../builders/identity";
+import { anOwner, aPerson } from "../../../builders/people";
+import { aWine } from "../../../builders/wine";
+import { accessibilityViolations } from "@/platform/testing/accessibility";
+import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { renderRoute } from "@/platform/testing/render-route";
+
+function anOwnerWithCellar() {
+  const owner = anOwner({ products: ["cellar"] });
+  const [account] = owner.accounts;
+  return { owner, account };
+}
+
+function recordAdds(accountId: string) {
+  const sent: AddWineRequest[] = [];
+  api.use(
+    http.post(`${apiUrl}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
+      const wine = (await request.json()) as AddWineRequest;
+      sent.push(wine);
+      return HttpResponse.json(aWine({ producer: wine.producer ?? null }));
+    }),
+  );
+  return sent;
+}
+
+async function openAddWine() {
+  const { owner, account } = anOwnerWithCellar();
+  const user = userEvent.setup();
+  const { router } = renderRoute(`/accounts/${account.id}/cellar/wines/new`, { as: owner });
+  expect(await screen.findByRole("heading", { level: 1, name: "Add a wine" })).toBeDefined();
+  return { user, router, account };
+}
+
+describe("Add a wine", () => {
+  it("shows the wine's form under its title", async () => {
+    // when
+    await openAddWine();
+
+    // then
+    expect(screen.getByLabelText("Producer")).toBeDefined();
+    await waitFor(() => expect(document.title).toBe("Add a wine · Casa Ferreira · lume"));
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("adds the wine as a draft, sending the whole form, and lands on Wines with it listed, in its place in the history", async () => {
+    // given
+    const { user, router, account } = await openAddWine();
+    const sent = recordAdds(account.id);
+    api.use(
+      answer(
+        "get",
+        `/accounts/${account.id}/cellar/wines`,
+        aPageOf([aWine({ name: { pt: "Reserva" } })]),
+      ),
+    );
+    await user.type(screen.getByLabelText("Producer"), "Quinta do Crasto");
+    await user.type(screen.getByLabelText("Name"), "Reserva ");
+    await user.type(screen.getByLabelText("Region"), "Douro");
+    await user.type(screen.getByLabelText("Grapes"), "Touriga Nacional{Enter}Tinta Roriz{Enter}");
+    await user.type(screen.getByLabelText("Vintage"), "2020");
+    await user.type(screen.getByLabelText("Alcohol"), "13,5");
+    await user.type(screen.getByLabelText("Tasting notes"), "Ripe plum.");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(screen.getByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(sent).toEqual([
+      {
+        producer: "Quinta do Crasto",
+        name: { pt: "Reserva" },
+        region: "Douro",
+        grapes: ["Touriga Nacional", "Tinta Roriz"],
+        vintage: 2020,
+        alcohol: 135,
+        notes: { pt: "Ripe plum." },
+        offers: [],
+      },
+    ]);
+    expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(router.history.length).toBe(1);
+  });
+
+  it("sends what's left empty as empty", async () => {
+    // given
+    const { user, account } = await openAddWine();
+    const sent = recordAdds(account.id);
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([aWine()])));
+    await user.type(screen.getByLabelText("Producer"), "Niepoort");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(sent).toEqual([
+      {
+        producer: "Niepoort",
+        name: null,
+        region: null,
+        grapes: [],
+        vintage: null,
+        alcohol: null,
+        notes: null,
+        offers: [],
+      },
+    ]);
+  });
+
+  it("refuses alcohol with more than one decimal before sending it", async () => {
+    // given
+    const { user, account } = await openAddWine();
+    const sent = recordAdds(account.id);
+    await user.type(screen.getByLabelText("Alcohol"), "13,55");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Up to one decimal, such as 13,5.")).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+
+  it("shows the API's refusal of the vintage under it", async () => {
+    // given
+    const { user, account } = await openAddWine();
+    api.use(
+      refuse("post", `/accounts/${account.id}/cellar/wines`, 422, "request.invalid", {
+        errors: [{ field: "vintage", code: "cellar.vintage.invalid", params: {} }],
+      }),
+    );
+    await user.type(screen.getByLabelText("Vintage"), "2099");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Enter a year from 1800 to next year.")).toBeDefined();
+    expect(screen.getByLabelText("Vintage").getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("goes back to Wines on Cancel, asking first when something was typed", async () => {
+    // given
+    const { user, account } = await openAddWine();
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+    await user.type(screen.getByLabelText("Producer"), "Niepoort");
+
+    // when
+    await user.click(screen.getByRole("link", { name: "Cancel" }));
+    const question = await screen.findByRole("alertdialog", { name: "Discard your changes?" });
+    await user.click(within(question).getByRole("button", { name: "Discard" }));
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+  });
+
+  it("says No access without cellar:wines:add", async () => {
+    // given
+    const account = anAccount({
+      products: ["cellar"],
+      permissions: ["account:accounts:view", "cellar:wines:list"],
+    });
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines/new`, {
+      as: aPerson({ accounts: [account] }),
+    });
+
+    // then
+    expect(await screen.findByRole("heading", { name: "No access" })).toBeDefined();
+    expect(screen.queryByLabelText("Producer")).toBeNull();
+  });
+
+  it("is in Portuguese for a person who reads Portuguese", async () => {
+    // given
+    const [account] = anOwner({ products: ["cellar"] }).accounts;
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines/new`, {
+      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
+    });
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Adicionar vinho" })).toBeDefined();
+    expect(screen.getByLabelText("Castas")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Cancelar" })).toBeDefined();
+    await waitFor(() => expect(document.title).toBe("Adicionar vinho · Casa Ferreira · lume"));
+  });
+});

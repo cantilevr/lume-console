@@ -31,7 +31,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Name | `TranslatedField`: one input, and a PT and EN switch with two languages | `name`, `{pt, en}`, the account's languages only, a blank one left out | Up to 120 characters each |
 | Region | `ComboboxField`, with the suggestions | `region` | Up to 120 characters |
 | Grapes | `TagsField`, with the suggestions: Enter or a comma adds one, Backspace removes the last | `grapes`, in the order typed | Up to 10; no grape twice, case and accents ignored; each up to 120 characters |
-| Vintage | `TextField`, numeric | `vintage`, or `null` | From 1800; a year after this one is the API's to refuse |
+| Vintage | `NumberField`, no decimals | `vintage`, or `null` | From 1800; text that isn't a year gets `cellar.vintage.invalid`'s sentence; a year after this one is the API's to refuse |
 | Alcohol | `NumberField`, with "%" after it, one decimal: "13,5" | `alcohol`, in tenths: `135` | 0 to 25: the schema's 0 to 250 tenths, checked after converting what's typed |
 | Tasting notes | `TranslatedField`, a `Textarea` | `notes`, the account's languages | Up to 2,000 characters each |
 | Formats | `FormatsField` | `offers` | See below |
@@ -81,7 +81,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 
 | State | Shows | Owner |
 |---|---|---|
-| [Empty](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine) | Every field empty, one 750 ml format without a price | `WineForm` |
+| [Empty](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine) | Every field empty, one 750 ml format without a price; Save off until something's typed, as every form (the design draws it on) | `WineForm` |
 | [Changed](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-filled) | Save on, Cancel asks first | The form pattern |
 | [Suggestions](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-suggestions) | The list under the field, what's typed before; the first highlighted | `ComboboxField`, `TagsField` |
 | [Saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-saving) | The fields read-only, Save's spinner | The form pattern |
@@ -99,6 +99,11 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 
 The form comes with the Catalogue milestone, when every account has Portuguese alone, so its translated
 fields are plain fields. Their PT and EN switch comes with the Languages milestone.
+
+Until the wine's page is built (LUME-146), saving goes to Wines instead, replacing this page in the
+history, with no "Saved": `useAddWine` loads the account's wine lists and counts again before it's
+done, so Wines shows the new wine. It puts the answer in the cache as that wine once the wine's page
+reads it.
 
 ## Text
 

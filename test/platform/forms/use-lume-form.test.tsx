@@ -1,8 +1,10 @@
-import { requestSignInLink, schemas } from "@cantilevr/lume-api-client";
+import { type AddWineRequest, requestSignInLink, schemas } from "@cantilevr/lume-api-client";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { aWine } from "../../builders/wine";
+import { renderAddingForm, winesPath as addingPath } from "./adding-form";
 import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
 import { renderWineForm } from "./wine-form";
 import { FormAlert } from "@/platform/errors/form-alert";
@@ -511,5 +513,112 @@ describe("useLumeForm, editing what's saved", () => {
       ),
     ).toBeDefined();
     expect(screen.getByText("4bf92f35")).toBeDefined();
+  });
+});
+
+describe("useLumeForm, adding", () => {
+  function recordAdds() {
+    const sent: AddWineRequest[] = [];
+    const added = aWine();
+    api.use(
+      http.post(`${apiUrl}${addingPath}`, async ({ request }) => {
+        sent.push((await request.json()) as AddWineRequest);
+        return HttpResponse.json(added);
+      }),
+    );
+    return { sent, added };
+  }
+
+  async function renderForm(onAdded = vi.fn()) {
+    const user = userEvent.setup();
+    renderAddingForm(onAdded);
+    await screen.findByLabelText("Producer");
+    return { user, onAdded };
+  }
+
+  it("sends the whole form, and hands the answer on", async () => {
+    // given
+    const { sent, added } = recordAdds();
+    const { user, onAdded } = await renderForm();
+
+    // when
+    await user.type(screen.getByLabelText("Producer"), "Niepoort");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(added));
+    expect(sent).toEqual([
+      { producer: "Niepoort", name: null, grapes: [], notes: null, offers: [] },
+    ]);
+  });
+
+  it("trims text inside a translated text, and leaves out a blank language", async () => {
+    // given
+    const { sent } = recordAdds();
+    const { user, onAdded } = await renderForm();
+
+    // when
+    await user.type(screen.getByLabelText("Name"), " Reserva ");
+    await user.type(screen.getByLabelText("Notes"), "   ");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalled());
+    expect(sent).toEqual([
+      { producer: null, name: { pt: "Reserva" }, grapes: [], notes: null, offers: [] },
+    ]);
+  });
+
+  it("counts a translated text and a list typed back as no change", async () => {
+    // given
+    const { user } = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "Reserva");
+    await user.type(screen.getByLabelText("Grapes"), "Baga{Enter}");
+
+    // when
+    await user.clear(screen.getByLabelText("Name"));
+    await user.click(screen.getByRole("button", { name: "Remove Baga" }));
+
+    // then
+    expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("shows the API's refusal of an item of a list under its field", async () => {
+    // given
+    api.use(
+      refuse("post", addingPath, 422, "request.invalid", {
+        errors: [{ field: "grapes[1]", code: "cellar.grape.too_long", params: { max: 120 } }],
+      }),
+    );
+    const { user, onAdded } = await renderForm();
+    await user.type(screen.getByLabelText("Grapes"), "Baga{Enter}Rufete{Enter}");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Up to 120 characters.")).toBeDefined();
+    expect(screen.getByLabelText("Grapes").getAttribute("aria-invalid")).toBe("true");
+    expect(screen.queryByText(/Something went wrong/)).toBeNull();
+    expect(onAdded).not.toHaveBeenCalled();
+  });
+
+  it("shows the API's refusal of one language under its field", async () => {
+    // given
+    api.use(
+      refuse("post", addingPath, 422, "request.invalid", {
+        errors: [{ field: "name.pt", code: "listing.name.too_long", params: { max: 120 } }],
+      }),
+    );
+    const { user } = await renderForm();
+    await user.type(screen.getByLabelText("Name"), "Reserva");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Up to 120 characters.")).toBeDefined();
+    expect(screen.getByLabelText("Name").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByLabelText("Name"));
   });
 });

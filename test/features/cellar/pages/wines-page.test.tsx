@@ -99,6 +99,38 @@ describe("Wines", () => {
     await waitFor(() => expect(document.title).toBe("Wines · Casa Ferreira · lume"));
   });
 
+  it("offers Add a wine in its header and in No wines yet, which opens Add a wine", async () => {
+    // given
+    const user = userEvent.setup();
+    const { owner, account } = anOwnerWithCellar();
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    await main.findByRole("heading", { level: 2, name: "No wines yet" });
+    const [inHeader, inMessage] = main.getAllByRole("link", { name: "Add a wine" });
+
+    // when
+    await user.click(inMessage);
+
+    // then
+    expect(inHeader.getAttribute("href")).toBe(`/accounts/${account.id}/cellar/wines/new`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Add a wine" })).toBeDefined();
+  });
+
+  it("offers no Add a wine without cellar:wines:add", async () => {
+    // given
+    const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: aPerson({ accounts: [account] }) });
+
+    // then
+    const main = await mainOf();
+    expect(await main.findByRole("heading", { level: 2, name: "No wines yet" })).toBeDefined();
+    expect(main.queryByRole("link", { name: "Add a wine" })).toBeNull();
+  });
+
   it("narrows the wines to a status, kept in the address", async () => {
     // given
     const { owner, account } = anOwnerWithCellar();

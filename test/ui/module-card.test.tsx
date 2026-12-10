@@ -21,6 +21,24 @@ describe("ModuleCard", () => {
     expect(screen.getByRole("link", { name: "Open Cellar" }).getAttribute("href")).toBe("/wines");
   });
 
+  it("shows its action beside its name", () => {
+    // when
+    render(
+      <ModuleCard
+        icon={null}
+        name="Cellar"
+        figures="No wines yet."
+        link={<a href="/wines">Open Cellar</a>}
+        action={<a href="/wines/new">Add a wine</a>}
+      />,
+    );
+
+    // then
+    const action = screen.getByRole("link", { name: "Add a wine" });
+    expect(action.getAttribute("href")).toBe("/wines/new");
+    expect(action.closest("[data-slot=card-header]")).not.toBeNull();
+  });
+
   it("shows a bar in place of its figures while they load", () => {
     // when
     const { container } = render(

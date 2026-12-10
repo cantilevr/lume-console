@@ -66,6 +66,19 @@ describe("The sidebar's links", () => {
     expect(sidebarLink("Home").dataset.active).toBe("false");
   });
 
+  it("keeps Wines marked as where you are on Add a wine", async () => {
+    // given
+    const owner = anOwner({ products: ["cellar"] });
+    const [account] = owner.accounts;
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines/new`, { as: owner });
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Add a wine" })).toBeDefined();
+    expect(sidebarLink("Wines").dataset.active).toBe("true");
+  });
+
   it.each([
     ["while Cellar is off", anOwner({ products: ["menu"] })],
     ["without cellar:wines:list", aPerson({ accounts: [anAccount({ products: ["cellar"] })] })],

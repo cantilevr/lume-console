@@ -192,7 +192,7 @@ Cellar's pages need these too:
 | `Thumbnail` | An image fitted whole in a 40 or 64px square on a muted background, or an icon when there's none or it doesn't load: a wine's photo |
 | `DropZone` | A dashed area that takes the files dropped on it, with a `FileButton` inside |
 | `FileRow` | A file's icon, name and size, its status (a spinner, a tick, an error) and its actions |
-| `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, a link and an action: the home's. Its skeleton: a bar each for the name, the figures and the link |
+| `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures and the link |
 
 ## How a page is cut into parts
 
