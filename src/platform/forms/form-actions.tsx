@@ -30,7 +30,14 @@ export function FormActions<Values extends FieldValues>({ form, cancel }: Props<
         </Button>
       )}
       {cancel && (
-        <Button variant="ghost" asChild>
+        <Button
+          variant="ghost"
+          asChild
+          aria-disabled={form.isSaving || undefined}
+          onClick={(event: React.MouseEvent) => {
+            if (form.isSaving) event.preventDefault();
+          }}
+        >
           {cancel}
         </Button>
       )}

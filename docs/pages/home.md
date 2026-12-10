@@ -17,8 +17,8 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
 - **Cellar's card,** `CellarCard`, from `features/cellar`, handed to the home by `app/modules.ts` (see
   `features.md`): "Cellar", "12 published, 3 drafts", the
   shared link (`SharedLinkLine`, see `wines.md`), and "Open Cellar", to Wines. With no wines yet it
-  says "No wines yet." with "Add a wine", beside its name, only with `cellar:wines:add`. It shows only with Cellar's module (`hasModule('cellar')`,
-  see `access.md`).
+  says "No wines yet.", and, with `cellar:wines:add`, offers "Add a wine" beside its name. It shows
+  only with Cellar's module (`hasModule('cellar')`, see `access.md`).
 - The counts load in the route's loader, `account`'s `loadHome`, which loads each module's card you
   have, so the home shows its skeleton while they do; if they can't load, the card shows "Couldn't
   load the wines." in place of the counts, and the rest of the home shows. A stream message about a

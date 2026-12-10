@@ -71,6 +71,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const [failure, setFailure] = useState<Failure | null>(null);
   const [start, setStart] = useState(defaults);
   const [isLoadingLatest, setIsLoadingLatest] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const methods = useForm<Values, unknown, Values>({
     mode: "onTouched",
     defaultValues: defaults,
@@ -89,6 +90,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   }
 
   async function save(values: Values) {
+    setIsSending(true);
     try {
       const answer = await action.run(edits ? patchOf(values, start, schema) : values);
       if (adds) await adds.onAdded(answer);
@@ -101,6 +103,8 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
       if (isOnFields(error, fieldNames(defaults))) showUnderFields(methods, error);
       else if (edits && error.code === "conflict.stale") setFailure(staleOf(edits, error));
       else setFailure(failureOf(error, sentences()));
+    } finally {
+      setIsSending(false);
     }
   }
 
@@ -157,7 +161,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     submit,
     discard,
     failure: withLoading(failure),
-    isSaving: action.pending || isLoadingLatest,
+    isSaving: isSending || action.pending || isLoadingLatest,
     isEditing: edits !== undefined,
     isAdding: adds !== undefined,
     isChanged,

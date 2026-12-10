@@ -130,8 +130,8 @@ stateDiagram-v2
 |---|---|
 | Nothing changed | Save is disabled |
 | Something changed | Save is on, and, in a form that edits, Discard appears, which puts back the values the form opened with and moves focus to the first field, since Discard itself goes |
-| You press Save, or Enter | Only the fields you changed are sent, as a merge patch; an emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
-| Saving | The fields are read-only and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
+| You press Save, or Enter | In a form that edits, only the fields you changed are sent, as a merge patch; elsewhere, every field. An emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
+| Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
 | Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
 | A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name. Focus moves to the first |

@@ -2,7 +2,7 @@ import { type AddWineRequest, requestSignInLink, schemas } from "@cantilevr/lume
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { aWine } from "../../builders/wine";
 import { renderAddingForm, winesPath as addingPath } from "./adding-form";
 import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
@@ -550,6 +550,33 @@ describe("useLumeForm, adding", () => {
     expect(sent).toEqual([
       { producer: "Niepoort", name: null, grapes: [], notes: null, offers: [] },
     ]);
+  });
+
+  it("stays saving, adding nothing twice and staying put on Cancel, until it has moved on", async () => {
+    // given
+    const { sent } = recordAdds();
+    let moveOn = () => {};
+    const movedOn = new Promise<void>((resolve) => (moveOn = resolve));
+    onTestFinished(moveOn);
+    const { user, onAdded } = await renderForm(vi.fn(() => movedOn));
+    await user.type(screen.getByLabelText("Producer"), "Niepoort");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalled());
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("link", { name: "Cancel" }));
+
+    // then
+    expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByLabelText("Producer").hasAttribute("readonly")).toBe(true);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Elsewhere" })).toBeNull();
+    expect(sent).toHaveLength(1);
+    moveOn();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(false),
+    );
   });
 
   it("trims text inside a translated text, and leaves out a blank language", async () => {
