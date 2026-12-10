@@ -1,29 +1,122 @@
-import { Wine } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Search, Wine } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useWines } from "@/features/cellar/api/use-wines";
+import { useWines, type WineStatus } from "@/features/cellar/api/use-wines";
+import { WineFilters } from "@/features/cellar/components/wine-filters";
+import { WineTable } from "@/features/cellar/components/wine-table";
+import { isApiFailure } from "@/platform/api/failures";
+import { Reference } from "@/platform/errors/reference";
+import { referenceOf } from "@/platform/errors/reference-of";
+import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
+import { Button } from "@/ui/button";
+import { DataTableSkeleton } from "@/ui/data-table";
+import { FailureAlert } from "@/ui/failure-alert";
 import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
 import { PageMessage } from "@/ui/page-message";
+import { PagedList } from "@/ui/paged-list";
+import { ToggleGroupSkeleton } from "@/ui/toggle-group";
 
 type Props = {
   accountId: string;
+  status: WineStatus | undefined;
 };
 
-export function WinesPage({ accountId }: Props) {
+export function WinesPage({ accountId, status }: Props) {
   const { t } = useTranslation("cellar");
-  const wines = useWines(accountId);
+  const navigate = useNavigate();
+  const wines = useWines(accountId, status);
+  const hasNone = wines.wines.length === 0 && !status;
 
   return (
     <Page>
       <PageHeader title={t("wines")} />
-      {wines.length === 0 && (
-        <PageMessage
-          icon={<Wine />}
-          title={t("noWinesTitle")}
-          description={t("noWinesBodyEarly")}
+      {!hasNone && (
+        <WineFilters
+          status={status}
+          onStatusChange={(chosen) =>
+            void navigate({
+              to: "/accounts/$accountId/cellar/wines",
+              params: { accountId },
+              search: { status: chosen },
+            })
+          }
         />
       )}
+      {hasNone && <NoWinesYet />}
+      {!hasNone && wines.wines.length === 0 && <NoMatch accountId={accountId} />}
+      {wines.wines.length > 0 && (
+        <PagedList
+          count={t("wineCount", { count: wines.total })}
+          failure={wines.loadMoreFailure && <LoadMoreFailed error={wines.loadMoreFailure} />}
+          more={wines.hasMore && <LoadMore wines={wines} />}
+        >
+          <WineTable accountId={accountId} wines={wines.wines} />
+        </PagedList>
+      )}
     </Page>
+  );
+}
+
+function NoWinesYet() {
+  const { t } = useTranslation("cellar");
+  return (
+    <PageMessage icon={<Wine />} title={t("noWinesTitle")} description={t("noWinesBodyEarly")} />
+  );
+}
+
+type NoMatchProps = {
+  accountId: string;
+};
+
+function NoMatch({ accountId }: NoMatchProps) {
+  const { t } = useTranslation("cellar");
+  return (
+    <PageMessage
+      icon={<Search />}
+      title={t("noMatch")}
+      action={
+        <Button variant="outline" asChild>
+          <Link to="/accounts/$accountId/cellar/wines" params={{ accountId }} search={{}}>
+            {t("clearFilters")}
+          </Link>
+        </Button>
+      }
+    />
+  );
+}
+
+type LoadMoreProps = {
+  wines: ReturnType<typeof useWines>;
+};
+
+function LoadMore({ wines }: LoadMoreProps) {
+  const { t } = useTranslation("cellar");
+  const showsSpinner = useDelayedPending(wines.isLoadingMore);
+  return (
+    <Button
+      variant="outline"
+      onClick={wines.loadMore}
+      isPending={wines.isLoadingMore}
+      showsSpinner={showsSpinner}
+    >
+      {t("loadMore")}
+    </Button>
+  );
+}
+
+type LoadMoreFailedProps = {
+  error: Error;
+};
+
+function LoadMoreFailed({ error }: LoadMoreFailedProps) {
+  const { t } = useTranslation("cellar");
+  const reference = isApiFailure(error) ? referenceOf(error) : null;
+  return (
+    <FailureAlert
+      message={t("loadMoreFailed")}
+      footer={reference && <Reference traceId={reference} align="start" />}
+    />
   );
 }
 
@@ -31,6 +124,8 @@ export function WinesSkeleton() {
   return (
     <Page>
       <PageHeaderSkeleton />
+      <ToggleGroupSkeleton />
+      <DataTableSkeleton columns={6} hasMedia />
     </Page>
   );
 }

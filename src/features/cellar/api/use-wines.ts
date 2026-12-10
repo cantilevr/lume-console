@@ -1,9 +1,20 @@
-import { getListWinesQueryKey, listWines } from "@cantilevr/lume-api-client";
+import {
+  getListWinesQueryKey,
+  listWines,
+  type ListWinesParams,
+  type WineResponse,
+} from "@cantilevr/lume-api-client";
 import {
   infiniteQueryOptions,
   type QueryClient,
   useSuspenseInfiniteQuery,
 } from "@tanstack/react-query";
+
+export type Wine = WineResponse;
+
+export type Offer = WineResponse["offers"][number];
+
+export type WineStatus = "DRAFT" | "PUBLISHED";
 
 const pageSize = 50;
 
@@ -11,13 +22,18 @@ type After = string | undefined;
 
 const firstPage: After = undefined;
 
-export function winesQuery(accountId: string) {
+export function wineStatusOf(value: unknown): WineStatus | undefined {
+  return value === "DRAFT" || value === "PUBLISHED" ? value : undefined;
+}
+
+export function winesQuery(accountId: string, status?: WineStatus) {
+  const filters: ListWinesParams = status ? { status } : {};
   return infiniteQueryOptions({
-    queryKey: getListWinesQueryKey(accountId, { limit: pageSize, count: true }),
+    queryKey: getListWinesQueryKey(accountId, { limit: pageSize, count: true, ...filters }),
     queryFn: ({ pageParam, signal }) =>
       listWines(
         accountId,
-        { limit: pageSize, count: pageParam === firstPage, after: pageParam },
+        { limit: pageSize, count: pageParam === firstPage, after: pageParam, ...filters },
         { signal },
       ),
     initialPageParam: firstPage,
@@ -25,11 +41,19 @@ export function winesQuery(accountId: string) {
   });
 }
 
-export function loadWines(queryClient: QueryClient, accountId: string) {
-  return queryClient.ensureInfiniteQueryData(winesQuery(accountId));
+export function loadWines(queryClient: QueryClient, accountId: string, status?: WineStatus) {
+  return queryClient.ensureInfiniteQueryData(winesQuery(accountId, status));
 }
 
-export function useWines(accountId: string) {
-  const { data } = useSuspenseInfiniteQuery(winesQuery(accountId));
-  return data.pages.flatMap((page) => page.items);
+export function useWines(accountId: string, status?: WineStatus) {
+  const query = useSuspenseInfiniteQuery(winesQuery(accountId, status));
+  const wines = query.data.pages.flatMap((page) => page.items);
+  return {
+    wines,
+    total: query.data.pages[0].total ?? wines.length,
+    hasMore: query.hasNextPage,
+    loadMore: () => void query.fetchNextPage(),
+    isLoadingMore: query.isFetchingNextPage,
+    loadMoreFailure: query.isFetchNextPageError ? query.error : null,
+  };
 }

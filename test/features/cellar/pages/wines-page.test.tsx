@@ -1,11 +1,14 @@
+import type { WineResponse, WineResponsePage } from "@cantilevr/lume-api-client";
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { userEvent } from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { anAccount, aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, answerOnRelease, api } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, apiUrl } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function anOwnerWithCellar() {
@@ -14,8 +17,71 @@ function anOwnerWithCellar() {
   return { owner, account };
 }
 
+type Answer = WineResponsePage | "held" | "failed";
+
+const traceId = "7c1e2a90b3d54f6a8c9e0b1d2f3a4c5e";
+
+function answerWines(accountId: string, answers: Record<string, Answer>) {
+  const asked: URLSearchParams[] = [];
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  onTestFinished(release);
+  api.use(
+    http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      asked.push(query);
+      const given = answers[query.get("after") ?? query.get("status") ?? "first"];
+      if (given === "held") await released;
+      if (given === "failed" || given === "held") return aServerError();
+      return HttpResponse.json(given);
+    }),
+  );
+  return { asked, release };
+}
+
+function aServerError() {
+  return HttpResponse.json(
+    { type: "about:blank", status: 500, code: "server.error", params: {} },
+    {
+      status: 500,
+      headers: { "Content-Type": "application/problem+json", "Lume-Trace-Id": traceId },
+    },
+  );
+}
+
+function aCountedPageOf(wines: WineResponse[], total: number, next: string | null = null) {
+  return { ...aPageOf(wines, next), total };
+}
+
+async function mainOf() {
+  return within(await screen.findByRole("main"));
+}
+
 describe("Wines", () => {
-  it("says No wines yet in an account with none", async () => {
+  it("lists the wines, with their count", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    answerWines(account.id, {
+      first: aCountedPageOf(
+        [aWine({ name: { pt: "Reserva" } }), aWine({ name: { pt: "Redoma" } })],
+        2,
+      ),
+    });
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+
+    // then
+    const main = await mainOf();
+    expect(await main.findByText("2 wines")).toBeDefined();
+    expect(main.getByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(main.getByRole("cell", { name: "Redoma" })).toBeDefined();
+    expect(main.getByRole("radio", { name: "All" }).getAttribute("aria-checked")).toBe("true");
+    expect(main.queryByRole("button", { name: "Load more" })).toBeNull();
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("says No wines yet in an account with none, without the filters", async () => {
     // given
     const { owner, account } = anOwnerWithCellar();
     api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
@@ -24,28 +90,183 @@ describe("Wines", () => {
     renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
 
     // then
-    const main = within(await screen.findByRole("main"));
+    const main = await mainOf();
     expect(await main.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
     expect(main.getByRole("heading", { level: 2, name: "No wines yet" })).toBeDefined();
     expect(main.getByText("Add your first wine.")).toBeDefined();
+    expect(main.queryByRole("radiogroup", { name: "Status" })).toBeNull();
     await waitFor(() => expect(document.title).toBe("Wines · Casa Ferreira · lume"));
-    expect(await accessibilityViolations()).toEqual([]);
   });
 
-  it("doesn't say No wines yet in an account with wines", async () => {
+  it("narrows the wines to a status, kept in the address", async () => {
     // given
     const { owner, account } = anOwnerWithCellar();
-    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([aWine()])));
+    const { asked } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      DRAFT: aCountedPageOf([aWine({ name: { pt: "Rascunho" } })], 1),
+    });
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Reserva" });
 
     // when
-    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    await userEvent.click(main.getByRole("radio", { name: "Drafts" }));
 
     // then
-    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
-    expect(screen.queryByRole("heading", { name: "No wines yet" })).toBeNull();
+    expect(await main.findByRole("cell", { name: "Rascunho" })).toBeDefined();
+    expect(main.queryByRole("cell", { name: "Reserva" })).toBeNull();
+    expect(router.state.location.search).toEqual({ status: "DRAFT" });
+    expect(main.getByRole("radio", { name: "Drafts" }).getAttribute("aria-checked")).toBe("true");
+    expect(asked.at(-1)?.get("status")).toBe("DRAFT");
+  });
+
+  it("opens on the status its address holds", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      PUBLISHED: aCountedPageOf([aWine({ status: "PUBLISHED", name: { pt: "Reserva" } })], 1),
+    });
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines?status=PUBLISHED`, { as: owner });
+
+    // then
+    const main = await mainOf();
+    expect(await main.findByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(main.getByRole("radio", { name: "Published" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    expect(asked.map((query) => query.get("status"))).toEqual(["PUBLISHED"]);
+  });
+
+  it("ignores a status in the address that isn't one", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+    });
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines?status=SOLD`, { as: owner });
+
+    // then
+    const main = await mainOf();
+    expect(await main.findByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(main.getByRole("radio", { name: "All" }).getAttribute("aria-checked")).toBe("true");
+    expect(asked.map((query) => query.has("status"))).toEqual([false]);
+  });
+
+  it("says No wines match when a status matches none, and clearing it lists them all", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      PUBLISHED: aCountedPageOf([], 0),
+    });
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines?status=PUBLISHED`, {
+      as: owner,
+    });
+    const main = await mainOf();
+    expect(
+      await main.findByRole("heading", { level: 2, name: "No wines match these filters." }),
+    ).toBeDefined();
+    expect(main.queryByRole("heading", { name: "No wines yet" })).toBeNull();
+    expect(main.getByRole("radiogroup", { name: "Status" })).toBeDefined();
+
+    // when
+    await userEvent.click(main.getByRole("link", { name: "Clear filters" }));
+
+    // then
+    expect(await main.findByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it("loads the next page under the first with Load more, until there's none", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 128, "page-2"),
+      "page-2": aPageOf([aWine({ name: { pt: "Redoma" } })]),
+    });
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    expect(await main.findByText("128 wines")).toBeDefined();
+
+    // when
+    await userEvent.click(main.getByRole("button", { name: "Load more" }));
+
+    // then
+    expect(await main.findByRole("cell", { name: "Redoma" })).toBeDefined();
+    expect(main.getByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(main.getByText("128 wines")).toBeDefined();
+    expect(main.queryByRole("button", { name: "Load more" })).toBeNull();
+    expect(asked.at(-1)?.get("after")).toBe("page-2");
+  });
+
+  it("disables Load more at once while the next page loads, then shows its spinner", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { release } = answerWines(account.id, {
+      first: aCountedPageOf([aWine()], 128, "page-2"),
+      "page-2": "held",
+    });
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    const loadMore = await main.findByRole("button", { name: "Load more" });
+
+    // when
+    await userEvent.click(loadMore);
+
+    // then
+    expect(loadMore.hasAttribute("disabled")).toBe(true);
+    expect(loadMore.querySelector("[data-slot=spinner]")).toBeNull();
+    await waitFor(() => expect(loadMore.querySelector("[data-slot=spinner]")).not.toBeNull());
+    release();
+  });
+
+  it("says it couldn't load more, with the reference, and Load more stays", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 128, "page-2"),
+      "page-2": "failed",
+    });
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+
+    // when
+    await userEvent.click(await main.findByRole("button", { name: "Load more" }));
+
+    // then
+    expect(await main.findByText("Couldn't load more wines. Try again.")).toBeDefined();
+    expect(main.getByText(traceId.slice(0, 8))).toBeDefined();
+    expect(main.getByRole("cell", { name: "Reserva" })).toBeDefined();
+    await waitFor(() =>
+      expect(main.getByRole("button", { name: "Load more" }).hasAttribute("disabled")).toBe(false),
+    );
   });
 
   it("is in Portuguese for a person who reads Portuguese", async () => {
+    // given
+    const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
+    answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 128, "page-2"),
+    });
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, {
+      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
+    });
+
+    // then
+    const main = await mainOf();
+    expect(await main.findByRole("heading", { level: 1, name: "Vinhos" })).toBeDefined();
+    expect(main.getByText("128 vinhos")).toBeDefined();
+    expect(main.getByRole("button", { name: "Carregar mais" })).toBeDefined();
+    await waitFor(() => expect(document.title).toBe("Vinhos · Casa Ferreira · lume"));
+  });
+
+  it("says No wines yet in Portuguese", async () => {
     // given
     const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
     api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
@@ -56,10 +277,35 @@ describe("Wines", () => {
     });
 
     // then
-    expect(await screen.findByRole("heading", { level: 1, name: "Vinhos" })).toBeDefined();
-    expect(screen.getByRole("heading", { level: 2, name: "Ainda sem vinhos" })).toBeDefined();
-    expect(screen.getByText("Adicione o primeiro vinho.")).toBeDefined();
-    await waitFor(() => expect(document.title).toBe("Vinhos · Casa Ferreira · lume"));
+    const main = await mainOf();
+    expect(await main.findByRole("heading", { level: 2, name: "Ainda sem vinhos" })).toBeDefined();
+    expect(main.getByText("Adicione o primeiro vinho.")).toBeDefined();
+  });
+
+  it("says No wines match and Couldn't load more in Portuguese", async () => {
+    // given
+    const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
+    answerWines(account.id, {
+      DRAFT: aCountedPageOf([aWine()], 128, "page-2"),
+      PUBLISHED: aCountedPageOf([], 0),
+      "page-2": "failed",
+    });
+    const person = aPerson({ me: aMe({ language: "pt" }), accounts: [account] });
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines?status=DRAFT`, {
+      as: person,
+    });
+    const main = await mainOf();
+
+    // when
+    await userEvent.click(await main.findByRole("button", { name: "Carregar mais" }));
+    await main.findByText("Não foi possível carregar mais vinhos. Tente de novo.");
+    await router.navigate({ to: ".", search: { status: "PUBLISHED" } });
+
+    // then
+    expect(
+      await main.findByRole("heading", { name: "Nenhum vinho corresponde a estes filtros." }),
+    ).toBeDefined();
+    expect(main.getByRole("link", { name: "Limpar filtros" })).toBeDefined();
   });
 
   it("shows its skeleton while the wines load", async () => {
@@ -73,7 +319,7 @@ describe("Wines", () => {
 
     // then
     const main = await screen.findByRole("main");
-    await waitFor(() => expect(main.querySelectorAll("[data-slot=skeleton]")).toHaveLength(1));
+    await waitFor(() => expect(main.querySelector("[data-slot=data-table]")).not.toBeNull());
     expect(within(main).queryByRole("heading", { name: "Wines" })).toBeNull();
     wines.release();
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();

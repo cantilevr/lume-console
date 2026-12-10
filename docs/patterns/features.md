@@ -20,7 +20,7 @@ src/
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, TextField, FormActions, useSavedFor
-    i18n/                   i18next's setup, the platform namespace, textFor
+    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
@@ -178,7 +178,8 @@ Cellar's pages need these too:
 | In `ui/` | For |
 |---|---|
 | `DataTable`, `DataTableSkeleton` | shadcn's `Table` in a bordered box: its columns, each a header and a cell, the first in medium weight, a cell holding a placeholder ("No name") muted at normal weight, the numbers tabular, an optional media column first under an empty header; given a link for each row, its first column's cell is the link, which covers the whole row, so a click anywhere on it opens the row's page, with one Tab stop a row. Its skeleton: a header and five rows of bars, the media a 40px square, so a row loading is as tall as one loaded. Wines, an import's drafts |
-| `ToggleGroup` | shadcn's, single choice: a group named by its label, marking the choice its value names, and telling its owner the choice pressed, never none, so pressing the marked one changes nothing: the status filter |
+| `ToggleGroup`, `ToggleGroupSkeleton` | shadcn's, single choice: a group named by its label, marking the choice its value names, and telling its owner the choice pressed, never none, so pressing the marked one changes nothing: the status filter. Its skeleton: a bar a control tall |
+| `PagedList` | A list shown a page at a time: its count above it, muted, and under it a failure and the way to load more, centred: Wines |
 | `Combobox` | shadcn's `Popover` and `Command`: a text with suggestions, typed freely; the filters and `ComboboxField` |
 | `TagInput` | Short texts as removable chips in one input, with suggestions: grapes |
 | `LanguageSwitch` | A small PT and EN switch beside a field's label, marking a language that holds text or an error |

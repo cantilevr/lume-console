@@ -32,7 +32,7 @@ describe("useWines", () => {
   it("reads the first 50 wines, with their count", async () => {
     // given
     const wine = aWine();
-    const asked = recordAsked({ first: { ...aPageOf([wine]), total: 1 } });
+    const asked = recordAsked({ first: { ...aPageOf([wine]), total: 128 } });
     const queryClient = aQueryClient();
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>
@@ -44,8 +44,37 @@ describe("useWines", () => {
     const { result } = renderHook(() => useWines(accountId), { wrapper });
 
     // then
-    await waitFor(() => expect(result.current).toEqual([wine]));
+    await waitFor(() => expect(result.current.wines).toEqual([wine]));
+    expect(result.current.total).toBe(128);
     expect(asked).toEqual(["limit=50&count=true"]);
+  });
+
+  it("reads only the wines of the status asked for", async () => {
+    // given
+    const asked = recordAsked({ first: aPageOf([aWine()]) });
+
+    // when
+    await aQueryClient().fetchInfiniteQuery(winesQuery(accountId, "PUBLISHED"));
+
+    // then
+    expect(asked).toEqual(["limit=50&count=true&status=PUBLISHED"]);
+  });
+
+  it("reads the next page of a status with the same status", async () => {
+    // given
+    const asked = recordAsked({
+      first: aPageOf([aWine()], "next-page"),
+      "next-page": aPageOf([aWine()]),
+    });
+
+    // when
+    await aQueryClient().fetchInfiniteQuery({ ...winesQuery(accountId, "DRAFT"), pages: 2 });
+
+    // then
+    expect(asked).toEqual([
+      "limit=50&count=true&status=DRAFT",
+      "limit=50&count=false&after=next-page&status=DRAFT",
+    ]);
   });
 
   it("reads the next page after the last one, without the count", async () => {
