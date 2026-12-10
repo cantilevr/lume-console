@@ -1,3 +1,5 @@
+import { changeMe } from "@cantilevr/lume-api-client";
+import type { QueryClient } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -5,6 +7,7 @@ import { anAccount } from "../../builders/account";
 import { renderInAccount } from "./in-account";
 import { changeLanguage } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
+import { answer, api, refuse } from "@/platform/testing/api";
 
 function Page() {
   return <h1>Wines</h1>;
@@ -68,4 +71,32 @@ describe("Product off", () => {
     ).toBeDefined();
     expect(screen.getByRole("link", { name: "Ir para o início" })).toBeDefined();
   });
+
+  it("shows when a 403 product.off elsewhere tells you the product went off while you're on the page", async () => {
+    // given
+    const account = anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] });
+    const { queryClient } = renderInAccount(account, Page, { needingModule: "cellar" });
+    expect(await screen.findByRole("heading", { name: "Wines" })).toBeDefined();
+    api.use(
+      answer("get", `/accounts/${account.id}`, { ...account, products: ["menu"], permissions: [] }),
+      refuse("patch", "/identity/me", 403, "product.off"),
+    );
+
+    // when
+    await failToChangeLanguage(queryClient);
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Cellar isn't on" })).toBeDefined();
+  });
 });
+
+async function failToChangeLanguage(queryClient: QueryClient) {
+  try {
+    await queryClient
+      .getMutationCache()
+      .build(queryClient, { mutationFn: () => changeMe({ language: "pt" }) })
+      .execute(undefined);
+  } catch {
+    return;
+  }
+}

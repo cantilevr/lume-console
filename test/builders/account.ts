@@ -4,7 +4,7 @@ export function anAccount(account: Partial<AccountResponse> = {}): AccountRespon
   return {
     id: crypto.randomUUID(),
     name: "Casa Ferreira",
-    languages: ["pt", "en"],
+    languages: ["pt"],
     logoUrl: null,
     whatsapp: "+351912345678",
     products: ["cellar", "menu"],

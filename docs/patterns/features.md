@@ -113,7 +113,7 @@ features/account/
 - A product is a folder in the same shape: `features/cellar/`, whose `api/live.ts` maps its stream
   messages (see `live.md`), and whose `index.ts` exports `CellarCard`, for the home, and
   `CellarLinkLine`, for Shared link.
-- **`account` never imports a product,** since a product imports `account`. `app/modules.ts` lists each
+- **`account` never imports a product** (lint enforces it), since a product imports `account`. `app/modules.ts` lists each
   product module's parts for the account's pages, `{ product, card, linkLine, namedOnlyIn }`, and the
   home, Shared link and Languages routes pass them to their pages as props: the home draws each `card` it's given,
   Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count. A new product adds

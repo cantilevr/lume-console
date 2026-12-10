@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { anOwner } from "../../../../../builders/people";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -14,6 +14,10 @@ describe("Cellar's route", () => {
 
     // then
     await waitFor(() => expect(router.state.status).toBe("idle"));
+    expect(router.state.matches.every((match) => match.status === "success")).toBe(true);
+    const where = within(screen.getByRole("navigation", { name: "breadcrumb" }));
+    expect(where.getByText("Cellar").getAttribute("aria-current")).toBe("page");
+    expect(within(screen.getByRole("main")).queryByRole("heading")).toBeNull();
     expect(screen.queryByRole("heading", { name: "No access" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Cellar isn't on" })).toBeNull();
     expect(document.title).toBe(`Cellar · ${account.name} · lume`);

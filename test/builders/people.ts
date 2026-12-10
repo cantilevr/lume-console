@@ -9,8 +9,18 @@ const everyOwnerPermission: Permission[] = [
   "account:logo:change",
   "account:logo:remove",
   "account:logo:upload",
+  "cellar:photos:change",
+  "cellar:photos:remove",
+  "cellar:photos:upload",
+  "cellar:sheets:change",
+  "cellar:sheets:remove",
+  "cellar:sheets:upload",
   "cellar:wines:add",
+  "cellar:wines:change",
   "cellar:wines:list",
+  "cellar:wines:publish",
+  "cellar:wines:remove",
+  "cellar:wines:unpublish",
   "cellar:wines:view",
 ];
 

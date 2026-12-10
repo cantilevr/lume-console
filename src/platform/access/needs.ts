@@ -1,7 +1,7 @@
 import type { AccountProduct, Permission } from "@cantilevr/lume-api-client";
 import type { QueryClient } from "@tanstack/react-query";
 import { accountQuery } from "./account-query";
-import { hasModule, isHeld, isOn } from "./held";
+import { isHeld, isOn, listPermissionOf } from "./held";
 
 export class NoAccess extends Error {}
 
@@ -26,7 +26,8 @@ export async function needsModule(
 ) {
   const account = await queryClient.ensureQueryData(accountQuery(accountId));
   if (!isOn(product, account)) throw new ProductOff(product);
-  if (!hasModule(product, account)) throw new NoAccess(product);
+  const permission = listPermissionOf[product];
+  if (!permission || !isHeld(permission, account)) throw new NoAccess(permission ?? product);
 }
 
 export function isNoAccess(error: unknown): error is NoAccess {

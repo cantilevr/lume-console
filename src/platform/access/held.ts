@@ -7,7 +7,7 @@ import {
 
 type Holder = { permissions: Permission[]; products: AccountProduct[] } | undefined;
 
-const listPermissionOf: Partial<Record<AccountProduct, Permission>> = {
+export const listPermissionOf: Partial<Record<AccountProduct, Permission>> = {
   cellar: permissionOf.listWines,
 };
 

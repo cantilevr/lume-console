@@ -35,7 +35,7 @@ All in `platform/access/`:
 
 | Piece | Does |
 |---|---|
-| `isHeld(permission, account)`, `hasModule(product, account)` | In `held.ts`: held outside any account, or in the account's `permissions`; the product on, with its list permission held |
+| `isHeld(permission, account)`, `isOn(product, account)`, `hasModule(product, account)`, `listPermissionOf` | In `held.ts`: held outside any account, or in the account's `permissions`; the product in the account's `products`; the product on, with its list permission held; each product with a module, and its list permission |
 | `useAccess()` | `can(permission)` and `hasModule(product)` for the route's account |
 | `<Can action>` | Its children, or nothing |
 | `useAction({ permission, mutation, onDone })` | Runs the mutation (`run`), then `onDone`; answers `{ run, permission, pending, error }`. Only `platform/access/` calls `mutate` or `mutateAsync`, and `permission` is written in the call as `permissionOf.<x>` (lint enforces both) |
@@ -45,7 +45,8 @@ All in `platform/access/`:
 | `ProductOffPage` | "Product off", naming the product and the account, and to an owner how to turn it on, with "Go to home" |
 
 The router's `defaultErrorComponent`, `platform/errors/page-error.tsx`, shows `NoAccessPage` for
-`NoAccess`, and `ProductOffPage` for `ProductOff`, inside the shell, where the page would be; other failures are in `errors.md`.
+`NoAccess`, and `ProductOffPage` for `ProductOff`, inside the shell, where the page would be; other
+failures are in `errors.md`.
 
 ```mermaid
 sequenceDiagram
@@ -81,7 +82,7 @@ sequenceDiagram
 | A page you may see but not change | Its values, read-only, with no controls |
 | A page you may not open, in an account that loaded | "No access", in the shell, where the page would be; "Go to home" opens that account's home |
 | The account itself, not yours | "No access to this account", without the shell (see `errors.md`) |
-| A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on. Every `/cellar/...` address shows it while Cellar is off; with Cellar on but without `cellar:wines:list`, it shows "No access" |
+| A module whose product is off | "Product off", in the shell; an owner is also told how to turn it on. Every Cellar page shows it while Cellar is off; with Cellar on but without `cellar:wines:list`, it shows "No access" |
 | Your access changing while you're in | The API's next answer is 403 `access.denied` or `product.off`: the account reloads, with its permissions, and the route checks again; a toast says "You can no longer do this." |
 
 A page never explains roles; it shows less.

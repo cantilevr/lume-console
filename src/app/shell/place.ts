@@ -1,4 +1,2 @@
-export type Place = {
-  section?: "settings" | "cellar";
-  page?: "home" | "details";
-};
+export type Place =
+  { section?: "settings"; page: "home" | "details" } | { section: "cellar"; page?: never };
