@@ -33,7 +33,7 @@ it once the work that would have done it has settled, never after a fixed sleep.
 | `platform`, file by file | `useDelayedPending` with fake timers; `useAction` with MSW; the forms, with a form of one or two fields written in the test; the route checks and the 401 and 403 handlers, called as the functions they are; `textFor`; switching language | Any feature |
 | Accessibility | No `axe` violations: one check per page, in its main state, inside its test | Anything else |
 | Completeness | Every code the client lists has a sentence in both languages | Whether the sentence is right |
-| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo; and that the built app opens without an error | Refusals, failures, states |
+| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo, opening Cellar from the sidebar; and that the built app opens without an error | Refusals, failures, states |
 
 
 ```mermaid
@@ -84,7 +84,7 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
 - A builder returns the client's own type, so a field the API adds or renames breaks it when it's
   compiled.
 - Its defaults are fixed and readable: Casa Ferreira, Ana Ferreira, `+351912345678`, Cellar and Menu
-  on. A test sets only what it's about.
+  on, Portuguese alone, as the API opens an account. A test sets only what it's about.
 - Ids are fresh on every call, so two accounts in one test never clash.
 - `platform/testing` has `renderRoute(path, { as })`, which draws a route with the real router and
   query client, inside `StrictMode` as `main.tsx` does, signed in as the `Person` given (`{ me, accounts }`: it

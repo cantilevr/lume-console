@@ -18,8 +18,8 @@ Signing out keeps your language for the sign-in page.
 | Part | How |
 |---|---|
 | Libraries | `i18next`, `react-i18next`, and `i18next-browser-languagedetector` for before sign-in |
-| Namespaces | One per feature, `identity`, `account`; `shell` for `app/shell`; and `platform` for the machinery's codes and the words that aren't translated (lume, WhatsApp, each product's name by its key: `cellar` is Cellar, `menu` is Menu) |
-| Files | `features/<module>/locales/pt.ts` and `en.ts`, `platform/i18n/locales/`, and `app/shell/locales/`, bundled; `app/i18n.ts` gathers them and starts i18next with `platform/i18n`'s `startI18n`. Keys are flat, with `keySeparator: false`, so a code is a key as written. `en.ts` is checked against `pt.ts`, so a key missing in either fails the type check |
+| Namespaces | One per feature, `identity`, `account`, `cellar`, and `listing` (below); `shell` for `app/shell`; and `platform` for the machinery's codes and the words that aren't translated (lume, WhatsApp, each product's name by its key: `cellar` is Cellar, `menu` is Menu) |
+| Files | `features/<module>/locales/pt.ts` and `en.ts`, and `features/cellar/locales/listing/` for `listing`, `platform/i18n/locales/`, and `app/shell/locales/`, bundled; `app/i18n.ts` gathers them and starts i18next with `platform/i18n`'s `startI18n`. Keys are flat, with `keySeparator: false`, so a code is a key as written. `en.ts` is checked against `pt.ts`, so a key missing in either fails the type check |
 | Typed keys | i18next's `CustomTypeOptions`, from the Portuguese files, declared in `app/i18n.ts` |
 | In a page | `const { t } = useTranslation('identity')`, then `t('checkBody', { email })` |
 | Values, plurals | `{{email}}`; `_one` and `_other` |

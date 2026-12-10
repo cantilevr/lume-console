@@ -38,7 +38,9 @@ Engineering conventions.
 
 ## Rules lint enforces
 
-- A feature imports only its own files, `ui/`, `platform/` and other features' `index.ts`;
+- A feature imports only its own files, `ui/`, `platform/` and other features' `index.ts`, never a
+  product's (`cellar`), which only `app/` imports, so `account` never imports a product (`products` in
+  `eslint.config.js`);
   `platform/` imports only `platform/` and `ui/`, except `platform/testing/`, which also imports
   `app/` to draw the real routes; `ui/` only `ui/`; a file outside `app/`,
   `features/`, `platform/` and `ui/` is refused (`eslint-plugin-boundaries`).

@@ -1,7 +1,8 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { anOwner } from "../../builders/people";
+import { anAccount } from "../../builders/account";
+import { anOwner, aPerson } from "../../builders/people";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function sidebarLink(name: string) {
@@ -42,5 +43,41 @@ describe("The sidebar's links", () => {
     );
     expect(sidebarLink("Details").dataset.active).toBe("true");
     expect(sidebarLink("Home").dataset.active).toBe("false");
+  });
+
+  it("opens Cellar from Wines with Cellar's module, and marks it as where you are", async () => {
+    // given
+    const user = userEvent.setup();
+    const owner = anOwner({ products: ["cellar"] });
+    const [account] = owner.accounts;
+    const { router } = renderRoute(`/accounts/${account.id}`, { as: owner });
+    await screen.findAllByRole("link", { name: "Home" });
+
+    // when
+    await user.click(sidebarLink("Wines"));
+
+    // then
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar`),
+    );
+    expect(screen.getByRole("button", { name: "Cellar" })).toBeDefined();
+    expect(sidebarLink("Wines").dataset.active).toBe("true");
+    expect(sidebarLink("Home").dataset.active).toBe("false");
+  });
+
+  it.each([
+    ["while Cellar is off", anOwner({ products: ["menu"] })],
+    ["without cellar:wines:list", aPerson({ accounts: [anAccount({ products: ["cellar"] })] })],
+  ])("has no Cellar %s", async (_, person) => {
+    // given
+    const [account] = person.accounts;
+
+    // when
+    renderRoute(`/accounts/${account.id}`, { as: person });
+
+    // then
+    await screen.findAllByRole("link", { name: "Home" });
+    expect(screen.queryByRole("button", { name: "Cellar" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Wines" })).toBeNull();
   });
 });

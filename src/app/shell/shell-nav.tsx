@@ -1,6 +1,7 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
-import { Home, Settings } from "lucide-react";
+import { Home, Settings, Wine } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useAccess } from "@/platform/access/use-access";
 import { ShellNavLink, ShellNavSection, ShellNavSubLink } from "@/ui/app-shell";
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
 
 export function ShellNav({ accountId }: Props) {
   const { t } = useTranslation("shell");
+  const { t: tPlatform } = useTranslation("platform");
+  const { hasModule } = useAccess();
   const matchRoute = useMatchRoute();
   const params = { accountId };
   return (
@@ -19,6 +22,15 @@ export function ShellNav({ accountId }: Props) {
         isActive={Boolean(matchRoute({ to: "/accounts/$accountId", params }))}
         link={<Link to="/accounts/$accountId" params={params} />}
       />
+      {hasModule("cellar") && (
+        <ShellNavSection icon={<Wine />} label={tPlatform("cellar")}>
+          <ShellNavSubLink
+            label={t("wines")}
+            isActive={Boolean(matchRoute({ to: "/accounts/$accountId/cellar", params }))}
+            link={<Link to="/accounts/$accountId/cellar" params={params} />}
+          />
+        </ShellNavSection>
+      )}
       <ShellNavSection icon={<Settings />} label={t("settings")}>
         <ShellNavSubLink
           label={t("details")}
