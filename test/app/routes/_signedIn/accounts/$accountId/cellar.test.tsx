@@ -1,26 +1,23 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { aPageOf } from "../../../../../builders/account";
 import { anOwner } from "../../../../../builders/people";
+import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 describe("Cellar's route", () => {
-  it("opens with Cellar on and cellar:wines:list held", async () => {
+  it("goes to Wines with Cellar on and cellar:wines:list held", async () => {
     // given
     const owner = anOwner({ products: ["cellar"] });
     const [account] = owner.accounts;
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
 
     // when
     const { router } = renderRoute(`/accounts/${account.id}/cellar`, { as: owner });
 
     // then
-    await waitFor(() => expect(router.state.status).toBe("idle"));
-    expect(router.state.matches.every((match) => match.status === "success")).toBe(true);
-    const where = within(screen.getByRole("navigation", { name: "breadcrumb" }));
-    expect(where.getByText("Cellar").getAttribute("aria-current")).toBe("page");
-    expect(within(screen.getByRole("main")).queryByRole("heading")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "No access" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Cellar isn't on" })).toBeNull();
-    expect(document.title).toBe(`Cellar · ${account.name} · lume`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`);
   });
 
   it("shows Product off, in the shell, while Cellar is off", async () => {

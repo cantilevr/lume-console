@@ -26,8 +26,8 @@ export function ShellNav({ accountId }: Props) {
         <ShellNavSection icon={<Wine />} label={tPlatform("cellar")}>
           <ShellNavSubLink
             label={t("wines")}
-            isActive={Boolean(matchRoute({ to: "/accounts/$accountId/cellar", params }))}
-            link={<Link to="/accounts/$accountId/cellar" params={params} />}
+            isActive={Boolean(matchRoute({ to: "/accounts/$accountId/cellar/wines", params }))}
+            link={<Link to="/accounts/$accountId/cellar/wines" params={params} />}
           />
         </ShellNavSection>
       )}
