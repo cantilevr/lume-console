@@ -20,7 +20,8 @@ src/
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
                             product-off-page.tsx
-    forms/                  useLumeForm, LumeForm, TextField, FormActions, useSavedFor
+    forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, TagsField,
+                            TranslatedField, FormActions, useSavedFor
     i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
@@ -185,7 +186,7 @@ Cellar's pages need these too:
 | `ToggleGroup`, `ToggleGroupSkeleton` | shadcn's, single choice: a group named by its label, marking the choice its value names, and telling its owner the choice pressed, never none, so pressing the marked one changes nothing: the status filter. Its skeleton: a bar a control tall |
 | `PagedList` | A list shown a page at a time: its count above it, muted, and under it a failure and the way to load more, centred: Wines |
 | `Combobox` | shadcn's `Popover` and `Command`: a text with suggestions, typed freely; the filters and `ComboboxField` |
-| `TagInput` | Short texts as removable chips in one input, with suggestions: grapes |
+| `TagInput` | Short texts as removable chips in one input, the chip it's told marked as invalid, with suggestions: grapes. It gives what's typed on Enter, before a comma, and on leaving it, and asks to remove the last chip on Backspace when nothing is typed |
 | `LanguageSwitch` | A small PT and EN switch beside a field's label, marking a language that holds text or an error |
 | `RepeatedRows` | A list of rows, each with its fields and Remove, and an "Add" under them: formats |
 | `Thumbnail` | An image fitted whole in a 40 or 64px square on a muted background, or an icon when there's none or it doesn't load: a wine's photo |

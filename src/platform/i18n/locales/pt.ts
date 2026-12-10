@@ -17,6 +17,7 @@ export const pt = {
   leaveTitle: "Descartar as alterações?",
   leaveBody: "O que alterou nesta página ainda não foi guardado.",
   keepEditing: "Continuar a editar",
+  removeTag: "Remover {{tag}}",
   language: "Idioma",
   pt: "Português",
   en: "English",

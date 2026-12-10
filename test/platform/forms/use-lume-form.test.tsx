@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
+import { renderWineForm } from "./wine-form";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { TextField } from "@/platform/forms/text-field";
@@ -271,6 +272,23 @@ describe("useLumeForm", () => {
       expect(screen.queryByRole("alert")).toBeNull();
     },
   );
+
+  it("refuses a field holding a value of another type than its schema's under it", async () => {
+    // given
+    const user = userEvent.setup();
+    renderWineForm((form) => <TextField form={form} name="vintage" label="Vintage" />);
+
+    // when
+    await user.type(screen.getByLabelText("Vintage"), "two thousand");
+    await user.tab();
+
+    // then
+    expect(
+      await screen.findByText(
+        "Something went wrong. Try again, and if it keeps happening, send us the reference.",
+      ),
+    ).toBeDefined();
+  });
 });
 
 describe("useLumeForm, editing what's saved", () => {

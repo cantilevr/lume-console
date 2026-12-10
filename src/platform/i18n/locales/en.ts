@@ -19,6 +19,7 @@ export const en = {
   leaveTitle: "Discard your changes?",
   leaveBody: "What you changed on this page hasn't been saved yet.",
   keepEditing: "Keep editing",
+  removeTag: "Remove {{tag}}",
   language: "Language",
   pt: "Português",
   en: "English",
