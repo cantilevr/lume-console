@@ -1,6 +1,9 @@
 import type { pt } from "./pt";
 
 export const en = {
+  wines: "Wines",
+  noWinesTitle: "No wines yet",
+  noWinesBodyEarly: "Add your first wine.",
   "cellar.producer.too_long": "Up to {{max}} characters.",
   "cellar.region.too_long": "Up to {{max}} characters.",
   "cellar.grape.too_long": "Up to {{max}} characters.",

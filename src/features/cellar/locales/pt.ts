@@ -1,4 +1,7 @@
 export const pt = {
+  wines: "Vinhos",
+  noWinesTitle: "Ainda sem vinhos",
+  noWinesBodyEarly: "Adicione o primeiro vinho.",
   "cellar.producer.too_long": "Até {{max}} caracteres.",
   "cellar.region.too_long": "Até {{max}} caracteres.",
   "cellar.grape.too_long": "Até {{max}} caracteres.",

@@ -1,8 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../builders/account";
+import { anAccount, aPageOf } from "../../builders/account";
 import { anOwner, aPerson } from "../../builders/people";
+import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function sidebarLink(name: string) {
@@ -45,11 +46,12 @@ describe("The sidebar's links", () => {
     expect(sidebarLink("Home").dataset.active).toBe("false");
   });
 
-  it("opens Cellar from Wines with Cellar's module, and marks it as where you are", async () => {
+  it("opens Wines from Cellar with Cellar's module, and marks it as where you are", async () => {
     // given
     const user = userEvent.setup();
     const owner = anOwner({ products: ["cellar"] });
     const [account] = owner.accounts;
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
     const { router } = renderRoute(`/accounts/${account.id}`, { as: owner });
     await screen.findAllByRole("link", { name: "Home" });
 
@@ -58,7 +60,7 @@ describe("The sidebar's links", () => {
 
     // then
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar`),
+      expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`),
     );
     expect(screen.getByRole("button", { name: "Cellar" })).toBeDefined();
     expect(sidebarLink("Wines").dataset.active).toBe("true");

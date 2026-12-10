@@ -1,6 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { aPageOf } from "../../builders/account";
 import { anOwner } from "../../builders/people";
+import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function breadcrumb() {
@@ -43,21 +45,23 @@ describe("The top bar", () => {
     ]);
   });
 
-  it("shows Cellar as where you are on Cellar", async () => {
+  it("shows Cellar, not a link, then Wines, on Wines", async () => {
     // given
     const owner = anOwner({ name: "Casa Ferreira", products: ["cellar"] });
     const [account] = owner.accounts;
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
 
     // when
-    renderRoute(`/accounts/${account.id}/cellar`, { as: owner });
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
 
     // then
     const where = await breadcrumb();
-    expect(await where.findByText("Cellar")).toBeDefined();
-    expect(where.getByText("Cellar").getAttribute("aria-current")).toBe("page");
+    expect((await where.findByText("Wines")).getAttribute("aria-current")).toBe("page");
+    expect(where.getByText("Cellar").closest("a")).toBeNull();
     expect(where.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Casa Ferreira",
       "Cellar",
+      "Wines",
     ]);
   });
 });
