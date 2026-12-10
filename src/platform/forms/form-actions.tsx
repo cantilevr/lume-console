@@ -7,9 +7,10 @@ import { FieldActions } from "@/ui/field-actions";
 
 type Props<Values extends FieldValues> = {
   form: LumeFormState<Values>;
+  cancel?: React.ReactNode;
 };
 
-export function FormActions<Values extends FieldValues>({ form }: Props<Values>) {
+export function FormActions<Values extends FieldValues>({ form, cancel }: Props<Values>) {
   const { t } = useTranslation("platform");
   const showsSpinner = useDelayedPending(form.isSaving);
 
@@ -23,9 +24,21 @@ export function FormActions<Values extends FieldValues>({ form }: Props<Values>)
       >
         {t("save")}
       </Button>
-      {form.isChanged && (
+      {form.isEditing && form.isChanged && (
         <Button type="button" variant="ghost" disabled={form.isSaving} onClick={form.discard}>
           {t("discard")}
+        </Button>
+      )}
+      {cancel && (
+        <Button
+          variant="ghost"
+          asChild
+          aria-disabled={form.isSaving || undefined}
+          onClick={(event: React.MouseEvent) => {
+            if (form.isSaving) event.preventDefault();
+          }}
+        >
+          {cancel}
         </Button>
       )}
     </FieldActions>

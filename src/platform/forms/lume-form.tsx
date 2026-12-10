@@ -12,7 +12,7 @@ export function LumeForm<Values extends FieldValues>({ form, children }: Props<V
   return (
     <Form onSubmit={form.submit}>
       {children}
-      {form.isEditing && <LeaveGuard isChanged={form.isChanged} />}
+      {(form.isEditing || form.isAdding) && <LeaveGuard isChanged={form.isChanged} />}
     </Form>
   );
 }

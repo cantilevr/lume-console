@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, Wine } from "lucide-react";
+import { Plus, Search, Wine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWines, type WineStatus } from "@/features/cellar/api/use-wines";
 import { WineFilters } from "@/features/cellar/components/wine-filters";
 import { WineTable } from "@/features/cellar/components/wine-table";
+import { useAccess } from "@/platform/access/use-access";
 import { isApiFailure } from "@/platform/api/failures";
 import { Reference } from "@/platform/errors/reference";
 import { referenceOf } from "@/platform/errors/reference-of";
@@ -27,10 +28,12 @@ export function WinesPage({ accountId, status }: Props) {
   const navigate = useNavigate();
   const wines = useWines(accountId, status);
   const hasNone = wines.wines.length === 0 && !status;
+  const { can } = useAccess();
+  const canAdd = can("cellar:wines:add");
 
   return (
     <Page>
-      <PageHeader title={t("wines")} />
+      <PageHeader title={t("wines")} actions={canAdd && <AddWine accountId={accountId} />} />
       {!hasNone && (
         <WineFilters
           status={status}
@@ -43,7 +46,7 @@ export function WinesPage({ accountId, status }: Props) {
           }
         />
       )}
-      {hasNone && <NoWinesYet />}
+      {hasNone && <NoWinesYet accountId={accountId} canAdd={canAdd} />}
       {!hasNone && wines.wines.length === 0 && <NoMatch accountId={accountId} />}
       {wines.wines.length > 0 && (
         <PagedList
@@ -62,10 +65,36 @@ export function WinesPage({ accountId, status }: Props) {
   );
 }
 
-function NoWinesYet() {
+type AddWineProps = {
+  accountId: string;
+};
+
+function AddWine({ accountId }: AddWineProps) {
   const { t } = useTranslation("cellar");
   return (
-    <PageMessage icon={<Wine />} title={t("noWinesTitle")} description={t("noWinesBodyEarly")} />
+    <Button asChild>
+      <Link to="/accounts/$accountId/cellar/wines/new" params={{ accountId }}>
+        <Plus data-icon="inline-start" />
+        {t("addWine")}
+      </Link>
+    </Button>
+  );
+}
+
+type NoWinesYetProps = {
+  accountId: string;
+  canAdd: boolean;
+};
+
+function NoWinesYet({ accountId, canAdd }: NoWinesYetProps) {
+  const { t } = useTranslation("cellar");
+  return (
+    <PageMessage
+      icon={<Wine />}
+      title={t("noWinesTitle")}
+      description={t("noWinesBodyEarly")}
+      action={canAdd && <AddWine accountId={accountId} />}
+    />
   );
 }
 

@@ -25,6 +25,14 @@ export function isOnFields(error: LumeApiError, names: string[]) {
   return (
     error.fields.length > 0 &&
     !causedByConsole(error) &&
-    error.fields.every((refusal) => names.includes(refusal.field))
+    error.fields.every((refusal) => names.includes(fieldOf(refusal.field)))
   );
+}
+
+export function pathOf(field: string) {
+  return field.replace(/\[(\d+)\]/g, ".$1");
+}
+
+export function fieldOf(field: string) {
+  return pathOf(field).split(".")[0];
 }

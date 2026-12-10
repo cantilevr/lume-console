@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderAddingForm } from "./adding-form";
 import { anAnswer, recordSaves, renderEditingForm } from "./editing-form";
 
 async function renderForm(user = userEvent.setup()) {
@@ -125,5 +126,21 @@ describe("FormActions", () => {
 
     // then
     expect(screen.getByRole("status").textContent).toBe("Saved");
+  });
+
+  it("shows Cancel in place of Discard in a form that adds, with Save off until something's typed", async () => {
+    // given
+    const user = userEvent.setup();
+    renderAddingForm();
+    const save = await screen.findByRole("button", { name: "Save" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+
+    // when
+    await user.type(screen.getByLabelText("Producer"), "Niepoort");
+
+    // then
+    expect(save.hasAttribute("disabled")).toBe(false);
+    expect(screen.getByRole("link", { name: "Cancel" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
   });
 });

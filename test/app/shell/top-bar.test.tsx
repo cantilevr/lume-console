@@ -64,4 +64,26 @@ describe("The top bar", () => {
       "Wines",
     ]);
   });
+
+  it("shows Cellar, then Wines, linking to Wines, then Add a wine, on Add a wine", async () => {
+    // given
+    const owner = anOwner({ name: "Casa Ferreira", products: ["cellar"] });
+    const [account] = owner.accounts;
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines/new`, { as: owner });
+
+    // then
+    const where = await breadcrumb();
+    expect((await where.findByText("Add a wine")).getAttribute("aria-current")).toBe("page");
+    expect(where.getByRole("link", { name: "Wines" }).getAttribute("href")).toBe(
+      `/accounts/${account.id}/cellar/wines`,
+    );
+    expect(where.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Casa Ferreira",
+      "Cellar",
+      "Wines",
+      "Add a wine",
+    ]);
+  });
 });

@@ -85,4 +85,38 @@ test.describe("Cellar", () => {
       "€12.50 · 750 ml",
     ]);
   });
+
+  test("adds a wine from Wines and finds it there", async ({ page }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
+    await page.getByRole("main").getByRole("link", { name: "Add a wine" }).first().click();
+    await expect(page.getByRole("heading", { level: 1, name: "Add a wine" })).toBeVisible();
+
+    // when
+    await page.getByLabel("Producer").fill("Quinta do Crasto");
+    await page.getByLabel("Name").fill("Reserva Vinhas Velhas");
+    await page.getByLabel("Region").fill("Douro");
+    await page.getByLabel("Grapes").fill("Touriga Nacional");
+    await page.getByLabel("Grapes").press("Enter");
+    await page.getByLabel("Vintage").fill("2020");
+    await page.getByLabel("Alcohol").fill("14,5");
+    await page.getByLabel("Tasting notes").fill("Ripe plum and violets.");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    // then
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}/cellar/wines`);
+    await expect(page.getByText("1 wine", { exact: true })).toBeVisible();
+    await expect(page.getByRole("table").getByRole("row").nth(1).getByRole("cell")).toHaveText([
+      "",
+      "Reserva Vinhas Velhas",
+      "Quinta do Crasto",
+      "Douro",
+      "2020",
+      "Draft",
+      "",
+    ]);
+  });
 });

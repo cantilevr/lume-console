@@ -66,7 +66,13 @@ const form = useLumeForm({
 - A form that edits what's saved passes `edits`: `valuesOf`, the form's values from the action's
   answer, and `loadLatest`, the latest values from the API. It then sends a patch, counts changes,
   shows Discard and "Saved", treats `conflict.stale` as below, and asks before you leave
-  (`LumeForm` draws `LeaveGuard`). A form without `edits`, such as sign-in, sends every field.
+  (`LumeForm` draws `LeaveGuard`).
+- A form that adds, as Add a wine, passes `adds: { onAdded }`. It sends every field, counts changes
+  from its defaults, so Save is off until something's typed, and asks before you leave. In place of
+  Discard, `FormActions` shows the page's `cancel`, a link, which the leave guard asks before
+  following. Once added, it calls `onAdded(answer)`, where the page moves on with `ignoreBlocker`,
+  since what was typed is still in the form.
+- A form with neither, such as sign-in, sends every field and doesn't ask before you leave.
 - `form.takeVersion(sent, answered)` moves the form to the version another change on the same page
   answered with, keeping what was typed, when that change was sent from the form's own version (see
   `data.md`, Versions): the details page's logo.
@@ -84,9 +90,11 @@ const form = useLumeForm({
   the feature's text, so before sending and after, the same rule reads the same.
 - A rule that depends on what's stored is the API's alone: its field error appears under the same
   field.
-- Text is trimmed before it's checked, compared and sent, so a trailing space isn't a change. An
-  emptied field whose request accepts `null` is checked and sent as `null`, and counts as no change
-  when it started empty.
+- Text is trimmed before it's checked, compared and sent, so a trailing space isn't a change, inside
+  lists and objects too. Inside an object a blank text is left out, so a translated text's blank
+  language goes. An emptied field, or an object left with nothing, is checked and sent as `null`
+  when its request accepts it, and counts as no change when it started empty.
+- Lists and objects are compared by what they hold, so typing a grape and removing it is no change.
 - A phone number starts formatted, `+351 912 345 678`, with `libphonenumber-js`; it may be typed with
   or without spaces, which the API removes.
 - A value of another type than its schema's, as text where a union of a number and `null` is, is
@@ -121,11 +129,12 @@ stateDiagram-v2
 | Moment | The form |
 |---|---|
 | Nothing changed | Save is disabled |
-| Something changed | Save is on, and Discard appears, which puts back the values the form opened with and moves focus to the first field, since Discard itself goes |
-| You press Save, or Enter | Only the fields you changed are sent, as a merge patch; an emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
-| Saving | The fields are read-only and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
+| Something changed | Save is on, and, in a form that edits, Discard appears, which puts back the values the form opened with and moves focus to the first field, since Discard itself goes |
+| You press Save, or Enter | In a form that edits, only the fields you changed are sent, as a merge patch; elsewhere, every field. An emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
+| Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
+| Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
-| A refusal tied to a field | Under the field |
+| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name. Focus moves to the first |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
 | A newer version arrives in the cache, from the stream | The same alert as `conflict.stale`, at once, keeping what you typed; Save stays on and would get `conflict.stale` |
 | `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which shows a spinner and holds Save while it loads, then puts the latest values, and their version, in the form, drops what was typed and moves focus to the first field; if they can't load, `FormAlert` says "Check your connection and try again." |

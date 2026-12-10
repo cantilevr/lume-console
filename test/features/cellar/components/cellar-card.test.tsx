@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { anAccount } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
-import { anOwner } from "../../../builders/people";
+import { anOwner, aPerson } from "../../../builders/people";
 import { answerWineCounts, type Counts } from "../../../builders/wine";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
 import { staleTime } from "@/platform/api/query-client";
@@ -82,6 +83,37 @@ describe("CellarCard", () => {
     // then
     expect(card.getByText("No wines yet.")).toBeDefined();
     expect(card.getByRole("link", { name: "Open Cellar" })).toBeDefined();
+    expect(card.getByRole("link", { name: "Add a wine" }).getAttribute("href")).toBe(
+      `/accounts/${owner.accounts[0]?.id}/cellar/wines/new`,
+    );
+  });
+
+  it("offers no Add a wine without cellar:wines:add", async () => {
+    // given
+    const person = aPerson({
+      accounts: [anAccount({ products: ["cellar"], permissions: ["cellar:wines:list"] })],
+    });
+    api.use(answerWineCounts(person.accounts[0]?.id ?? ""));
+
+    // when
+    const { card } = await cardOf(person);
+
+    // then
+    expect(card.getByText("No wines yet.")).toBeDefined();
+    expect(card.queryByRole("link", { name: "Add a wine" })).toBeNull();
+  });
+
+  it("offers no Add a wine once there are wines", async () => {
+    // given
+    const owner = anOwnerWithCellar();
+    api.use(answerWineCounts(owner.accounts[0]?.id ?? "", { published: 0, drafts: 1 }));
+
+    // when
+    const { card } = await cardOf(owner);
+
+    // then
+    expect(card.getByText("0 published, 1 draft")).toBeDefined();
+    expect(card.queryByRole("link", { name: "Add a wine" })).toBeNull();
   });
 
   it("says the wines couldn't load in place of the counts", async () => {

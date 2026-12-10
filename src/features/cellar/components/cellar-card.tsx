@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { Wine as Bottle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWineCounts, type WineCounts } from "@/features/cellar/api/use-wine-counts";
+import { useAccess } from "@/platform/access/use-access";
 import { ModuleCard } from "@/ui/module-card";
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
 export function CellarCard({ accountId }: Props) {
   const { t } = useTranslation("cellar");
   const counts = useWineCounts(accountId);
+  const { can } = useAccess();
+  const offersToAdd = hasNoWines(counts) && can("cellar:wines:add");
 
   return (
     <ModuleCard
@@ -23,8 +26,19 @@ export function CellarCard({ accountId }: Props) {
           {t("openCellar")}
         </Link>
       }
+      action={
+        offersToAdd && (
+          <Link to="/accounts/$accountId/cellar/wines/new" params={{ accountId }}>
+            {t("addWine")}
+          </Link>
+        )
+      }
     />
   );
+}
+
+function hasNoWines(counts: WineCounts) {
+  return counts.status === "loaded" && counts.published + counts.drafts === 0;
 }
 
 function figuresOf(counts: WineCounts, t: TFunction<"cellar">) {
@@ -34,7 +48,7 @@ function figuresOf(counts: WineCounts, t: TFunction<"cellar">) {
     case "failed":
       return t("countsFailed");
     case "loaded":
-      return counts.published + counts.drafts === 0
+      return hasNoWines(counts)
         ? t("noWinesShort")
         : t("cellarCounts", {
             published: t("publishedCount", { count: counts.published }),

@@ -36,7 +36,7 @@ it once the work that would have done it has settled, never after a fixed sleep.
 | `platform`, file by file | `useDelayedPending` with fake timers; `useAction` with MSW; the forms, with a form of one or two fields written in the test; the route checks and the 401 and 403 handlers, called as the functions they are; `textFor`; switching language | Any feature |
 | Accessibility | No `axe` violations: one check per page, in its main state, inside its test | Anything else |
 | Completeness | Every code the client lists has a sentence in both languages | Whether the sentence is right |
-| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo, opening Wines from the sidebar, listing wines added through the API, Cellar's card counting a wine added through the API; and that the built app opens without an error | Refusals, failures, states |
+| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo, opening Wines from the sidebar, listing wines added through the API, Cellar's card counting a wine added through the API, adding a wine through Add a wine and finding it in Wines; and that the built app opens without an error | Refusals, failures, states |
 
 
 ```mermaid
@@ -103,7 +103,8 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
   Sonner's toaster reads, and `URL.createObjectURL`, for a picked logo's preview. `platform/forms`' tests of a form that edits what's saved draw it in a small
   route tree written in the tests (`test/platform/forms/editing-form.tsx`), with a link elsewhere to
-  leave by. The fields' tests draw them in a form of `AddWineBody` written in the tests
+  leave by; a form that adds, in one of its own (`test/platform/forms/adding-form.tsx`), whose Cancel
+  is that link. The fields' tests draw them in a form of `AddWineBody` written in the tests
   (`test/platform/forms/wine-form.tsx`), whose saves go to `addWine`. `platform/access`'s and `PageError`'s tests draw their page in a small route
   tree written in the tests (`test/platform/access/in-account.tsx`), which can make its loader fail.
 
