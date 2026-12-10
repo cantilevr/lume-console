@@ -45,6 +45,18 @@ export function TopBar({ accountId }: Props) {
             </BreadcrumbItem>
           </Fragment>
         )}
+        {place && "parent" in place && (
+          <Fragment>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/accounts/$accountId/cellar/wines" params={{ accountId }}>
+                  {t(place.parent)}
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+          </Fragment>
+        )}
         {place?.page && (
           <Fragment>
             <BreadcrumbSeparator />

@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import type { z } from "zod";
 import { savedMs, useSavedFor } from "./use-saved-for";
 import { isAccessChanged } from "@/platform/api/access-changed";
-import { failureOf, isOnFields } from "@/platform/errors/failure-of";
+import { failureOf, fieldOf, isOnFields, pathOf } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
 import { textFor } from "@/platform/i18n/text-for";
 
@@ -32,12 +32,17 @@ export type Edits<Values, Answer> = {
   loadLatest: () => Promise<DefaultValues<Values>>;
 };
 
+export type Adds<Answer> = {
+  onAdded: (answer: Answer) => Promise<void> | void;
+};
+
 type Options<Schema extends RequestSchema, Answer> = {
   schema: Schema;
   defaults: DefaultValues<z.output<Schema>>;
   action: Action<z.output<Schema>, Answer>;
   unreachableText?: string;
   edits?: Edits<z.output<Schema>, Answer>;
+  adds?: Adds<Answer>;
 };
 
 export type LumeFormState<Values extends FieldValues> = {
@@ -47,6 +52,7 @@ export type LumeFormState<Values extends FieldValues> = {
   failure: Failure | null;
   isSaving: boolean;
   isEditing: boolean;
+  isAdding: boolean;
   isChanged: boolean;
   isSaved: boolean;
   takeVersion: (sent: number, answered: number) => void;
@@ -58,6 +64,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   action,
   unreachableText,
   edits,
+  adds,
 }: Options<Schema, Answer>): LumeFormState<z.output<Schema>> {
   type Values = z.output<Schema>;
   const { t } = useTranslation("platform");
@@ -70,7 +77,8 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     resolver: prepared(apiRules(schema), schema),
   });
   const typed = useWatch({ control: methods.control });
-  const isChanged = edits !== undefined && changedNames(typed, start).length > 0;
+  const isChanged =
+    (edits !== undefined || adds !== undefined) && changedNames(typed, start).length > 0;
   const { isSaved, showSaved } = useSavedFor(savedMs, isChanged);
   useAlertGoesAsYouType(methods, setFailure);
   const setIsFocusingFirst = useFocusFirstField(methods, fieldNames(start)[0]);
@@ -83,6 +91,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   async function save(values: Values) {
     try {
       const answer = await action.run(edits ? patchOf(values, start, schema) : values);
+      if (adds) await adds.onAdded(answer);
       if (!edits) return;
       startFrom(edits.valuesOf(answer));
       showSaved();
@@ -150,6 +159,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     failure: withLoading(failure),
     isSaving: action.pending || isLoadingLatest,
     isEditing: edits !== undefined,
+    isAdding: adds !== undefined,
     isChanged,
     isSaved,
     takeVersion,
@@ -215,10 +225,10 @@ function prepared<Values extends FieldValues>(
 }
 
 function preparedValues<Values extends FieldValues>(values: Values, schema: z.ZodObject) {
-  const entries = Object.entries(values).map(([name, value]) => [
-    name,
-    isEmptied(value) && acceptsNull(schema, name) ? null : trimmed(value),
-  ]);
+  const entries = Object.entries(values).map(([name, value]) => {
+    const text = trimmed(value);
+    return [name, isNothing(text) && acceptsNull(schema, name) ? null : text];
+  });
   return Object.fromEntries(entries) as Values;
 }
 
@@ -226,23 +236,47 @@ function acceptsNull(schema: z.ZodObject, name: string) {
   return schema.shape[name]?.safeParse(null).success ?? false;
 }
 
-function trimmed(value: unknown) {
-  return typeof value === "string" ? value.trim() : value;
+function trimmed(value: unknown): unknown {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value)) return value.map(trimmed);
+  if (isObject(value)) return withoutBlanks(value);
+  return value;
 }
 
-function isEmptied(value: unknown) {
-  return typeof value === "string" && value.trim() === "";
+function withoutBlanks(value: Record<string, unknown>) {
+  const entries = Object.entries(value).map(([key, entry]) => [key, trimmed(entry)] as const);
+  return Object.fromEntries(entries.filter(([, entry]) => !isNothing(entry)));
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNothing(value: unknown) {
+  return value === "" || (isObject(value) && Object.keys(value).length === 0);
 }
 
 function comparable(value: unknown) {
-  return isEmptied(value) ? null : (trimmed(value) ?? null);
+  const text = trimmed(value);
+  return isNothing(text) ? null : text;
+}
+
+function isSame(one: unknown, other: unknown): boolean {
+  if (Array.isArray(one) && Array.isArray(other)) {
+    return one.length === other.length && one.every((item, index) => isSame(item, other[index]));
+  }
+  if (isObject(one) && isObject(other)) {
+    const keys = new Set([...Object.keys(one), ...Object.keys(other)]);
+    return [...keys].every((key) => isSame(one[key], other[key]));
+  }
+  return (one ?? null) === (other ?? null);
 }
 
 function changedNames(values: object, start: object) {
   const typed = values as Record<string, unknown>;
   return Object.entries(start)
     .filter(([name]) => name !== "version")
-    .filter(([name, value]) => comparable(typed[name]) !== comparable(value))
+    .filter(([name, value]) => !isSame(comparable(typed[name]), comparable(value)))
     .map(([name]) => name);
 }
 
@@ -260,11 +294,11 @@ function showUnderFields<Values extends FieldValues>(
   methods: UseFormReturn<Values, unknown, Values>,
   error: LumeApiError,
 ) {
-  error.fields.forEach((refusal, index) =>
-    methods.setError(
-      refusal.field as Path<Values>,
-      { type: refusal.code, message: textFor(refusal) },
-      { shouldFocus: index === 0 },
-    ),
+  error.fields.forEach((refusal) =>
+    methods.setError(pathOf(refusal.field) as Path<Values>, {
+      type: refusal.code,
+      message: textFor(refusal),
+    }),
   );
+  methods.setFocus(fieldOf(error.fields[0].field) as Path<Values>);
 }

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Button } from "@/ui/button";
-import { Card, CardDescription, CardFooter, CardHeader } from "@/ui/card";
+import { Card, CardAction, CardDescription, CardFooter, CardHeader } from "@/ui/card";
 import { Skeleton } from "@/ui/skeleton";
 
 type Props = {
@@ -8,9 +8,10 @@ type Props = {
   name: string;
   figures?: string;
   link: React.ReactNode;
+  action?: React.ReactNode;
 };
 
-function ModuleCard({ icon, name, figures, link }: Props) {
+function ModuleCard({ icon, name, figures, link, action }: Props) {
   return (
     <Card className="max-w-md">
       <CardHeader>
@@ -24,6 +25,13 @@ function ModuleCard({ icon, name, figures, link }: Props) {
         <CardDescription>
           {figures === undefined ? <Skeleton className="h-5 w-40" /> : figures}
         </CardDescription>
+        {action && (
+          <CardAction>
+            <Button variant="outline" size="sm" asChild>
+              {action}
+            </Button>
+          </CardAction>
+        )}
       </CardHeader>
       <CardFooter>
         <Button variant="outline" size="sm" asChild>
