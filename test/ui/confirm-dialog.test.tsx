@@ -94,6 +94,30 @@ describe("ConfirmDialog", () => {
     );
   });
 
+  it("asks without a description, with a confirm button that isn't destructive", () => {
+    // when
+    render(
+      <ConfirmDialog
+        isOpen
+        title="Save your changes before publishing?"
+        confirm="Save and publish"
+        cancel="Cancel"
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+        isDestructive={false}
+      />,
+    );
+
+    // then
+    const dialog = screen.getByRole("alertdialog", {
+      name: "Save your changes before publishing?",
+    });
+    expect(dialog.getAttribute("aria-describedby")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Save and publish" }).getAttribute("data-variant"),
+    ).toBe("default");
+  });
+
   it("gives focus back to what had it when it opened", async () => {
     // given
     const user = userEvent.setup();
@@ -124,5 +148,38 @@ describe("ConfirmDialog", () => {
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove" })),
     );
+  });
+  it("gives focus to what its owner focuses as it closes, when its owner focuses something", async () => {
+    // given
+    const user = userEvent.setup();
+    function Opener() {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <>
+          <input aria-label="Price" />
+          <button onClick={() => setIsOpen(true)}>Publish</button>
+          <ConfirmDialog
+            isOpen={isOpen}
+            title="Save your changes before publishing?"
+            confirm="Save and publish"
+            cancel="Cancel"
+            onConfirm={() => setIsOpen(false)}
+            onCancel={() => setIsOpen(false)}
+            focusOnClose={() => {
+              screen.getByLabelText("Price").focus();
+              return true;
+            }}
+          />
+        </>
+      );
+    }
+    render(<Opener />);
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save and publish" }));
+
+    // then
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Price")));
   });
 });

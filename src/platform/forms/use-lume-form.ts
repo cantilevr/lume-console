@@ -60,7 +60,7 @@ type Options<Schema extends RequestSchema, Answer> = {
 
 export type LumeFormState<Values extends FieldValues> = {
   methods: UseFormReturn<Values, unknown, Values>;
-  submit: (event?: React.BaseSyntheticEvent) => Promise<void>;
+  submit: (event?: React.BaseSyntheticEvent) => Promise<boolean>;
   discard: () => void;
   failure: Failure | null;
   isSaving: boolean;
@@ -69,6 +69,7 @@ export type LumeFormState<Values extends FieldValues> = {
   isChanged: boolean;
   isSaved: boolean;
   takeVersion: (sent: number, answered: number) => void;
+  focusFirstError: () => boolean;
 };
 
 export function useLumeForm<Schema extends RequestSchema, Answer>({
@@ -110,15 +111,17 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     try {
       const answer = await action.run(sentOf(values));
       if (adds) await adds.onAdded(answer);
-      if (!edits) return;
+      if (!edits) return true;
       startFrom(edits.valuesOf(answer));
       showSaved();
+      return true;
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
-      if (isAccessChanged(error)) return;
+      if (isAccessChanged(error)) return false;
       if (isOnFields(error, fieldNames(defaults))) showUnderFields(methods, error);
       else if (edits && error.code === "conflict.stale") setFailure(staleOf(edits, error));
       else setFailure(failureOf(error, sentences()));
+      return false;
     } finally {
       setIsSending(false);
     }
@@ -159,7 +162,11 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
 
   async function submit(event?: React.BaseSyntheticEvent) {
     setFailure(null);
-    await methods.handleSubmit(save)(event);
+    let isDone = false;
+    await methods.handleSubmit(async (values) => {
+      isDone = await save(values);
+    })(event);
+    return isDone;
   }
 
   function discard() {
@@ -178,6 +185,19 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     );
   }
 
+  function focusFirstError() {
+    const errors = Object.fromEntries(
+      fieldNames(start).map((name) => [name, methods.getFieldState(name as Path<Values>).error]),
+    );
+    const path = firstErrorPath(errors, fieldNames(start));
+    if (path === undefined) return false;
+    const before = document.activeElement;
+    return pathsUp(path).some((each) => {
+      methods.setFocus(each as Path<Values>);
+      return document.activeElement !== before;
+    });
+  }
+
   return {
     methods,
     submit,
@@ -189,6 +209,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     isChanged,
     isSaved,
     takeVersion,
+    focusFirstError,
   };
 }
 
@@ -386,4 +407,20 @@ function registeredOn<Values extends FieldValues>(
   const isField = (each: string) =>
     (get(methods.control._fields, each) as { _f?: unknown } | undefined)?._f !== undefined;
   return paths.find(isField) ?? fieldOf(path);
+}
+
+function firstErrorPath(errors: object, names: string[]): string | undefined {
+  for (const name of names) {
+    const error: unknown = (errors as Record<string, unknown>)[name];
+    if (typeof error !== "object" || error === null) continue;
+    if ("type" in error) return name;
+    const inner = firstErrorPath(error, Object.keys(error));
+    if (inner !== undefined) return `${name}.${inner}`;
+  }
+  return undefined;
+}
+
+function pathsUp(path: string) {
+  const parts = path.split(".");
+  return parts.map((_, index) => parts.slice(0, parts.length - index).join("."));
 }

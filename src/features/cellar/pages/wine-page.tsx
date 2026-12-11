@@ -11,9 +11,12 @@ import {
   useChangeWine,
   type WineChange,
 } from "@/features/cellar/api/use-change-wine";
+import { usePublishWine } from "@/features/cellar/api/use-publish-wine";
 import { useRemoveWine } from "@/features/cellar/api/use-remove-wine";
+import { useUnpublishWine } from "@/features/cellar/api/use-unpublish-wine";
 import { isWineGone, useReloadWine, useWine } from "@/features/cellar/api/use-wine";
 import type { Wine } from "@/features/cellar/api/use-wines";
+import { MissingAlert } from "@/features/cellar/components/missing-alert";
 import { SheetField } from "@/features/cellar/components/sheet-field";
 import { WineDetails } from "@/features/cellar/components/wine-details";
 import { WineForm } from "@/features/cellar/components/wine-form";
@@ -26,7 +29,7 @@ import { isApiFailure } from "@/platform/api/failures";
 import { Reference } from "@/platform/errors/reference";
 import { referenceOf } from "@/platform/errors/reference-of";
 import { duplicateOffers } from "@/platform/forms/formats-field";
-import { useLumeForm } from "@/platform/forms/use-lume-form";
+import { type LumeFormState, useLumeForm } from "@/platform/forms/use-lume-form";
 import type { Language } from "@/platform/i18n/language";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
 import { Button } from "@/ui/button";
@@ -48,38 +51,23 @@ type Props = {
 };
 
 export function WinePage({ accountId, wineId }: Props) {
-  const { t, i18n } = useTranslation("cellar");
   const { can } = useAccess();
-  const { languages } = useAccount(accountId);
   const { wine, isGone } = useWine(accountId, wineId);
 
   if (isGone) return <WineGonePage accountId={accountId} />;
-  const title = wineTitle(wine, languages, i18n.resolvedLanguage as Language) ?? t("wine");
-  return (
-    <Page>
-      <PageHeader
-        title={title}
-        image={<WineThumbnail wine={wine} size="xl" />}
-        badge={<WineStatusBadge wine={wine} />}
-        actions={can("cellar:wines:remove") && <WineMenu accountId={accountId} wine={wine} />}
-      />
-      {can("cellar:wines:change") ? (
-        <>
-          <Separator />
-          <WineEditor accountId={accountId} wine={wine} />
-        </>
-      ) : (
-        <>
-          <SheetField />
-          <Separator />
-          <WineDetails accountId={accountId} wine={wine} />
-        </>
-      )}
-    </Page>
+  return can("cellar:wines:change") ? (
+    <WineEditor accountId={accountId} wine={wine} />
+  ) : (
+    <WineReader accountId={accountId} wine={wine} />
   );
 }
 
-function WineEditor({ accountId, wine }: { accountId: string; wine: Wine }) {
+type WineProps = {
+  accountId: string;
+  wine: Wine;
+};
+
+function WineEditor({ accountId, wine }: WineProps) {
   const change = useChangeWine(accountId, wine.id);
   const reload = useReloadWine(accountId, wine.id);
   const form = useLumeForm({
@@ -94,10 +82,145 @@ function WineEditor({ accountId, wine }: { accountId: string; wine: Wine }) {
     },
   });
 
-  return <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />;
+  return (
+    <Page>
+      <WineHeader accountId={accountId} wine={wine} form={form} />
+      <MissingAlert wine={wine} />
+      <Separator />
+      <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />
+    </Page>
+  );
 }
 
-function WineMenu({ accountId, wine }: { accountId: string; wine: Wine }) {
+function WineReader({ accountId, wine }: WineProps) {
+  return (
+    <Page>
+      <WineHeader accountId={accountId} wine={wine} />
+      <MissingAlert wine={wine} />
+      <SheetField />
+      <Separator />
+      <WineDetails accountId={accountId} wine={wine} />
+    </Page>
+  );
+}
+
+type HeaderProps = WineProps & {
+  form?: LumeFormState<WineChange>;
+};
+
+function WineHeader({ accountId, wine, form }: HeaderProps) {
+  const { t, i18n } = useTranslation("cellar");
+  const { can } = useAccess();
+  const { languages } = useAccount(accountId);
+  const title = wineTitle(wine, languages, i18n.resolvedLanguage as Language) ?? t("wine");
+  const canPublish = wine.status === "DRAFT" && can("cellar:wines:publish");
+  const canUnpublish = wine.status === "PUBLISHED" && can("cellar:wines:unpublish");
+
+  return (
+    <PageHeader
+      title={title}
+      image={<WineThumbnail wine={wine} size="xl" />}
+      badge={<WineStatusBadge wine={wine} />}
+      actions={
+        <>
+          {canPublish && <PublishButton accountId={accountId} wine={wine} form={form} />}
+          {canUnpublish && <UnpublishButton accountId={accountId} wine={wine} form={form} />}
+          {can("cellar:wines:remove") && <WineMenu accountId={accountId} wine={wine} />}
+        </>
+      }
+    />
+  );
+}
+
+function PublishButton({ accountId, wine, form }: HeaderProps) {
+  const { t } = useTranslation("cellar");
+  const publish = usePublishWine(accountId, wine.id, takenBy(form));
+  const [isAsking, setIsAsking] = useState(false);
+  const [isSaveRefused, setIsSaveRefused] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const showsSpinner = useDelayedPending(isPublishing);
+
+  async function run(saveFirst: boolean) {
+    setIsPublishing(true);
+    try {
+      if (saveFirst && !(await form?.submit())) {
+        setIsSaveRefused(true);
+        return;
+      }
+      await publish.run();
+    } catch (error) {
+      toastFailure(error, t("publishFailed"), t("changedElsewhere"));
+    } finally {
+      setIsPublishing(false);
+      setIsAsking(false);
+    }
+  }
+
+  function onPublish() {
+    setIsSaveRefused(false);
+    if (form?.isChanged) setIsAsking(true);
+    else void run(false);
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        disabled={wine.missing.length > 0 || form?.isSaving}
+        isPending={isPublishing}
+        showsSpinner={showsSpinner}
+        onClick={onPublish}
+      >
+        {t("publish")}
+      </Button>
+      <ConfirmDialog
+        isOpen={isAsking}
+        title={t("saveBeforePublishTitle")}
+        confirm={t("saveAndPublish")}
+        cancel={t("cancel")}
+        onConfirm={() => void run(true)}
+        onCancel={() => setIsAsking(false)}
+        isPending={isPublishing}
+        showsSpinner={showsSpinner}
+        isDestructive={false}
+        focusOnClose={isSaveRefused ? form?.focusFirstError : undefined}
+      />
+    </>
+  );
+}
+
+function UnpublishButton({ accountId, wine, form }: HeaderProps) {
+  const { t } = useTranslation("cellar");
+  const unpublish = useUnpublishWine(accountId, wine.id, takenBy(form));
+  const [isUnpublishing, setIsUnpublishing] = useState(false);
+  const showsSpinner = useDelayedPending(isUnpublishing);
+
+  async function run() {
+    setIsUnpublishing(true);
+    try {
+      await unpublish.run();
+    } catch (error) {
+      toastFailure(error, t("unpublishFailed"), t("changedElsewhere"));
+    } finally {
+      setIsUnpublishing(false);
+    }
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      disabled={form?.isSaving}
+      isPending={isUnpublishing}
+      showsSpinner={showsSpinner}
+      onClick={() => void run()}
+    >
+      {t("unpublish")}
+    </Button>
+  );
+}
+
+function WineMenu({ accountId, wine }: WineProps) {
   const { t } = useTranslation("cellar");
   const removal = useRemoveWine(accountId, wine.id);
   const [isAsking, setIsAsking] = useState(false);
@@ -110,16 +233,7 @@ function WineMenu({ accountId, wine }: { accountId: string; wine: Wine }) {
       await removal.run(wine.version);
       toast(t("wineRemoved"));
     } catch (error) {
-      if (!isApiFailure(error)) throw error;
-      if (isAccessChanged(error) || isWineGone(error)) return;
-      if (error.code === "conflict.stale") {
-        toast(t("changedElsewhere"));
-        return;
-      }
-      const reference = referenceOf(error);
-      toast(t("removeFailed"), {
-        description: reference && <Reference traceId={reference} align="start" />,
-      });
+      toastFailure(error, t("removeFailed"), t("changedElsewhere"));
     } finally {
       setIsRemoving(false);
       setIsAsking(false);
@@ -154,6 +268,23 @@ function WineMenu({ accountId, wine }: { accountId: string; wine: Wine }) {
       />
     </>
   );
+}
+
+function takenBy(form: HeaderProps["form"]) {
+  return form && ((sent: number, wine: Wine) => form.takeVersion(sent, wine.version));
+}
+
+function toastFailure(error: unknown, failed: string, changedElsewhere: string) {
+  if (!isApiFailure(error)) throw error;
+  if (isAccessChanged(error) || isWineGone(error) || error.code === "cellar.wine.incomplete") {
+    return;
+  }
+  if (error.code === "conflict.stale") {
+    toast(changedElsewhere);
+    return;
+  }
+  const reference = referenceOf(error);
+  toast(failed, { description: reference && <Reference traceId={reference} align="start" /> });
 }
 
 export function WineSkeleton() {

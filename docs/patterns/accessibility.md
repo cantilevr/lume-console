@@ -7,7 +7,7 @@ call site: shadcn gives the first part, and `platform` the rest, once.
 
 - Real buttons, inputs and links.
 - Every field's label, description and error tied to it, by `Field`.
-- Dialogs that hold focus while open. `ConfirmDialog`, opened without a trigger, gives focus back itself, to what had it when it opened.
+- Dialogs that hold focus while open. `ConfirmDialog`, opened without a trigger, gives focus back itself, to what had it when it opened, or, when a save it waited on was refused, to the refused field.
 - Menus and the sidebar usable by keyboard.
 - Toasts announced as they appear, by `Sonner`.
 

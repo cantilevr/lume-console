@@ -1,0 +1,39 @@
+import {
+  permissionOf,
+  useUnpublishWine as useUnpublishWineMutation,
+} from "@cantilevr/lume-api-client";
+import { useQueryClient } from "@tanstack/react-query";
+import { reloadAfterRefusal } from "./reload-after-refusal";
+import { reloadWineLists } from "./reload-wine-lists";
+import { wineQuery } from "./use-wine";
+import type { Wine } from "./use-wines";
+import { useAction } from "@/platform/access/use-action";
+
+type OnChanged = (sent: number, wine: Wine) => void;
+
+export function useUnpublishWine(accountId: string, wineId: string, onChanged?: OnChanged) {
+  const queryClient = useQueryClient();
+  const wine = wineQuery(accountId, wineId);
+  const action = useAction({
+    permission: permissionOf.unpublishWine,
+    mutation: useUnpublishWineMutation(),
+    onDone: async (unpublished) => {
+      queryClient.setQueryData(wine.queryKey, unpublished);
+      await reloadWineLists(queryClient, accountId);
+    },
+  });
+
+  async function run() {
+    const { version } = await queryClient.ensureQueryData(wine);
+    try {
+      const changed = await action.run({ accountId, wineId, params: { version } });
+      onChanged?.(version, changed);
+      return changed;
+    } catch (error) {
+      await reloadAfterRefusal(queryClient, accountId, wineId, error);
+      throw error;
+    }
+  }
+
+  return { ...action, run };
+}

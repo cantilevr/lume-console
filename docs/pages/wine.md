@@ -38,13 +38,19 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   names read as its `missing.*` key, in the API's order, joined with `Intl.ListFormat` in the page's
   language (`{{fields}}`). It reads the saved wine,
   so typing a producer doesn't enable Publish until it's saved. With unsaved changes, Publish asks
-  first: "Save your changes before publishing?", with Save and publish, and Cancel.
+  first: "Save your changes before publishing?", with Save and publish, and Cancel. Save and publish
+  holds the dialog, its button with a spinner and Cancel and Escape waiting, until the form has saved
+  and the wine is published, with the version the save answered. A save the form refuses closes it,
+  the refusal shown in the form as Save's would be, and focus on its field when it has one; a failed
+  publish closes it, with its toast. Publish and Unpublish wait while the form saves, so they never
+  send the version that save replaces; each answer's version is taken by the form, as `data.md`'s
+  Versions says.
 - **Unpublish** takes the wine off the shared link at once, without asking: publishing it again puts
   it back. A seller hides a sold-out wine this way.
 - **A published wine's form refuses a change that would leave it incomplete,** with
   `cellar.wine.incomplete`: the form's `FormAlert` names what's missing, the same way, "A published
   wine needs the producer. Unpublish it first, or fill it in." Publish refused as incomplete, a draft
-  that changed elsewhere, shows its `missing` in `MissingAlert` instead, and the wine reloads.
+  that changed elsewhere, reloads the wine, and `MissingAlert` shows what it's missing.
 - **A 409 `conflict.stale` on a button,** Publish, Unpublish, Remove, or the photo's or sheet's, means
   the wine changed elsewhere since the cache's version: the wine refetches, and a toast says "This wine
   was changed by someone else. Check it and try again." What's typed in the form stays. The form's
@@ -104,11 +110,11 @@ stale form is found by the 409 on saving.
 | [A draft, missing something](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-draft-missing) | The "Draft" badge; `MissingAlert` listing what; Publish disabled | The page |
 | [A draft, complete](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-draft-complete) | The "Draft" badge; Publish on | The page |
 | [Published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine) | The "Published" badge; Unpublish | The page |
-| [Publishing, unpublishing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publishing) | The button's spinner, after `data.md`'s delay | The page |
-| [Publishing with changes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-save-before-publish) | "Save your changes before publishing?", with Save and publish, and Cancel | The page |
+| [Publishing, unpublishing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publishing) | The button's spinner, after `data.md`'s delay; both wait while the form saves | The page |
+| [Publishing with changes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-save-before-publish) | "Save your changes before publishing?", with Save and publish, and Cancel; Save and publish waits with a spinner until both answer | The page |
 | [Couldn't publish](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publish-failed) | A toast: "Couldn't publish the wine. Try again.", the reference when there's one | The page |
 | [Couldn't unpublish](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-unpublish-failed) | A toast: "Couldn't unpublish the wine. Try again.", the reference when there's one | The page |
-| [Publish refused as incomplete](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publish-incomplete) | `MissingAlert` from the refusal's `missing`; the wine reloads | The page |
+| [Publish refused as incomplete](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publish-incomplete) | The wine reloads, and `MissingAlert` shows its `missing` | The page |
 | [Refused as incomplete, on saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-save-incomplete) | The form's `FormAlert`, from the refusal's `missing` | `WineForm`, the form pattern |
 | [Changed by someone else, on a button](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-changed-on-button) | The wine refetched, and the toast | The page |
 | [Removing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-remove) | The dialog | The page |

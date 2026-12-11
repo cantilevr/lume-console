@@ -167,7 +167,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `FieldActions` | A form's row of buttons, with a polite status beside them: Save, Discard and "Saved" |
 | `FormSkeleton` | A label and an input for each field, and a place for an image and its button when there's one: the details' skeleton |
 | `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
-| `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with a destructive confirm and a cancel; Escape cancels; confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it gives focus back to what had it when it opened, if that's still there: leaving with changes, removing the logo |
+| `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it gives focus back to what had it when it opened, if that's still there, unless its owner's `focusOnClose` moves it elsewhere: leaving with changes, removing the logo, saving before publishing |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |

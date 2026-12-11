@@ -14,13 +14,15 @@ import { Spinner } from "@/ui/spinner";
 type Props = {
   isOpen: boolean;
   title: string;
-  description: string;
+  description?: string;
   confirm: string;
   cancel: string;
   onConfirm: () => void;
   onCancel: () => void;
   isPending?: boolean;
   showsSpinner?: boolean;
+  isDestructive?: boolean;
+  focusOnClose?: () => boolean;
 };
 
 function ConfirmDialog({
@@ -33,29 +35,33 @@ function ConfirmDialog({
   onCancel,
   isPending = false,
   showsSpinner = false,
+  isDestructive = true,
+  focusOnClose,
 }: Props) {
   const opener = useRef<HTMLElement | null>(null);
 
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && !isPending && onCancel()}>
       <AlertDialogContent
+        {...(!description && { "aria-describedby": undefined })}
         onOpenAutoFocus={() => {
           opener.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
+          if (focusOnClose?.()) return;
           if (opener.current?.isConnected) opener.current.focus();
         }}
       >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>{cancel}</AlertDialogCancel>
           <AlertDialogAction
-            variant="destructive"
+            variant={isDestructive ? "destructive" : "default"}
             disabled={isPending}
             aria-busy={isPending || undefined}
             onClick={(event) => {
