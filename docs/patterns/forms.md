@@ -68,7 +68,11 @@ const form = useLumeForm({
     two `NumberField`s for the millilitres and the units; its `MoneyField`; its label, a
     `TranslatedField`; and Remove. Its file exports `duplicateOffers`, the check of two rows alike,
     case and accents ignored as the API does (see Checking); once a row is refused as a duplicate,
-    any change to the rows checks it again, so the refusal goes as soon as they're told apart. A
+    any change to the rows checks it again, so the refusal goes as soon as they're told apart. Adding
+    or removing a row checks no field that hasn't been left: react-hook-form checks the whole list
+    after either, so `FormatsField` clears the errors that check gives to fields not yet left, keeping
+    those already showing, as a Save's, on the rows they moved with; and it moves focus itself, so
+    the added row's price isn't focused and left. A
     size's `Select` is disabled while saving, since Radix's has no read-only. `add-wine.md` says what
     it shows and does.
   - `TranslatedField` (`languages`, the account's; `isMultiline` for a `Textarea`; an optional
