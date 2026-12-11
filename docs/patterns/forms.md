@@ -66,13 +66,17 @@ const form = useLumeForm({
     and its `text`) is react-hook-form's `useFieldArray`, drawn with `ui/`'s `RepeatedRows`: each
     row's size, a `Select` of the presets and Other, which shows two `NumberField`s for the
     millilitres and the units; its `MoneyField`; its label, a `TranslatedField`; and Remove. A row
-    added has no size: its `Select` shows `text.choose` as its placeholder, and holds the row's
-    `volumeMl` as a field of its own until a size is picked, so leaving it, with its list closed, is
-    leaving a field, and a refused row's `volumeMl` or `units` shows one sentence under it,
-    `text.sizeRequired`, and takes focus. Picking a preset checks the row's size again when it was
-    refused; picking Other clears its refusal, so the millilitres and units are checked once left.
-    Its file exports `duplicateOffers`, the check of two rows alike, case and accents ignored as the
-    API does (see Checking), a row with no size being alike none; once a row is refused as a duplicate,
+    added has no size, `volumeMl` and `units` both `null`, never left to fall back on the defaults
+    of a row removed from its place: its `Select` shows `text.choose` as its placeholder, and holds
+    the row's `volumeMl` as a field of its own until a size is picked, so leaving it with its list
+    closed (`aria-expanded` not `true`) is leaving a field, and a refused row's `volumeMl` or
+    `units` shows one sentence under it, `text.sizeRequired`, and takes focus. Picking a size moves
+    focus back to the row's size, its `Select` drawn anew once it has one. Picking a preset checks
+    the row's size again when it was refused; picking Other on a row with no size resets its
+    `volumeMl` and `units` to `null`, refusal and leaving included, so the millilitres and units are
+    checked once left. Its file exports `duplicateOffers`, the check of two rows alike, case and
+    accents ignored as the API does (see Checking), a row with no size being alike none; once a row
+    is refused as a duplicate,
     any change to the rows checks it again, so the refusal goes as soon as they're told apart. Adding
     or removing a row checks no field that hasn't been left: react-hook-form checks the whole list
     after either, so `FormatsField` clears the errors that check gives to fields not yet left, keeping

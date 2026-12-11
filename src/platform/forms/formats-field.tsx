@@ -88,7 +88,7 @@ export function FormatsField<Values extends FieldValues>({
   }, [focusing, fields]);
 
   function onAdd() {
-    changeRows(() => append({} as never, { shouldFocus: false }));
+    changeRows(() => append({ volumeMl: null, units: null } as never, { shouldFocus: false }));
     setFocusing("added");
   }
 
@@ -162,7 +162,7 @@ function FormatRow<Values extends FieldValues>({
   function onSize(value: string) {
     setIsOther(value === other);
     if (value === other) {
-      form.methods.clearErrors([`${path}.volumeMl`, `${path}.units`] as Path<Values>[]);
+      if (chosen === none) startOther(form, path);
       return;
     }
     const size = sizes[Number(value)];
@@ -170,7 +170,20 @@ function FormatRow<Values extends FieldValues>({
     setValue(form, `${path}.units`, size.units);
   }
 
-  const size = { id, sizes, text, chosen, onSize, isSaving: form.isSaving, triggerRef };
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const size = {
+    id,
+    sizes,
+    text,
+    chosen,
+    onSize,
+    isSaving: form.isSaving,
+    trigger,
+    triggerRef: (element: HTMLButtonElement | null) => {
+      trigger.current = element;
+      triggerRef(element);
+    },
+  };
 
   return (
     <>
@@ -237,6 +250,7 @@ type SizeProps = {
   chosen: string;
   onSize: (value: string) => void;
   isSaving: boolean;
+  trigger: React.RefObject<HTMLButtonElement | null>;
   triggerRef: React.RefCallback<HTMLButtonElement>;
   error?: string;
   onLeave?: () => void;
@@ -249,33 +263,30 @@ function SizeSelect({
   chosen,
   onSize,
   isSaving,
+  trigger,
   triggerRef,
   error,
   onLeave,
 }: SizeProps) {
-  const isOpen = useRef(false);
-
   return (
     <FieldFrame id={id} label={text.size} error={error} isLabelHidden>
-      <Select
-        value={chosen}
-        onValueChange={onSize}
-        onOpenChange={(open) => {
-          isOpen.current = open;
-        }}
-        disabled={isSaving}
-      >
+      <Select value={chosen} onValueChange={onSize} disabled={isSaving}>
         <SelectTrigger
           id={id}
           ref={triggerRef}
-          onBlur={() => {
-            if (!isOpen.current) onLeave?.();
+          onBlur={(event) => {
+            if (event.currentTarget.getAttribute("aria-expanded") !== "true") onLeave?.();
           }}
           {...describedBy(id, error)}
         >
           <SelectValue placeholder={text.choose} />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            trigger.current?.focus({ preventScroll: true });
+          }}
+        >
           {sizes.map((size, index) => (
             <SelectItem key={size.label} value={String(index)}>
               {size.label}
@@ -313,6 +324,14 @@ function NoSizeYet<Values extends FieldValues>({
       onLeave={field.onBlur}
     />
   );
+}
+
+function startOther<Values extends FieldValues>(form: LumeFormState<Values>, path: string) {
+  for (const name of [`${path}.volumeMl`, `${path}.units`]) {
+    form.methods.resetField(name as Path<Values>, {
+      defaultValue: null as PathValue<Values, Path<Values>>,
+    });
+  }
 }
 
 function chosenOf(isOther: boolean, preset: number, offer: Offer) {

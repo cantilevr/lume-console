@@ -221,9 +221,10 @@ describe("FormatsField", () => {
     const user = renderFormats([{ volumeMl: 375, units: 1, price: euros(900) }]);
     await user.click(screen.getByRole("button", { name: "Add a format" }));
 
-    // when
     await user.click(screen.getAllByRole("combobox", { name: "Size" })[1]);
     expect(await screen.findByRole("listbox")).toBeDefined();
+
+    // when
     await user.keyboard("{Escape}");
 
     // then
@@ -273,6 +274,69 @@ describe("FormatsField", () => {
         ],
       ]),
     );
+  });
+
+  it("keeps focus on the size once one is picked on an added row", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 375, units: 1, price: euros(900) }]);
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // when
+    await pickSize(user, 1, "750 ml");
+
+    // then
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getAllByRole("combobox", { name: "Size" })[1]),
+    );
+  });
+
+  it("adds a format with no size after the starting one is removed", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 750, units: 1 }]);
+    await user.click(screen.getByRole("button", { name: "Remove this format" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // then
+    expect(screen.getByRole("combobox", { name: "Size" }).textContent).toBe("Choose a size");
+    expect(screen.queryByRole("textbox", { name: "Millilitres" })).toBeNull();
+  });
+
+  it("starts Other without a refusal on a size refused for having none", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 375, units: 1, price: euros(900) }]);
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+    await user.tab();
+    expect(await screen.findByText("Choose the size.")).toBeDefined();
+
+    // when
+    await pickSize(user, 1, "Other");
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // then
+    await settled();
+    expect(screen.queryByText("Choose the size.")).toBeNull();
+    expect(screen.queryByText("Enter the millilitres.")).toBeNull();
+    expect(screen.queryByText("Enter 1 or more.")).toBeNull();
+  });
+
+  it("checks a refused size again once a preset is picked, so Other then opens unrefused", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 375, units: 1, price: euros(900) }]);
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+    await user.tab();
+    expect(await screen.findByText("Choose the size.")).toBeDefined();
+    await pickSize(user, 1, "750 ml");
+
+    // when
+    await pickSize(user, 1, "Other");
+
+    // then
+    const millilitres = screen.getByRole("textbox", { name: "Millilitres" }) as HTMLInputElement;
+    expect(millilitres.value).toBe("750");
+    expect(millilitres.getAttribute("aria-invalid")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Units" }).getAttribute("aria-invalid")).toBeNull();
   });
 
   it("starts Other empty on a format with no size", async () => {
