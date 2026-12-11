@@ -270,7 +270,7 @@ describe("FormatsField", () => {
       expect(sent.map((wine) => wine.offers)).toEqual([
         [
           { volumeMl: 375, units: 1, price: euros(900) },
-          { volumeMl: 750, units: 1, price: euros(1200) },
+          { volumeMl: 750, units: 1, price: euros(1200), label: null },
         ],
       ]),
     );
@@ -301,6 +301,24 @@ describe("FormatsField", () => {
     // then
     expect(screen.getByRole("combobox", { name: "Size" }).textContent).toBe("Choose a size");
     expect(screen.queryByRole("textbox", { name: "Millilitres" })).toBeNull();
+  });
+
+  it("adds a format with no price and no label after one that had them is removed", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250) },
+      { volumeMl: 375, units: 1, price: euros(900), label: { pt: "Garrafeira" } },
+    ]);
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[1]);
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // then
+    const prices = screen.getAllByRole("textbox", { name: "Price" }) as HTMLInputElement[];
+    const labels = screen.getAllByRole("textbox", { name: "Label" }) as HTMLInputElement[];
+    expect(prices.map((each) => each.value)).toEqual(["12.50", ""]);
+    expect(labels.map((each) => each.value)).toEqual(["", ""]);
   });
 
   it("starts Other without a refusal on a size refused for having none", async () => {
