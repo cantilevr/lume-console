@@ -33,6 +33,7 @@ export type Action<Values, Answer = unknown> = {
 export type Edits<Values, Answer> = {
   valuesOf: (answer: Answer) => DefaultValues<Values>;
   loadLatest: () => Promise<DefaultValues<Values>>;
+  sends?: "whole";
 };
 
 export type Adds<Answer> = {
@@ -107,7 +108,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   async function save(values: Values) {
     setIsSending(true);
     try {
-      const answer = await action.run(edits ? patchOf(values, start, schema) : values);
+      const answer = await action.run(sentOf(values));
       if (adds) await adds.onAdded(answer);
       if (!edits) return;
       startFrom(edits.valuesOf(answer));
@@ -121,6 +122,12 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     } finally {
       setIsSending(false);
     }
+  }
+
+  function sentOf(values: Values) {
+    if (!edits) return values;
+    if (edits.sends === "whole") return { ...values, version: versionOf(start) };
+    return patchOf(values, start, schema);
   }
 
   function staleOf(latest: Edits<Values, Answer>, error: LumeApiError): Failure {

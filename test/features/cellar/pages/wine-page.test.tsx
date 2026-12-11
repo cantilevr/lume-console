@@ -1,0 +1,221 @@
+import type { ChangeWineRequest, WineResponse } from "@cantilevr/lume-api-client";
+import { screen, waitFor } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { aPageOf } from "../../../builders/account";
+import { anOwner } from "../../../builders/people";
+import { aWine } from "../../../builders/wine";
+import { accessibilityViolations } from "@/platform/testing/accessibility";
+import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { renderRoute } from "@/platform/testing/render-route";
+
+const crasto = {
+  producer: "Quinta do Crasto",
+  name: { pt: "Reserva" },
+  region: "Douro",
+  grapes: ["Touriga Nacional"],
+  vintage: 2019,
+  alcohol: 145,
+  notes: { pt: "Ameixa." },
+  offers: [
+    {
+      id: crypto.randomUUID(),
+      volumeMl: 750,
+      units: 1,
+      price: { cents: 1250, currency: "EUR" as const },
+      label: null,
+    },
+  ],
+  version: 4,
+};
+
+function anOwnerWithCellar() {
+  const owner = anOwner({ products: ["cellar"] });
+  const [account] = owner.accounts;
+  return { owner, account };
+}
+
+function recordChanges(accountId: string, wine: WineResponse) {
+  const sent: ChangeWineRequest[] = [];
+  api.use(
+    http.put(`${apiUrl}/accounts/${accountId}/cellar/wines/${wine.id}`, async ({ request }) => {
+      const change = (await request.json()) as ChangeWineRequest;
+      sent.push(change);
+      return HttpResponse.json({ ...wine, ...change, version: change.version + 1 });
+    }),
+  );
+  return sent;
+}
+
+async function openWine(wine = aWine(crasto)) {
+  const { owner, account } = anOwnerWithCellar();
+  const user = userEvent.setup();
+  const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
+  api.use(answer("get", path, wine));
+  const { router } = renderRoute(path, { as: owner });
+  return { user, router, account, wine, path };
+}
+
+describe("A wine", () => {
+  it("shows its header and its form, filled in", async () => {
+    // when
+    await openWine();
+
+    // then
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2019" }),
+    ).toBeDefined();
+    expect(screen.getByText("Draft")).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>("Producer").value).toBe("Quinta do Crasto");
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Reserva");
+    expect(screen.getByLabelText<HTMLInputElement>("Alcohol").value).toBe("14.5");
+    expect(screen.getByLabelText<HTMLInputElement>("Price").value).toBe("12.50");
+    await waitFor(() =>
+      expect(document.title).toBe("Quinta do Crasto Reserva 2019 · Casa Ferreira · lume"),
+    );
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("calls a wine with nothing to name it by Wine", async () => {
+    // when
+    await openWine(aWine({ producer: null, name: null, vintage: null }));
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Wine" })).toBeDefined();
+    await waitFor(() => expect(document.title).toBe("Wine · Casa Ferreira · lume"));
+  });
+
+  it("saves the whole wine, each format keeping its id, with the version it opened with, and shows the answer", async () => {
+    // given
+    const { user, account, wine } = await openWine();
+    const sent = recordChanges(account.id, wine);
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+    const price = await screen.findByLabelText("Price");
+    await user.clear(price);
+    await user.type(price, "14");
+    await user.clear(screen.getByLabelText("Vintage"));
+    await user.type(screen.getByLabelText("Vintage"), "2020");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Saved")).toBeDefined();
+    expect(sent).toEqual([
+      {
+        producer: "Quinta do Crasto",
+        name: { pt: "Reserva" },
+        region: "Douro",
+        grapes: ["Touriga Nacional"],
+        vintage: 2020,
+        alcohol: 145,
+        notes: { pt: "Ameixa." },
+        offers: [
+          {
+            id: wine.offers[0].id,
+            volumeMl: 750,
+            units: 1,
+            price: { cents: 1400, currency: "EUR" },
+            label: null,
+          },
+        ],
+        version: 4,
+      },
+    ]);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2020" }),
+    ).toBeDefined();
+  });
+
+  it("puts back what's saved on Discard", async () => {
+    // given
+    const { user } = await openWine();
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+
+    // then
+    expect(screen.getByLabelText<HTMLInputElement>("Region").value).toBe("Douro");
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+  });
+
+  it("keeps what was typed when the save is stale, and Load the latest puts the latest wine in the form", async () => {
+    // given
+    const { user, path } = await openWine();
+    api.use(refuse("put", path, 409, "conflict.stale"));
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(
+      await screen.findByText("This was changed by someone else since you opened it."),
+    ).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>("Region").value).toBe("Douro Superior");
+    api.use(answer("get", path, aWine({ ...crasto, region: "Porto", version: 5 })));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Load the latest" }));
+
+    // then
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLInputElement>("Region").value).toBe("Porto"),
+    );
+  });
+
+  it("names what's missing when a save is refused as incomplete", async () => {
+    // given
+    const { user, path } = await openWine(aWine({ ...crasto, status: "PUBLISHED", missing: [] }));
+    api.use(
+      refuse("put", path, 422, "cellar.wine.incomplete", {
+        params: { missing: ["producer", "alcohol"] },
+      }),
+    );
+    await user.clear(await screen.findByLabelText("Producer"));
+    await user.clear(screen.getByLabelText("Alcohol"));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(
+      await screen.findByText(
+        "A published wine needs the producer and the alcohol. Unpublish it first, or fill it in.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("says the wine was removed when it's gone on opening", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const wineId = crypto.randomUUID();
+    api.use(
+      refuse("get", `/accounts/${account.id}/cellar/wines/${wineId}`, 404, "cellar.wine.not_found"),
+    );
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines/${wineId}`, { as: owner });
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Go to Wines" }).getAttribute("href")).toBe(
+      `/accounts/${account.id}/cellar/wines`,
+    );
+  });
+
+  it("says the wine was removed when it's gone on saving", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    api.use(
+      refuse("put", path, 404, "cellar.wine.not_found"),
+      answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])),
+    );
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
+    expect(screen.queryByLabelText("Region")).toBeNull();
+  });
+});

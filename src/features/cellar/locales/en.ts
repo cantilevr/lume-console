@@ -71,4 +71,11 @@ export const en = {
   "cellar.vintage.invalid": "Enter a year from 1800 to next year.",
   "cellar.alcohol.invalid": "Enter a percentage from 0 to 25.",
   "cellar.wine.not_found": "This wine was removed.",
+  wine: "Wine",
+  goToWines: "Go to Wines",
+  "missing.producer": "the producer",
+  "missing.alcohol": "the alcohol",
+  "missing.name": "a name",
+  "missing.offers": "a format",
+  "cellar.wine.incomplete": "A published wine needs {{fields}}. Unpublish it first, or fill it in.",
 } satisfies Record<keyof typeof pt, string>;

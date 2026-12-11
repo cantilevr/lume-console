@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { aPageOf } from "../../builders/account";
 import { anOwner } from "../../builders/people";
+import { aWine } from "../../builders/wine";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
@@ -84,6 +85,29 @@ describe("The top bar", () => {
       "Cellar",
       "Wines",
       "Add a wine",
+    ]);
+  });
+
+  it("shows Cellar, then Wines, linking to Wines, then the wine, on a wine", async () => {
+    // given
+    const owner = anOwner({ name: "Casa Ferreira", products: ["cellar"] });
+    const [account] = owner.accounts;
+    const wine = aWine({ producer: "Quinta do Crasto", name: { pt: "Reserva" }, vintage: 2019 });
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines/${wine.id}`, wine));
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines/${wine.id}`, { as: owner });
+
+    // then
+    const where = await breadcrumb();
+    expect(
+      (await where.findByText("Quinta do Crasto Reserva 2019")).getAttribute("aria-current"),
+    ).toBe("page");
+    expect(where.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Casa Ferreira",
+      "Cellar",
+      "Wines",
+      "Quinta do Crasto Reserva 2019",
     ]);
   });
 });

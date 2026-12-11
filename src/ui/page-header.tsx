@@ -4,16 +4,18 @@ type Props = {
   title: string;
   image?: React.ReactNode;
   description?: string;
+  badge?: React.ReactNode;
   actions?: React.ReactNode;
 };
 
-function PageHeader({ title, image, description, actions }: Props) {
+function PageHeader({ title, image, description, badge, actions }: Props) {
   return (
     <div className="flex items-center gap-4">
       {image}
       <div className="flex flex-1 flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        {badge && <div>{badge}</div>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>

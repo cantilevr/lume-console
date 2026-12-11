@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { wineName } from "./wine-name";
 import { winePrice } from "./wine-price";
+import { WineStatusBadge } from "./wine-status-badge";
 import { WineThumbnail } from "./wine-thumbnail";
 import { useAccount } from "@/features/account";
 import type { Wine } from "@/features/cellar/api/use-wines";
 import type { Language } from "@/platform/i18n/language";
-import { Badge } from "@/ui/badge";
 import { type Column, DataTable } from "@/ui/data-table";
 
 type Props = {
@@ -45,18 +45,5 @@ export function WineTable({ accountId, wines }: Props) {
       rowKey={(wine) => wine.id}
       media={(wine) => <WineThumbnail wine={wine} />}
     />
-  );
-}
-
-type StatusProps = {
-  wine: Wine;
-};
-
-function WineStatusBadge({ wine }: StatusProps) {
-  const { t } = useTranslation("cellar");
-  return wine.status === "PUBLISHED" ? (
-    <Badge>{t("publishedOne")}</Badge>
-  ) : (
-    <Badge variant="outline">{t("draft")}</Badge>
   );
 }

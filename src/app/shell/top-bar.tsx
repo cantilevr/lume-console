@@ -1,7 +1,8 @@
-import { Link, useMatches } from "@tanstack/react-router";
+import { Link, useMatches, useParams } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account";
+import { useWineTitle } from "@/features/cellar";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -61,11 +62,18 @@ export function TopBar({ accountId }: Props) {
           <Fragment>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>{t(place.page)}</BreadcrumbPage>
+              <BreadcrumbPage>
+                {place.page === "wine" ? <WineCrumb accountId={accountId} /> : t(place.page)}
+              </BreadcrumbPage>
             </BreadcrumbItem>
           </Fragment>
         )}
       </BreadcrumbList>
     </Breadcrumb>
   );
+}
+
+function WineCrumb({ accountId }: Props) {
+  const { wineId } = useParams({ strict: false });
+  return useWineTitle(accountId, wineId ?? "");
 }

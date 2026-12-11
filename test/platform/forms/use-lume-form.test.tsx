@@ -408,6 +408,24 @@ describe("useLumeForm, editing what's saved", () => {
     await expect.poll(() => sent).toEqual([{ name: "Adega Ferreira", version: 3 }]);
   });
 
+  it("sends every field, with the version it opened with, when it sends the whole", async () => {
+    // given
+    const sent = recordSaves();
+    const user = userEvent.setup();
+    renderEditingForm({ sends: "whole" });
+    await screen.findByLabelText("Name");
+
+    // when
+    await user.clear(screen.getByLabelText("Name"));
+    await user.type(screen.getByLabelText("Name"), "Adega Ferreira");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await expect
+      .poll(() => sent)
+      .toEqual([{ name: "Adega Ferreira", whatsapp: "+351 912 345 678", version: 3 }]);
+  });
+
   it("sends an emptied optional field as null", async () => {
     // given
     const sent = recordSaves();
