@@ -39,7 +39,8 @@ export function renderInAccount(
   const inAccount = createRoute({
     getParentRoute: () => root,
     path: "/accounts/$accountId",
-    loader: ({ params }) => queryClient.ensureQueryData(accountQuery(params.accountId)),
+    loader: ({ params }) =>
+      queryClient.query({ ...accountQuery(params.accountId), staleTime: "static" }),
     errorComponent: () => <h1>The account's own failure</h1>,
   });
   const home = createRoute({ getParentRoute: () => inAccount, path: "/" });

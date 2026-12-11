@@ -26,8 +26,8 @@ export function wineCountsQuery(accountId: string) {
   });
 }
 
-export function loadWineCounts(queryClient: QueryClient, accountId: string) {
-  return queryClient.prefetchQuery(wineCountsQuery(accountId));
+export async function loadWineCounts(queryClient: QueryClient, accountId: string) {
+  await queryClient.query(wineCountsQuery(accountId)).catch(() => undefined);
 }
 
 export function useWineCounts(accountId: string): WineCounts {

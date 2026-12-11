@@ -16,7 +16,7 @@ export function useAccount(accountId: string) {
 
 export function useReloadAccount(accountId: string) {
   const queryClient = useQueryClient();
-  return () => queryClient.fetchQuery({ ...accountQuery(accountId), staleTime: 0 });
+  return () => queryClient.query({ ...accountQuery(accountId), staleTime: 0 });
 }
 
 export function accountName(queryClient: QueryClient, accountId: string) {
@@ -31,8 +31,8 @@ export async function loadAccount(queryClient: QueryClient, accountId: string) {
     const query = accountQuery(accountId);
     const failed = queryClient.getQueryState(query.queryKey)?.status === "error";
     const account = await (failed
-      ? queryClient.fetchQuery(query)
-      : queryClient.ensureQueryData(query));
+      ? queryClient.query(query)
+      : queryClient.query({ ...query, staleTime: "static" }));
     rememberLastAccount(account.id);
     return account;
   } catch (error) {

@@ -7,7 +7,7 @@ import { Input } from "@/ui/input";
 describe("Form", () => {
   it("submits without the browser's own checks", async () => {
     // given
-    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const onSubmit = vi.fn((event: React.SubmitEvent) => event.preventDefault());
     const user = userEvent.setup();
     render(
       <Form onSubmit={onSubmit}>

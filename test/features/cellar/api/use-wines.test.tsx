@@ -54,7 +54,7 @@ describe("useWines", () => {
     const asked = recordAsked({ first: aPageOf([aWine()]) });
 
     // when
-    await aQueryClient().fetchInfiniteQuery(winesQuery(accountId, "PUBLISHED"));
+    await aQueryClient().infiniteQuery(winesQuery(accountId, "PUBLISHED"));
 
     // then
     expect(asked).toEqual(["limit=50&count=true&status=PUBLISHED"]);
@@ -68,7 +68,7 @@ describe("useWines", () => {
     });
 
     // when
-    await aQueryClient().fetchInfiniteQuery({ ...winesQuery(accountId, "DRAFT"), pages: 2 });
+    await aQueryClient().infiniteQuery({ ...winesQuery(accountId, "DRAFT"), pages: 2 });
 
     // then
     expect(asked).toEqual([
@@ -85,7 +85,7 @@ describe("useWines", () => {
     });
 
     // when
-    await aQueryClient().fetchInfiniteQuery({ ...winesQuery(accountId), pages: 2 });
+    await aQueryClient().infiniteQuery({ ...winesQuery(accountId), pages: 2 });
 
     // then
     expect(asked).toEqual(["limit=50&count=true", "limit=50&count=false&after=next-page"]);
