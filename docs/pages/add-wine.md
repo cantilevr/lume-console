@@ -80,8 +80,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   20 formats." beside it.
 - A new wine starts with one 750 ml row and no price, since almost every wine has one; a row left
   without a price is refused before sending, "Enter the price.", so a seller who doesn't want it
-  removes it. A row's size left without choosing one, or a Save with a row that has none, is refused
-  the same way, "Choose the size.", under its size.
+  removes it. A row's size left without choosing one before Save, or a Save with a row that has
+  none, is refused the same way, "Choose the size.", under its size.
 - A row whose size and units match a preset opens on that preset, else on "Other"; picking "Other"
   keeps the row's size in the millilitres and units, to change, or starts them empty on a row with
   no size, and the row stays on "Other" until a preset is picked. The label stays the seller's.
@@ -107,7 +107,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | [A refusal in English](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-en) | Under the field, and the EN switch marked | `TranslatedField` |
 | [A refusal on a format](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-format) | Under its row's field: `offers[2].price` under the third row's price, which takes focus | `FormatsField` |
 | [Another size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-other-size) | "Other", with the millilitres and the units under it | `FormatsField` |
-| [No size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-no-size) | An added row: its size showing "Choose a size", and once its size is left without choosing one, or on Save, "Choose the size." under it | `FormatsField` |
+| [No size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-no-size) | An added row: its size showing "Choose a size", and once its size is left without choosing one before Save, or on Save, "Choose the size." under it | `FormatsField` |
 | [Too many formats](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-formats) | "Add a format" disabled at 20, with "Up to 20 formats." | `FormatsField` |
 | [Too many grapes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-grapes) | The input disabled at 10, with "Up to 10 grapes." | `TagsField` |
 | [No suggestions](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-no-suggestions) | The list closes; what's typed stays | `ComboboxField`, `TagsField` |
