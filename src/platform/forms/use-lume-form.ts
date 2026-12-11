@@ -293,8 +293,24 @@ function isNothing(value: unknown) {
 }
 
 function comparable(value: unknown) {
-  const text = trimmed(value);
+  const text = withoutEmptyItems(trimmed(value));
   return isNothing(text) ? null : text;
+}
+
+function withoutEmptyItems(value: unknown): unknown {
+  if (Array.isArray(value))
+    return value.map(withoutEmptyItems).filter((item) => !isEmptyItem(item));
+  if (isObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, withoutEmptyItems(entry)]),
+    );
+  }
+  return value;
+}
+
+function isEmptyItem(value: unknown): boolean {
+  if (isObject(value)) return Object.values(value).every(isEmptyItem);
+  return value === null || value === undefined || value === "";
 }
 
 function isSame(one: unknown, other: unknown): boolean {
