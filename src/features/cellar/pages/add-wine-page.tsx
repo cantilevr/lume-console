@@ -33,11 +33,10 @@ export function AddWinePage({ accountId }: Props) {
     action: add,
     checks: (wine) => duplicateOffers(wine.offers, "offers"),
     adds: {
-      onAdded: () =>
+      onAdded: (added) =>
         navigate({
-          to: "/accounts/$accountId/cellar/wines",
-          params: { accountId },
-          search: {},
+          to: "/accounts/$accountId/cellar/wines/$wineId",
+          params: { accountId, wineId: added.id },
           replace: true,
           ignoreBlocker: true,
         }),

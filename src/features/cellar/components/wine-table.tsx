@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { wineName } from "./wine-name";
 import { winePrice } from "./wine-price";
@@ -44,6 +45,12 @@ export function WineTable({ accountId, wines }: Props) {
       rows={wines}
       rowKey={(wine) => wine.id}
       media={(wine) => <WineThumbnail wine={wine} />}
+      rowLink={(wine) => (
+        <Link
+          to="/accounts/$accountId/cellar/wines/$wineId"
+          params={{ accountId, wineId: wine.id }}
+        />
+      )}
     />
   );
 }

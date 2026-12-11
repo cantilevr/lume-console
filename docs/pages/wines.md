@@ -77,7 +77,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Part | Holds |
 |---|---|
 | `WineFilters` | Status as a `ToggleGroup` (All, Drafts, Published), and producer, region and grape as `Combobox`es fed by the suggestions; "Clear filters" while any is set |
-| `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price |
+| `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price; each row links to the wine's page |
 | `WineThumbnail` | The photo fitted in a 40px square, or the bottle icon; also on the wine's page header, at 64px |
 | `SharedLinkLine` | The address with Copy and Open, or the line asking for one; also on the home's Cellar card |
 

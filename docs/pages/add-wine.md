@@ -117,10 +117,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 The form comes with the Catalogue milestone, when every account has Portuguese alone, so its translated
 fields are plain fields. Their PT and EN switch comes with the Languages milestone.
 
-Until the wine's page is built (LUME-146), saving goes to Wines instead, replacing this page in the
-history, with no "Saved": `useAddWine` loads the account's wine lists and counts again before it's
-done, so Wines shows the new wine. It puts the answer in the cache as that wine once the wine's page
-reads it.
+Until the wine's photo is built (LUME-154), the wine's page opens with no "Saved": the photo's hint it
+shows beside comes with it.
 
 ## Text
 

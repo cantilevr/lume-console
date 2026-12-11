@@ -23,7 +23,9 @@ function recordAdds(accountId: string) {
     http.post(`${apiUrl}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
       const wine = (await request.json()) as AddWineRequest;
       sent.push(wine);
-      return HttpResponse.json(aWine({ producer: wine.producer ?? null }));
+      return HttpResponse.json(
+        aWine({ producer: wine.producer ?? null, name: wine.name ?? null, vintage: wine.vintage }),
+      );
     }),
   );
   return sent;
@@ -48,17 +50,10 @@ describe("Add a wine", () => {
     expect(await accessibilityViolations()).toEqual([]);
   });
 
-  it("adds the wine as a draft, sending the whole form with its formats, and lands on Wines with it listed, in its place in the history", async () => {
+  it("adds the wine as a draft, sending the whole form with its formats, and lands on its page, read from the answer without loading it again, in Add a wine's place in the history", async () => {
     // given
     const { user, router, account } = await openAddWine();
     const sent = recordAdds(account.id);
-    api.use(
-      answer(
-        "get",
-        `/accounts/${account.id}/cellar/wines`,
-        aPageOf([aWine({ name: { pt: "Reserva" } })]),
-      ),
-    );
     await user.type(screen.getByLabelText("Producer"), "Quinta do Crasto");
     await user.type(screen.getByLabelText("Name"), "Reserva ");
     await user.type(screen.getByLabelText("Region"), "Douro");
@@ -77,8 +72,9 @@ describe("Add a wine", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
-    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
-    expect(screen.getByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2020" }),
+    ).toBeDefined();
     expect(sent).toEqual([
       {
         producer: "Quinta do Crasto",
@@ -99,7 +95,9 @@ describe("Add a wine", () => {
         ],
       },
     ]);
-    expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines`);
+    expect(router.state.location.pathname).toMatch(
+      new RegExp(`^/accounts/${account.id}/cellar/wines/[0-9a-f-]{36}$`),
+    );
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(router.history.length).toBe(1);
   });
@@ -108,7 +106,6 @@ describe("Add a wine", () => {
     // given
     const { user, account } = await openAddWine();
     const sent = recordAdds(account.id);
-    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([aWine()])));
     await user.type(screen.getByLabelText("Producer"), "Niepoort");
     await user.click(screen.getByRole("button", { name: "Remove this format" }));
 
@@ -116,7 +113,7 @@ describe("Add a wine", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
-    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(await screen.findByRole("heading", { level: 1, name: "Niepoort" })).toBeDefined();
     expect(sent).toEqual([
       {
         producer: "Niepoort",
