@@ -47,8 +47,8 @@ describe("useAddWine", () => {
     const { result, queryClient } = await renderAdd(accountId);
     const wines = winesQuery(accountId);
     api.use(answer("get", `/accounts/${accountId}/cellar/wines`, { ...aPageOf([]), total: 0 }));
-    await queryClient.fetchInfiniteQuery(wines);
-    await queryClient.fetchQuery(wineCountsQuery(accountId));
+    await queryClient.infiniteQuery(wines);
+    await queryClient.query(wineCountsQuery(accountId));
     api.use(
       answer("post", `/accounts/${accountId}/cellar/wines`, added),
       answer("get", `/accounts/${accountId}/cellar/wines`, { ...aPageOf([added]), total: 1 }),

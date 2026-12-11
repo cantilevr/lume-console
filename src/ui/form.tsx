@@ -1,7 +1,7 @@
 import { FieldGroup } from "@/ui/field";
 
 type Props = {
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void;
   children: React.ReactNode;
 };
 

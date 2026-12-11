@@ -43,7 +43,7 @@ export function winesQuery(accountId: string, status?: WineStatus) {
 }
 
 export function loadWines(queryClient: QueryClient, accountId: string, status?: WineStatus) {
-  return queryClient.ensureInfiniteQueryData(winesQuery(accountId, status));
+  return queryClient.infiniteQuery({ ...winesQuery(accountId, status), staleTime: "static" });
 }
 
 export function useWines(accountId: string, status?: WineStatus) {

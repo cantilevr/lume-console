@@ -15,7 +15,7 @@ export class ProductOff extends Error {
 }
 
 export async function needs(queryClient: QueryClient, accountId: string, permission: Permission) {
-  const account = await queryClient.ensureQueryData(accountQuery(accountId));
+  const account = await queryClient.query({ ...accountQuery(accountId), staleTime: "static" });
   if (!isHeld(permission, account)) throw new NoAccess(permission);
 }
 
@@ -24,7 +24,7 @@ export async function needsModule(
   accountId: string,
   product: AccountProduct,
 ) {
-  const account = await queryClient.ensureQueryData(accountQuery(accountId));
+  const account = await queryClient.query({ ...accountQuery(accountId), staleTime: "static" });
   if (!isOn(product, account)) throw new ProductOff(product);
   const permission = listPermissionOf[product];
   if (!permission || !isHeld(permission, account)) throw new NoAccess(permission ?? product);

@@ -37,9 +37,10 @@ export function useChangeAccountDetails(accountId: AccountId) {
   and function (Orval's own query options allow `skipToken`, which `useSuspenseQuery` refuses): `useMe()`,
   `useAccount()`, `useMyAccounts()`. The route has already loaded it, so it's never `undefined`.
 - The exception is a home card's figures, `useWineCounts()`: its failure shows in the card, not as the
-  page's error, so the route prefetches it (`prefetchQuery`, which never throws) and the card reads it
-  with `useQuery`, `retryOnMount` off: loaded while it has counts, even if reloading them fails; failed
-  once it has failed with none, even while it loads again; loading only before its first answer.
+  page's error, so the route loads it with `query` and drops its failure, so it never throws, and
+  the card reads it with `useQuery`, `retryOnMount` off: loaded while it has counts, even if
+  reloading them fails; failed once it has failed with none, even while it loads again; loading only
+  before its first answer.
 - A component reads server data through its hook: never through the generated functions, never
   copied into its own state, never passed down as a prop only to be passed on. A form takes its
   starting values from the hook, then owns what's typed.

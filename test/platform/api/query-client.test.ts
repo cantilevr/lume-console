@@ -28,7 +28,7 @@ describe("makeQueryClient", () => {
     api.use(refuse("get", "/identity/me", 401, "auth.required"));
 
     // when
-    const query = queryClient.fetchQuery({ queryKey: ["me again"], queryFn: () => getMe() });
+    const query = queryClient.query({ queryKey: ["me again"], queryFn: () => getMe() });
 
     // then
     await expect(query).rejects.toThrow();
@@ -78,7 +78,7 @@ describe("makeQueryClient", () => {
     api.use(http.get(`${apiUrl}/identity/me`, () => HttpResponse.text("not JSON")));
 
     // when
-    const query = queryClient.fetchQuery({ queryKey: getGetMeQueryKey(), queryFn: () => getMe() });
+    const query = queryClient.query({ queryKey: getGetMeQueryKey(), queryFn: () => getMe() });
 
     // then
     await expect(query).rejects.toThrow("client.api.unexpected");
@@ -93,7 +93,7 @@ describe("makeQueryClient", () => {
     api.use(refuse("get", "/identity/me", 500, "server.error"));
 
     // when
-    const query = queryClient.fetchQuery({ queryKey: getGetMeQueryKey(), queryFn: () => getMe() });
+    const query = queryClient.query({ queryKey: getGetMeQueryKey(), queryFn: () => getMe() });
 
     // then
     await expect(query).rejects.toThrow("server.error");

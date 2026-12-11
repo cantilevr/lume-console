@@ -5,7 +5,9 @@ window.matchMedia ??= (media: string) =>
     onchange: null,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- MediaQueryList still declares it
     addListener: () => undefined,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- MediaQueryList still declares it
     removeListener: () => undefined,
     dispatchEvent: () => false,
   }) satisfies MediaQueryList;

@@ -14,7 +14,7 @@ export function useMe() {
 
 export async function isSignedIn(queryClient: QueryClient) {
   try {
-    await queryClient.ensureQueryData(meQuery());
+    await queryClient.query({ ...meQuery(), staleTime: "static" });
     return true;
   } catch (error) {
     if (error instanceof LumeApiError) return false;
