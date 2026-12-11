@@ -186,7 +186,16 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   }
 
   function focusFirstError() {
-    return methods.control._focusError() === true;
+    const errors = Object.fromEntries(
+      fieldNames(start).map((name) => [name, methods.getFieldState(name as Path<Values>).error]),
+    );
+    const path = firstErrorPath(errors, fieldNames(start));
+    if (path === undefined) return false;
+    const before = document.activeElement;
+    return pathsUp(path).some((each) => {
+      methods.setFocus(each as Path<Values>);
+      return document.activeElement !== before;
+    });
   }
 
   return {
@@ -398,4 +407,20 @@ function registeredOn<Values extends FieldValues>(
   const isField = (each: string) =>
     (get(methods.control._fields, each) as { _f?: unknown } | undefined)?._f !== undefined;
   return paths.find(isField) ?? fieldOf(path);
+}
+
+function firstErrorPath(errors: object, names: string[]): string | undefined {
+  for (const name of names) {
+    const error: unknown = (errors as Record<string, unknown>)[name];
+    if (typeof error !== "object" || error === null) continue;
+    if ("type" in error) return name;
+    const inner = firstErrorPath(error, Object.keys(error));
+    if (inner !== undefined) return `${name}.${inner}`;
+  }
+  return undefined;
+}
+
+function pathsUp(path: string) {
+  const parts = path.split(".");
+  return parts.map((_, index) => parts.slice(0, parts.length - index).join("."));
 }
