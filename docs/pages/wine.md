@@ -49,8 +49,12 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   the wine changed elsewhere since the cache's version: the wine refetches, and a toast says "This wine
   was changed by someone else. Check it and try again." What's typed in the form stays. The form's
   stale alert is only for the form's own saves.
-- **Remove** asks first, then goes to Wines, with a toast, "Wine removed.". Its photo and sheet go with
-  it.
+- **Remove,** in the header's "More" menu, asks first, then goes to Wines, with a toast, "Wine
+  removed.". Its photo and sheet go with it. Confirming is the decision: with unsaved changes in the
+  form, Console goes to Wines without the leave guard asking. `useRemoveWine` loads the account's wine
+  lists and counts again, goes to Wines, then drops the wine from the cache, so coming back to it
+  opens it from the API. A failed removal, no answer, a 5xx or a code other than those below, shows
+  its toast, with the reference when there's one, and the wine stays.
 - **Changed by someone else:** when a stream message brings a newer version than the form's, the form
   shows its stale alert at once, keeping what you typed (see `live.md`). The header, photo and sheet
   show the newer wine straight away, since they're the cache's.

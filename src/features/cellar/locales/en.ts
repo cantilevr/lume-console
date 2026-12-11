@@ -80,5 +80,12 @@ export const en = {
   "missing.alcohol": "the alcohol",
   "missing.name": "a name",
   "missing.offers": "a format",
+  more: "More",
+  remove: "Remove",
+  removeWineTitle: "Remove this wine?",
+  removeWineBodyEarly: "Its photo and technical sheet go with it. This can't be undone.",
+  wineRemoved: "Wine removed.",
+  removeFailed: "Couldn't remove the wine. Try again.",
+  changedElsewhere: "This wine was changed by someone else. Check it and try again.",
   "cellar.wine.incomplete": "A published wine needs {{fields}}. Unpublish it first, or fill it in.",
 } satisfies Record<keyof typeof pt, string>;
