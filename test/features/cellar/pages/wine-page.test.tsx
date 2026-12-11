@@ -321,7 +321,7 @@ describe("A wine", () => {
   it("holds the dialog open, with a spinner, until the removal and the reloaded lists answer", async () => {
     // given
     const { user, account, path } = await openWine();
-    const removal = answerOnRelease("delete", path, undefined);
+    const removal = answerOnRelease("delete", path);
     const lists = answerOnRelease("get", `/accounts/${account.id}/cellar/wines`, aPageOf([]));
     api.use(removal.handler, lists.handler);
     await user.click(within(await askToRemove(user)).getByRole("button", { name: "Remove" }));

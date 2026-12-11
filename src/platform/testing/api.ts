@@ -34,7 +34,7 @@ export function refuse(
   );
 }
 
-export function answerOnRelease(method: Method, path: string, body: JsonBodyType | undefined) {
+export function answerOnRelease(method: Method, path: string, body?: JsonBodyType) {
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
