@@ -12,19 +12,16 @@ import { TagsField } from "@/platform/forms/tags-field";
 import { TranslatedField } from "@/platform/forms/translated-field";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
 
-const maxGrapes = 10;
-
-const maxFormats = 20;
-
 export const newFormat = { volumeMl: 750, units: 1 };
 
 type Props = {
   accountId: string;
   form: LumeFormState<NewWine> | LumeFormState<WineChange>;
+  maxima: { grapes: number; formats: number };
   cancel?: React.ReactNode;
 };
 
-export function WineForm({ accountId, form: either, cancel }: Props) {
+export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
   // A change holds every field a new wine does; its version and its formats' ids have no field.
   const form = either as LumeFormState<NewWine>;
   const { t } = useTranslation("cellar");
@@ -49,8 +46,8 @@ export function WineForm({ accountId, form: either, cancel }: Props) {
         label={t("grapes")}
         description={t("grapesHint")}
         duplicateText={t("cellar.grapes.duplicate")}
-        max={maxGrapes}
-        maxText={t("cellar.grapes.too_many", { max: maxGrapes })}
+        max={maxima.grapes}
+        maxText={t("cellar.grapes.too_many", { max: maxima.grapes })}
       />
       <NumberField
         form={form}
@@ -79,7 +76,7 @@ export function WineForm({ accountId, form: either, cancel }: Props) {
         form={form}
         name="offers"
         sizes={sizes}
-        max={maxFormats}
+        max={maxima.formats}
         languages={languages}
         text={{
           legend: t("formats"),
@@ -95,7 +92,7 @@ export function WineForm({ accountId, form: either, cancel }: Props) {
           labelHint: t("labelHint"),
           add: t("addFormat"),
           remove: t("removeFormat"),
-          max: t("listing.offers.too_many", { ns: "listing", max: maxFormats }),
+          max: t("listing.offers.too_many", { ns: "listing", max: maxima.formats }),
           priceRequired: t("priceRequired"),
           priceInvalid: t("priceDecimals"),
           millilitresInvalid: t("listing.quantity.invalid", { ns: "listing" }),

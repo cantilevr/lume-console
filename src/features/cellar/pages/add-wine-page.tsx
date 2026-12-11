@@ -1,7 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { addWineSchema, type NewWine, useAddWine } from "@/features/cellar/api/use-add-wine";
+import {
+  addWineMaxima,
+  addWineSchema,
+  type NewWine,
+  useAddWine,
+} from "@/features/cellar/api/use-add-wine";
 import { newFormat, WineForm } from "@/features/cellar/components/wine-form";
 import { duplicateOffers } from "@/platform/forms/formats-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
@@ -50,6 +55,7 @@ export function AddWinePage({ accountId }: Props) {
       <WineForm
         accountId={accountId}
         form={form}
+        maxima={addWineMaxima}
         cancel={
           <Link to="/accounts/$accountId/cellar/wines" params={{ accountId }} search={{}}>
             {t("cancel")}
