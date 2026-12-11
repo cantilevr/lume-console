@@ -73,6 +73,7 @@ export function FormatsField<Values extends FieldValues>({
   const isFull = fields.length >= max;
 
   useDuplicatesGoOnceFixed(form, name);
+  const changeRows = useRowsCheckedOnceLeft(form, name);
 
   useEffect(() => {
     if (!focusing) return;
@@ -83,12 +84,14 @@ export function FormatsField<Values extends FieldValues>({
   }, [focusing, fields]);
 
   function onAdd() {
-    append({ volumeMl: added.volumeMl, units: added.units } as never);
+    changeRows(() =>
+      append({ volumeMl: added.volumeMl, units: added.units } as never, { shouldFocus: false }),
+    );
     setFocusing("added");
   }
 
   function onRemove(index: number) {
-    remove(index);
+    changeRows(() => remove(index));
     setFocusing("add");
   }
 
@@ -282,7 +285,7 @@ function useDuplicatesGoOnceFixed<Values extends FieldValues>(
   const { methods } = form;
   useEffect(() => {
     const { unsubscribe } = methods.watch((_, { name: changed }) => {
-      if (!changed?.startsWith(name)) return;
+      if (!changed?.startsWith(`${name}.`)) return;
       const refused = labelsRefusedAsDuplicates(methods.formState.errors, name);
       if (refused.length > 0) void methods.trigger(refused as Path<Values>[]);
     });
@@ -295,4 +298,64 @@ function labelsRefusedAsDuplicates(errors: object, name: string) {
   return Object.entries(rows)
     .filter(([, row]) => row?.label?.type === "listing.offer.duplicate")
     .map(([index]) => `${name}.${index}.label`);
+}
+
+function useRowsCheckedOnceLeft<Values extends FieldValues>(
+  form: LumeFormState<Values>,
+  name: string,
+) {
+  const { methods } = form;
+  const listCheck = useRef<ListCheck | null>(null);
+
+  useEffect(
+    () =>
+      methods.subscribe({
+        formState: { errors: true, validatingFields: true },
+        callback: ({ errors = {}, touchedFields = {}, validatingFields = {} }) => {
+          const check = listCheck.current;
+          if (!check) return;
+          if (get(validatingFields, name) === true) {
+            check.isRunning = true;
+            return;
+          }
+          if (!check.isRunning || get(validatingFields, name) !== undefined) return;
+          queueMicrotask(() => {
+            if (listCheck.current === check) listCheck.current = null;
+          });
+          const unasked = rowErrorsIn(errors, name).filter(
+            (path) => !check.shown.includes(path) && !isLeft(touchedFields, path),
+          );
+          if (unasked.length === 0) return;
+          listCheck.current = null;
+          methods.clearErrors(unasked as Path<Values>[]);
+        },
+      }),
+    [methods, name],
+  );
+
+  return function changeRows(change: () => void) {
+    listCheck.current = null;
+    change();
+    listCheck.current = { shown: rowErrorsIn(methods.formState.errors, name), isRunning: false };
+  };
+}
+
+type ListCheck = { shown: string[]; isRunning: boolean };
+
+function rowErrorsIn(errors: object, name: string) {
+  const rows = (get(errors, name) ?? {}) as Record<string, unknown>;
+  return Object.entries(rows)
+    .filter(([index]) => !Number.isNaN(Number(index)))
+    .flatMap(([index, row]) => errorPathsIn(row, `${name}.${index}`));
+}
+
+function errorPathsIn(node: unknown, path: string): string[] {
+  if (typeof node !== "object" || node === null) return [];
+  if (typeof (node as { type?: unknown }).type === "string") return [path];
+  return Object.entries(node).flatMap(([key, child]) => errorPathsIn(child, `${path}.${key}`));
+}
+
+function isLeft(touched: object, path: string) {
+  const parts = path.split(".");
+  return parts.some((_, index) => get(touched, parts.slice(0, index + 1).join(".")) === true);
 }
