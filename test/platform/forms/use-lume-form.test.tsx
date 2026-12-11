@@ -757,6 +757,25 @@ describe("useLumeForm, adding", () => {
       expect(save().hasAttribute("disabled")).toBe(false);
     });
 
+    it("counts a format removed, then added and entered again as it was, as no change", async () => {
+      // given
+      const user = userEvent.setup();
+      renderAddingForm({
+        offers: [{ volumeMl: 750, units: 1, price: { cents: 1250, currency: "EUR" } }],
+      });
+      await screen.findByLabelText("Producer");
+      await user.click(screen.getByRole("button", { name: "Remove this format" }));
+      await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+      // when
+      await user.click(screen.getByRole("combobox", { name: "Size" }));
+      await user.click(await screen.findByRole("option", { name: "750 ml" }));
+      await user.type(screen.getByRole("textbox", { name: "Price" }), "12,50");
+
+      // then
+      expect(save().hasAttribute("disabled")).toBe(true);
+    });
+
     it("counts removing a format that had something in it as a change", async () => {
       // given
       const user = await renderWithFormats();
