@@ -25,9 +25,11 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
 - **Save sends the whole wine,** `ChangeWineRequest`, since the API replaces it: every field, the
   unchanged ones too, and each format with its `id`, so a format keeps its id while its price changes.
   The form counts changes and shows Discard and "Saved" as every form does (see `forms.md`).
-  `useChangeWine` puts the answer in the cache as the wine, and loads the account's wine lists and
-  counts again before it's done, as `useAddWine` does, so Wines shows the change; and again when the
-  wine is gone, so Wines no longer lists it.
+  `useChangeWine` puts the answer in the cache as the wine, and, as `useAddWine` does, loads the
+  account's wine lists and counts again before it's done, so Wines shows the change; the tab's title
+  follows it. When the wine is gone, on Save or on "Load the latest", the lists load again, so Wines
+  no longer lists it, and so does the wine, whose 404 shows the `PageMessage`, and opens it again
+  from the API, not the cache, when you come back to it.
 - **Every answer is the wine with its new version,** so the photo, the sheet, Publish and the form
   never conflict with each other: each sends the cache's version, and the form takes the answer's with
   `takeVersion` when it was sent from the form's own (see `data.md`, Versions).

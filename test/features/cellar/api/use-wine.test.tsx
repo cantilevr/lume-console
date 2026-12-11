@@ -1,13 +1,8 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
-import { loadWine, useWineTitle, wineQuery, wineTitleIn } from "@/features/cellar/api/use-wine";
-import { accountQuery } from "@/platform/access/account-query";
+import { loadWine, wineQuery } from "@/features/cellar/api/use-wine";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answer, api } from "@/platform/testing/api";
+import { api, refuse } from "@/platform/testing/api";
 
 function aQueryClient() {
   return makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
@@ -21,48 +16,35 @@ describe("loadWine", () => {
     // then
     await expect(loading).rejects.toMatchObject({ isNotFound: true });
   });
-});
 
-describe("the wine's title", () => {
-  it("is the wine's, once it's loaded", async () => {
+  it("loads a wine that failed last time again, rather than serving it from the cache", async () => {
     // given
-    const account = anAccount();
-    const wine = aWine({ producer: "Niepoort", name: null, vintage: 2017 });
+    const accountId = crypto.randomUUID();
+    const wine = aWine();
+    const path = `/accounts/${accountId}/cellar/wines/${wine.id}`;
     const queryClient = aQueryClient();
-    queryClient.setQueryData(accountQuery(account.id).queryKey, account);
-    api.use(answer("get", `/accounts/${account.id}/cellar/wines/${wine.id}`, wine));
+    queryClient.setQueryData(wineQuery(accountId, wine.id).queryKey, wine);
+    api.use(refuse("get", path, 404, "cellar.wine.not_found"));
+    await queryClient.refetchQueries({ queryKey: wineQuery(accountId, wine.id).queryKey });
 
     // when
-    await loadWine(queryClient, account.id, wine.id);
+    const loading = loadWine(queryClient, accountId, wine.id);
 
     // then
-    expect(wineTitleIn(queryClient, account.id, wine.id)).toBe("Niepoort 2017");
+    await expect(loading).rejects.toMatchObject({ code: "cellar.wine.not_found" });
   });
 
-  it("is Wine before it's loaded", () => {
-    // when
-    const title = wineTitleIn(aQueryClient(), crypto.randomUUID(), crypto.randomUUID());
-
-    // then
-    expect(title).toBe("Wine");
-  });
-
-  it("follows the wine in the cache", async () => {
+  it("serves a wine it has from the cache", async () => {
     // given
-    const account = anAccount();
-    const wine = aWine({ producer: "Niepoort", name: null, vintage: null });
+    const accountId = crypto.randomUUID();
+    const wine = aWine();
     const queryClient = aQueryClient();
-    queryClient.setQueryData(accountQuery(account.id).queryKey, account);
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-    const { result } = renderHook(() => useWineTitle(account.id, wine.id), { wrapper });
-    expect(result.current).toBe("Wine");
+    queryClient.setQueryData(wineQuery(accountId, wine.id).queryKey, wine);
 
     // when
-    queryClient.setQueryData(wineQuery(account.id, wine.id).queryKey, wine);
+    await loadWine(queryClient, accountId, wine.id);
 
     // then
-    await waitFor(() => expect(result.current).toBe("Niepoort"));
+    expect(queryClient.getQueryData(wineQuery(accountId, wine.id).queryKey)).toEqual(wine);
   });
 });

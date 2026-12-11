@@ -74,6 +74,6 @@ export function TopBar({ accountId }: Props) {
 }
 
 function WineCrumb({ accountId }: Props) {
-  const { wineId } = useParams({ strict: false });
-  return useWineTitle(accountId, wineId ?? "");
+  const { wineId } = useParams({ from: "/_signedIn/accounts/$accountId/cellar/wines/$wineId" });
+  return useWineTitle(accountId, wineId);
 }

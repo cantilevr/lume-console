@@ -126,6 +126,9 @@ describe("A wine", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2020" }),
     ).toBeDefined();
+    await waitFor(() =>
+      expect(document.title).toBe("Quinta do Crasto Reserva 2020 · Casa Ferreira · lume"),
+    );
   });
 
   it("puts back what's saved on Discard", async () => {
@@ -184,35 +187,38 @@ describe("A wine", () => {
     ).toBeDefined();
   });
 
-  it("says the wine was removed when it's gone on opening", async () => {
-    // given
-    const { owner, account } = anOwnerWithCellar();
-    const wineId = crypto.randomUUID();
-    api.use(
-      refuse("get", `/accounts/${account.id}/cellar/wines/${wineId}`, 404, "cellar.wine.not_found"),
-    );
-
-    // when
-    renderRoute(`/accounts/${account.id}/cellar/wines/${wineId}`, { as: owner });
-
-    // then
-    expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
-    expect(screen.getByRole("link", { name: "Go to Wines" }).getAttribute("href")).toBe(
-      `/accounts/${account.id}/cellar/wines`,
-    );
-  });
-
   it("says the wine was removed when it's gone on saving", async () => {
     // given
     const { user, account, path } = await openWine();
+    await user.type(await screen.findByLabelText("Region"), " Superior");
     api.use(
       refuse("put", path, 404, "cellar.wine.not_found"),
+      refuse("get", path, 404, "cellar.wine.not_found"),
       answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])),
     );
-    await user.type(await screen.findByLabelText("Region"), " Superior");
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
+    expect(screen.queryByLabelText("Region")).toBeNull();
+  });
+
+  it("says the wine was removed when Load the latest finds it gone", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    api.use(refuse("put", path, 409, "conflict.stale"));
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByRole("button", { name: "Load the latest" });
+    api.use(
+      refuse("get", path, 404, "cellar.wine.not_found"),
+      answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])),
+    );
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Load the latest" }));
 
     // then
     expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();

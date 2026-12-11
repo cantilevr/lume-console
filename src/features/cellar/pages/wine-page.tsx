@@ -1,24 +1,24 @@
-import { Link } from "@tanstack/react-router";
-import { Wine as Bottle } from "lucide-react";
 import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { WineGonePage } from "./wine-gone-page";
+import { useAccount } from "@/features/account";
 import {
   changeWineSchema,
   useChangeWine,
   type WineChange,
 } from "@/features/cellar/api/use-change-wine";
-import { isWineGone, useReloadWine, useWine, useWineTitle } from "@/features/cellar/api/use-wine";
+import { useReloadWine, useWine } from "@/features/cellar/api/use-wine";
 import type { Wine } from "@/features/cellar/api/use-wines";
 import { WineForm } from "@/features/cellar/components/wine-form";
+import { wineTitle } from "@/features/cellar/components/wine-name";
 import { WineStatusBadge } from "@/features/cellar/components/wine-status-badge";
 import { WineThumbnail } from "@/features/cellar/components/wine-thumbnail";
 import { duplicateOffers } from "@/platform/forms/formats-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
-import { Button } from "@/ui/button";
+import type { Language } from "@/platform/i18n/language";
 import { FormSkeleton } from "@/ui/form-skeleton";
 import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
-import { PageMessage } from "@/ui/page-message";
 import { Separator } from "@/ui/separator";
 
 type Props = {
@@ -27,8 +27,9 @@ type Props = {
 };
 
 export function WinePage({ accountId, wineId }: Props) {
-  const wine = useWine(accountId, wineId);
-  const title = useWineTitle(accountId, wineId);
+  const { t, i18n } = useTranslation("cellar");
+  const { languages } = useAccount(accountId);
+  const { wine, isGone } = useWine(accountId, wineId);
   const change = useChangeWine(accountId, wineId);
   const reload = useReloadWine(accountId, wineId);
   const form = useLumeForm({
@@ -43,7 +44,8 @@ export function WinePage({ accountId, wineId }: Props) {
     },
   });
 
-  if (isWineGone(change.error)) return <WineGone accountId={accountId} />;
+  if (isGone) return <WineGonePage accountId={accountId} />;
+  const title = wineTitle(wine, languages, i18n.resolvedLanguage as Language) ?? t("wine");
   return (
     <Page>
       <PageHeader
@@ -63,28 +65,6 @@ export function WineSkeleton() {
       <PageHeaderSkeleton hasImage hasDescription />
       <FormSkeleton fields={8} />
     </Page>
-  );
-}
-
-type GoneProps = {
-  accountId: string;
-};
-
-export function WineGone({ accountId }: GoneProps) {
-  const { t } = useTranslation("cellar");
-  return (
-    <PageMessage
-      isPageTitle
-      icon={<Bottle />}
-      title={t("cellar.wine.not_found")}
-      action={
-        <Button variant="outline" asChild>
-          <Link to="/accounts/$accountId/cellar/wines" params={{ accountId }} search={{}}>
-            {t("goToWines")}
-          </Link>
-        </Button>
-      }
-    />
   );
 }
 

@@ -1,13 +1,14 @@
 import {
   type ChangeWineRequest,
-  getListWinesQueryKey,
   LumeApiError,
   permissionOf,
   schemas,
   useChangeWine as useChangeWineMutation,
 } from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { reloadWineLists } from "./reload-wine-lists";
 import { isWineGone, wineQuery } from "./use-wine";
 import { missingText } from "@/features/cellar/components/missing-text";
 import { useAction } from "@/platform/access/use-action";
@@ -19,30 +20,31 @@ export const changeWineSchema = schemas.ChangeWineBody;
 
 export function useChangeWine(accountId: string, wineId: string) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { t, i18n } = useTranslation("cellar");
+  const wine = wineQuery(accountId, wineId);
   const action = useAction({
     permission: permissionOf.changeWine,
     mutation: useChangeWineMutation(),
-    onDone: async (wine) => {
-      queryClient.setQueryData(wineQuery(accountId, wineId).queryKey, wine);
-      await invalidateLists();
+    onDone: async (changed) => {
+      queryClient.setQueryData(wine.queryKey, changed);
+      await reloadWineLists(queryClient, accountId);
+      await router.invalidate();
     },
   });
-
-  function invalidateLists() {
-    return queryClient.invalidateQueries({
-      queryKey: getListWinesQueryKey(accountId),
-      refetchType: "all",
-    });
-  }
 
   async function run(change: WineChange) {
     try {
       return await action.run({ accountId, wineId, data: change });
     } catch (error) {
-      if (isWineGone(error)) await invalidateLists();
+      if (isWineGone(error)) await forgetGone();
       throw withMissingNamed(error);
     }
+  }
+
+  async function forgetGone() {
+    await reloadWineLists(queryClient, accountId);
+    await queryClient.refetchQueries({ queryKey: wine.queryKey });
   }
 
   function withMissingNamed(error: unknown) {

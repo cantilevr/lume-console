@@ -1,5 +1,11 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -26,11 +32,18 @@ const change = {
 async function renderChange(accountId: string, wineId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={routerShowing(children)} />
+    </QueryClientProvider>
   );
   const { result } = renderHook(() => useChangeWine(accountId, wineId), { wrapper });
   await waitFor(() => expect(result.current).not.toBeNull());
   return { result, queryClient };
+}
+
+function routerShowing(children: ReactNode) {
+  const root = createRootRoute({ component: () => children });
+  return createRouter({ routeTree: root, history: createMemoryHistory() });
 }
 
 describe("useChangeWine", () => {
@@ -91,7 +104,7 @@ describe("useChangeWine", () => {
     });
   });
 
-  it("loads the account's wines again when the wine is gone", async () => {
+  it("loads the account's wines, and the wine, again when the wine is gone", async () => {
     // given
     const accountId = crypto.randomUUID();
     const gone = aWine();
@@ -101,13 +114,16 @@ describe("useChangeWine", () => {
     await queryClient.infiniteQuery(wines);
     api.use(
       refuse("put", `/accounts/${accountId}/cellar/wines/${gone.id}`, 404, "cellar.wine.not_found"),
+      refuse("get", `/accounts/${accountId}/cellar/wines/${gone.id}`, 404, "cellar.wine.not_found"),
       answer("get", `/accounts/${accountId}/cellar/wines`, aPageOf([])),
     );
+    queryClient.setQueryData(wineQuery(accountId, gone.id).queryKey, gone);
 
     // when
     await act(() => result.current.run(change).catch(() => undefined));
 
     // then
     expect(queryClient.getQueryData(wines.queryKey)?.pages[0].items).toEqual([]);
+    expect(queryClient.getQueryState(wineQuery(accountId, gone.id).queryKey)?.status).toBe("error");
   });
 });

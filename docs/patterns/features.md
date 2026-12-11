@@ -154,7 +154,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | In `ui/` | For |
 |---|---|
 | `Page` | A page's width, and the space between its sections |
-| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line and an optional badge under it, and actions on the right; its skeleton, with a place for the image and the line when there are ones |
+| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line and an optional badge under it, and actions on the right; its skeleton, with a place for the image and the line (or the badge) when there are ones |
 | `DescriptionList`, `DescriptionItem`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; its skeleton. A line above it only with `hasDivider`, as the home's has; read-only details has the separator under the logo instead |
 | `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or the initials of its name when there's none; dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
 | `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |

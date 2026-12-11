@@ -3,7 +3,7 @@ import { accountName } from "@/features/account";
 import {
   isWineGone,
   loadWine,
-  WineGone,
+  WineGonePage,
   WinePage,
   WineSkeleton,
   wineTitleIn,
@@ -35,6 +35,6 @@ function WineRoute() {
 
 function WineFailure(props: ErrorComponentProps) {
   const { accountId } = Route.useParams();
-  if (isWineGone(props.error)) return <WineGone accountId={accountId} />;
+  if (isWineGone(props.error)) return <WineGonePage accountId={accountId} />;
   return <PageError {...props} />;
 }
