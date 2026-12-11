@@ -694,6 +694,52 @@ describe("FormatsField", () => {
     expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, "true"]);
   });
 
+  it("keeps the API's refusal of a row's price through adds, removes and leaving it", async () => {
+    // given
+    api.use(
+      refuse("post", winesPath, 422, "request.invalid", {
+        errors: [{ field: "offers[1].price", code: "listing.offer.price_invalid", params: {} }],
+      }),
+    );
+    const user = renderFormats([
+      { volumeMl: 375, units: 1, price: euros(900) },
+      { volumeMl: 750, units: 1, price: euros(1500) },
+    ]);
+    await save(user);
+    expect(await screen.findByText("Enter a price above zero.")).toBeDefined();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+    await settled();
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[0]);
+    await settled();
+    await user.click(screen.getAllByRole("textbox", { name: "Price" })[0]);
+    await user.tab();
+    await settled();
+
+    // then
+    const prices = screen.getAllByRole("textbox", { name: "Price" });
+    expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual(["true", null]);
+    expect(screen.getByText("Enter a price above zero.")).toBeDefined();
+  });
+
+  it("takes the refusal of a format listed twice away once the first of them is removed", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250) },
+      { volumeMl: 750, units: 1, price: euros(1300) },
+    ]);
+    await save(user);
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+
+    // when
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[0]);
+
+    // then
+    await waitFor(() => expect(screen.queryByText("This format is already listed.")).toBeNull());
+    expect(screen.getByRole("textbox", { name: "Label" }).getAttribute("aria-invalid")).toBeNull();
+  });
+
   it("holds Add and Remove while saving", () => {
     // given, when
     renderFormats([{ volumeMl: 750, units: 1, price: euros(1250) }], true);

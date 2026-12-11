@@ -77,14 +77,9 @@ const form = useLumeForm({
     checked once left. Its file exports `duplicateOffers`, the check of two rows alike, case and
     accents ignored as the API does (see Checking), a row with no size being alike none; once a row
     is refused as a duplicate,
-    any change to the rows checks it again, so the refusal goes as soon as they're told apart. Adding
-    or removing a row checks no field that hasn't been left: react-hook-form checks the whole list
-    after either, so `FormatsField` clears the errors that check gives to fields not yet left, keeping
-    those already showing from a Save's check on the rows they moved with; and it moves focus itself,
-    so the added row's price isn't focused and left. It relies on react-hook-form 7's order: the
-    list's check marks `offers` as validating, then clears it and puts its errors in place at once;
-    an upgrade that changes it fails `formats-field.test.tsx`. Checking a duplicate again follows a
-    change inside a row, never the list's add or remove, which the list's check covers. A
+    any change to the rows, a row added or removed included, checks it again, so the refusal goes
+    as soon as they're told apart. Adding or removing a row checks nothing else (see Checking); it
+    moves focus itself, so the added row's price isn't focused and left. A
     size's `Select` is disabled while saving, since Radix's has no read-only. `add-wine.md` says what
     it shows and does.
   - `TranslatedField` (`languages`, the account's; `isMultiline` for a `Textarea`; an optional
@@ -118,8 +113,13 @@ const form = useLumeForm({
 
 ## Checking
 
-- A field is checked when you first leave it, then as you type, so an error goes once it's fixed
-  (react-hook-form's `onTouched`).
+- Before Save, leaving a field checks it. Save checks every field, and from then on leaving a field
+  no longer does, until a Save goes through and the form starts again from its answer. A field
+  showing an error is checked again as you type, so the error changes, or goes once it's fixed; a
+  field with no error shows none while you type in it. React-hook-form checks on leaving and on
+  Save only (`mode: "onBlur"`, `reValidateMode: "onSubmit"`), so it doesn't check a whole list when
+  a row is added or removed, and `useLumeForm` checks a field showing an error again on each change.
+  An error moves with its row, and the API's stays until its field changes, or the next Save.
 - The rules are the API's, from the spec, so Console writes none, except one the spec can't say,
   such as two formats alike: `useLumeForm`'s `checks`, a function of the values, trimmed, gives
   refusals shaped as the API's, `{field, code, params}`, with the API's own code, and they show as
@@ -176,7 +176,7 @@ stateDiagram-v2
 | Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
 | Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
-| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]`. A refusal of a whole list that has no field of its own, as `offers`, shows under the list and moves no focus |
+| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]`. A refusal of a whole list that has no field of its own, as `offers`, shows under the list and moves no focus. It stays until its field changes, or the next Save |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
 | A newer version arrives in the cache, from the stream | The same alert as `conflict.stale`, at once, keeping what you typed; Save stays on and would get `conflict.stale` |
 | `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which shows a spinner and holds Save while it loads, then puts the latest values, and their version, in the form, drops what was typed and moves focus to the first field; if they can't load, `FormAlert` says "Check your connection and try again." |

@@ -86,7 +86,8 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const [isLoadingLatest, setIsLoadingLatest] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const methods = useForm<Values, unknown, Values>({
-    mode: "onTouched",
+    mode: "onBlur",
+    reValidateMode: "onSubmit",
     defaultValues: defaults,
     resolver: prepared(withChecks(apiRules(schema), checks), schema),
   });
@@ -95,6 +96,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     (edits !== undefined || adds !== undefined) && changedNames(typed, start).length > 0;
   const { isSaved, showSaved } = useSavedFor(savedMs, isChanged);
   useAlertGoesAsYouType(methods, setFailure);
+  useErrorsCheckedAsYouType(methods);
   const setIsFocusingFirst = useFocusFirstField(methods, fieldNames(start)[0]);
 
   function startFrom(values: DefaultValues<Values>) {
@@ -193,6 +195,19 @@ function useAlertGoesAsYouType<Values extends FieldValues>(
     });
     return unsubscribe;
   }, [methods, setFailure]);
+}
+
+function useErrorsCheckedAsYouType<Values extends FieldValues>(
+  methods: UseFormReturn<Values, unknown, Values>,
+) {
+  useEffect(() => {
+    const { unsubscribe } = methods.watch((_, { name, type }) => {
+      if (type !== "change" || !name) return;
+      const field = name as Path<Values>;
+      if (methods.getFieldState(field).error) void methods.trigger(field);
+    });
+    return unsubscribe;
+  }, [methods]);
 }
 
 function useFocusFirstField<Values extends FieldValues>(
