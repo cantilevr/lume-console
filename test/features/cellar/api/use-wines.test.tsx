@@ -6,7 +6,7 @@ import { type ReactNode, Suspense } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
-import { useWines, winesQuery } from "@/features/cellar/api/use-wines";
+import { loadWines, useWines, winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { api, apiUrl } from "@/platform/testing/api";
 
@@ -89,5 +89,38 @@ describe("useWines", () => {
 
     // then
     expect(asked).toEqual(["limit=50&count=true", "limit=50&count=false&after=next-page"]);
+  });
+
+  it("loads the wines again on opening once they were marked stale, never showing the ones cached", async () => {
+    // given
+    const queryClient = aQueryClient();
+    const wine = aWine();
+    recordAsked({ first: { ...aPageOf([]), total: 0 } });
+    await loadWines(queryClient, accountId);
+    await queryClient.invalidateQueries({ queryKey: winesQuery(accountId).queryKey });
+    const asked = recordAsked({ first: { ...aPageOf([wine]), total: 1 } });
+
+    // when
+    const wines = await loadWines(queryClient, accountId);
+
+    // then
+    expect(wines.pages[0].items).toEqual([wine]);
+    expect(asked).toEqual(["limit=50&count=true"]);
+  });
+
+  it("opens with the wines cached while they aren't marked stale", async () => {
+    // given
+    const queryClient = aQueryClient();
+    const wine = aWine();
+    recordAsked({ first: aPageOf([wine]) });
+    await loadWines(queryClient, accountId);
+    const asked = recordAsked({ first: aPageOf([]) });
+
+    // when
+    const wines = await loadWines(queryClient, accountId);
+
+    // then
+    expect(wines.pages[0].items).toEqual([wine]);
+    expect(asked).toEqual([]);
   });
 });

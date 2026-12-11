@@ -86,7 +86,9 @@ test.describe("Cellar", () => {
     ]);
   });
 
-  test("adds a wine with two formats from Wines and finds it there, priced", async ({ page }) => {
+  test("adds a wine with two formats from Wines, lands on its page, and opens it again from Wines", async ({
+    page,
+  }) => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
@@ -94,6 +96,10 @@ test.describe("Cellar", () => {
     await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
     await page.getByRole("main").getByRole("link", { name: "Add a wine" }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: "Add a wine" })).toBeVisible();
+    const wineTitle = page.getByRole("heading", {
+      level: 1,
+      name: "Quinta do Crasto Reserva Vinhas Velhas 2020",
+    });
 
     // when
     await page.getByLabel("Producer").fill("Quinta do Crasto");
@@ -110,19 +116,23 @@ test.describe("Cellar", () => {
     await page.getByRole("option", { name: "Case of 6 x 750 ml" }).click();
     await page.getByLabel("Price").nth(1).fill("70");
     await page.getByRole("button", { name: "Save" }).click();
+    await expect(wineTitle).toBeVisible();
+    const wineUrl = page.url();
+    await page
+      .getByRole("navigation")
+      .filter({ has: page.getByRole("link", { name: "Home" }) })
+      .getByRole("link", { name: "Wines" })
+      .click();
+    await expect(page.getByText("1 wine", { exact: true })).toBeVisible();
+    await page.getByRole("table").getByRole("link", { name: "Reserva Vinhas Velhas" }).click();
 
     // then
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}/cellar/wines`);
-    await expect(page.getByText("1 wine", { exact: true })).toBeVisible();
-    await expect(page.getByRole("table").getByRole("row").nth(1).getByRole("cell")).toHaveText([
-      "",
-      "Reserva Vinhas Velhas",
-      "Quinta do Crasto",
-      "Douro",
-      "2020",
-      "Draft",
-      "€12.50 · 750 ml",
-    ]);
+    expect(wineUrl).toMatch(
+      new RegExp(`^${consoleUrl}/accounts/${owner.accountId}/cellar/wines/[0-9a-f-]{36}$`),
+    );
+    await expect(page).toHaveURL(wineUrl);
+    await expect(wineTitle).toBeVisible();
+    await expect(page.getByLabel("Price").nth(1)).toHaveValue("70.00");
   });
 
   test("opens a wine by its address, changes its price, and finds it changed after a reload", async ({

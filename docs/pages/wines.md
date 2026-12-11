@@ -17,6 +17,9 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 - The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
   list can be linked to and survives a reload. A value the address holds that isn't one of the
   statuses is ignored.
+- **A list marked stale loads again on opening:** once an action elsewhere marks the wine lists stale,
+  as adding a wine does, opening Wines loads its list again, showing the skeleton after `data.md`'s
+  delay, never the list cached before the change. A list not marked stale opens from the cache.
 - **Changing a filter is a page change:** the route's loader depends on the filters, so the list
   stays, then the skeleton after `data.md`'s delay, until the filtered list arrives.
 - **A filter matches an exact value,** case and accents ignored, as the API does: picking a suggestion
@@ -77,7 +80,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Part | Holds |
 |---|---|
 | `WineFilters` | Status as a `ToggleGroup` (All, Drafts, Published), and producer, region and grape as `Combobox`es fed by the suggestions; "Clear filters" while any is set |
-| `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price |
+| `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price; each row links to the wine's page |
 | `WineThumbnail` | The photo fitted in a 40px square, or the bottle icon; also on the wine's page header, at 64px |
 | `SharedLinkLine` | The address with Copy and Open, or the line asking for one; also on the home's Cellar card |
 

@@ -22,6 +22,21 @@ function cellsOf(row: HTMLElement) {
 }
 
 describe("WineTable", () => {
+  it("links each row to its wine's page, by its name", async () => {
+    // given
+    const person = anOwner({ products: ["cellar"] });
+    const [account] = person.accounts;
+    const wine = aWine({ name: { pt: "Reserva" } });
+
+    // when
+    const { rows } = await rowsOf([wine], person);
+
+    // then
+    expect(within(rows[0]).getByRole("link", { name: "Reserva" }).getAttribute("href")).toBe(
+      `/accounts/${account.id}/cellar/wines/${wine.id}`,
+    );
+  });
+
   it("shows each wine's name, producer, region, vintage, status and price", async () => {
     // given
     const wine = aWine({

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
 import { useAddWine } from "@/features/cellar/api/use-add-wine";
+import { wineQuery } from "@/features/cellar/api/use-wine";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
 import { winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
@@ -40,7 +41,21 @@ describe("useAddWine", () => {
     expect(result.current.permission).toBe("cellar:wines:add");
   });
 
-  it("loads the account's wines and their counts again before it's done, so the next page shows the wine", async () => {
+  it("puts the answer in the cache as that wine, so its page opens without loading it", async () => {
+    // given
+    const accountId = crypto.randomUUID();
+    const added = aWine({ producer: "Niepoort" });
+    const { result, queryClient } = await renderAdd(accountId);
+    api.use(answer("post", `/accounts/${accountId}/cellar/wines`, added));
+
+    // when
+    await act(() => result.current.run(newWine));
+
+    // then
+    expect(queryClient.getQueryData(wineQuery(accountId, added.id).queryKey)).toEqual(added);
+  });
+
+  it("marks the account's wines and their counts stale", async () => {
     // given
     const accountId = crypto.randomUUID();
     const added = aWine({ producer: "Niepoort" });
@@ -49,19 +64,15 @@ describe("useAddWine", () => {
     api.use(answer("get", `/accounts/${accountId}/cellar/wines`, { ...aPageOf([]), total: 0 }));
     await queryClient.fetchInfiniteQuery(wines);
     await queryClient.fetchQuery(wineCountsQuery(accountId));
-    api.use(
-      answer("post", `/accounts/${accountId}/cellar/wines`, added),
-      answer("get", `/accounts/${accountId}/cellar/wines`, { ...aPageOf([added]), total: 1 }),
-    );
+    api.use(answer("post", `/accounts/${accountId}/cellar/wines`, added));
 
     // when
     await act(() => result.current.run(newWine));
 
     // then
-    expect(queryClient.getQueryData(wines.queryKey)?.pages[0].items).toEqual([added]);
-    expect(queryClient.getQueryData(wineCountsQuery(accountId).queryKey)).toEqual({
-      published: 1,
-      drafts: 1,
-    });
+    expect(queryClient.getQueryState(wines.queryKey)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(wineCountsQuery(accountId).queryKey)?.isInvalidated).toBe(
+      true,
+    );
   });
 });
