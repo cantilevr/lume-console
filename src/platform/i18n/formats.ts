@@ -11,3 +11,10 @@ export function formattedMoney(money: Money, language: Language) {
 export function formattedNumber(value: number, language: Language) {
   return new Intl.NumberFormat(localeOf(language)).format(value);
 }
+
+export function formattedPercent(value: number, language: Language) {
+  return new Intl.NumberFormat(localeOf(language), {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(value / 100);
+}

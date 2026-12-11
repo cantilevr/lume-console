@@ -41,6 +41,16 @@ function DescriptionItem({ term, children, isPlaceholder = false }: ItemProps) {
   );
 }
 
+function DescriptionLines({ lines }: { lines: string[] }) {
+  return (
+    <ul className="flex flex-col gap-1">
+      {lines.map((line, index) => (
+        <li key={index}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
 function DescriptionListSkeleton({ rows }: { rows: number }) {
   return (
     <div className="flex flex-col gap-4 border-t pt-6">
@@ -51,4 +61,4 @@ function DescriptionListSkeleton({ rows }: { rows: number }) {
   );
 }
 
-export { DescriptionItem, DescriptionList, DescriptionListSkeleton };
+export { DescriptionItem, DescriptionLines, DescriptionList, DescriptionListSkeleton };

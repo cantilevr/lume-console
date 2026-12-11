@@ -5,8 +5,8 @@ sheet and form, and publishing it. It needs `cellar:wines:view`.
 
 Made of `Page`, `PageHeader` (`WineThumbnail` in its image slot, the name, `WineStatusBadge` in its badge slot,
 Publish or Unpublish, and a menu with Remove), `MissingAlert` for a draft, `PhotoField`, `SheetField`,
-a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:change`, `WineDetails`, a
-`DescriptionList`.
+a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:change`, `SheetField`, a
+`Separator` and `WineDetails`, a `DescriptionList`.
 
 ## Calls
 
@@ -63,6 +63,11 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   `WineSkeleton`.
 - **Save refused as incomplete** names what's missing from the refusal's `missing`: `useChangeWine`
   reads it as `missingText` does, and hands it to the sentence as `{{fields}}`.
+- **Without `cellar:wines:change`,** `WineDetails` shows the producer, name, region, grapes (joined
+  with ", "), vintage, alcohol (`formattedPercent`), tasting notes and formats, "Not set" muted where
+  empty. The name and notes read as the title does: in the page's language when the account has it,
+  else in the account's main one. The formats are a list, one line each, its size then its price,
+  `sizeWithPrice`, without its label: "6 × 750 ml · €70.00". No form is made.
 - An address whose `wineId` isn't a UUID shows "Page not found", calling nothing (see `routing.md`).
 
 ### The photo
@@ -107,7 +112,7 @@ stale form is found by the 409 on saving.
 | [Couldn't remove](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-remove-failed) | A toast: "Couldn't remove the wine. Try again.", the reference when there's one | The page |
 | [Removed by someone else](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-gone) | `PageMessage` "This wine was removed." | The page |
 | The form's states: [stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-stale), [one language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-one-language) | As `add-wine.md`, and the stale alert at once on a stream message | `WineForm`, the form pattern |
-| [Without `cellar:wines:change`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-read-only) | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page |
+| [Without `cellar:wines:change`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-read-only) | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page, for which parts show; `WineDetails` and `SheetField`, their values |
 | [Without `cellar:wines:publish` or `:unpublish`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-no-publish) | No Publish or Unpublish | The page |
 | [Without `cellar:wines:remove`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-no-remove) | No menu | The page |
 | [Photo: none yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-none) | A bottle, "Upload a photo" | `PhotoField` |
@@ -179,3 +184,4 @@ stale form is found by the 409 on saving.
 | `sheetRemoveFailed` | Couldn't remove the technical sheet. Try again. | Não foi possível remover a ficha técnica. Tente de novo. |
 | `change` | Change | Alterar |
 | `notSet` | Not set | Não definido |
+| `sizeWithPrice` | {{size}} · {{price}} | {{size}} · {{price}} |
