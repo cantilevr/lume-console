@@ -5,6 +5,7 @@ import type { DefaultValues } from "react-hook-form";
 import { describe, expect, it } from "vitest";
 import { recordAdds, renderWineForm, winesPath } from "./wine-form";
 import { duplicateOffers, FormatsField, type Size } from "@/platform/forms/formats-field";
+import type { LumeFormState } from "@/platform/forms/use-lume-form";
 import { api, refuse } from "@/platform/testing/api";
 
 const sizes: Size[] = [
@@ -40,15 +41,18 @@ function renderFormats(offers: Offers = [{ volumeMl: 750, units: 1 }], isSaving 
   const user = userEvent.setup();
   renderWineForm(
     (form) => (
-      <FormatsField
-        form={form}
-        name="offers"
-        sizes={sizes}
-        added={sizes[1]}
-        max={3}
-        languages={["pt"]}
-        text={text}
-      />
+      <>
+        <FormatsField
+          form={form}
+          name="offers"
+          sizes={sizes}
+          added={sizes[1]}
+          max={3}
+          languages={["pt"]}
+          text={text}
+        />
+        <Checking form={form} />
+      </>
     ),
     {
       defaults: { offers },
@@ -57,6 +61,14 @@ function renderFormats(offers: Offers = [{ volumeMl: 750, units: 1 }], isSaving 
     },
   );
   return user;
+}
+
+function Checking({ form }: { form: LumeFormState<AddWineRequest> }) {
+  return <output aria-label="Checking">{String(form.methods.formState.isValidating)}</output>;
+}
+
+function settled() {
+  return waitFor(() => expect(screen.getByLabelText("Checking").textContent).toBe("false"));
 }
 
 function save(user: ReturnType<typeof userEvent.setup>) {
@@ -183,6 +195,158 @@ describe("FormatsField", () => {
     expect((screen.getAllByRole("textbox", { name: "Price" })[1] as HTMLInputElement).value).toBe(
       "",
     );
+  });
+
+  it("shows no error on any row when a format is added", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 750, units: 1 }]);
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // then
+    await settled();
+    expect(screen.queryByText("Enter the price.")).toBeNull();
+    expect(screen.queryByText("This format is already listed.")).toBeNull();
+  });
+
+  it("checks an added row's price once it's left", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 750, units: 1, price: euros(1250) }]);
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // when
+    await user.click(screen.getAllByRole("textbox", { name: "Price" })[1]);
+    await user.tab();
+
+    // then
+    expect(await screen.findByText("Enter the price.")).toBeDefined();
+    const prices = screen.getAllByRole("textbox", { name: "Price" });
+    expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, "true"]);
+  });
+
+  it("checks every row on Save after a format is added", async () => {
+    // given
+    const sent = recordAdds();
+    const user = renderFormats([{ volumeMl: 750, units: 1 }]);
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // when
+    await save(user);
+
+    // then
+    await waitFor(() => expect(screen.getAllByText("Enter the price.")).toHaveLength(2));
+    expect(screen.getByText("This format is already listed.")).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps the errors a Save showed when a format is added", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 750, units: 1 }]);
+    await save(user);
+    expect(await screen.findByText("Enter the price.")).toBeDefined();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // then
+    await settled();
+    const prices = screen.getAllByRole("textbox", { name: "Price" });
+    expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual(["true", null]);
+    expect(screen.queryByText("This format is already listed.")).toBeNull();
+  });
+
+  it("shows no error on a row not left when a format is removed", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 375, units: 1 },
+      { volumeMl: 750, units: 1 },
+      { volumeMl: 750, units: 1, price: euros(1500) },
+    ]);
+
+    // when
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[2]);
+
+    // then
+    await settled();
+    expect(screen.queryByText("Enter the price.")).toBeNull();
+    expect(screen.queryByText("This format is already listed.")).toBeNull();
+  });
+
+  it("keeps a left row's error on it when an earlier format is removed", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 375, units: 1, price: euros(900) },
+      { volumeMl: 750, units: 1 },
+      { volumeMl: 750, units: 6 },
+    ]);
+    await user.click(screen.getAllByRole("textbox", { name: "Price" })[1]);
+    await user.tab();
+    expect(await screen.findByText("Enter the price.")).toBeDefined();
+
+    // when
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[0]);
+
+    // then
+    await settled();
+    const prices = screen.getAllByRole("textbox", { name: "Price" });
+    expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual(["true", null]);
+  });
+
+  it("shows no error on the added row while a format listed twice is refused", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250) },
+      { volumeMl: 750, units: 1, price: euros(1300) },
+    ]);
+    await save(user);
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // then
+    await settled();
+    expect(screen.queryByText("Enter the price.")).toBeNull();
+    expect(screen.getAllByText("This format is already listed.")).toHaveLength(1);
+    const labels = screen.getAllByRole("textbox", { name: "Label" });
+    expect(labels.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, "true", null]);
+  });
+
+  it("shows no error on a row not left when a format is removed while one listed twice is refused", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 375, units: 1 },
+      { volumeMl: 750, units: 1, price: euros(1250) },
+      { volumeMl: 750, units: 6, price: euros(7000) },
+      { volumeMl: 750, units: 6, price: euros(7200) },
+    ]);
+    await user.click(screen.getAllByRole("textbox", { name: "Label" })[3]);
+    await user.tab();
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+
+    // when
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[1]);
+
+    // then
+    await settled();
+    expect(screen.queryByText("Enter the price.")).toBeNull();
+    expect(screen.getAllByText("This format is already listed.")).toHaveLength(1);
+  });
+
+  it("refuses an added format alike the first once its label is left, until they're told apart", async () => {
+    // given
+    const user = renderFormats([{ volumeMl: 750, units: 1, price: euros(1250) }]);
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // when
+    await user.click(screen.getAllByRole("textbox", { name: "Label" })[1]);
+    await user.tab();
+
+    // then
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+    await user.type(screen.getAllByRole("textbox", { name: "Label" })[1], "Garrafeira");
+    await waitFor(() => expect(screen.queryByText("This format is already listed.")).toBeNull());
   });
 
   it("removes a format, moving focus to Add a format", async () => {
@@ -331,6 +495,30 @@ describe("FormatsField", () => {
     const prices = screen.getAllByRole("textbox", { name: "Price" });
     expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, null, "true"]);
     expect(document.activeElement).toBe(prices[2]);
+  });
+
+  it("shows the API's refusal on a row not left after a format is removed", async () => {
+    // given
+    api.use(
+      refuse("post", winesPath, 422, "request.invalid", {
+        errors: [{ field: "offers[1].price", code: "listing.offer.price_invalid", params: {} }],
+      }),
+    );
+    const user = renderFormats([
+      { volumeMl: 375, units: 1, price: euros(900) },
+      { volumeMl: 750, units: 1, price: euros(1500) },
+      { volumeMl: 750, units: 6, price: euros(8000) },
+    ]);
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[0]);
+    await settled();
+
+    // when
+    await save(user);
+
+    // then
+    expect(await screen.findByText("Enter a price above zero.")).toBeDefined();
+    const prices = screen.getAllByRole("textbox", { name: "Price" });
+    expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, "true"]);
   });
 
   it("holds Add and Remove while saving", () => {
