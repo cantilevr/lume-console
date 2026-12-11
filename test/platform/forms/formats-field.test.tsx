@@ -723,6 +723,29 @@ describe("FormatsField", () => {
     expect(screen.getByText("Enter a price above zero.")).toBeDefined();
   });
 
+  it("takes the API's refusal of a format's label in one language away once the label changes", async () => {
+    // given
+    api.use(
+      refuse("post", winesPath, 422, "request.invalid", {
+        errors: [
+          { field: "offers[0].label.pt", code: "listing.label.too_long", params: { max: 80 } },
+        ],
+      }),
+    );
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250), label: { pt: "Garrafeira" } },
+    ]);
+    await save(user);
+    expect(await screen.findByText("Up to 80 characters.")).toBeDefined();
+
+    // when
+    await user.type(screen.getByRole("textbox", { name: "Label" }), "s");
+
+    // then
+    await waitFor(() => expect(screen.queryByText("Up to 80 characters.")).toBeNull());
+    expect(screen.getByRole("textbox", { name: "Label" }).getAttribute("aria-invalid")).toBeNull();
+  });
+
   it("takes the refusal of a format listed twice away once the first of them is removed", async () => {
     // given
     const user = renderFormats([

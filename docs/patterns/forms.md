@@ -74,7 +74,7 @@ const form = useLumeForm({
     focus back to the row's size, its `Select` drawn anew once it has one. Picking a preset checks
     the row's size again when it was refused; picking Other on a row with no size resets its
     `volumeMl` and `units` to `null`, refusal and leaving included, so the millilitres and units are
-    checked once left. Its file exports `duplicateOffers`, the check of two rows alike, case and
+    checked once left (before Save; see Checking). Its file exports `duplicateOffers`, the check of two rows alike, case and
     accents ignored as the API does (see Checking), a row with no size being alike none; once a row
     is refused as a duplicate,
     any change to the rows, a row added or removed included, checks it again, so the refusal goes
@@ -114,7 +114,8 @@ const form = useLumeForm({
 ## Checking
 
 - Before Save, leaving a field checks it. Save checks every field, and from then on leaving a field
-  no longer does, until a Save goes through and the form starts again from its answer. A field
+  no longer does, until the form starts again: from a Save's answer, on Discard, or on Load the
+  latest. A field
   showing an error is checked again as you type, so the error changes, or goes once it's fixed; a
   field with no error shows none while you type in it. React-hook-form checks on leaving and on
   Save only (`mode: "onBlur"`, `reValidateMode: "onSubmit"`), so it doesn't check a whole list when
@@ -176,7 +177,7 @@ stateDiagram-v2
 | Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
 | Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
-| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]`. A refusal of a whole list that has no field of its own, as `offers`, shows under the list and moves no focus. It stays until its field changes, or the next Save |
+| A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]`. A refusal of a whole list that has no field of its own, as `offers`, shows under the list and moves no focus. It stays until its field changes, or the next Save; a whole list's stays until the next Save, adding or removing a row included, and a format refused as listed twice is checked again by Console's own rule (see `FormatsField`) |
 | A refusal not tied to a field | `FormAlert`, above the buttons, with the code's sentence |
 | A newer version arrives in the cache, from the stream | The same alert as `conflict.stale`, at once, keeping what you typed; Save stays on and would get `conflict.stale` |
 | `conflict.stale` | `FormAlert`: "This was changed by someone else since you opened it.", with "Load the latest", which shows a spinner and holds Save while it loads, then puts the latest values, and their version, in the form, drops what was typed and moves focus to the first field; if they can't load, `FormAlert` says "Check your connection and try again." |
