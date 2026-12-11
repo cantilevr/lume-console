@@ -93,7 +93,7 @@ function AddingForm({ onAdded, offers }: Props) {
   );
 }
 
-export function renderAddingForm(onAdded: Props["onAdded"] = () => {}, offers?: Offers) {
+export function renderAddingForm({ onAdded = () => {}, offers }: Partial<Props> = {}) {
   const root = createRootRoute({ component: Outlet });
   const formRoute = createRoute({
     getParentRoute: () => root,

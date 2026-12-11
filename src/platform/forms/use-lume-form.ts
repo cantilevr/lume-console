@@ -298,7 +298,8 @@ function comparable(value: unknown) {
 }
 
 function withoutEmptyItems(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withoutEmptyItems).filter((item) => !isEmpty(item));
+  if (Array.isArray(value))
+    return value.map(withoutEmptyItems).filter((item) => !isEmptyItem(item));
   if (isObject(value)) {
     return Object.fromEntries(
       Object.entries(value).map(([key, entry]) => [key, withoutEmptyItems(entry)]),
@@ -307,8 +308,8 @@ function withoutEmptyItems(value: unknown): unknown {
   return value;
 }
 
-function isEmpty(value: unknown): boolean {
-  if (isObject(value)) return Object.values(value).every(isEmpty);
+function isEmptyItem(value: unknown): boolean {
+  if (isObject(value)) return Object.values(value).every(isEmptyItem);
   return value === null || value === undefined || value === "";
 }
 

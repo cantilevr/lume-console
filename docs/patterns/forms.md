@@ -135,7 +135,7 @@ const form = useLumeForm({
   when its request accepts it, and counts as no change when it started empty.
 - Lists and objects are compared by what they hold, so typing a grape and removing it is no change.
   An item of a list with nothing in it, as a format added and left empty, counts as none: it turns
-  no Save on, shows no Discard and asks nothing before leaving. It's still sent, and refused, when
+  no Save on, shows no Discard and asks nothing before leaving. It's still checked, and refused, when
   other changes are saved with it; removing an item that held something is a change.
 - A phone number starts formatted, `+351 912 345 678`, with `libphonenumber-js`; it may be typed with
   or without spaces, which the API removes.

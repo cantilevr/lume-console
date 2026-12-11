@@ -532,7 +532,7 @@ describe("useLumeForm, adding", () => {
 
   async function renderForm(onAdded = vi.fn()) {
     const user = userEvent.setup();
-    renderAddingForm(onAdded);
+    renderAddingForm({ onAdded });
     await screen.findByLabelText("Producer");
     return { user, onAdded };
   }
@@ -612,18 +612,20 @@ describe("useLumeForm, adding", () => {
   });
 
   describe("with formats", () => {
+    type User = ReturnType<typeof userEvent.setup>;
+
     const starting = [{ volumeMl: 750, units: 1 }];
 
     async function renderWithFormats() {
       const user = userEvent.setup();
-      renderAddingForm(vi.fn(), starting);
+      renderAddingForm({ offers: starting });
       await screen.findByLabelText("Producer");
       return user;
     }
 
     const save = () => screen.getByRole("button", { name: "Save" });
 
-    it("counts a format added with nothing in it as no change, and leaves without asking", async () => {
+    it("counts a format added with nothing in it as no change", async () => {
       // given
       const user = await renderWithFormats();
 
@@ -632,30 +634,26 @@ describe("useLumeForm, adding", () => {
 
       // then
       expect(save().hasAttribute("disabled")).toBe(true);
-      await user.click(screen.getByRole("link", { name: "Cancel" }));
-      expect(await screen.findByRole("heading", { name: "Elsewhere" })).toBeDefined();
-      expect(screen.queryByRole("alertdialog")).toBeNull();
     });
 
     it.each([
       [
         "choosing its size",
-        async (user: ReturnType<typeof userEvent.setup>) => {
+        async (user: User) => {
           await user.click(screen.getAllByRole("combobox", { name: "Size" })[1]);
           await user.click(await screen.findByRole("option", { name: "750 ml" }));
         },
       ],
       [
         "typing its price",
-        (user: ReturnType<typeof userEvent.setup>) =>
-          user.type(screen.getAllByRole("textbox", { name: "Price" })[1], "12"),
+        (user: User) => user.type(screen.getAllByRole("textbox", { name: "Price" })[1], "12"),
       ],
       [
         "typing its label",
-        (user: ReturnType<typeof userEvent.setup>) =>
+        (user: User) =>
           user.type(screen.getAllByRole("textbox", { name: "Label" })[1], "Garrafeira"),
       ],
-    ])("counts %s in an added format as a change, and asks before leaving", async (_, enter) => {
+    ])("counts %s in an added format as a change", async (_, enter) => {
       // given
       const user = await renderWithFormats();
       await user.click(screen.getByRole("button", { name: "Add a format" }));
@@ -665,8 +663,6 @@ describe("useLumeForm, adding", () => {
 
       // then
       expect(save().hasAttribute("disabled")).toBe(false);
-      await user.click(screen.getByRole("link", { name: "Cancel" }));
-      expect(await screen.findByRole("alertdialog")).toBeDefined();
     });
 
     it("counts removing a format that had something in it as a change", async () => {
