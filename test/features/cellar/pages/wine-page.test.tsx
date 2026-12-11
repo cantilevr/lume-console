@@ -784,9 +784,12 @@ describe("A wine", () => {
     await expect.poll(() => saves.map(({ version }) => version)).toEqual([wine.version + 1]);
   });
 
-  it("holds Publish while the form saves", async () => {
+  it.each([
+    ["DRAFT", "Publish"],
+    ["PUBLISHED", "Unpublish"],
+  ] as const)("holds the button of a %s wine, %s, while the form saves", async (status, button) => {
     // given
-    const { user, account, wine, path } = await openWine(aWine(complete));
+    const { user, account, wine, path } = await openWine(aWine({ ...complete, status }));
     const saving = answerOnRelease("put", path, {
       ...wine,
       region: "Douro Superior",
@@ -801,11 +804,11 @@ describe("A wine", () => {
 
     // then
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Publish" }).hasAttribute("disabled")).toBe(true),
+      expect(screen.getByRole("button", { name: button }).hasAttribute("disabled")).toBe(true),
     );
     saving.release();
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Publish" }).hasAttribute("disabled")).toBe(false),
+      expect(screen.getByRole("button", { name: button }).hasAttribute("disabled")).toBe(false),
     );
   });
 });

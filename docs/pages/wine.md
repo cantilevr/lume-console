@@ -42,7 +42,9 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   holds the dialog, its button with a spinner and Cancel and Escape waiting, until the form has saved
   and the wine is published, with the version the save answered. A save the form refuses closes it,
   the refusal shown in the form as Save's would be, and focus on its field when it has one; a failed
-  publish closes it, with its toast.
+  publish closes it, with its toast. Publish and Unpublish wait while the form saves, so they never
+  send the version that save replaces; each answer's version is taken by the form, as `data.md`'s
+  Versions says.
 - **Unpublish** takes the wine off the shared link at once, without asking: publishing it again puts
   it back. A seller hides a sold-out wine this way.
 - **A published wine's form refuses a change that would leave it incomplete,** with
@@ -108,7 +110,7 @@ stale form is found by the 409 on saving.
 | [A draft, missing something](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-draft-missing) | The "Draft" badge; `MissingAlert` listing what; Publish disabled | The page |
 | [A draft, complete](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-draft-complete) | The "Draft" badge; Publish on | The page |
 | [Published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine) | The "Published" badge; Unpublish | The page |
-| [Publishing, unpublishing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publishing) | The button's spinner, after `data.md`'s delay | The page |
+| [Publishing, unpublishing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publishing) | The button's spinner, after `data.md`'s delay; both wait while the form saves | The page |
 | [Publishing with changes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-save-before-publish) | "Save your changes before publishing?", with Save and publish, and Cancel; Save and publish waits with a spinner until both answer | The page |
 | [Couldn't publish](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-publish-failed) | A toast: "Couldn't publish the wine. Try again.", the reference when there's one | The page |
 | [Couldn't unpublish](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-unpublish-failed) | A toast: "Couldn't unpublish the wine. Try again.", the reference when there's one | The page |
