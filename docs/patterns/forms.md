@@ -66,8 +66,9 @@ const form = useLumeForm({
     and its `text`) is react-hook-form's `useFieldArray`, drawn with `ui/`'s `RepeatedRows`: each
     row's size, a `Select` of the presets and Other, which shows two `NumberField`s for the
     millilitres and the units; its `MoneyField`; its label, a `TranslatedField`; and Remove. A row
-    added has no size, `volumeMl` and `units` both `null`, never left to fall back on the defaults
-    of a row removed from its place: its `Select` shows `text.choose` as its placeholder, and holds
+    added holds nothing, `volumeMl`, `units`, `price` and `label` all `null`, so none of them falls
+    back on the defaults of a row removed from its place, and it's no change until something is
+    entered in it (see Checking). Its `Select` shows `text.choose` as its placeholder, and holds
     the row's `volumeMl` as a field of its own until a size is picked, so leaving it with its list
     closed (`aria-expanded` not `true`) is leaving a field, and a refused row's `volumeMl` or
     `units` shows one sentence under it, `text.sizeRequired`, and takes focus. Picking a size moves

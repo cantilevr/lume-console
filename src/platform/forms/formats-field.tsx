@@ -87,7 +87,9 @@ export function FormatsField<Values extends FieldValues>({
   }, [focusing, fields]);
 
   function onAdd() {
-    append({ volumeMl: null, units: null } as never, { shouldFocus: false });
+    append({ volumeMl: null, units: null, price: null, label: null } as never, {
+      shouldFocus: false,
+    });
     setFocusing("added");
   }
 
