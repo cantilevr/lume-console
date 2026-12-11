@@ -611,6 +611,92 @@ describe("useLumeForm, adding", () => {
     expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
   });
 
+  describe("with formats", () => {
+    const starting = [{ volumeMl: 750, units: 1 }];
+
+    async function renderWithFormats() {
+      const user = userEvent.setup();
+      renderAddingForm(vi.fn(), starting);
+      await screen.findByLabelText("Producer");
+      return user;
+    }
+
+    const save = () => screen.getByRole("button", { name: "Save" });
+
+    it("counts a format added with nothing in it as no change, and leaves without asking", async () => {
+      // given
+      const user = await renderWithFormats();
+
+      // when
+      await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+      // then
+      expect(save().hasAttribute("disabled")).toBe(true);
+      await user.click(screen.getByRole("link", { name: "Cancel" }));
+      expect(await screen.findByRole("heading", { name: "Elsewhere" })).toBeDefined();
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+    });
+
+    it.each([
+      [
+        "choosing its size",
+        async (user: ReturnType<typeof userEvent.setup>) => {
+          await user.click(screen.getAllByRole("combobox", { name: "Size" })[1]);
+          await user.click(await screen.findByRole("option", { name: "750 ml" }));
+        },
+      ],
+      [
+        "typing its price",
+        (user: ReturnType<typeof userEvent.setup>) =>
+          user.type(screen.getAllByRole("textbox", { name: "Price" })[1], "12"),
+      ],
+      [
+        "typing its label",
+        (user: ReturnType<typeof userEvent.setup>) =>
+          user.type(screen.getAllByRole("textbox", { name: "Label" })[1], "Garrafeira"),
+      ],
+    ])("counts %s in an added format as a change, and asks before leaving", async (_, enter) => {
+      // given
+      const user = await renderWithFormats();
+      await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+      // when
+      await enter(user);
+
+      // then
+      expect(save().hasAttribute("disabled")).toBe(false);
+      await user.click(screen.getByRole("link", { name: "Cancel" }));
+      expect(await screen.findByRole("alertdialog")).toBeDefined();
+    });
+
+    it("counts removing a format that had something in it as a change", async () => {
+      // given
+      const user = await renderWithFormats();
+
+      // when
+      await user.click(screen.getByRole("button", { name: "Remove this format" }));
+
+      // then
+      expect(save().hasAttribute("disabled")).toBe(false);
+    });
+
+    it("still sends a format with nothing in it with other changes, so it's refused", async () => {
+      // given
+      const { sent } = recordAdds();
+      const user = await renderWithFormats();
+      await user.type(screen.getAllByRole("textbox", { name: "Price" })[0], "12");
+      await user.click(screen.getByRole("button", { name: "Add a format" }));
+      await user.type(screen.getByLabelText("Producer"), "Niepoort");
+
+      // when
+      await user.click(save());
+
+      // then
+      expect(await screen.findByText("Choose the size.")).toBeDefined();
+      expect(sent).toEqual([]);
+    });
+  });
+
   it("shows the API's refusal of an item of a list under its field", async () => {
     // given
     api.use(
