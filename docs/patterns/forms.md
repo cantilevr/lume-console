@@ -106,7 +106,7 @@ const form = useLumeForm({
 - A form with neither, such as sign-in, sends every field and doesn't ask before you leave.
 - `form.submit()` saves as Save does, and answers whether it saved, so a page can save before another
   action, as a wine's Save and publish. `form.focusFirstError()` moves focus to the first field
-  showing an error, and answers whether there was one: a dialog that held focus while the form
+  showing an error, and answers whether it moved focus: a dialog that held focus while the form
   saved gives it there as it closes.
 - `form.takeVersion(sent, answered)` moves the form to the version another change on the same page
   answered with, keeping what was typed, when that change was sent from the form's own version (see
