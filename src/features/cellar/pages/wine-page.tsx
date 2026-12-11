@@ -124,7 +124,7 @@ function WineHeader({ accountId, wine, form }: HeaderProps) {
       actions={
         <>
           {canPublish && <PublishButton accountId={accountId} wine={wine} form={form} />}
-          {canUnpublish && <UnpublishButton accountId={accountId} wine={wine} />}
+          {canUnpublish && <UnpublishButton accountId={accountId} wine={wine} form={form} />}
           {can("cellar:wines:remove") && <WineMenu accountId={accountId} wine={wine} />}
         </>
       }
@@ -134,7 +134,7 @@ function WineHeader({ accountId, wine, form }: HeaderProps) {
 
 function PublishButton({ accountId, wine, form }: HeaderProps) {
   const { t } = useTranslation("cellar");
-  const publish = usePublishWine(accountId, wine.id);
+  const publish = usePublishWine(accountId, wine.id, takenBy(form));
   const [isAsking, setIsAsking] = useState(false);
   const [isSaveRefused, setIsSaveRefused] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -166,7 +166,7 @@ function PublishButton({ accountId, wine, form }: HeaderProps) {
     <>
       <Button
         type="button"
-        disabled={wine.missing.length > 0}
+        disabled={wine.missing.length > 0 || form?.isSaving}
         isPending={isPublishing}
         showsSpinner={showsSpinner}
         onClick={onPublish}
@@ -189,9 +189,9 @@ function PublishButton({ accountId, wine, form }: HeaderProps) {
   );
 }
 
-function UnpublishButton({ accountId, wine }: WineProps) {
+function UnpublishButton({ accountId, wine, form }: HeaderProps) {
   const { t } = useTranslation("cellar");
-  const unpublish = useUnpublishWine(accountId, wine.id);
+  const unpublish = useUnpublishWine(accountId, wine.id, takenBy(form));
   const [isUnpublishing, setIsUnpublishing] = useState(false);
   const showsSpinner = useDelayedPending(isUnpublishing);
 
@@ -210,6 +210,7 @@ function UnpublishButton({ accountId, wine }: WineProps) {
     <Button
       type="button"
       variant="outline"
+      disabled={form?.isSaving}
       isPending={isUnpublishing}
       showsSpinner={showsSpinner}
       onClick={() => void run()}
@@ -267,6 +268,10 @@ function WineMenu({ accountId, wine }: WineProps) {
       />
     </>
   );
+}
+
+function takenBy(form: HeaderProps["form"]) {
+  return form && ((sent: number, wine: Wine) => form.takeVersion(sent, wine.version));
 }
 
 function toastFailure(error: unknown, failed: string, changedElsewhere: string) {

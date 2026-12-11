@@ -3,9 +3,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { reloadAfterRefusal } from "./reload-after-refusal";
 import { reloadWineLists } from "./reload-wine-lists";
 import { wineQuery } from "./use-wine";
+import type { Wine } from "./use-wines";
 import { useAction } from "@/platform/access/use-action";
 
-export function usePublishWine(accountId: string, wineId: string) {
+type OnChanged = (sent: number, wine: Wine) => void;
+
+export function usePublishWine(accountId: string, wineId: string, onChanged?: OnChanged) {
   const queryClient = useQueryClient();
   const wine = wineQuery(accountId, wineId);
   const action = useAction({
@@ -20,7 +23,9 @@ export function usePublishWine(accountId: string, wineId: string) {
   async function run() {
     const { version } = await queryClient.ensureQueryData(wine);
     try {
-      return await action.run({ accountId, wineId, data: { version } });
+      const changed = await action.run({ accountId, wineId, data: { version } });
+      onChanged?.(version, changed);
+      return changed;
     } catch (error) {
       await reloadAfterRefusal(queryClient, accountId, wineId, error);
       throw error;

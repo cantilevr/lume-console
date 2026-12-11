@@ -737,27 +737,75 @@ describe("A wine", () => {
     expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
   });
 
-  it("has no Publish or Unpublish without the permissions to publish and unpublish", async () => {
+  it.each([
+    ["DRAFT", "Publish", "cellar:wines:publish"],
+    ["PUBLISHED", "Unpublish", "cellar:wines:unpublish"],
+  ] as const)(
+    "has no button for a %s wine without %s's permission",
+    async (status, button, permission) => {
+      // given
+      const owner = anOwnerWithout([permission], { products: ["cellar"] });
+      const [account] = owner.accounts;
+      const wine = aWine({ ...complete, status });
+      const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
+      api.use(answer("get", path, wine));
+
+      // when
+      renderRoute(path, { as: owner });
+
+      // then
+      expect(await screen.findByLabelText("Producer")).toBeDefined();
+      expect(screen.queryByRole("button", { name: button })).toBeNull();
+    },
+  );
+
+  it.each([
+    ["publishing", "DRAFT", "Publish"],
+    ["unpublishing", "PUBLISHED", "Unpublish"],
+  ] as const)("saves a change without a conflict after %s", async (_, status, button) => {
     // given
-    const owner = anOwnerWithout(["cellar:wines:publish", "cellar:wines:unpublish"], {
-      products: ["cellar"],
-    });
-    const [account] = owner.accounts;
-    const draft = aWine(complete);
-    const published = aWine({ ...complete, status: "PUBLISHED" });
-    const wines = `/accounts/${account.id}/cellar/wines`;
-    api.use(answer("get", `${wines}/${draft.id}`, draft));
-    api.use(answer("get", `${wines}/${published.id}`, published));
+    const { user, account, wine, path } = await openWine(aWine({ ...complete, status }));
+    const changed = {
+      ...wine,
+      status: status === "DRAFT" ? "PUBLISHED" : "DRAFT",
+      version: wine.version + 1,
+    };
+    api.use(answer(status === "DRAFT" ? "put" : "delete", `${path}/published`, changed));
+    answerWines(account.id);
+    const saves = recordChanges(account.id, changed as WineResponse);
+    await user.click(await screen.findByRole("button", { name: button }));
+    await screen.findByRole("button", { name: button === "Publish" ? "Unpublish" : "Publish" });
+    await user.type(screen.getByLabelText("Region"), " Superior");
 
     // when
-    const { router } = renderRoute(`${wines}/${draft.id}`, { as: owner });
-    expect(await screen.findByLabelText("Producer")).toBeDefined();
-    const hasPublish = screen.queryByRole("button", { name: "Publish" }) !== null;
-    await router.navigate({ to: `${wines}/${published.id}` as never });
-    expect(await screen.findByText("Published")).toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
-    expect(hasPublish).toBe(false);
-    expect(screen.queryByRole("button", { name: "Unpublish" })).toBeNull();
+    await expect.poll(() => saves.map(({ version }) => version)).toEqual([wine.version + 1]);
+  });
+
+  it("holds Publish while the form saves", async () => {
+    // given
+    const { user, account, wine, path } = await openWine(aWine(complete));
+    const saving = answerOnRelease("put", path, {
+      ...wine,
+      region: "Douro Superior",
+      version: wine.version + 1,
+    });
+    api.use(saving.handler);
+    answerWines(account.id);
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Publish" }).hasAttribute("disabled")).toBe(true),
+    );
+    saving.release();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Publish" }).hasAttribute("disabled")).toBe(false),
+    );
   });
 });
