@@ -11,7 +11,7 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | Products | One entry per product the account has on and that has a module you may use (see `access.md`). Cellar opens to Wines and, from the Import milestone, Import, each shown with its permission (`cellar:wines:list`, `cellar:imports:start`). An entry stays marked on the pages below it: Wines on Add a wine. Not drawn while there's none |
 | Settings | Opens to the account's settings: Details, Shared link and Languages |
 | You, at the bottom | Your name and email. It opens a menu with your language, ticked, and Sign out |
-| The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A page below another shows that one before it, as a link: Cellar › Wines › Add a wine. A section with no page of its own, Settings or Cellar, isn't a link |
+| The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A page below another shows that one before it, as a link: Cellar › Wines › Add a wine. A wine's page is named by the wine, as its title is: Cellar › Wines › Quinta do Crasto Reserva 2019. A section with no page of its own, Settings or Cellar, isn't a link |
 
 - The sidebar is open on a laptop and starts collapsed to its icons on a touch screen (`data-pointer`
   on `<html>`, see `features.md`); you can open or close it, and the choice is kept in shadcn's

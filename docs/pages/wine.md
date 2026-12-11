@@ -3,7 +3,7 @@
 `/accounts/{accountId}/cellar/wines/{wineId}`, in `features/cellar`: one wine, its photo, technical
 sheet and form, and publishing it. It needs `cellar:wines:view`.
 
-Made of `Page`, `PageHeader` (`WineThumbnail` in its image slot, the name, the status `Badge`,
+Made of `Page`, `PageHeader` (`WineThumbnail` in its image slot, the name, `WineStatusBadge` in its badge slot,
 Publish or Unpublish, and a menu with Remove), `MissingAlert` for a draft, `PhotoField`, `SheetField`,
 a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:change`, `WineDetails`, a
 `DescriptionList`.
@@ -25,6 +25,9 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
 - **Save sends the whole wine,** `ChangeWineRequest`, since the API replaces it: every field, the
   unchanged ones too, and each format with its `id`, so a format keeps its id while its price changes.
   The form counts changes and shows Discard and "Saved" as every form does (see `forms.md`).
+  `useChangeWine` puts the answer in the cache as the wine, and loads the account's wine lists and
+  counts again before it's done, as `useAddWine` does, so Wines shows the change; and again when the
+  wine is gone, so Wines no longer lists it.
 - **Every answer is the wine with its new version,** so the photo, the sheet, Publish and the form
   never conflict with each other: each sends the cache's version, and the form takes the answer's with
   `takeVersion` when it was sent from the form's own (see `data.md`, Versions).
@@ -52,7 +55,12 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
 - **A wine that's gone:** a 404 `cellar.wine.not_found`, on opening or on any action, shows
   `PageMessage` "This wine was removed.", with "Go to Wines".
 - The tab's title is "Quinta do Crasto Reserva 2019 · Casa Ferreira · lume": the producer, name and
-  vintage, as far as they're set, else "Wine". While it loads it shows `WineSkeleton`.
+  vintage, as far as they're set, else "Wine"; the header's title and the breadcrumb's last item are
+  the same, the breadcrumb's from the cache, so a save renames it. While it loads it shows
+  `WineSkeleton`.
+- **Save refused as incomplete** names what's missing from the refusal's `missing`: `useChangeWine`
+  reads it as `missingText` does, and hands it to the sentence as `{{fields}}`.
+- An address whose `wineId` isn't a UUID shows "Page not found", calling nothing (see `routing.md`).
 
 ### The photo
 
