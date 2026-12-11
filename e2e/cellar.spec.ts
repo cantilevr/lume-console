@@ -191,4 +191,30 @@ test.describe("Cellar", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Wines" })).toBeVisible();
     await expect(page.getByText("Quinta do Crasto")).toHaveCount(0);
   });
+  test("publishes a wine from its page, and finds it published on Wines", async ({ page }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    const wine = await addWine(page, owner.accountId, {
+      producer: "Quinta do Crasto",
+      name: { pt: "Reserva" },
+      vintage: 2019,
+      alcohol: 145,
+      offers: [{ price: { cents: 1250, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    });
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines/${wine.id}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2019" }),
+    ).toBeVisible();
+
+    // when
+    await page.getByRole("button", { name: "Publish" }).click();
+
+    // then
+    await expect(page.getByRole("button", { name: "Unpublish" })).toBeVisible();
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
+    const row = page.getByRole("row").filter({ hasText: "Quinta do Crasto" });
+    await expect(row.getByText("Published")).toBeVisible();
+  });
 });
