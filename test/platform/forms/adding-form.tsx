@@ -14,8 +14,10 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
+import type { DefaultValues } from "react-hook-form";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { FormActions } from "@/platform/forms/form-actions";
+import { FormatsField } from "@/platform/forms/formats-field";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { TagsField } from "@/platform/forms/tags-field";
 import { TextField } from "@/platform/forms/text-field";
@@ -34,14 +36,38 @@ const empty: AddWineRequest = {
   offers: [],
 };
 
-type Props = {
-  onAdded: (wine: WineResponse) => void;
+const formatsText = {
+  legend: "Formats",
+  hint: "VAT included.",
+  size: "Size",
+  other: "Other",
+  choose: "Choose a size",
+  sizeRequired: "Choose the size.",
+  millilitres: "Millilitres",
+  units: "Units",
+  price: "Price",
+  label: "Label",
+  labelHint: "Optional.",
+  add: "Add a format",
+  remove: "Remove this format",
+  max: "Up to 3 formats.",
+  priceRequired: "Enter the price.",
+  priceInvalid: "Up to two decimals.",
+  millilitresInvalid: "Enter the millilitres.",
+  unitsInvalid: "Enter 1 or more.",
 };
 
-function AddingForm({ onAdded }: Props) {
+type Offers = DefaultValues<AddWineRequest>["offers"];
+
+type Props = {
+  onAdded: (wine: WineResponse) => void;
+  offers?: Offers;
+};
+
+function AddingForm({ onAdded, offers }: Props) {
   const form = useLumeForm({
     schema: schemas.AddWineBody,
-    defaults: empty,
+    defaults: { ...empty, offers: offers ?? [] },
     action: { run: (values) => addWine(accountId, values), pending: false },
     adds: { onAdded },
   });
@@ -51,18 +77,28 @@ function AddingForm({ onAdded }: Props) {
       <TranslatedField form={form} name="name" label="Name" languages={["pt"]} />
       <TagsField form={form} name="grapes" label="Grapes" duplicateText="Listed already." />
       <TranslatedField form={form} name="notes" label="Notes" languages={["pt"]} isMultiline />
+      {offers && (
+        <FormatsField
+          form={form}
+          name="offers"
+          sizes={[{ label: "750 ml", volumeMl: 750, units: 1 }]}
+          max={3}
+          languages={["pt"]}
+          text={formatsText}
+        />
+      )}
       <FormAlert failure={form.failure} />
       <FormActions form={form} cancel={<Link to={"/elsewhere" as never}>Cancel</Link>} />
     </LumeForm>
   );
 }
 
-export function renderAddingForm(onAdded: Props["onAdded"] = () => {}) {
+export function renderAddingForm({ onAdded = () => {}, offers }: Partial<Props> = {}) {
   const root = createRootRoute({ component: Outlet });
   const formRoute = createRoute({
     getParentRoute: () => root,
     path: "/form",
-    component: () => <AddingForm onAdded={onAdded} />,
+    component: () => <AddingForm onAdded={onAdded} offers={offers} />,
   });
   const elsewhere = createRoute({
     getParentRoute: () => root,
