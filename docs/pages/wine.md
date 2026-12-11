@@ -112,7 +112,7 @@ stale form is found by the 409 on saving.
 | [Couldn't remove](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-remove-failed) | A toast: "Couldn't remove the wine. Try again.", the reference when there's one | The page |
 | [Removed by someone else](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-gone) | `PageMessage` "This wine was removed." | The page |
 | The form's states: [stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-stale), [one language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-one-language) | As `add-wine.md`, and the stale alert at once on a stream message | `WineForm`, the form pattern |
-| [Without `cellar:wines:change`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-read-only) | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page |
+| [Without `cellar:wines:change`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-read-only) | `WineDetails`: the values, "Not set" muted where empty, the formats as a list; no `PhotoField`, the photo being in the header; the sheet's row without its hint, or "Not set" | The page, for which parts show; `WineDetails` and `SheetField`, their values |
 | [Without `cellar:wines:publish` or `:unpublish`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-no-publish) | No Publish or Unpublish | The page |
 | [Without `cellar:wines:remove`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-no-remove) | No menu | The page |
 | [Photo: none yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-photo-none) | A bottle, "Upload a photo" | `PhotoField` |
