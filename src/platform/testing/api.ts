@@ -34,13 +34,13 @@ export function refuse(
   );
 }
 
-export function answerOnRelease(method: Method, path: string, body: JsonBodyType) {
+export function answerOnRelease(method: Method, path: string, body: JsonBodyType | undefined) {
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
   const handler = http[method](`${apiUrl}${path}`, async () => {
     await released;
-    return HttpResponse.json(body);
+    return body === undefined ? new HttpResponse(null, { status: 204 }) : HttpResponse.json(body);
   });
   return { handler, release };
 }

@@ -101,9 +101,11 @@ function WineMenu({ accountId, wine }: { accountId: string; wine: Wine }) {
   const { t } = useTranslation("cellar");
   const removal = useRemoveWine(accountId, wine.id);
   const [isAsking, setIsAsking] = useState(false);
-  const showsRemoving = useDelayedPending(removal.pending);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const showsRemoving = useDelayedPending(isRemoving);
 
   async function remove() {
+    setIsRemoving(true);
     try {
       await removal.run(wine.version);
       toast(t("wineRemoved"));
@@ -119,6 +121,7 @@ function WineMenu({ accountId, wine }: { accountId: string; wine: Wine }) {
         description: reference && <Reference traceId={reference} align="start" />,
       });
     } finally {
+      setIsRemoving(false);
       setIsAsking(false);
     }
   }
@@ -146,7 +149,7 @@ function WineMenu({ accountId, wine }: { accountId: string; wine: Wine }) {
         cancel={t("cancel")}
         onConfirm={() => void remove()}
         onCancel={() => setIsAsking(false)}
-        isPending={removal.pending}
+        isPending={isRemoving}
         showsSpinner={showsRemoving}
       />
     </>

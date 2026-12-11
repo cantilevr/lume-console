@@ -2,13 +2,13 @@ import type { ChangeWineRequest, WineResponse } from "@cantilevr/lume-api-client
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const crasto = {
@@ -60,22 +60,13 @@ async function openWine(wine = aWine(crasto)) {
 
 function removes(path: string) {
   const sent: string[] = [];
-  let release = () => {};
-  const released = new Promise<void>((resolve) => (release = resolve));
-  onTestFinished(release);
-  let isHeld = false;
   api.use(
-    http.delete(`${apiUrl}${path}`, async ({ request }) => {
+    http.delete(`${apiUrl}${path}`, ({ request }) => {
       sent.push(new URL(request.url).search);
-      if (isHeld) await released;
       return new HttpResponse(null, { status: 204 });
     }),
   );
-  return {
-    sent,
-    hold: () => (isHeld = true),
-    release,
-  };
+  return sent;
 }
 
 async function askToRemove(user: ReturnType<typeof userEvent.setup>) {
@@ -296,27 +287,24 @@ describe("A wine", () => {
   it("asks before removing the wine, then removes it and goes to Wines, without it", async () => {
     // given
     const { user, account, wine, path } = await openWine();
-    const removal = removes(path);
+    const sent = removes(path);
     api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
 
     // when
     const dialog = await askToRemove(user);
-    expect(
-      within(dialog).getByText("Its photo and technical sheet go with it. This can't be undone."),
-    ).toBeDefined();
     await user.click(within(dialog).getByRole("button", { name: "Remove" }));
 
     // then
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
     expect(await screen.findByText("Wine removed.")).toBeDefined();
-    expect(removal.sent).toEqual([`?version=${wine.version}`]);
+    expect(sent).toEqual([`?version=${wine.version}`]);
     expect(screen.queryByText("Quinta do Crasto Reserva 2019")).toBeNull();
   });
 
   it("keeps the wine when you cancel removing it", async () => {
     // given
     const { user, path } = await openWine();
-    const removal = removes(path);
+    const sent = removes(path);
     const dialog = await askToRemove(user);
 
     // when
@@ -324,25 +312,29 @@ describe("A wine", () => {
 
     // then
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    expect(removal.sent).toEqual([]);
+    expect(sent).toEqual([]);
     expect(
       screen.getByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2019" }),
     ).toBeDefined();
   });
 
-  it("holds the dialog open, with a spinner, until the removal answers", async () => {
+  it("holds the dialog open, with a spinner, until the removal and the reloaded lists answer", async () => {
     // given
     const { user, account, path } = await openWine();
-    const removal = removes(path);
-    removal.hold();
-    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
-    const dialog = await askToRemove(user);
-    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+    const removal = answerOnRelease("delete", path, undefined);
+    const lists = answerOnRelease("get", `/accounts/${account.id}/cellar/wines`, aPageOf([]));
+    api.use(removal.handler, lists.handler);
+    await user.click(within(await askToRemove(user)).getByRole("button", { name: "Remove" }));
+    removal.release();
 
     // when
     await user.keyboard("{Escape}");
 
     // then
+    const dialog = screen.getByRole("alertdialog", { name: "Remove this wine?" });
+    expect(
+      within(dialog).getByText("Its photo and technical sheet go with it. This can't be undone."),
+    ).toBeDefined();
     expect(within(dialog).getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(
       true,
     );
@@ -351,7 +343,7 @@ describe("A wine", () => {
         within(dialog).getByRole("button", { name: "Remove" }).querySelector("[data-slot=spinner]"),
       ).not.toBeNull(),
     );
-    removal.release();
+    lists.release();
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
   });
 
