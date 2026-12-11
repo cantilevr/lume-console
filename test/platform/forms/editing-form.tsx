@@ -15,6 +15,7 @@ import {
 } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { useState } from "react";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { FormActions } from "@/platform/forms/form-actions";
 import { LumeForm } from "@/platform/forms/lume-form";
@@ -35,6 +36,7 @@ type Props = {
 };
 
 function EditingForm({ sends }: Props) {
+  const [isDone, setIsDone] = useState<boolean | null>(null);
   const form = useLumeForm({
     schema: schemas.ChangeAccountDetailsBody,
     defaults: starting,
@@ -47,6 +49,13 @@ function EditingForm({ sends }: Props) {
       <TextField form={form} name="whatsapp" label="WhatsApp" />
       <FormAlert failure={form.failure} />
       <FormActions form={form} />
+      <button type="button" onClick={() => void submitFromOutside()}>
+        Save from outside the form
+      </button>
+      {isDone !== null && <p>{isDone ? "It saved" : "It didn't save"}</p>}
+      <button type="button" onClick={() => form.focusFirstError()}>
+        Focus the first error
+      </button>
       <button type="button" onClick={() => form.takeVersion(3, 7)}>
         Changed elsewhere on this page, from 3 to 7
       </button>
@@ -55,6 +64,10 @@ function EditingForm({ sends }: Props) {
       </button>
     </LumeForm>
   );
+
+  async function submitFromOutside() {
+    setIsDone(await form.submit());
+  }
 }
 
 export function renderEditingForm({ sends }: Props = {}) {

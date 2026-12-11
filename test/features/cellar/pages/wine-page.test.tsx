@@ -75,6 +75,36 @@ async function askToRemove(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole("alertdialog", { name: "Remove this wine?" });
 }
 
+const complete = { ...crasto, missing: [] };
+
+function publishes(path: string, wine: WineResponse) {
+  const sent: unknown[] = [];
+  api.use(
+    http.put(`${apiUrl}${path}/published`, async ({ request }) => {
+      const body = (await request.json()) as { version: number };
+      sent.push(body);
+      return HttpResponse.json({ ...wine, status: "PUBLISHED", version: body.version + 1 });
+    }),
+  );
+  return sent;
+}
+
+function unpublishes(path: string, wine: WineResponse) {
+  const sent: string[] = [];
+  api.use(
+    http.delete(`${apiUrl}${path}/published`, ({ request }) => {
+      const version = Number(new URL(request.url).searchParams.get("version"));
+      sent.push(new URL(request.url).search);
+      return HttpResponse.json({ ...wine, status: "DRAFT", version: version + 1 });
+    }),
+  );
+  return sent;
+}
+
+function answerWines(accountId: string) {
+  api.use(answer("get", `/accounts/${accountId}/cellar/wines`, aPageOf([])));
+}
+
 describe("A wine", () => {
   it("shows its header and its form, filled in", async () => {
     // when
@@ -437,5 +467,297 @@ describe("A wine", () => {
     // then
     expect(await screen.findByLabelText("Producer")).toBeDefined();
     expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+  });
+  it("names what a draft is missing, and holds Publish off until it's saved complete", async () => {
+    // when
+    await openWine(aWine({ ...crasto, missing: ["producer", "alcohol", "offers"] }));
+
+    // then
+    expect(
+      await screen.findByText("To publish, add the producer, the alcohol and a format."),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Publish" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("publishes a complete draft with the version in the cache, and shows it published", async () => {
+    // given
+    const { user, account, wine, path } = await openWine(aWine(complete));
+    const sent = publishes(path, wine);
+    answerWines(account.id);
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+
+    // then
+    expect(await screen.findByRole("button", { name: "Unpublish" })).toBeDefined();
+    expect(screen.getByText("Published")).toBeDefined();
+    expect(screen.queryByText("Not published yet")).toBeNull();
+    expect(sent).toEqual([{ version: wine.version }]);
+  });
+
+  it("holds Publish, with a spinner, until the wine is published", async () => {
+    // given
+    const { user, account, wine, path } = await openWine(aWine(complete));
+    const publishing = answerOnRelease("put", `${path}/published`, {
+      ...wine,
+      status: "PUBLISHED",
+      version: wine.version + 1,
+    });
+    api.use(publishing.handler);
+    answerWines(account.id);
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+
+    // then
+    const button = screen.getByRole("button", { name: "Publish" });
+    expect(button.hasAttribute("disabled")).toBe(true);
+    await waitFor(() => expect(button.querySelector("[data-slot=spinner]")).not.toBeNull());
+    publishing.release();
+    expect(await screen.findByRole("button", { name: "Unpublish" })).toBeDefined();
+  });
+
+  it("asks to save unsaved changes before publishing, and publishes nothing on Cancel", async () => {
+    // given
+    const { user, path, wine } = await openWine(aWine(complete));
+    const sent = publishes(path, wine);
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Save your changes before publishing?",
+    });
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    // then
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(sent).toEqual([]);
+    expect(screen.getByLabelText<HTMLInputElement>("Region").value).toBe("Douro Superior");
+  });
+
+  it("saves, then publishes with the saved version, holding the dialog until both answer", async () => {
+    // given
+    const { user, account, wine, path } = await openWine(aWine(complete));
+    const saves = recordChanges(account.id, wine);
+    const publishing = answerOnRelease("put", `${path}/published`, {
+      ...wine,
+      region: "Douro Superior",
+      status: "PUBLISHED",
+      version: wine.version + 2,
+    });
+    api.use(publishing.handler);
+    answerWines(account.id);
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Save your changes before publishing?",
+    });
+
+    // when
+    await user.click(within(dialog).getByRole("button", { name: "Save and publish" }));
+
+    // then
+    await expect.poll(() => saves.map(({ region }) => region)).toEqual(["Douro Superior"]);
+    await waitFor(() =>
+      expect(
+        within(dialog)
+          .getByRole("button", { name: "Save and publish" })
+          .querySelector("[data-slot=spinner]"),
+      ).not.toBeNull(),
+    );
+    expect(within(dialog).getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    publishing.release();
+    expect(await screen.findByRole("button", { name: "Unpublish" })).toBeDefined();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("publishes with the version the save answered", async () => {
+    // given
+    const { user, account, wine, path } = await openWine(aWine(complete));
+    recordChanges(account.id, wine);
+    const sent = publishes(path, wine);
+    answerWines(account.id);
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Save and publish" }));
+
+    // then
+    expect(await screen.findByRole("button", { name: "Unpublish" })).toBeDefined();
+    expect(sent).toEqual([{ version: wine.version + 1 }]);
+  });
+
+  it("closes the dialog and publishes nothing when the save is refused", async () => {
+    // given
+    const { user, wine, path } = await openWine(aWine(complete));
+    const sent = publishes(path, wine);
+    await user.clear(await screen.findByLabelText("Price"));
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Save and publish" }));
+
+    // then
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(screen.getByText("Enter the price.")).toBeDefined();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Price")));
+    expect(sent).toEqual([]);
+    expect(screen.getByText("Draft")).toBeDefined();
+  });
+
+  it("says it couldn't publish the wine, with the reference, when publishing fails", async () => {
+    // given
+    const { user, path } = await openWine(aWine(complete));
+    api.use(
+      refuse("put", `${path}/published`, 500, "server.error", {
+        traceId: "9a01bc33c5e74a8b9d0f1e2a3b4c5d6f",
+      }),
+    );
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+
+    // then
+    expect(await screen.findByText("Couldn't publish the wine. Try again.")).toBeDefined();
+    expect(screen.getByText("9a01bc33")).toBeDefined();
+    expect(screen.getByText("Draft")).toBeDefined();
+  });
+
+  it("names what's missing, from the wine loaded again, when publishing is refused as incomplete", async () => {
+    // given
+    const { user, wine, path } = await openWine(aWine(complete));
+    const publish = await screen.findByRole("button", { name: "Publish" });
+    api.use(
+      refuse("put", `${path}/published`, 422, "cellar.wine.incomplete", {
+        params: { missing: ["alcohol"] },
+      }),
+      answer("get", path, { ...wine, alcohol: null, missing: ["alcohol"], version: 5 }),
+    );
+
+    // when
+    await user.click(publish);
+
+    // then
+    expect(await screen.findByText("To publish, add the alcohol.")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Publish" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("loads the wine again, with the toast, when publishing finds it changed elsewhere", async () => {
+    // given
+    const { user, wine, path } = await openWine(aWine(complete));
+    api.use(
+      refuse("put", `${path}/published`, 409, "conflict.stale"),
+      answer("get", path, { ...wine, producer: "Niepoort", version: wine.version + 1 }),
+    );
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+
+    // then
+    expect(
+      await screen.findByText("This wine was changed by someone else. Check it and try again."),
+    ).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Niepoort Reserva 2019" }),
+    ).toBeDefined();
+  });
+
+  it("unpublishes a published wine with the version in the cache, back to a draft", async () => {
+    // given
+    const { user, account, wine, path } = await openWine(
+      aWine({ ...complete, status: "PUBLISHED" }),
+    );
+    const sent = unpublishes(path, wine);
+    answerWines(account.id);
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Unpublish" }));
+
+    // then
+    expect(await screen.findByRole("button", { name: "Publish" })).toBeDefined();
+    expect(screen.getByText("Draft")).toBeDefined();
+    expect(sent).toEqual([`?version=${wine.version}`]);
+  });
+
+  it("says it couldn't unpublish the wine, with the reference, when unpublishing fails", async () => {
+    // given
+    const { user, path } = await openWine(aWine({ ...complete, status: "PUBLISHED" }));
+    api.use(
+      refuse("delete", `${path}/published`, 500, "server.error", {
+        traceId: "9a01bc33c5e74a8b9d0f1e2a3b4c5d6f",
+      }),
+    );
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Unpublish" }));
+
+    // then
+    expect(await screen.findByText("Couldn't unpublish the wine. Try again.")).toBeDefined();
+    expect(screen.getByText("9a01bc33")).toBeDefined();
+  });
+
+  it("loads the wine again, with the toast, when unpublishing finds it changed elsewhere", async () => {
+    // given
+    const { user, wine, path } = await openWine(aWine({ ...complete, status: "PUBLISHED" }));
+    api.use(
+      refuse("delete", `${path}/published`, 409, "conflict.stale"),
+      answer("get", path, { ...wine, producer: "Niepoort", version: wine.version + 1 }),
+    );
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Unpublish" }));
+
+    // then
+    expect(
+      await screen.findByText("This wine was changed by someone else. Check it and try again."),
+    ).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Niepoort Reserva 2019" }),
+    ).toBeDefined();
+  });
+
+  it("says the wine was removed when it's gone on publishing", async () => {
+    // given
+    const { user, account, path } = await openWine(aWine(complete));
+    const publish = await screen.findByRole("button", { name: "Publish" });
+    api.use(
+      refuse("put", `${path}/published`, 404, "cellar.wine.not_found"),
+      refuse("get", path, 404, "cellar.wine.not_found"),
+      answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])),
+    );
+
+    // when
+    await user.click(publish);
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
+  });
+
+  it("has no Publish or Unpublish without the permissions to publish and unpublish", async () => {
+    // given
+    const owner = anOwnerWithout(["cellar:wines:publish", "cellar:wines:unpublish"], {
+      products: ["cellar"],
+    });
+    const [account] = owner.accounts;
+    const draft = aWine(complete);
+    const published = aWine({ ...complete, status: "PUBLISHED" });
+    const wines = `/accounts/${account.id}/cellar/wines`;
+    api.use(answer("get", `${wines}/${draft.id}`, draft));
+    api.use(answer("get", `${wines}/${published.id}`, published));
+
+    // when
+    const { router } = renderRoute(`${wines}/${draft.id}`, { as: owner });
+    expect(await screen.findByLabelText("Producer")).toBeDefined();
+    const hasPublish = screen.queryByRole("button", { name: "Publish" }) !== null;
+    await router.navigate({ to: `${wines}/${published.id}` as never });
+    expect(await screen.findByText("Published")).toBeDefined();
+
+    // then
+    expect(hasPublish).toBe(false);
+    expect(screen.queryByRole("button", { name: "Unpublish" })).toBeNull();
   });
 });

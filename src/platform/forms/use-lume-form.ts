@@ -60,7 +60,7 @@ type Options<Schema extends RequestSchema, Answer> = {
 
 export type LumeFormState<Values extends FieldValues> = {
   methods: UseFormReturn<Values, unknown, Values>;
-  submit: (event?: React.BaseSyntheticEvent) => Promise<void>;
+  submit: (event?: React.BaseSyntheticEvent) => Promise<boolean>;
   discard: () => void;
   failure: Failure | null;
   isSaving: boolean;
@@ -69,6 +69,7 @@ export type LumeFormState<Values extends FieldValues> = {
   isChanged: boolean;
   isSaved: boolean;
   takeVersion: (sent: number, answered: number) => void;
+  focusFirstError: () => boolean;
 };
 
 export function useLumeForm<Schema extends RequestSchema, Answer>({
@@ -110,15 +111,17 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     try {
       const answer = await action.run(sentOf(values));
       if (adds) await adds.onAdded(answer);
-      if (!edits) return;
+      if (!edits) return true;
       startFrom(edits.valuesOf(answer));
       showSaved();
+      return true;
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
-      if (isAccessChanged(error)) return;
+      if (isAccessChanged(error)) return false;
       if (isOnFields(error, fieldNames(defaults))) showUnderFields(methods, error);
       else if (edits && error.code === "conflict.stale") setFailure(staleOf(edits, error));
       else setFailure(failureOf(error, sentences()));
+      return false;
     } finally {
       setIsSending(false);
     }
@@ -159,7 +162,11 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
 
   async function submit(event?: React.BaseSyntheticEvent) {
     setFailure(null);
-    await methods.handleSubmit(save)(event);
+    let isDone = false;
+    await methods.handleSubmit(async (values) => {
+      isDone = await save(values);
+    })(event);
+    return isDone;
   }
 
   function discard() {
@@ -178,6 +185,10 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     );
   }
 
+  function focusFirstError() {
+    return methods.control._focusError() === true;
+  }
+
   return {
     methods,
     submit,
@@ -189,6 +200,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     isChanged,
     isSaved,
     takeVersion,
+    focusFirstError,
   };
 }
 

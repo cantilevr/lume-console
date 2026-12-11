@@ -88,4 +88,12 @@ export const en = {
   removeFailed: "Couldn't remove the wine. Try again.",
   changedElsewhere: "This wine was changed by someone else. Check it and try again.",
   "cellar.wine.incomplete": "A published wine needs {{fields}}. Unpublish it first, or fill it in.",
+  publish: "Publish",
+  unpublish: "Unpublish",
+  missingTitle: "Not published yet",
+  missingBody: "To publish, add {{fields}}.",
+  saveBeforePublishTitle: "Save your changes before publishing?",
+  saveAndPublish: "Save and publish",
+  publishFailed: "Couldn't publish the wine. Try again.",
+  unpublishFailed: "Couldn't unpublish the wine. Try again.",
 } satisfies Record<keyof typeof pt, string>;

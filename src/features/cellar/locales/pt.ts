@@ -87,4 +87,12 @@ export const pt = {
   changedElsewhere: "Este vinho foi alterado por outra pessoa. Verifique-o e tente de novo.",
   "cellar.wine.incomplete":
     "Um vinho publicado precisa de {{fields}}. Despublique-o primeiro, ou preencha.",
+  publish: "Publicar",
+  unpublish: "Despublicar",
+  missingTitle: "Ainda não publicado",
+  missingBody: "Para publicar, adicione {{fields}}.",
+  saveBeforePublishTitle: "Guardar as alterações antes de publicar?",
+  saveAndPublish: "Guardar e publicar",
+  publishFailed: "Não foi possível publicar o vinho. Tente de novo.",
+  unpublishFailed: "Não foi possível despublicar o vinho. Tente de novo.",
 };

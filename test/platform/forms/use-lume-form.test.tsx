@@ -426,6 +426,60 @@ describe("useLumeForm, editing what's saved", () => {
       .toEqual([{ name: "Adega Ferreira", whatsapp: "+351 912 345 678", version: 3 }]);
   });
 
+  it("answers that it saved once the save is done", async () => {
+    // given
+    recordSaves();
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), " Lda");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save from outside the form" }));
+
+    // then
+    expect(await screen.findByText("It saved")).toBeDefined();
+  });
+
+  it("answers that it didn't save when a field is refused before sending", async () => {
+    // given
+    const sent = recordSaves();
+    const user = await renderForm();
+    await user.clear(screen.getByLabelText("Name"));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save from outside the form" }));
+
+    // then
+    expect(await screen.findByText("It didn't save")).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+
+  it("answers that it didn't save when the API refuses it", async () => {
+    // given
+    api.use(refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"));
+    const user = await renderForm();
+    await user.type(screen.getByLabelText("Name"), " Lda");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save from outside the form" }));
+
+    // then
+    expect(await screen.findByText("It didn't save")).toBeDefined();
+  });
+
+  it("focuses the first field with an error when asked", async () => {
+    // given
+    recordSaves();
+    const user = await renderForm();
+    await user.clear(screen.getByLabelText("Name"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Focus the first error" }));
+
+    // then
+    expect(document.activeElement).toBe(screen.getByLabelText("Name"));
+  });
+
   it("sends an emptied optional field as null", async () => {
     // given
     const sent = recordSaves();
