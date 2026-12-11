@@ -294,6 +294,98 @@ describe("useLumeForm", () => {
   });
 });
 
+describe("useLumeForm, when it checks a field", () => {
+  it("shows no error while you type in a field already left, until you leave it again", async () => {
+    // given
+    const user = userEvent.setup();
+    render(<EmailForm />);
+    const email = screen.getByLabelText("Email");
+    await user.type(email, "ana@casaferreira.pt");
+    await user.tab();
+
+    // when
+    await user.clear(email);
+    await user.type(email, "ana@");
+
+    // then
+    expect(screen.queryByText("Enter a valid email address.")).toBeNull();
+    await user.tab();
+    expect(await screen.findByText("Enter a valid email address.")).toBeDefined();
+  });
+
+  it("takes an error away as you type, once it's fixed", async () => {
+    // given
+    const user = userEvent.setup();
+    render(<EmailForm />);
+    const email = screen.getByLabelText("Email");
+    await user.type(email, "ana@");
+    await user.tab();
+    expect(await screen.findByText("Enter a valid email address.")).toBeDefined();
+
+    // when
+    await user.type(email, "casaferreira.pt");
+
+    // then
+    await waitFor(() => expect(screen.queryByText("Enter a valid email address.")).toBeNull());
+    expect(document.activeElement).toBe(email);
+  });
+
+  it("changes an error Save showed as you type, and takes it away once it's fixed", async () => {
+    // given
+    const user = await sendEmail("");
+    expect(await screen.findByText("Enter your email.")).toBeDefined();
+    const email = screen.getByLabelText("Email");
+
+    // when
+    await user.type(email, "ana@");
+
+    // then
+    expect(await screen.findByText("Enter a valid email address.")).toBeDefined();
+    await user.type(email, "casaferreira.pt");
+    await waitFor(() => expect(screen.queryByText("Enter a valid email address.")).toBeNull());
+  });
+
+  it("checks a field with no error again on the next Save, not when it's left, once the form was saved", async () => {
+    // given
+    const sent = recordSentBodies();
+    const user = await sendEmail("");
+    const email = screen.getByLabelText("Email");
+    await user.type(email, "ana@casaferreira.pt");
+    await waitFor(() => expect(screen.queryByText("Enter your email.")).toBeNull());
+
+    // when
+    await user.clear(email);
+    await user.type(email, "ana@");
+    await user.tab();
+
+    // then
+    expect(screen.queryByText("Enter a valid email address.")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("Enter a valid email address.")).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps the API's refusal of a field when it's left, and takes it away once it changes", async () => {
+    // given
+    api.use(
+      refuse("post", "/identity/sign-in-links", 422, "request.invalid", {
+        errors: [{ field: "email", code: "identity.email.unknown", params: {} }],
+      }),
+    );
+    const refusal = "No account uses this email. Check it, or ask whoever invited you.";
+    const user = await sendEmail("ana@casaferreira.pt");
+    expect(await screen.findByText(refusal)).toBeDefined();
+
+    // when
+    await user.tab();
+
+    // then
+    expect(screen.getByText(refusal)).toBeDefined();
+    await user.type(screen.getByLabelText("Email"), "x");
+    await waitFor(() => expect(screen.queryByText(refusal)).toBeNull());
+  });
+});
+
 describe("useLumeForm, editing what's saved", () => {
   async function renderForm() {
     const user = userEvent.setup();
