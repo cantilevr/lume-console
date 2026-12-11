@@ -74,20 +74,23 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   each, with "Optional, such as Garrafeira." as its placeholder; and Remove. Each field's label is
   read by screen readers only; "VAT included." shows once, under "Formats and prices", since the
   shared link shows prices so, and describes each price.
-- "Add a format" adds a 750 ml row without a price and moves focus to its size; Remove moves focus to
-  "Add a format". At 20 rows, "Add a format" is disabled, with "Up to 20 formats." beside it.
+- "Add a format" adds a row with no size chosen, its size showing "Choose a size", and without a
+  price, and moves focus to its size: a second format is almost never a second 750 ml, so the seller
+  picks it. Remove moves focus to "Add a format". At 20 rows, "Add a format" is disabled, with "Up to
+  20 formats." beside it.
 - A new wine starts with one 750 ml row and no price, since almost every wine has one; a row left
   without a price is refused before sending, "Enter the price.", so a seller who doesn't want it
-  removes it.
+  removes it. A row's size left without choosing one, or a Save with a row that has none, is refused
+  the same way, "Choose the size.", under its size.
 - A row whose size and units match a preset opens on that preset, else on "Other"; picking "Other"
-  keeps the row's size in the millilitres and units, to change, and the row stays on "Other" until a
-  preset is picked. The label stays the seller's.
+  keeps the row's size in the millilitres and units, to change, or starts them empty on a row with
+  no size, and the row stays on "Other" until a preset is picked. The label stays the seller's.
 - Checked before sending: a price above zero, the millilitres and the units, from the spec
   (`listing.offer.price_invalid`, `listing.quantity.invalid`, `listing.offer.units_invalid`); a price
   with more than two decimals, or that isn't a number, "Up to two decimals, such as 12,50."; and two
   rows alike, by size, units and label, case and accents ignored, as the API compares them, refused
-  on the second row's label, "This format is already listed.", Console's own check, since the spec
-  can't say it; the refusal goes once the rows are told apart. A refusal of an offer's field
+  on the second row's label (a row with no size yet is alike none), "This format is already
+  listed.", Console's own check, since the spec can't say it; the refusal goes once the rows are told apart. A refusal of an offer's field
   shows under that row's field: `offers[2].price` under the third row's price.
 
 ## States
@@ -104,6 +107,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | [A refusal in English](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-en) | Under the field, and the EN switch marked | `TranslatedField` |
 | [A refusal on a format](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-format) | Under its row's field: `offers[2].price` under the third row's price, which takes focus | `FormatsField` |
 | [Another size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-other-size) | "Other", with the millilitres and the units under it | `FormatsField` |
+| [No size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-no-size) | An added row: its size showing "Choose a size", and once its size is left without choosing one, or on Save, "Choose the size." under it | `FormatsField` |
 | [Too many formats](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-formats) | "Add a format" disabled at 20, with "Up to 20 formats." | `FormatsField` |
 | [Too many grapes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-too-many-grapes) | The input disabled at 10, with "Up to 10 grapes." | `TagsField` |
 | [No suggestions](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-no-suggestions) | The list closes; what's typed stays | `ComboboxField`, `TagsField` |
@@ -149,6 +153,8 @@ reads it.
 | `sizeCase6` | Case of 6 x 750 ml | Caixa de 6 x 750 ml |
 | `sizeCase12` | Case of 12 x 750 ml | Caixa de 12 x 750 ml |
 | `sizeOther` | Other | Outro |
+| `sizeChoose` | Choose a size | Escolha um formato |
+| `sizeRequired` | Choose the size. | Escolha o formato. |
 | `languagePt` | PT | PT |
 | `languageEn` | EN | EN |
 | `noSuggestions` | Nothing typed before | Nada escrito antes |

@@ -151,6 +151,8 @@ describe("Add a wine", () => {
     const sent = recordAdds(account.id);
     await user.type(screen.getByLabelText("Price"), "12,50");
     await user.click(screen.getByRole("button", { name: "Add a format" }));
+    await user.click(screen.getAllByRole("combobox", { name: "Size" })[1]);
+    await user.click(await screen.findByRole("option", { name: "750 ml" }));
     await user.type(screen.getAllByLabelText("Price")[1], "13");
 
     // when
