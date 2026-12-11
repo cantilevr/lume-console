@@ -83,7 +83,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   removes it. A row's size left without choosing one, or a Save with a row that has none, is refused
   the same way, "Choose the size.", under its size.
 - A row whose size and units match a preset opens on that preset, else on "Other"; picking "Other"
-  keeps the row's size in the millilitres and units, to change, and the row stays on "Other" until a
+  keeps the row's size in the millilitres and units, to change, or starts them empty on a row with no
+  size, and the row stays on "Other" until a
   preset is picked. The label stays the seller's.
 - Checked before sending: a price above zero, the millilitres and the units, from the spec
   (`listing.offer.price_invalid`, `listing.quantity.invalid`, `listing.offer.units_invalid`); a price
