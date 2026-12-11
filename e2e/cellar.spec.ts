@@ -162,4 +162,33 @@ test.describe("Cellar", () => {
     // then
     await expect(page.getByLabel("Price")).toHaveValue("14.00");
   });
+
+  test("removes a wine from its page, and no longer finds it on Wines", async ({ page }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    const wine = await addWine(page, owner.accountId, {
+      producer: "Quinta do Crasto",
+      name: { pt: "Reserva" },
+      vintage: 2019,
+      offers: [{ price: { cents: 1250, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    });
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines/${wine.id}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2019" }),
+    ).toBeVisible();
+
+    // when
+    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("menuitem", { name: "Remove" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
+
+    // then
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}/cellar/wines`);
+    await expect(page.getByText("Wine removed.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Wines" })).toBeVisible();
+    await expect(page.getByText("Quinta do Crasto")).toHaveCount(0);
+  });
 });

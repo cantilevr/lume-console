@@ -1,5 +1,5 @@
 import type { ChangeWineRequest, WineResponse } from "@cantilevr/lume-api-client";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const crasto = {
@@ -56,6 +56,23 @@ async function openWine(wine = aWine(crasto)) {
   api.use(answer("get", path, wine));
   const { router } = renderRoute(path, { as: owner });
   return { user, router, account, wine, path };
+}
+
+function removes(path: string) {
+  const sent: string[] = [];
+  api.use(
+    http.delete(`${apiUrl}${path}`, ({ request }) => {
+      sent.push(new URL(request.url).search);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return sent;
+}
+
+async function askToRemove(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "More" }));
+  await user.click(await screen.findByRole("menuitem", { name: "Remove" }));
+  return screen.findByRole("alertdialog", { name: "Remove this wine?" });
 }
 
 describe("A wine", () => {
@@ -265,5 +282,160 @@ describe("A wine", () => {
     expect(screen.getByRole("group", { name: "Ficha técnica" }).textContent).toContain(
       "Não definido",
     );
+  });
+
+  it("asks before removing the wine, then removes it and goes to Wines, without it", async () => {
+    // given
+    const { user, account, wine, path } = await openWine();
+    const sent = removes(path);
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+
+    // when
+    const dialog = await askToRemove(user);
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(await screen.findByText("Wine removed.")).toBeDefined();
+    expect(sent).toEqual([`?version=${wine.version}`]);
+    expect(screen.queryByText("Quinta do Crasto Reserva 2019")).toBeNull();
+  });
+
+  it("keeps the wine when you cancel removing it", async () => {
+    // given
+    const { user, path } = await openWine();
+    const sent = removes(path);
+    const dialog = await askToRemove(user);
+
+    // when
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    // then
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(sent).toEqual([]);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2019" }),
+    ).toBeDefined();
+  });
+
+  it("holds the dialog open, with a spinner, until the removal and the reloaded lists answer", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    const removal = answerOnRelease("delete", path);
+    const lists = answerOnRelease("get", `/accounts/${account.id}/cellar/wines`, aPageOf([]));
+    api.use(removal.handler, lists.handler);
+    await user.click(within(await askToRemove(user)).getByRole("button", { name: "Remove" }));
+    removal.release();
+
+    // when
+    await user.keyboard("{Escape}");
+
+    // then
+    const dialog = screen.getByRole("alertdialog", { name: "Remove this wine?" });
+    expect(
+      within(dialog).getByText("Its photo and technical sheet go with it. This can't be undone."),
+    ).toBeDefined();
+    expect(within(dialog).getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Remove" }).querySelector("[data-slot=spinner]"),
+      ).not.toBeNull(),
+    );
+    lists.release();
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+  });
+
+  it("goes to Wines without asking about unsaved changes once the wine is removed", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    removes(path);
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+
+    // when
+    const dialog = await askToRemove(user);
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("says it couldn't remove the wine, with the reference, when the removal fails", async () => {
+    // given
+    const { user, path } = await openWine();
+    api.use(
+      refuse("delete", path, 500, "server.error", { traceId: "9a01bc33c5e74a8b9d0f1e2a3b4c5d6f" }),
+    );
+    const dialog = await askToRemove(user);
+
+    // when
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+
+    // then
+    expect(await screen.findByText("Couldn't remove the wine. Try again.")).toBeDefined();
+    expect(screen.getByText("9a01bc33")).toBeDefined();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2019" }),
+    ).toBeDefined();
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("loads the wine again, keeping what was typed, when removing finds it changed elsewhere", async () => {
+    // given
+    const { user, wine, path } = await openWine();
+    await user.type(await screen.findByLabelText("Region"), " Superior");
+    api.use(
+      refuse("delete", path, 409, "conflict.stale"),
+      answer("get", path, { ...wine, producer: "Niepoort", version: wine.version + 1 }),
+    );
+    const dialog = await askToRemove(user);
+
+    // when
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+
+    // then
+    expect(
+      await screen.findByText("This wine was changed by someone else. Check it and try again."),
+    ).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Niepoort Reserva 2019" }),
+    ).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>("Region").value).toBe("Douro Superior");
+  });
+
+  it("says the wine was removed when it's gone on removing", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    const dialog = await askToRemove(user);
+    api.use(
+      refuse("delete", path, 404, "cellar.wine.not_found"),
+      refuse("get", path, 404, "cellar.wine.not_found"),
+      answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])),
+    );
+
+    // when
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
+  });
+
+  it("has no menu without the permission to remove the wine", async () => {
+    // given
+    const owner = anOwnerWithout(["cellar:wines:remove"], { products: ["cellar"] });
+    const [account] = owner.accounts;
+    const wine = aWine(crasto);
+    const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
+    api.use(answer("get", path, wine));
+
+    // when
+    renderRoute(path, { as: owner });
+
+    // then
+    expect(await screen.findByLabelText("Producer")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
   });
 });

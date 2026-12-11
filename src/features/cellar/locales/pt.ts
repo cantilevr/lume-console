@@ -78,6 +78,13 @@ export const pt = {
   "missing.alcohol": "o álcool",
   "missing.name": "um nome",
   "missing.offers": "um formato",
+  more: "Mais",
+  remove: "Remover",
+  removeWineTitle: "Remover este vinho?",
+  removeWineBodyEarly: "A fotografia e a ficha técnica vão com ele. Não é possível desfazer.",
+  wineRemoved: "Vinho removido.",
+  removeFailed: "Não foi possível remover o vinho. Tente de novo.",
+  changedElsewhere: "Este vinho foi alterado por outra pessoa. Verifique-o e tente de novo.",
   "cellar.wine.incomplete":
     "Um vinho publicado precisa de {{fields}}. Despublique-o primeiro, ou preencha.",
 };
