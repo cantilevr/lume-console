@@ -55,6 +55,8 @@ export const pt = {
   sizeCase6: "Caixa de 6 x 750 ml",
   sizeCase12: "Caixa de 12 x 750 ml",
   sizeOther: "Outro",
+  sizeChoose: "Escolha um formato",
+  sizeRequired: "Escolha o formato.",
   priceRequired: "Escreva o preço.",
   priceHint: "IVA incluído.",
   priceDecimals: "Até duas casas decimais, como 12,50.",

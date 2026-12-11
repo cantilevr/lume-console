@@ -7,15 +7,17 @@ import {
   get,
   type Path,
   type PathValue,
+  useController,
   useFieldArray,
   useWatch,
 } from "react-hook-form";
+import { describedBy, FieldFrame } from "./field-frame";
 import { MoneyField } from "./money-field";
 import { NumberField } from "./number-field";
 import { TranslatedField } from "./translated-field";
 import type { CheckRefusal, LumeFormState } from "./use-lume-form";
 import type { Language } from "@/platform/i18n/language";
-import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/ui/field";
+import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/ui/field";
 import { RepeatedRow, RepeatedRowField, RepeatedRows } from "@/ui/repeated-rows";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/select";
 
@@ -26,6 +28,8 @@ export type FormatsText = {
   hint: string;
   size: string;
   other: string;
+  choose: string;
+  sizeRequired: string;
   millilitres: string;
   units: string;
   price: string;
@@ -44,7 +48,6 @@ type Props<Values extends FieldValues> = {
   form: LumeFormState<Values>;
   name: ArrayPath<Values>;
   sizes: Size[];
-  added: Omit<Size, "label">;
   max: number;
   languages: Language[];
   text: FormatsText;
@@ -54,11 +57,12 @@ type Offer = Partial<NewOfferRequest>;
 
 const other = "other";
 
+const none = "";
+
 export function FormatsField<Values extends FieldValues>({
   form,
   name,
   sizes,
-  added,
   max,
   languages,
   text,
@@ -84,9 +88,7 @@ export function FormatsField<Values extends FieldValues>({
   }, [focusing, fields]);
 
   function onAdd() {
-    changeRows(() =>
-      append({ volumeMl: added.volumeMl, units: added.units } as never, { shouldFocus: false }),
-    );
+    changeRows(() => append({ volumeMl: null, units: null } as never, { shouldFocus: false }));
     setFocusing("added");
   }
 
@@ -154,38 +156,43 @@ function FormatRow<Values extends FieldValues>({
   const id = useId();
   const offer = useWatch({ control: form.methods.control, name: path as Path<Values> }) as Offer;
   const preset = sizes.findIndex((size) => isSize(offer, size));
-  const [isOther, setIsOther] = useState(preset === -1);
-  const chosen = isOther || preset === -1 ? other : String(preset);
+  const [isOther, setIsOther] = useState(preset === -1 && hasSize(offer));
+  const chosen = chosenOf(isOther, preset, offer);
 
   function onSize(value: string) {
     setIsOther(value === other);
-    if (value === other) return;
+    if (value === other) {
+      if (chosen === none) startOther(form, path);
+      return;
+    }
     const size = sizes[Number(value)];
     setValue(form, `${path}.volumeMl`, size.volumeMl);
     setValue(form, `${path}.units`, size.units);
   }
 
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const size = {
+    id,
+    sizes,
+    text,
+    chosen,
+    onSize,
+    isSaving: form.isSaving,
+    trigger,
+    triggerRef: (element: HTMLButtonElement | null) => {
+      trigger.current = element;
+      triggerRef(element);
+    },
+  };
+
   return (
     <>
       <RepeatedRowField width="medium">
-        <Field>
-          <FieldLabel htmlFor={id} isHidden>
-            {text.size}
-          </FieldLabel>
-          <Select value={chosen} onValueChange={onSize} disabled={form.isSaving}>
-            <SelectTrigger id={id} ref={triggerRef}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {sizes.map((size, index) => (
-                <SelectItem key={size.label} value={String(index)}>
-                  {size.label}
-                </SelectItem>
-              ))}
-              <SelectItem value={other}>{text.other}</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
+        {chosen === none ? (
+          <NoSizeYet form={form} path={path} {...size} />
+        ) : (
+          <SizeSelect {...size} />
+        )}
         {chosen === other && (
           <>
             <NumberField
@@ -236,6 +243,107 @@ function FormatRow<Values extends FieldValues>({
   );
 }
 
+type SizeProps = {
+  id: string;
+  sizes: Size[];
+  text: FormatsText;
+  chosen: string;
+  onSize: (value: string) => void;
+  isSaving: boolean;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+  triggerRef: React.RefCallback<HTMLButtonElement>;
+  error?: string;
+  onLeave?: () => void;
+};
+
+function SizeSelect({
+  id,
+  sizes,
+  text,
+  chosen,
+  onSize,
+  isSaving,
+  trigger,
+  triggerRef,
+  error,
+  onLeave,
+}: SizeProps) {
+  return (
+    <FieldFrame id={id} label={text.size} error={error} isLabelHidden>
+      <Select value={chosen} onValueChange={onSize} disabled={isSaving}>
+        <SelectTrigger
+          id={id}
+          ref={triggerRef}
+          onBlur={(event) => {
+            if (event.currentTarget.getAttribute("aria-expanded") !== "true") onLeave?.();
+          }}
+          {...describedBy(id, error)}
+        >
+          <SelectValue placeholder={text.choose} />
+        </SelectTrigger>
+        <SelectContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            trigger.current?.focus({ preventScroll: true });
+          }}
+        >
+          {sizes.map((size, index) => (
+            <SelectItem key={size.label} value={String(index)}>
+              {size.label}
+            </SelectItem>
+          ))}
+          <SelectItem value={other}>{text.other}</SelectItem>
+        </SelectContent>
+      </Select>
+    </FieldFrame>
+  );
+}
+
+function NoSizeYet<Values extends FieldValues>({
+  form,
+  path,
+  triggerRef,
+  ...size
+}: SizeProps & { form: LumeFormState<Values>; path: string }) {
+  const { field, fieldState } = useController({
+    control: form.methods.control,
+    name: `${path}.volumeMl` as Path<Values>,
+  });
+  const unitsError = get(form.methods.formState.errors, `${path}.units`) as
+    HookFieldError | undefined;
+  const isRefused = fieldState.error !== undefined || unitsError !== undefined;
+
+  return (
+    <SizeSelect
+      {...size}
+      triggerRef={(trigger) => {
+        field.ref(trigger);
+        triggerRef(trigger);
+      }}
+      error={isRefused ? size.text.sizeRequired : undefined}
+      onLeave={field.onBlur}
+    />
+  );
+}
+
+function startOther<Values extends FieldValues>(form: LumeFormState<Values>, path: string) {
+  for (const name of [`${path}.volumeMl`, `${path}.units`]) {
+    form.methods.resetField(name as Path<Values>, {
+      defaultValue: null as PathValue<Values, Path<Values>>,
+    });
+  }
+}
+
+function chosenOf(isOther: boolean, preset: number, offer: Offer) {
+  if (isOther) return other;
+  if (preset !== -1) return String(preset);
+  return hasSize(offer) ? other : none;
+}
+
+function hasSize(offer: Offer) {
+  return offer.volumeMl != null || offer.units != null;
+}
+
 function setValue<Values extends FieldValues>(
   form: LumeFormState<Values>,
   path: string,
@@ -243,6 +351,7 @@ function setValue<Values extends FieldValues>(
 ) {
   form.methods.setValue(path as Path<Values>, value as PathValue<Values, Path<Values>>, {
     shouldDirty: true,
+    shouldValidate: get(form.methods.formState.errors, path) !== undefined,
   });
 }
 
@@ -260,7 +369,10 @@ export function duplicateOffers(offers: Offer[], name: string): CheckRefusal[] {
 
 function isAlike(one: Offer, other: Offer) {
   return (
-    one.volumeMl === other.volumeMl && one.units === other.units && labelOf(one) === labelOf(other)
+    hasSize(one) &&
+    one.volumeMl === other.volumeMl &&
+    one.units === other.units &&
+    labelOf(one) === labelOf(other)
   );
 }
 

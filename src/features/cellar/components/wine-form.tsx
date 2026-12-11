@@ -76,7 +76,6 @@ export function WineForm({ accountId, form, cancel }: Props) {
         form={form}
         name="offers"
         sizes={sizes}
-        added={newFormat}
         max={maxFormats}
         languages={languages}
         text={{
@@ -84,6 +83,8 @@ export function WineForm({ accountId, form, cancel }: Props) {
           hint: t("priceHint"),
           size: t("size"),
           other: t("sizeOther"),
+          choose: t("sizeChoose"),
+          sizeRequired: t("sizeRequired"),
           millilitres: t("millilitres"),
           units: t("units"),
           price: t("priceEuros"),
