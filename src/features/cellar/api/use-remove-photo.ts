@@ -23,7 +23,7 @@ export function useRemovePhoto(accountId: string, wineId: string, onChanged?: On
 
   function run() {
     return inTurn(queryClient, wine.queryKey, async () => {
-      const { version } = await queryClient.ensureQueryData(wine);
+      const { version } = await queryClient.query({ ...wine, staleTime: "static" });
       try {
         const removed = await action.run({ accountId, wineId, params: { version } });
         onChanged?.(version, removed);

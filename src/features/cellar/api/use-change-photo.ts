@@ -23,7 +23,7 @@ export function useChangePhoto(accountId: string, wineId: string, onChanged?: On
 
   function run(key: string) {
     return inTurn(queryClient, wine.queryKey, async () => {
-      const { version } = await queryClient.ensureQueryData(wine);
+      const { version } = await queryClient.query({ ...wine, staleTime: "static" });
       try {
         const changed = await action.run({ accountId, wineId, data: { key, version } });
         onChanged?.(version, changed);

@@ -54,6 +54,11 @@ Engineering conventions.
   `JSXOpeningElement[name.name=/^[a-z]/]`) and pass no `className` or `style`
   (`react/forbid-component-props`; one passed through a spread is left to review). They're made only
   of `ui/`, `platform/` and their feature's components (see `patterns/features.md`).
+- No code, app or test, uses an API its library marks deprecated
+  (`@typescript-eslint/no-deprecated`), so an upgrade that deprecates something Console uses,
+  Renovate's included, fails lint until the code moves off it. A stub that must still declare a
+  deprecated member of the type it stands in for, such as `test/setup-jsdom.ts`' `matchMedia`,
+  disables the rule on that line, saying why.
 
 ## Renovate
 

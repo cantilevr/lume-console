@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_signedIn")({
 
 async function loadYou(queryClient: QueryClient) {
   try {
-    const me = await queryClient.ensureQueryData(meQuery());
+    const me = await queryClient.query({ ...meQuery(), staleTime: "static" });
     setSentryUser(me.id);
     await changeLanguage(me.language);
   } catch (error) {

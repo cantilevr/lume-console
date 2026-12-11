@@ -27,7 +27,7 @@ async function everyAccountOf(signal: AbortSignal) {
 }
 
 export function loadMyAccounts(queryClient: QueryClient) {
-  return queryClient.ensureQueryData(myAccountsQuery());
+  return queryClient.query({ ...myAccountsQuery(), staleTime: "static" });
 }
 
 export function useMyAccounts() {
@@ -40,7 +40,7 @@ export async function startingPoint(
   queryClient: QueryClient,
   { usesLast }: { usesLast: boolean },
 ): Promise<StartingPoint> {
-  const accounts = await queryClient.ensureQueryData(myAccountsQuery());
+  const accounts = await queryClient.query({ ...myAccountsQuery(), staleTime: "static" });
   const [only] = accounts;
   if (!only) return "none";
   if (accounts.length === 1) return { home: only.id };

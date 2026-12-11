@@ -64,7 +64,9 @@ export function winesQuery(accountId: string, filters: WineFilterValues = {}) {
 export function loadWines(queryClient: QueryClient, accountId: string, filters?: WineFilterValues) {
   const query = winesQuery(accountId, filters);
   const stale = queryClient.getQueryState(query.queryKey)?.isInvalidated;
-  return stale ? queryClient.fetchInfiniteQuery(query) : queryClient.ensureInfiniteQueryData(query);
+  return stale
+    ? queryClient.infiniteQuery(query)
+    : queryClient.infiniteQuery({ ...query, staleTime: "static" });
 }
 
 export function useWines(accountId: string, filters?: WineFilterValues) {

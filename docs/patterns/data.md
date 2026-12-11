@@ -37,9 +37,10 @@ export function useChangeAccountDetails(accountId: AccountId) {
   and function (Orval's own query options allow `skipToken`, which `useSuspenseQuery` refuses): `useMe()`,
   `useAccount()`, `useMyAccounts()`. The route has already loaded it, so it's never `undefined`.
 - The exception is a home card's figures, `useWineCounts()`: its failure shows in the card, not as the
-  page's error, so the route prefetches it (`prefetchQuery`, which never throws) and the card reads it
-  with `useQuery`, `retryOnMount` off: loaded while it has counts, even if reloading them fails; failed
-  once it has failed with none, even while it loads again; loading only before its first answer.
+  page's error, so the route loads it with `queryClient.query`, dropping its failure so it never
+  throws, and the card reads it with `useQuery`, `retryOnMount` off: loaded while it has counts, even
+  if reloading them fails; failed once it has failed with none, even while it loads again; loading
+  only before its first answer.
 - Wines' list, `useWines()`, is the other: its filters change without a page change, so it reads with
   `useInfiniteQuery`, keeping the list shown (`keepPreviousData`) while a changed filter's list loads,
   and throwing to the page's error only when it fails with no list for those filters. The route loads

@@ -26,7 +26,7 @@ export function useUnpublishWine(accountId: string, wineId: string, onChanged?: 
 
   function run() {
     return inTurn(queryClient, wine.queryKey, async () => {
-      const { version } = await queryClient.ensureQueryData(wine);
+      const { version } = await queryClient.query({ ...wine, staleTime: "static" });
       try {
         const changed = await action.run({ accountId, wineId, params: { version } });
         onChanged?.(version, changed);
