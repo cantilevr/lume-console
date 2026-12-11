@@ -120,7 +120,8 @@ Only a bug in Console can cause these, so they share one sentence and go to Sent
 `request.idempotency_key.missing`, `request.idempotency_key.invalid`, `request.route_unknown`,
 `request.method_not_allowed`, `request.unsupported_type`, `command.id_reused`,
 `command.occurred_at.invalid`, `paging.cursor.invalid`, `paging.limit.invalid` (Console sends only the
-API's own cursors, and at most 200 at a time).
+API's own cursors, and at most 200 at a time), `listing.offer.repeated` (a wine's form sends each
+format's id once).
 
 | Key | English | Portuguese |
 |---|---|---|

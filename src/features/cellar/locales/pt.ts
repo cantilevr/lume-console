@@ -69,4 +69,12 @@ export const pt = {
   "cellar.vintage.invalid": "Escreva um ano entre 1800 e o próximo.",
   "cellar.alcohol.invalid": "Escreva uma percentagem de 0 a 25.",
   "cellar.wine.not_found": "Este vinho foi removido.",
+  wine: "Vinho",
+  goToWines: "Ir para Vinhos",
+  "missing.producer": "o produtor",
+  "missing.alcohol": "o álcool",
+  "missing.name": "um nome",
+  "missing.offers": "um formato",
+  "cellar.wine.incomplete":
+    "Um vinho publicado precisa de {{fields}}. Despublique-o primeiro, ou preencha.",
 };

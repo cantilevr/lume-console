@@ -6,3 +6,8 @@ export function wineName(wine: Wine, accountLanguages: Language[], language: Lan
   const readIn = accountLanguages.includes(language) ? [language, main] : [main];
   return readIn.map((each) => wine.name?.[each]).find(Boolean) ?? null;
 }
+
+export function wineTitle(wine: Wine, accountLanguages: Language[], language: Language) {
+  const parts = [wine.producer, wineName(wine, accountLanguages, language), wine.vintage];
+  return parts.filter(Boolean).join(" ") || null;
+}

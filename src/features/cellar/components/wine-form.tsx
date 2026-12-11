@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account";
 import type { NewWine } from "@/features/cellar/api/use-add-wine";
+import type { WineChange } from "@/features/cellar/api/use-change-wine";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { ComboboxField } from "@/platform/forms/combobox-field";
 import { FormActions } from "@/platform/forms/form-actions";
@@ -19,11 +20,13 @@ export const newFormat = { volumeMl: 750, units: 1 };
 
 type Props = {
   accountId: string;
-  form: LumeFormState<NewWine>;
+  form: LumeFormState<NewWine> | LumeFormState<WineChange>;
   cancel?: React.ReactNode;
 };
 
-export function WineForm({ accountId, form, cancel }: Props) {
+export function WineForm({ accountId, form: either, cancel }: Props) {
+  // A change holds every field a new wine does; its version and its formats' ids have no field.
+  const form = either as LumeFormState<NewWine>;
   const { t } = useTranslation("cellar");
   const { languages } = useAccount(accountId);
   const sizes: Size[] = [

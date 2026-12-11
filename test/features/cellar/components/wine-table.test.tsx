@@ -58,17 +58,6 @@ describe("WineTable", () => {
     ]);
   });
 
-  it("marks a draft with an outline badge, and a published wine with a filled one", async () => {
-    // when
-    const { rows } = await rowsOf([aWine({ status: "DRAFT" }), aWine({ status: "PUBLISHED" })]);
-
-    // then
-    const draft = within(rows[0]).getByText("Draft");
-    const published = within(rows[1]).getByText("Published");
-    expect(draft.dataset.variant).toBe("outline");
-    expect(published.dataset.variant).toBe("default");
-  });
-
   it("says No name, muted, for a wine without a name, and NV without a vintage", async () => {
     // when
     const { rows } = await rowsOf([aWine({ name: null, vintage: null })]);

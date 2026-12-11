@@ -4,8 +4,9 @@ import { Thumbnail } from "@/ui/thumbnail";
 
 type Props = {
   wine: Wine;
+  size?: "lg" | "xl";
 };
 
-export function WineThumbnail({ wine }: Props) {
-  return <Thumbnail src={wine.photoUrl} icon={<Bottle />} />;
+export function WineThumbnail({ wine, size }: Props) {
+  return <Thumbnail src={wine.photoUrl} icon={<Bottle />} size={size} />;
 }

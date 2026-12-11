@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aWine } from "../../../builders/wine";
-import { wineName } from "@/features/cellar/components/wine-name";
+import { wineName, wineTitle } from "@/features/cellar/components/wine-name";
 
 describe("wineName", () => {
   it("is the name in your language when the account has it", () => {
@@ -56,5 +56,40 @@ describe("wineName", () => {
 
     // then
     expect(name).toBeNull();
+  });
+});
+
+describe("wineTitle", () => {
+  it("is the producer, the name and the vintage", () => {
+    // given
+    const wine = aWine({ producer: "Quinta do Crasto", name: { pt: "Reserva" }, vintage: 2019 });
+
+    // when
+    const title = wineTitle(wine, ["pt"], "en");
+
+    // then
+    expect(title).toBe("Quinta do Crasto Reserva 2019");
+  });
+
+  it("is as much of them as is set", () => {
+    // given
+    const wine = aWine({ producer: "Niepoort", name: null, vintage: null });
+
+    // when
+    const title = wineTitle(wine, ["pt"], "en");
+
+    // then
+    expect(title).toBe("Niepoort");
+  });
+
+  it("is nothing when none is set", () => {
+    // given
+    const wine = aWine({ producer: null, name: null, vintage: null });
+
+    // when
+    const title = wineTitle(wine, ["pt"], "en");
+
+    // then
+    expect(title).toBeNull();
   });
 });

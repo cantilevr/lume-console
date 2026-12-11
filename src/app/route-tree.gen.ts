@@ -19,6 +19,7 @@ import { Route as SignedInAccountsAccountIdCellarRouteImport } from './routes/_s
 import { Route as SignedInAccountsAccountIdCellarIndexRouteImport } from './routes/_signedIn/accounts/$accountId/cellar/index'
 import { Route as SignedInAccountsAccountIdSettingsDetailsRouteImport } from './routes/_signedIn/accounts/$accountId/settings/details'
 import { Route as SignedInAccountsAccountIdCellarWinesIndexRouteImport } from './routes/_signedIn/accounts/$accountId/cellar/wines/index'
+import { Route as SignedInAccountsAccountIdCellarWinesWineIdRouteImport } from './routes/_signedIn/accounts/$accountId/cellar/wines/$wineId'
 import { Route as SignedInAccountsAccountIdCellarWinesNewRouteImport } from './routes/_signedIn/accounts/$accountId/cellar/wines/new'
 
 const SignedInRoute = SignedInRouteImport.update({
@@ -76,6 +77,12 @@ const SignedInAccountsAccountIdCellarWinesIndexRoute =
     path: '/wines/',
     getParentRoute: () => SignedInAccountsAccountIdCellarRoute,
   } as any)
+const SignedInAccountsAccountIdCellarWinesWineIdRoute =
+  SignedInAccountsAccountIdCellarWinesWineIdRouteImport.update({
+    id: '/wines/$wineId',
+    path: '/wines/$wineId',
+    getParentRoute: () => SignedInAccountsAccountIdCellarRoute,
+  } as any)
 const SignedInAccountsAccountIdCellarWinesNewRoute =
   SignedInAccountsAccountIdCellarWinesNewRouteImport.update({
     id: '/wines/new',
@@ -92,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
   '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
   '/accounts/$accountId/cellar/': typeof SignedInAccountsAccountIdCellarIndexRoute
+  '/accounts/$accountId/cellar/wines/$wineId': typeof SignedInAccountsAccountIdCellarWinesWineIdRoute
   '/accounts/$accountId/cellar/wines/new': typeof SignedInAccountsAccountIdCellarWinesNewRoute
   '/accounts/$accountId/cellar/wines/': typeof SignedInAccountsAccountIdCellarWinesIndexRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesByTo {
   '/accounts/$accountId': typeof SignedInAccountsAccountIdIndexRoute
   '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
   '/accounts/$accountId/cellar': typeof SignedInAccountsAccountIdCellarIndexRoute
+  '/accounts/$accountId/cellar/wines/$wineId': typeof SignedInAccountsAccountIdCellarWinesWineIdRoute
   '/accounts/$accountId/cellar/wines/new': typeof SignedInAccountsAccountIdCellarWinesNewRoute
   '/accounts/$accountId/cellar/wines': typeof SignedInAccountsAccountIdCellarWinesIndexRoute
 }
@@ -116,6 +125,7 @@ export interface FileRoutesById {
   '/_signedIn/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
   '/_signedIn/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
   '/_signedIn/accounts/$accountId/cellar/': typeof SignedInAccountsAccountIdCellarIndexRoute
+  '/_signedIn/accounts/$accountId/cellar/wines/$wineId': typeof SignedInAccountsAccountIdCellarWinesWineIdRoute
   '/_signedIn/accounts/$accountId/cellar/wines/new': typeof SignedInAccountsAccountIdCellarWinesNewRoute
   '/_signedIn/accounts/$accountId/cellar/wines/': typeof SignedInAccountsAccountIdCellarWinesIndexRoute
 }
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/accounts/$accountId/'
     | '/accounts/$accountId/settings/details'
     | '/accounts/$accountId/cellar/'
+    | '/accounts/$accountId/cellar/wines/$wineId'
     | '/accounts/$accountId/cellar/wines/new'
     | '/accounts/$accountId/cellar/wines/'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/accounts/$accountId'
     | '/accounts/$accountId/settings/details'
     | '/accounts/$accountId/cellar'
+    | '/accounts/$accountId/cellar/wines/$wineId'
     | '/accounts/$accountId/cellar/wines/new'
     | '/accounts/$accountId/cellar/wines'
   id:
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/_signedIn/accounts/$accountId/'
     | '/_signedIn/accounts/$accountId/settings/details'
     | '/_signedIn/accounts/$accountId/cellar/'
+    | '/_signedIn/accounts/$accountId/cellar/wines/$wineId'
     | '/_signedIn/accounts/$accountId/cellar/wines/new'
     | '/_signedIn/accounts/$accountId/cellar/wines/'
   fileRoutesById: FileRoutesById
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInAccountsAccountIdCellarWinesIndexRouteImport
       parentRoute: typeof SignedInAccountsAccountIdCellarRoute
     }
+    '/_signedIn/accounts/$accountId/cellar/wines/$wineId': {
+      id: '/_signedIn/accounts/$accountId/cellar/wines/$wineId'
+      path: '/wines/$wineId'
+      fullPath: '/accounts/$accountId/cellar/wines/$wineId'
+      preLoaderRoute: typeof SignedInAccountsAccountIdCellarWinesWineIdRouteImport
+      parentRoute: typeof SignedInAccountsAccountIdCellarRoute
+    }
     '/_signedIn/accounts/$accountId/cellar/wines/new': {
       id: '/_signedIn/accounts/$accountId/cellar/wines/new'
       path: '/wines/new'
@@ -246,6 +266,7 @@ declare module '@tanstack/react-router' {
 
 interface SignedInAccountsAccountIdCellarRouteChildren {
   SignedInAccountsAccountIdCellarIndexRoute: typeof SignedInAccountsAccountIdCellarIndexRoute
+  SignedInAccountsAccountIdCellarWinesWineIdRoute: typeof SignedInAccountsAccountIdCellarWinesWineIdRoute
   SignedInAccountsAccountIdCellarWinesNewRoute: typeof SignedInAccountsAccountIdCellarWinesNewRoute
   SignedInAccountsAccountIdCellarWinesIndexRoute: typeof SignedInAccountsAccountIdCellarWinesIndexRoute
 }
@@ -254,6 +275,8 @@ const SignedInAccountsAccountIdCellarRouteChildren: SignedInAccountsAccountIdCel
   {
     SignedInAccountsAccountIdCellarIndexRoute:
       SignedInAccountsAccountIdCellarIndexRoute,
+    SignedInAccountsAccountIdCellarWinesWineIdRoute:
+      SignedInAccountsAccountIdCellarWinesWineIdRoute,
     SignedInAccountsAccountIdCellarWinesNewRoute:
       SignedInAccountsAccountIdCellarWinesNewRoute,
     SignedInAccountsAccountIdCellarWinesIndexRoute:

@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
 
 describe("PageHeader", () => {
-  it("shows its title as the page's heading, with its image, line and actions", () => {
+  it("shows its title as the page's heading, with its image, line, badge and actions", () => {
     // when
     render(
       <PageHeader
         title="Casa Ferreira"
         image={<span>CF</span>}
         description="Your account"
+        badge={<span>Draft</span>}
         actions={<button>Edit details</button>}
       />,
     );
@@ -19,6 +20,7 @@ describe("PageHeader", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Casa Ferreira" })).toBeDefined();
     expect(screen.getByText("CF")).toBeDefined();
     expect(screen.getByText("Your account")).toBeDefined();
+    expect(screen.getByText("Draft")).toBeDefined();
     expect(screen.getByRole("button", { name: "Edit details" })).toBeDefined();
   });
 

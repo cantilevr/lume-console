@@ -95,9 +95,9 @@ const form = useLumeForm({
 - A form whose request replaces the whole resource, as a wine's `PUT`, passes `edits` with
   `sends: 'whole'`: it sends every field, still counting only the changed ones for Save and Discard.
 - A form that edits what's saved passes `edits`: `valuesOf`, the form's values from the action's
-  answer, and `loadLatest`, the latest values from the API. It then sends a patch, counts changes,
-  shows Discard and "Saved", treats `conflict.stale` as below, and asks before you leave
-  (`LumeForm` draws `LeaveGuard`).
+  answer, and `loadLatest`, the latest values from the API. It then sends a patch (unless it sends
+  the whole), counts changes, shows Discard and "Saved", treats `conflict.stale` as below, and asks
+  before you leave (`LumeForm` draws `LeaveGuard`).
 - A form that adds, as Add a wine, passes `adds: { onAdded }`. It sends every field, counts changes
   from its defaults, so Save is off until something's typed, and asks before you leave. In place of
   Discard, `FormActions` shows the page's `cancel`, a link, which the leave guard asks before
@@ -174,7 +174,7 @@ stateDiagram-v2
 |---|---|
 | Nothing changed | Save is disabled |
 | Something changed | Save is on, and, in a form that edits, Discard appears, which puts back the values the form opened with and moves focus to the first field, since Discard itself goes |
-| You press Save, or Enter | In a form that edits, only the fields you changed are sent, as a merge patch; elsewhere, every field. An emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
+| You press Save, or Enter | In a form that edits, only the fields you changed are sent, as a merge patch, unless it sends the whole (`sends: 'whole'`), which sends every field; elsewhere, every field. An emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
 | Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
 | Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save, in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |

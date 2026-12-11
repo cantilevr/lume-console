@@ -30,12 +30,16 @@ function valuesOf(account: AccountResponse) {
   return { name: account.name, whatsapp: account.whatsapp, version: account.version };
 }
 
-function EditingForm() {
+type Props = {
+  sends?: "whole";
+};
+
+function EditingForm({ sends }: Props) {
   const form = useLumeForm({
     schema: schemas.ChangeAccountDetailsBody,
     defaults: starting,
     action: { run: (values) => changeAccountDetails(accountId, values), pending: false },
-    edits: { valuesOf, loadLatest: async () => valuesOf(await getAccount(accountId)) },
+    edits: { valuesOf, loadLatest: async () => valuesOf(await getAccount(accountId)), sends },
   });
   return (
     <LumeForm form={form}>
@@ -53,7 +57,7 @@ function EditingForm() {
   );
 }
 
-export function renderEditingForm() {
+export function renderEditingForm({ sends }: Props = {}) {
   const root = createRootRoute({ component: Outlet });
   const formRoute = createRoute({
     getParentRoute: () => root,
@@ -61,7 +65,7 @@ export function renderEditingForm() {
     component: () => (
       <>
         <Link to={"/elsewhere" as never}>Elsewhere</Link>
-        <EditingForm />
+        <EditingForm sends={sends} />
       </>
     ),
   });
