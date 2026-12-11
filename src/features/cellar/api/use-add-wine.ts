@@ -13,6 +13,11 @@ export type NewWine = AddWineRequest;
 
 export const addWineSchema = schemas.AddWineBody;
 
+export const addWineMaxima = {
+  grapes: schemas.addWineBodyGrapesMax,
+  formats: schemas.addWineBodyOffersMax,
+};
+
 export function useAddWine(accountId: string) {
   const queryClient = useQueryClient();
   const action = useAction({

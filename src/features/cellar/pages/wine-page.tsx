@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { WineGonePage } from "./wine-gone-page";
 import { useAccount } from "@/features/account";
 import {
+  changeWineMaxima,
   changeWineSchema,
   useChangeWine,
   type WineChange,
@@ -54,7 +55,7 @@ export function WinePage({ accountId, wineId }: Props) {
         badge={<WineStatusBadge wine={wine} />}
       />
       <Separator />
-      <WineForm accountId={accountId} form={form} />
+      <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />
     </Page>
   );
 }

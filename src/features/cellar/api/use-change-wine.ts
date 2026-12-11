@@ -18,6 +18,11 @@ export type WineChange = ChangeWineRequest;
 
 export const changeWineSchema = schemas.ChangeWineBody;
 
+export const changeWineMaxima = {
+  grapes: schemas.changeWineBodyGrapesMax,
+  formats: schemas.changeWineBodyOffersMax,
+};
+
 export function useChangeWine(accountId: string, wineId: string) {
   const queryClient = useQueryClient();
   const router = useRouter();

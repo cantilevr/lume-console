@@ -36,6 +36,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Tasting notes | `TranslatedField`, a `Textarea` | `notes`, the account's languages | Up to 2,000 characters each |
 | Formats | `FormatsField` | `offers` | See below |
 
+- **The maxima**, 10 grapes and 20 formats, are the request's, from the client: the page passes
+  `WineForm` its own, `addWineMaxima` here and `changeWineMaxima` on the wine's page.
 - **The account's languages** (see `languages.md`): with one, `TranslatedField` is a plain field, with
   no switch, and sends that language alone. With two, it shows one at a time, the main one first; its
   switch marks a language that holds text, and one with an error, so an error in English isn't hidden
