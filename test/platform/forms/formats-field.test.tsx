@@ -293,6 +293,47 @@ describe("FormatsField", () => {
     expect(prices.map((each) => each.getAttribute("aria-invalid"))).toEqual(["true", null]);
   });
 
+  it("shows no error on the added row while a format listed twice is refused", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250) },
+      { volumeMl: 750, units: 1, price: euros(1300) },
+    ]);
+    await save(user);
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Add a format" }));
+
+    // then
+    await settled();
+    expect(screen.queryByText("Enter the price.")).toBeNull();
+    expect(screen.getAllByText("This format is already listed.")).toHaveLength(1);
+    const labels = screen.getAllByRole("textbox", { name: "Label" });
+    expect(labels.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, "true", null]);
+  });
+
+  it("shows no error on a row not left when a format is removed while one listed twice is refused", async () => {
+    // given
+    const user = renderFormats([
+      { volumeMl: 375, units: 1 },
+      { volumeMl: 750, units: 1, price: euros(1250) },
+      { volumeMl: 750, units: 6, price: euros(7000) },
+      { volumeMl: 750, units: 6, price: euros(7200) },
+    ]);
+    await user.click(screen.getAllByRole("textbox", { name: "Label" })[3]);
+    await user.tab();
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+
+    // when
+    await user.click(screen.getAllByRole("button", { name: "Remove this format" })[1]);
+
+    // then
+    await settled();
+    expect(screen.queryByText("Enter the price.")).toBeNull();
+    expect(screen.getAllByText("This format is already listed.")).toHaveLength(1);
+  });
+
   it("refuses an added format alike the first once its label is left, until they're told apart", async () => {
     // given
     const user = renderFormats([{ volumeMl: 750, units: 1, price: euros(1250) }]);

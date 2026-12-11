@@ -285,7 +285,7 @@ function useDuplicatesGoOnceFixed<Values extends FieldValues>(
   const { methods } = form;
   useEffect(() => {
     const { unsubscribe } = methods.watch((_, { name: changed }) => {
-      if (!changed?.startsWith(name)) return;
+      if (!changed?.startsWith(`${name}.`)) return;
       const refused = labelsRefusedAsDuplicates(methods.formState.errors, name);
       if (refused.length > 0) void methods.trigger(refused as Path<Values>[]);
     });
@@ -318,7 +318,7 @@ function useRowsCheckedOnceLeft<Values extends FieldValues>(
             check.isRunning = true;
             return;
           }
-          if (!check.isRunning) return;
+          if (!check.isRunning || get(validatingFields, name) !== undefined) return;
           queueMicrotask(() => {
             if (listCheck.current === check) listCheck.current = null;
           });
