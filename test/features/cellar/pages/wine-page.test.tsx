@@ -86,18 +86,6 @@ describe("A wine", () => {
     await waitFor(() => expect(document.title).toBe("Wine · Casa Ferreira · lume"));
   });
 
-  it("takes no more grapes once a wine has 10, saying so", async () => {
-    // given
-    const grapes = Array.from({ length: 10 }, (_, index) => `Grape ${index + 1}`);
-
-    // when
-    await openWine(aWine({ ...crasto, grapes }));
-
-    // then
-    expect(await screen.findByText("Up to 10 grapes.")).toBeDefined();
-    expect(screen.getByLabelText("Grapes").getAttribute("aria-disabled")).toBe("true");
-  });
-
   it("saves the whole wine, each format keeping its id, with the version it opened with, and shows the answer", async () => {
     // given
     const { user, account, wine } = await openWine();

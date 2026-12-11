@@ -5,7 +5,7 @@ sheet and form, and publishing it. It needs `cellar:wines:view`.
 
 Made of `Page`, `PageHeader` (`WineThumbnail` in its image slot, the name, `WineStatusBadge` in its badge slot,
 Publish or Unpublish, and a menu with Remove), `MissingAlert` for a draft, `PhotoField`, `SheetField`,
-a `Separator` and `WineForm` (see `add-wine.md`), with `changeWineMaxima`, or, without `cellar:wines:change`, `WineDetails`, a
+a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:change`, `WineDetails`, a
 `DescriptionList`.
 
 ## Calls
