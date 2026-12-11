@@ -12,6 +12,13 @@ export function winePrice(wine: Wine, language: Language, t: TFunction<"cellar">
   });
 }
 
+export function offerText(offer: Offer, language: Language, t: TFunction<"cellar">) {
+  return t("sizeWithPrice", {
+    size: sizeOf(offer, language, t),
+    price: formattedMoney(offer.price, language),
+  });
+}
+
 function cheapestOf(offers: Offer[]) {
   return offers.reduce<Offer | null>(
     (cheapest, offer) => (cheapest && cheapest.price.cents <= offer.price.cents ? cheapest : offer),

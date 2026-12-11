@@ -5,8 +5,8 @@ sheet and form, and publishing it. It needs `cellar:wines:view`.
 
 Made of `Page`, `PageHeader` (`WineThumbnail` in its image slot, the name, `WineStatusBadge` in its badge slot,
 Publish or Unpublish, and a menu with Remove), `MissingAlert` for a draft, `PhotoField`, `SheetField`,
-a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:change`, `WineDetails`, a
-`DescriptionList`.
+a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:change`, `SheetField`, a
+`Separator` and `WineDetails`, a `DescriptionList`.
 
 ## Calls
 
@@ -63,6 +63,11 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   `WineSkeleton`.
 - **Save refused as incomplete** names what's missing from the refusal's `missing`: `useChangeWine`
   reads it as `missingText` does, and hands it to the sentence as `{{fields}}`.
+- **Without `cellar:wines:change`,** `WineDetails` shows the producer, name, region, grapes (joined
+  with ", "), vintage, alcohol (`formattedPercent`), tasting notes and formats, "Not set" muted where
+  empty. The name and notes read as the title does: in the page's language when the account has it,
+  else in the account's main one. The formats are a list, one line each, its size then its price,
+  `sizeWithPrice`, without its label: "6 × 750 ml · €70.00". No form is made.
 - An address whose `wineId` isn't a UUID shows "Page not found", calling nothing (see `routing.md`).
 
 ### The photo
@@ -179,3 +184,4 @@ stale form is found by the 409 on saving.
 | `sheetRemoveFailed` | Couldn't remove the technical sheet. Try again. | Não foi possível remover a ficha técnica. Tente de novo. |
 | `change` | Change | Alterar |
 | `notSet` | Not set | Não definido |
+| `sizeWithPrice` | {{size}} · {{price}} | {{size}} · {{price}} |

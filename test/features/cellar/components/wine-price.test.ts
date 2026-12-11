@@ -2,7 +2,7 @@ import type { OfferResponse } from "@cantilevr/lume-api-client";
 import i18next from "i18next";
 import { describe, expect, it } from "vitest";
 import { aWine } from "../../../builders/wine";
-import { winePrice } from "@/features/cellar/components/wine-price";
+import { offerText, winePrice } from "@/features/cellar/components/wine-price";
 
 function anOffer(cents: number, volumeMl = 750, units = 1): OfferResponse {
   return {
@@ -69,5 +69,17 @@ describe("winePrice", () => {
 
     // then
     expect(price).toBeNull();
+  });
+});
+
+describe("offerText", () => {
+  it("is the format's size, then its price", () => {
+    // when
+    const texts = [anOffer(1250), anOffer(7000, 750, 6)].map((offer) =>
+      offerText(offer, "en", i18next.getFixedT("en", "cellar")),
+    );
+
+    // then
+    expect(texts).toEqual(["750 ml · €12.50", "6 × 750 ml · €70.00"]);
   });
 });

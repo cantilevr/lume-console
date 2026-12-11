@@ -34,3 +34,11 @@ export function aPerson({
 export function anOwner(account: Partial<AccountResponse> = {}): Person {
   return aPerson({ accounts: [anAccount({ ...account, permissions: everyOwnerPermission })] });
 }
+
+export function anOwnerWithout(
+  missing: Permission[],
+  account: Partial<AccountResponse> = {},
+): Person {
+  const permissions = everyOwnerPermission.filter((each) => !missing.includes(each));
+  return aPerson({ accounts: [anAccount({ ...account, permissions })] });
+}

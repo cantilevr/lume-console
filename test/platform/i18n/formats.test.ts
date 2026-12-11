@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formattedMoney, formattedNumber } from "@/platform/i18n/formats";
+import { formattedMoney, formattedNumber, formattedPercent } from "@/platform/i18n/formats";
 
 describe("formattedMoney", () => {
   it("writes euros as Portugal does in Portuguese", () => {
@@ -26,5 +26,15 @@ describe("formattedNumber", () => {
 
     // then
     expect(numbers).toEqual(["1,5", "1.5"]);
+  });
+});
+
+describe("formattedPercent", () => {
+  it("writes a percentage as each language does, up to one decimal", () => {
+    // when
+    const percents = [formattedPercent(14.5, "pt"), formattedPercent(14.5, "en")];
+
+    // then
+    expect(percents).toEqual(["14,5%", "14.5%"]);
   });
 });

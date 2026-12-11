@@ -4,7 +4,8 @@ import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { aPageOf } from "../../../builders/account";
-import { anOwner } from "../../../builders/people";
+import { aMe } from "../../../builders/identity";
+import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
@@ -223,5 +224,46 @@ describe("A wine", () => {
     // then
     expect(await screen.findByRole("heading", { name: "This wine was removed." })).toBeDefined();
     expect(screen.queryByLabelText("Region")).toBeNull();
+  });
+
+  it("shows the wine's values, without its form or photo field, to whoever may not change it", async () => {
+    // given
+    const reader = anOwnerWithout(["cellar:wines:change"], { products: ["cellar"] });
+    const [account] = reader.accounts;
+    const wine = aWine(crasto);
+    const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
+    api.use(answer("get", path, wine));
+
+    // when
+    renderRoute(path, { as: reader });
+
+    // then
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Quinta do Crasto Reserva 2019" }),
+    ).toBeDefined();
+    expect(screen.getByText("Producer").nextElementSibling?.textContent).toBe("Quinta do Crasto");
+    expect(screen.getByRole("group", { name: "Technical sheet" }).textContent).toContain("Not set");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /save/i })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Photo" })).toBeNull();
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("is read only in Portuguese for a person who reads Portuguese", async () => {
+    // given
+    const reader = anOwnerWithout(["cellar:wines:change"], { products: ["cellar"] });
+    const [account] = reader.accounts;
+    const wine = aWine(crasto);
+    const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
+    api.use(answer("get", path, wine));
+
+    // when
+    renderRoute(path, { as: { ...reader, me: aMe({ language: "pt" }) } });
+
+    // then
+    expect(await screen.findByText("Produtor")).toBeDefined();
+    expect(screen.getByRole("group", { name: "Ficha técnica" }).textContent).toContain(
+      "Não definido",
+    );
   });
 });

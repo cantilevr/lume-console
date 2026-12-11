@@ -10,10 +10,13 @@ import {
 } from "@/features/cellar/api/use-change-wine";
 import { useReloadWine, useWine } from "@/features/cellar/api/use-wine";
 import type { Wine } from "@/features/cellar/api/use-wines";
+import { SheetField } from "@/features/cellar/components/sheet-field";
+import { WineDetails } from "@/features/cellar/components/wine-details";
 import { WineForm } from "@/features/cellar/components/wine-form";
 import { wineTitle } from "@/features/cellar/components/wine-name";
 import { WineStatusBadge } from "@/features/cellar/components/wine-status-badge";
 import { WineThumbnail } from "@/features/cellar/components/wine-thumbnail";
+import { useAccess } from "@/platform/access/use-access";
 import { duplicateOffers } from "@/platform/forms/formats-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
 import type { Language } from "@/platform/i18n/language";
@@ -29,10 +32,38 @@ type Props = {
 
 export function WinePage({ accountId, wineId }: Props) {
   const { t, i18n } = useTranslation("cellar");
+  const { can } = useAccess();
   const { languages } = useAccount(accountId);
   const { wine, isGone } = useWine(accountId, wineId);
-  const change = useChangeWine(accountId, wineId);
-  const reload = useReloadWine(accountId, wineId);
+
+  if (isGone) return <WineGonePage accountId={accountId} />;
+  const title = wineTitle(wine, languages, i18n.resolvedLanguage as Language) ?? t("wine");
+  return (
+    <Page>
+      <PageHeader
+        title={title}
+        image={<WineThumbnail wine={wine} size="xl" />}
+        badge={<WineStatusBadge wine={wine} />}
+      />
+      {can("cellar:wines:change") ? (
+        <>
+          <Separator />
+          <WineEditor accountId={accountId} wine={wine} />
+        </>
+      ) : (
+        <>
+          <SheetField />
+          <Separator />
+          <WineDetails accountId={accountId} wine={wine} />
+        </>
+      )}
+    </Page>
+  );
+}
+
+function WineEditor({ accountId, wine }: { accountId: string; wine: Wine }) {
+  const change = useChangeWine(accountId, wine.id);
+  const reload = useReloadWine(accountId, wine.id);
   const form = useLumeForm({
     schema: changeWineSchema,
     defaults: valuesOf(wine),
@@ -45,19 +76,7 @@ export function WinePage({ accountId, wineId }: Props) {
     },
   });
 
-  if (isGone) return <WineGonePage accountId={accountId} />;
-  const title = wineTitle(wine, languages, i18n.resolvedLanguage as Language) ?? t("wine");
-  return (
-    <Page>
-      <PageHeader
-        title={title}
-        image={<WineThumbnail wine={wine} size="xl" />}
-        badge={<WineStatusBadge wine={wine} />}
-      />
-      <Separator />
-      <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />
-    </Page>
-  );
+  return <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />;
 }
 
 export function WineSkeleton() {
