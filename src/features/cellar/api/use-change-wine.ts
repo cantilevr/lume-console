@@ -37,12 +37,12 @@ export function useChangeWine(accountId: string, wineId: string) {
     try {
       return await action.run({ accountId, wineId, data: change });
     } catch (error) {
-      if (isWineGone(error)) await forgetGone();
+      if (isWineGone(error)) await reloadGone();
       throw withMissingNamed(error);
     }
   }
 
-  async function forgetGone() {
+  async function reloadGone() {
     await reloadWineLists(queryClient, accountId);
     await queryClient.refetchQueries({ queryKey: wine.queryKey });
   }

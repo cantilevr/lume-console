@@ -54,7 +54,8 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
 - **Changed by someone else:** when a stream message brings a newer version than the form's, the form
   shows its stale alert at once, keeping what you typed (see `live.md`). The header, photo and sheet
   show the newer wine straight away, since they're the cache's.
-- **A wine that's gone:** a 404 `cellar.wine.not_found`, on opening or on any action, shows
+- **A wine that's gone:** a 404 `cellar.wine.not_found`, on opening, on any action, or when the wine
+  reloads (coming back to the tab included, dropping what was typed), shows
   `PageMessage` "This wine was removed.", with "Go to Wines".
 - The tab's title is "Quinta do Crasto Reserva 2019 · Casa Ferreira · lume": the producer, name and
   vintage, as far as they're set, else "Wine"; the header's title and the breadcrumb's last item are

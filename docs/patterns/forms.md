@@ -96,9 +96,8 @@ const form = useLumeForm({
   `sends: 'whole'`: it sends every field, still counting only the changed ones for Save and Discard.
 - A form that edits what's saved passes `edits`: `valuesOf`, the form's values from the action's
   answer, and `loadLatest`, the latest values from the API. It then sends a patch (unless it sends
-  the whole), counts changes,
-  shows Discard and "Saved", treats `conflict.stale` as below, and asks before you leave
-  (`LumeForm` draws `LeaveGuard`).
+  the whole), counts changes, shows Discard and "Saved", treats `conflict.stale` as below, and asks
+  before you leave (`LumeForm` draws `LeaveGuard`).
 - A form that adds, as Add a wine, passes `adds: { onAdded }`. It sends every field, counts changes
   from its defaults, so Save is off until something's typed, and asks before you leave. In place of
   Discard, `FormActions` shows the page's `cancel`, a link, which the leave guard asks before
