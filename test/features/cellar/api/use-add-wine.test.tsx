@@ -55,7 +55,7 @@ describe("useAddWine", () => {
     expect(queryClient.getQueryData(wineQuery(accountId, added.id).queryKey)).toEqual(added);
   });
 
-  it("marks the account's wines and their counts stale, so the next page that shows them loads them again", async () => {
+  it("marks the account's wines and their counts stale", async () => {
     // given
     const accountId = crypto.randomUUID();
     const added = aWine({ producer: "Niepoort" });

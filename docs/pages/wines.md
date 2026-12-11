@@ -17,6 +17,9 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 - The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
   list can be linked to and survives a reload. A value the address holds that isn't one of the
   statuses is ignored.
+- **A list marked stale loads again on opening:** once an action elsewhere marks the wine lists stale,
+  as adding a wine does, opening Wines loads its list again, showing the skeleton after `data.md`'s
+  delay, never the list cached before the change. A list not marked stale opens from the cache.
 - **Changing a filter is a page change:** the route's loader depends on the filters, so the list
   stays, then the skeleton after `data.md`'s delay, until the filtered list arrives.
 - **A filter matches an exact value,** case and accents ignored, as the API does: picking a suggestion
