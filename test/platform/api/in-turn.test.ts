@@ -49,12 +49,15 @@ describe("inTurn", () => {
     // when
     const firstTurn = inTurn(queryClient, ["wine", 1], first.work);
     const secondTurn = inTurn(queryClient, ["wine", 1], second.work);
-    first.fail();
     second.finish();
+    await Promise.resolve();
+    expect(done).toEqual(["first starts"]);
+    first.fail();
 
     // then
     await expect(firstTurn).rejects.toThrow("first");
     await expect(secondTurn).resolves.toBe("second");
+    expect(done).toEqual(["first starts", "second starts", "second ends"]);
   });
 
   it("doesn't wait on work on another key", async () => {

@@ -88,7 +88,7 @@ const form = useLumeForm({
     first language as a plain field. It writes `{ [language]: text }`, keeping the text of any other
     language the value holds, and `null` once emptied with none other. Its error is the one at
     `name.<language>`, else at `name`, else another language's.
-- `useLumeForm`'s `action` is any `{ run, pending }`, which `useAction` answers. A form may name its
+- `useLumeForm`'s `action` is any `{ run, pending, inTurn? }`, which `useAction` answers. A form may name its
   own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the link. Try
   again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and the page
   places it.

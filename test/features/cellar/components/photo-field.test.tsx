@@ -73,14 +73,14 @@ function acceptUpload(accountId: string, path: string, changed: WineResponse) {
   return calls;
 }
 
-function held(path: string, body: object, method: "put" | "post" = "put") {
+function held(path: string, body: object, method: "put" | "post" | "get" = "put") {
   const sent: { version?: number }[] = [];
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
   api.use(
     http[method](`${apiUrl}${path}`, async ({ request }) => {
-      sent.push((await request.json()) as { version?: number });
+      sent.push(method === "get" ? {} : ((await request.json()) as { version?: number }));
       await released;
       return HttpResponse.json(body);
     }),
@@ -226,6 +226,48 @@ describe("PhotoField", () => {
     await waitFor(() => expect(shownPhoto()).toBe(storedPhoto));
     expect(calls.changed).toEqual([{ key: "pending/key", version: 5 }]);
     expect(screen.queryByText(/changed by someone else/)).toBeNull();
+  });
+
+  it("waits to save the form until the photo's removal has reloaded the lists, then sends its version", async () => {
+    // given
+    const owner = anOwner({ products: ["cellar"] });
+    const accountId = owner.accounts[0]?.id ?? "";
+    const wine = aWine({ version: 4, photoUrl: storedPhoto });
+    const winesPath = `/accounts/${accountId}/cellar/wines`;
+    const path = `${winesPath}/${wine.id}`;
+    const user = userEvent.setup();
+    api.use(answer("get", winesPath, aPageOf([wine])), answer("get", path, wine));
+    const { router } = renderRoute(winesPath, { as: owner });
+    await waitFor(() => expect(screen.getAllByRole("row").length).toBeGreaterThan(1));
+    await router.navigate({ to: path as never });
+    await screen.findByRole("group", { name: "Photo" });
+    const removed = { ...wine, photoUrl: null, version: 5 };
+    api.use(answer("delete", `${path}/photo`, removed));
+    const lists = held(`/accounts/${accountId}/cellar/wines`, aPageOf([removed]), "get");
+    const saves = held(path, { ...removed, version: 6 });
+    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.click(within(photoGroup()).getByRole("button", { name: "Remove" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Remove the photo?" });
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(lists.sent.length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(
+        false,
+      ),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await delay(50);
+    expect(saves.sent).toEqual([]);
+    lists.release();
+
+    // then
+    await waitFor(() => expect(saves.sent).toHaveLength(1));
+    saves.release();
+    expect(saves.sent[0]?.version).toBe(5);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Discard" })).toBeNull());
   });
 
   it("shows the picked file dimmed while it uploads, and the buttons wait", async () => {
