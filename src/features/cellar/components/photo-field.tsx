@@ -46,7 +46,7 @@ type Props = {
   accountId: string;
   wine: Wine;
   onChanged?: OnChanged;
-  isFormSaving?: boolean;
+  isFormSaving: boolean;
 };
 
 type Problem = {
@@ -59,14 +59,14 @@ const fileCodes = ["listing.photo.wrong_type", "listing.photo.too_large"];
 
 const megabyte = 1_048_576;
 
-export function PhotoField({ accountId, wine, onChanged, isFormSaving = false }: Props) {
+export function PhotoField({ accountId, wine, onChanged, isFormSaving }: Props) {
   const { t } = useTranslation("cellar");
   const { t: platformText } = useTranslation("platform");
   const { can } = useAccess();
   const photo = usePhoto(accountId, wine, onChanged);
   const canUpload = can("cellar:photos:upload") && can("cellar:photos:change");
   const canRemove = can("cellar:photos:remove") && wine.photoUrl !== null;
-  const isBusy = photo.isUploading || photo.isRemoving || isFormSaving;
+  const isBusy = photo.isUploading || photo.isRemoving;
   const showsRemoving = useDelayedPending(photo.isRemoving);
 
   return (
@@ -79,7 +79,7 @@ export function PhotoField({ accountId, wine, onChanged, isFormSaving = false }:
           icon={<Bottle />}
           isBusy={photo.isUploading}
           isInvalid={photo.problem?.isFileRefused}
-          onDropFile={canUpload && !isBusy ? photo.upload : undefined}
+          onDropFile={canUpload && !isBusy && !isFormSaving ? photo.upload : undefined}
         />
       }
       actions={
@@ -91,6 +91,7 @@ export function PhotoField({ accountId, wine, onChanged, isFormSaving = false }:
                 variant="outline"
                 accept={acceptedPhotoTypes}
                 isPending={isBusy}
+                disabled={isFormSaving}
                 onPick={photo.upload}
               >
                 {wine.photoUrl ? (
@@ -102,7 +103,13 @@ export function PhotoField({ accountId, wine, onChanged, isFormSaving = false }:
               </FileButton>
             )}
             {canRemove && (
-              <Button type="button" variant="ghost" isPending={isBusy} onClick={photo.ask}>
+              <Button
+                type="button"
+                variant="ghost"
+                isPending={isBusy}
+                disabled={isFormSaving}
+                onClick={photo.ask}
+              >
                 <Trash2 data-icon="inline-start" />
                 {t("remove")}
               </Button>

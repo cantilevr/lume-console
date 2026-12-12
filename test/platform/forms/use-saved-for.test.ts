@@ -40,6 +40,21 @@ describe("useSavedFor", () => {
     expect(result.current.isSaved).toBe(false);
   });
 
+  it("starts not saved, then says saved, so a live region announces it", () => {
+    // given
+    const shown: boolean[] = [];
+
+    // when
+    renderHook(() => {
+      const saved = useSavedFor(3000, false, Date.now());
+      shown.push(saved.isSaved);
+      return saved;
+    });
+
+    // then
+    expect(shown).toEqual([false, true]);
+  });
+
   it("doesn't say saved for a save made longer ago than its time", () => {
     // when
     const { result } = renderHook(() => useSavedFor(3000, false, Date.now() - 3000));
