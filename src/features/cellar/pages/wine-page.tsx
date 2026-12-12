@@ -41,6 +41,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
+import { FieldColumns } from "@/ui/field-columns";
 import { FormSkeleton } from "@/ui/form-skeleton";
 import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
@@ -87,12 +88,20 @@ function WineEditor({ accountId, wine }: WineProps) {
     <Page>
       <WineHeader accountId={accountId} wine={wine} form={form} />
       <MissingAlert wine={wine} />
-      <PhotoField
-        accountId={accountId}
-        wine={wine}
-        onChanged={takenBy(form)}
-        isFormSaving={form.isSaving}
-      />
+      <FieldColumns>
+        <PhotoField
+          accountId={accountId}
+          wine={wine}
+          onChanged={takenBy(form)}
+          isFormSaving={form.isSaving}
+        />
+        <SheetField
+          accountId={accountId}
+          wine={wine}
+          onChanged={takenBy(form)}
+          isFormSaving={form.isSaving}
+        />
+      </FieldColumns>
       <Separator />
       <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />
     </Page>
@@ -104,7 +113,7 @@ function WineReader({ accountId, wine }: WineProps) {
     <Page>
       <WineHeader accountId={accountId} wine={wine} />
       <MissingAlert wine={wine} />
-      <SheetField />
+      <SheetField wine={wine} isReadOnly />
       <Separator />
       <WineDetails accountId={accountId} wine={wine} />
     </Page>

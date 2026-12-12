@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { onePixelPng } from "./support/files.ts";
+import { onePagePdf, onePixelPng } from "./support/files.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
 import { consoleUrl, filesUrl } from "./support/services.ts";
@@ -244,5 +244,34 @@ test.describe("Cellar", () => {
     const shown = row.locator("img");
     await expect(shown).toHaveAttribute("src", new RegExp(`^${filesUrl}/`));
     await expect(shown).toHaveJSProperty("naturalWidth", 1);
+  });
+
+  test("uploads a wine's technical sheet from its page, and opens it from storage", async ({
+    page,
+  }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    const wine = await addWine(page, owner.accountId, { producer: "Quinta do Crasto" });
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines/${wine.id}`);
+    const sheet = page.getByRole("group", { name: "Technical sheet" });
+
+    // when
+    await sheet.locator("input[type=file]").setInputFiles({
+      name: "ficha-tecnica.pdf",
+      mimeType: "application/pdf",
+      buffer: onePagePdf,
+    });
+    await expect(sheet.getByText("Saved", { exact: true })).toBeVisible();
+    const opened = page.waitForEvent("popup");
+    await sheet.getByRole("link", { name: "Technical sheet" }).click();
+
+    // then
+    const tab = await opened;
+    await expect(tab).toHaveURL(new RegExp(`^${filesUrl}/`));
+    const served = await page.request.get(tab.url());
+    expect(served.headers()["content-type"]).toBe("application/pdf");
+    expect(await served.body()).toEqual(onePagePdf);
   });
 });

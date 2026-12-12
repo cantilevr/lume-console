@@ -3,6 +3,7 @@ import { ImageUp, Pencil, Trash2, Wine as Bottle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { type FileProblem, fileRefusal } from "./file-refusal";
 import { useChangePhoto } from "@/features/cellar/api/use-change-photo";
 import {
   acceptedPhotoTypes,
@@ -20,7 +21,6 @@ import { useFocusAfterRemoving } from "@/platform/document/use-focus-after-remov
 import { failureOf } from "@/platform/errors/failure-of";
 import { Reference } from "@/platform/errors/reference";
 import { savedMs, useSavedFor } from "@/platform/forms/use-saved-for";
-import { textFor } from "@/platform/i18n/text-for";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
 import { Button } from "@/ui/button";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
@@ -49,15 +49,7 @@ type Props = {
   isFormSaving: boolean;
 };
 
-type Problem = {
-  text: string;
-  reference: string | null;
-  isFileRefused: boolean;
-};
-
 const fileCodes = ["listing.photo.wrong_type", "listing.photo.too_large"];
-
-const megabyte = 1_048_576;
 
 export function PhotoField({ accountId, wine, onChanged, isFormSaving }: Props) {
   const { t } = useTranslation("cellar");
@@ -148,7 +140,7 @@ function usePhoto(accountId: string, wine: Wine, onChanged: OnChanged | undefine
   const wineSavedAt = useLocation({ select: (location) => location.state.wineSavedAt ?? null });
   const [preview, setPreview] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<FileProblem | null>(null);
   const [isAsking, setIsAsking] = useState(false);
   const { isSaved, showSaved, hideSaved } = useSavedFor(savedMs, isUploading, wineSavedAt);
   const afterRemoving = useFocusAfterRemoving(wine.photoUrl === null);
@@ -223,13 +215,5 @@ function usePhoto(accountId: string, wine: Wine, onChanged: OnChanged | undefine
     remove: () => void remove(),
     ask: () => setIsAsking(true),
     stopAsking: () => setIsAsking(false),
-  };
-}
-
-function fileRefusal(code: string, file: File): Problem {
-  return {
-    text: textFor({ code, params: { size: Math.ceil((file.size / megabyte) * 10) / 10 } }),
-    reference: null,
-    isFileRefused: true,
   };
 }

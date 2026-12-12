@@ -106,7 +106,7 @@ function answerWines(accountId: string) {
 }
 
 describe("A wine", () => {
-  it("shows its header and its form, filled in", async () => {
+  it("shows its header, its photo and sheet, and its form, filled in", async () => {
     // when
     await openWine();
 
@@ -119,6 +119,8 @@ describe("A wine", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Reserva");
     expect(screen.getByLabelText<HTMLInputElement>("Alcohol").value).toBe("14.5");
     expect(screen.getByLabelText<HTMLInputElement>("Price").value).toBe("12.50");
+    expect(screen.getByRole("group", { name: "Photo" })).toBeDefined();
+    expect(screen.getByRole("group", { name: "Technical sheet" })).toBeDefined();
     await waitFor(() =>
       expect(document.title).toBe("Quinta do Crasto Reserva 2019 · Casa Ferreira · lume"),
     );
