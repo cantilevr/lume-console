@@ -163,4 +163,22 @@ describe("Suggestions", () => {
     expect(onPick).not.toHaveBeenCalled();
     expect(onEnter).toHaveBeenCalledOnce();
   });
+
+  it("keeps its list closed once it's no longer read-only, until typed in again", async () => {
+    // given
+    const user = userEvent.setup();
+    const { rerender } = render(<Producer suggestions={quintas} />);
+    await user.type(screen.getByRole("combobox", { name: "Producer" }), "Quinta");
+    await screen.findByRole("listbox");
+    rerender(<Producer suggestions={quintas} isReadOnly />);
+    await closed();
+
+    // when
+    rerender(<Producer suggestions={quintas} />);
+
+    // then
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await user.type(screen.getByRole("combobox", { name: "Producer" }), " do");
+    expect(await screen.findByRole("listbox")).toBeDefined();
+  });
 });

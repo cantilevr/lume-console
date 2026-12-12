@@ -100,17 +100,17 @@ describe("TagsField", () => {
     expect(await save()).toEqual(["Baga", "Touriga Franca"]);
   });
 
-  it("doesn't add a suggestion already listed, and says so", async () => {
+  it("leaves out the suggestions already listed, case and accents ignored", async () => {
     // given
     const user = userEvent.setup();
-    renderGrapes({ grapes: ["Touriga Nacional"] });
+    renderGrapes({ grapes: ["touriga nacional"] });
 
     // when
-    await user.type(grapesInput(), "Tour{Enter}");
+    await user.type(grapesInput(), "Tour");
 
     // then
-    expect(chips()).toEqual(["Touriga Nacional"]);
-    expect(screen.getByText("This grape is already listed.")).toBeDefined();
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["Touriga Franca"]);
   });
 
   it("says what's typed and not yet added, and nothing once it's left", async () => {

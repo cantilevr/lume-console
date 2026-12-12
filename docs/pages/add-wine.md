@@ -48,7 +48,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   and saving keeps it.
 - **Suggestions** come after two characters, 250 ms after typing stops, up to 10, as the seller has
   typed them before. Picking one fills it exactly, so a producer is spelt the same way on every wine.
-  Typing something new is fine: it's suggested next time. When asking for them fails, no list shows
+  Typing something new is fine: it's suggested next time. Grapes already on the wine aren't
+  suggested. When asking for them fails, no list shows
   and the field takes what's typed.
 - **`listing.language.unused`** comes when another owner removed a language while this form was open:
   the account reloads, its translated fields drop that language, and the sentence shows under the
@@ -157,7 +158,6 @@ fields are plain fields. Their PT and EN switch comes with the Languages milesto
 | `sizeRequired` | Choose the size. | Escolha o formato. |
 | `languagePt` | PT | PT |
 | `languageEn` | EN | EN |
-| `noSuggestions` | Nothing typed before | Nada escrito antes |
 | `alcoholDecimals` | Up to one decimal, such as 13,5. | Até uma casa decimal, como 13,5. |
 | `priceRequired` | Enter the price. | Escreva o preço. |
 | `priceHint` | VAT included. | IVA incluído. |

@@ -14,7 +14,10 @@ type Props<Values extends FieldValues> = {
   max?: number;
   maxText?: string;
   suggestions: string[];
-  /** What's in its input and not added, as it changes: empty after an add, unless a duplicate was refused, and once it's left. */
+  /**
+   * What's in its input and not added, as it changes: empty after an add, unless a duplicate was
+   * refused, and once it's left.
+   */
   onTyped: (typed: string) => void;
 };
 
@@ -71,7 +74,9 @@ export function TagsField<Values extends FieldValues>({
         id={id}
         label={label}
         tags={tags}
-        suggestions={suggestions}
+        suggestions={suggestions.filter(
+          (suggestion) => !tags.some((tag) => isSame(tag, suggestion)),
+        )}
         value={text}
         onValueChange={onValueChange}
         onAdd={onAdd}
