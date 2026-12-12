@@ -36,8 +36,9 @@ const form = useLumeForm({
   its control, and under them its error, else its description (`FieldFrame`). Each shows the error at
   its own path, and read-only while saving:
   - `ComboboxField` (on `ui/`'s `Combobox`) and `TagsField` take `suggestions`, and tell their owner
-    what's typed in them as it's typed (`onTyped`), and nothing once it's left or a suggestion is
-    picked, so the owner asks for the suggestions of what's typed alone. A suggestion picked is the
+    what's typed in them as it's typed (`onTyped`), and nothing once it's left, so the owner asks
+    for the suggestions of what's typed alone. Once a suggestion is picked, `ComboboxField` tells
+    nothing, and `TagsField` tells what stays in its input: nothing, or the duplicate it refused. A suggestion picked is the
     value exactly as spelt: `ComboboxField` holds it, `TagsField` adds it as a chip, by the same rules
     as one typed. Anything not suggested is still taken as typed.
   - A field in a row, as a format's, may hide its label from sight (`isLabelHidden`): screen readers

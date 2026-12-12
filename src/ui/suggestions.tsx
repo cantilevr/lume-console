@@ -23,15 +23,17 @@ type Props = {
   label: string;
   suggestions: string[];
   onPick: (suggestion: string) => void;
+  /** While its input takes no text, as while saving or when full, no list opens. */
+  isReadOnly?: boolean;
   /** The element the list opens under, holding the input the control's props go on. */
   children: (control: SuggestionControl) => React.ReactElement;
 };
 
-export function Suggestions({ label, suggestions, onPick, children }: Props) {
+export function Suggestions({ label, suggestions, onPick, isReadOnly = false, children }: Props) {
   const listId = useId();
   const [isTyping, setIsTyping] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
-  const isOpen = isTyping && suggestions.length > 0;
+  const isOpen = !isReadOnly && isTyping && suggestions.length > 0;
   const active = Math.min(highlighted, suggestions.length - 1);
   const optionId = (index: number) => `${listId}-${index}`;
 

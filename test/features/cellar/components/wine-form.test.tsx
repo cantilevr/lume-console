@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { anOwner } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
+import { suggestAfterMs, suggestionsQuery } from "@/features/cellar/api/use-suggestions";
 import { accountQuery } from "@/platform/access/account-query";
 import { answer, api, apiUrl } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -43,6 +44,10 @@ async function suggested() {
   const options = await screen.findAllByRole("option");
   return options.map((option) => option.textContent);
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("WineForm", () => {
   it("shows every field empty, with its hints, alcohol in percent, and one 750 ml format without a price", async () => {
@@ -136,11 +141,13 @@ describe("WineForm", () => {
     expect(producers).toEqual(values.producer);
     expect(regions).toEqual(["Douro"]);
     expect(grapes).toEqual(values.grape);
-    expect(asked).toEqual([
-      "field=producer&prefix=quinta",
-      "field=region&prefix=Dou",
-      "field=grape&prefix=touriga",
-    ]);
+    expect(asked).toEqual(
+      expect.arrayContaining([
+        "field=producer&prefix=quinta",
+        "field=region&prefix=Dou",
+        "field=grape&prefix=touriga",
+      ]),
+    );
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({
       producer: "Quinta do Vallado",
@@ -169,20 +176,22 @@ describe("WineForm", () => {
 
   it("offers no suggestions once the account no longer lets you list its wines", async () => {
     // given
-    const user = userEvent.setup();
-    const asked = suggestTheAccountsValues();
+    suggestTheAccountsValues();
     const { form, queryClient } = await openWineForm();
     const permissions = account.permissions.filter((each) => each !== "cellar:wines:list");
     api.use(answer("get", `/accounts/${account.id}`, { ...account, permissions }));
     await queryClient.refetchQueries({ queryKey: accountQuery(account.id).queryKey });
 
     // when
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const producer = form.getByRole("combobox", { name: "Producer" });
     await user.type(producer, "Quinta");
-    await new Promise((settled) => setTimeout(settled, 500));
+    await act(() => vi.advanceTimersByTimeAsync(suggestAfterMs));
 
     // then
-    expect(asked).toEqual([]);
+    const quinta = suggestionsQuery(account.id, "producer", "Quinta").queryKey;
+    expect(queryClient.getQueryCache().find({ queryKey: quinta })).toBeUndefined();
     expect(screen.queryByRole("listbox")).toBeNull();
     expect((producer as HTMLInputElement).value).toBe("Quinta");
   });

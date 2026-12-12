@@ -140,6 +140,23 @@ describe("TagInput", () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it("closes its list, and picks no suggestion on Enter, once it's full", async () => {
+    // given
+    const user = userEvent.setup();
+    const onAdd = vi.fn();
+    const { rerender } = render(<Grapes tags={["Baga"]} suggestions={tourigas} onAdd={onAdd} />);
+    await user.type(screen.getByRole("combobox", { name: "Grapes" }), "Tour");
+    await screen.findByRole("listbox");
+
+    // when
+    rerender(<Grapes tags={["Baga"]} suggestions={tourigas} onAdd={onAdd} isFull />);
+    await user.keyboard("{Enter}");
+
+    // then
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(onAdd).not.toHaveBeenCalledWith(["Touriga Nacional"], "");
+  });
+
   it("gives what's typed on Enter once Escape closes the suggestions", async () => {
     // given
     const user = userEvent.setup();

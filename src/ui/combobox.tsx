@@ -20,7 +20,12 @@ export function Combobox({
   ...input
 }: Props) {
   return (
-    <Suggestions label={label} suggestions={suggestions} onPick={onPick}>
+    <Suggestions
+      label={label}
+      suggestions={suggestions}
+      onPick={onPick}
+      isReadOnly={input.readOnly === true}
+    >
       {(control) => (
         <Input
           {...input}

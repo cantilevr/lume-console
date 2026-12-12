@@ -73,7 +73,12 @@ export function TagInput({
   }
 
   return (
-    <Suggestions label={label} suggestions={suggestions} onPick={(tag) => onAdd([tag], "")}>
+    <Suggestions
+      label={label}
+      suggestions={suggestions}
+      onPick={(tag) => onAdd([tag], "")}
+      isReadOnly={isReadOnly || isFull}
+    >
       {(control) => (
         <div
           data-slot="tag-input"
