@@ -11,6 +11,7 @@ export const pt = {
   publishedOne: "Publicado",
   producer: "Produtor",
   region: "Região",
+  grape: "Casta",
   vintage: "Colheita",
   name: "Nome",
   price: "Preço",

@@ -6,6 +6,7 @@ import {
   useAddWine as useAddWineMutation,
 } from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
+import { markSuggestionsStale } from "./reload-wine-lists";
 import { wineQuery } from "./use-wine";
 import { useAction } from "@/platform/access/use-action";
 
@@ -25,7 +26,10 @@ export function useAddWine(accountId: string) {
     mutation: useAddWineMutation(),
     onDone: (added) => {
       queryClient.setQueryData(wineQuery(accountId, added.id).queryKey, added);
-      return queryClient.invalidateQueries({ queryKey: getListWinesQueryKey(accountId) });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: getListWinesQueryKey(accountId) }),
+        markSuggestionsStale(queryClient, accountId),
+      ]);
     },
   });
 

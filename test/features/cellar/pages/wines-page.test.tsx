@@ -30,7 +30,10 @@ function answerWines(accountId: string, answers: Record<string, Answer>) {
     http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
       const query = new URL(request.url).searchParams;
       asked.push(query);
-      const given = answers[query.get("after") ?? query.get("status") ?? "first"];
+      const key = ["after", "status", "producer", "region", "grape"]
+        .map((name) => query.get(name))
+        .find((value) => value !== null);
+      const given = answers[key ?? "first"];
       if (given === "held") await released;
       if (given === "failed" || given === "held") return aServerError();
       return HttpResponse.json(given);
@@ -333,6 +336,150 @@ describe("Wines", () => {
     expect(
       await main.findByText("Não foi possível carregar mais vinhos. Tente de novo."),
     ).toBeDefined();
+  });
+
+  it("narrows the wines to a producer picked from the suggestions, sent as spelt", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      "Quinta do Crasto": aCountedPageOf([aWine({ name: { pt: "Crasto" } })], 1),
+    });
+    api.use(
+      answer("get", `/accounts/${account.id}/cellar/suggestions`, {
+        values: ["Quinta do Crasto"],
+      }),
+    );
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Reserva" });
+
+    // when
+    await userEvent.type(main.getByRole("combobox", { name: "Producer" }), "quin");
+    await userEvent.click(await screen.findByRole("option", { name: "Quinta do Crasto" }));
+
+    // then
+    expect(await main.findByRole("cell", { name: "Crasto" })).toBeDefined();
+    expect(router.state.location.search).toEqual({ producer: "Quinta do Crasto" });
+    expect(asked.at(-1)?.get("producer")).toBe("Quinta do Crasto");
+  });
+
+  it("narrows the wines to a region typed and not picked, sent as typed on Enter", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      Dão: aCountedPageOf([aWine({ name: { pt: "Encruzado" } })], 1),
+    });
+    api.use(answer("get", `/accounts/${account.id}/cellar/suggestions`, { values: [] }));
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Reserva" });
+
+    // when
+    await userEvent.type(main.getByRole("combobox", { name: "Region" }), " Dão {Enter}");
+
+    // then
+    expect(await main.findByRole("cell", { name: "Encruzado" })).toBeDefined();
+    expect(router.state.location.search).toEqual({ region: "Dão" });
+    expect(asked.at(-1)?.get("region")).toBe("Dão");
+  });
+
+  it("narrows the wines to a grape typed, on leaving it", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      Baga: aCountedPageOf([aWine({ name: { pt: "Bairrada" } })], 1),
+    });
+    api.use(answer("get", `/accounts/${account.id}/cellar/suggestions`, { values: [] }));
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Reserva" });
+
+    // when
+    await userEvent.type(main.getByRole("combobox", { name: "Grape" }), "Baga");
+    await userEvent.tab();
+
+    // then
+    expect(await main.findByRole("cell", { name: "Bairrada" })).toBeDefined();
+    expect(router.state.location.search).toEqual({ grape: "Baga" });
+    expect(asked.at(-1)?.get("grape")).toBe("Baga");
+  });
+
+  it("opens on the filters its address holds", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      PUBLISHED: aCountedPageOf([aWine({ status: "PUBLISHED", name: { pt: "Reserva" } })], 1),
+    });
+
+    // when
+    renderRoute(
+      `/accounts/${account.id}/cellar/wines?status=PUBLISHED&producer=Niepoort&region=Douro&grape=Baga`,
+      { as: owner },
+    );
+
+    // then
+    const main = await mainOf();
+    expect(await main.findByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(main.getByRole<HTMLInputElement>("combobox", { name: "Producer" }).value).toBe(
+      "Niepoort",
+    );
+    expect(main.getByRole<HTMLInputElement>("combobox", { name: "Region" }).value).toBe("Douro");
+    expect(main.getByRole<HTMLInputElement>("combobox", { name: "Grape" }).value).toBe("Baga");
+    expect(asked.map((query) => query.toString())).toEqual([
+      "limit=50&count=true&status=PUBLISHED&producer=Niepoort&region=Douro&grape=Baga",
+    ]);
+  });
+
+  it("widens the wines again once a filter is emptied", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      Niepoort: aCountedPageOf([aWine({ name: { pt: "Redoma" } })], 1),
+    });
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines?producer=Niepoort`, {
+      as: owner,
+    });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Redoma" });
+
+    // when
+    await userEvent.clear(main.getByRole("combobox", { name: "Producer" }));
+    await userEvent.keyboard("{Enter}");
+
+    // then
+    expect(await main.findByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(router.state.location.search).toEqual({});
+    expect(asked.at(-1)?.has("producer")).toBe(false);
+  });
+
+  it("says No wines match when a producer matches none, and the filters' Clear filters lists them all", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      DRAFT: aCountedPageOf([], 0),
+    });
+    const { router } = renderRoute(
+      `/accounts/${account.id}/cellar/wines?status=DRAFT&producer=Adega`,
+      { as: owner },
+    );
+    const main = await mainOf();
+    expect(
+      await main.findByRole("heading", { level: 2, name: "No wines match these filters." }),
+    ).toBeDefined();
+    expect(main.queryByRole("heading", { name: "No wines yet" })).toBeNull();
+
+    // when
+    await userEvent.click(main.getByRole("button", { name: "Clear filters" }));
+
+    // then
+    expect(await main.findByRole("cell", { name: "Reserva" })).toBeDefined();
+    expect(router.state.location.search).toEqual({});
+    expect(main.getByRole<HTMLInputElement>("combobox", { name: "Producer" }).value).toBe("");
   });
 
   it("says No wines match in Portuguese", async () => {

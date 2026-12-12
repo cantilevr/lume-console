@@ -2,21 +2,24 @@ import { createFileRoute } from "@tanstack/react-router";
 import i18next from "i18next";
 import { accountName } from "@/features/account";
 import {
+  filterTextOf,
   loadWines,
+  type WineFilterValues,
   WinesPage,
   WinesSkeleton,
-  type WineStatus,
   wineStatusOf,
 } from "@/features/cellar";
 
 export const Route = createFileRoute("/_signedIn/accounts/$accountId/cellar/wines/")({
   staticData: { place: { section: "cellar", page: "wines" } },
-  validateSearch: (search): { status?: WineStatus } => ({
+  validateSearch: (search): WineFilterValues => ({
     status: wineStatusOf(search.status),
+    producer: filterTextOf(search.producer),
+    region: filterTextOf(search.region),
+    grape: filterTextOf(search.grape),
   }),
-  loaderDeps: ({ search }) => ({ status: search.status }),
-  loader: ({ context, params, deps }) =>
-    loadWines(context.queryClient, params.accountId, deps.status),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) => loadWines(context.queryClient, params.accountId, deps),
   head: ({ match, params }) => ({
     meta: [
       {
@@ -30,6 +33,6 @@ export const Route = createFileRoute("/_signedIn/accounts/$accountId/cellar/wine
 
 function WinesRoute() {
   const { accountId } = Route.useParams();
-  const { status } = Route.useSearch();
-  return <WinesPage accountId={accountId} status={status} />;
+  const filters = Route.useSearch();
+  return <WinesPage accountId={accountId} filters={filters} />;
 }

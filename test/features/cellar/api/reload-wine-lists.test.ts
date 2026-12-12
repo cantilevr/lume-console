@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
 import { reloadWineLists } from "@/features/cellar/api/reload-wine-lists";
+import { suggestionsQuery } from "@/features/cellar/api/use-suggestions";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
 import { winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
@@ -29,5 +30,19 @@ describe("reloadWineLists", () => {
       published: 1,
       drafts: 1,
     });
+  });
+
+  it("marks the account's suggestions stale, without asking for them again", async () => {
+    // given
+    const accountId = crypto.randomUUID();
+    const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
+    const suggestions = suggestionsQuery(accountId, "producer", "Qu");
+    queryClient.setQueryData(suggestions.queryKey, { values: ["Quinta do Crasto"] });
+
+    // when
+    await reloadWineLists(queryClient, accountId);
+
+    // then
+    expect(queryClient.getQueryState(suggestions.queryKey)?.isInvalidated).toBe(true);
   });
 });

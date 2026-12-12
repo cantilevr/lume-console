@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus, Search, Wine } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useWines, type WineStatus } from "@/features/cellar/api/use-wines";
-import { WineFilters } from "@/features/cellar/components/wine-filters";
+import { hasFilters, useWines, type WineFilterValues } from "@/features/cellar/api/use-wines";
+import { WineFilters, WineFiltersSkeleton } from "@/features/cellar/components/wine-filters";
 import { WineTable } from "@/features/cellar/components/wine-table";
 import { useAccess } from "@/platform/access/use-access";
 import { isApiFailure } from "@/platform/api/failures";
@@ -16,18 +16,17 @@ import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
 import { PageMessage } from "@/ui/page-message";
 import { PagedList } from "@/ui/paged-list";
-import { ToggleGroupSkeleton } from "@/ui/toggle-group";
 
 type Props = {
   accountId: string;
-  status: WineStatus | undefined;
+  filters: WineFilterValues;
 };
 
-export function WinesPage({ accountId, status }: Props) {
+export function WinesPage({ accountId, filters }: Props) {
   const { t } = useTranslation("cellar");
   const navigate = useNavigate();
-  const wines = useWines(accountId, status);
-  const hasNone = wines.wines.length === 0 && !status;
+  const wines = useWines(accountId, filters);
+  const hasNone = wines.wines.length === 0 && !hasFilters(filters);
   const { can } = useAccess();
   const canAdd = can("cellar:wines:add");
 
@@ -36,12 +35,13 @@ export function WinesPage({ accountId, status }: Props) {
       <PageHeader title={t("wines")} actions={canAdd && <AddWine accountId={accountId} />} />
       {!hasNone && (
         <WineFilters
-          status={status}
-          onStatusChange={(chosen) =>
+          accountId={accountId}
+          filters={filters}
+          onFiltersChange={(chosen) =>
             void navigate({
               to: "/accounts/$accountId/cellar/wines",
               params: { accountId },
-              search: (current) => ({ ...current, status: chosen }),
+              search: chosen,
             })
           }
         />
@@ -158,7 +158,7 @@ export function WinesSkeleton() {
   return (
     <Page>
       <PageHeaderSkeleton />
-      <ToggleGroupSkeleton />
+      <WineFiltersSkeleton />
       <DataTableSkeleton columns={6} hasMedia />
     </Page>
   );
