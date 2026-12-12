@@ -16,7 +16,9 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 - Save sends the whole form, as `AddWineRequest`. A draft may be incomplete, so nothing is required
   to save; the API refuses only what breaks a rule.
 - Once saved, Console goes to `/cellar/wines/{wineId}`, replacing this page in the history, with
-  "Saved" beside the photo's hint for 3 seconds, so the next step is in view. `useAddWine` puts the
+  "Saved" beside the photo's hint for 3 seconds, so the next step is in view: the history state says
+  when it was saved (`wineSavedAt`), and `PhotoField` shows "Saved" for what's left of the 3 seconds,
+  so a reload or Back and Forward later shows none. `useAddWine` puts the
   answer in the cache as that wine, and marks the lists stale.
 - "Cancel" goes back to Wines, asking first when something was typed (see `forms.md`).
 - The tab's title is "Add a wine · Casa Ferreira · lume".
@@ -118,9 +120,6 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 
 The form comes with the Catalogue milestone, when every account has Portuguese alone, so its translated
 fields are plain fields. Their PT and EN switch comes with the Languages milestone.
-
-Until the wine's photo is built (LUME-154), the wine's page opens with no "Saved": the photo's hint it
-shows beside comes with it.
 
 ## Text
 

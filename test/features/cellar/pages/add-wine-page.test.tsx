@@ -102,6 +102,24 @@ describe("Add a wine", () => {
     expect(router.history.length).toBe(1);
   });
 
+  it("opens the saved wine with Saved beside the photo's hint for 3 seconds", async () => {
+    // given
+    const { user, account } = await openAddWine();
+    recordAdds(account.id);
+    await user.type(screen.getByLabelText("Producer"), "Quinta do Crasto");
+    await user.type(screen.getByLabelText("Price"), "12,50");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    const photo = await screen.findByRole("group", { name: "Photo" });
+    expect(within(photo).getByRole("status").textContent).toBe("Saved");
+    await waitFor(() => expect(within(photo).getByRole("status").textContent).toBe(""), {
+      timeout: 3500,
+    });
+  });
+
   it("sends what's left empty as empty", async () => {
     // given
     const { user, account } = await openAddWine();

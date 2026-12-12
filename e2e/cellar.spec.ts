@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { onePixelPng } from "./support/files.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
-import { consoleUrl } from "./support/services.ts";
+import { consoleUrl, filesUrl } from "./support/services.ts";
 import { addWine } from "./support/wines.ts";
 
 test.describe("Cellar", () => {
@@ -216,5 +217,32 @@ test.describe("Cellar", () => {
     await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
     const row = page.getByRole("row").filter({ hasText: "Quinta do Crasto" });
     await expect(row.getByText("Published")).toBeVisible();
+  });
+
+  test("uploads a wine's photo from its page, and finds it on Wines, served from storage", async ({
+    page,
+  }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    const wine = await addWine(page, owner.accountId, { producer: "Quinta do Crasto" });
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines/${wine.id}`);
+    const photo = page.getByRole("group", { name: "Photo" });
+
+    // when
+    await photo.locator("input[type=file]").setInputFiles({
+      name: "photo.png",
+      mimeType: "image/png",
+      buffer: onePixelPng,
+    });
+    await expect(photo.getByText("Saved", { exact: true })).toBeVisible();
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
+
+    // then
+    const row = page.getByRole("row").filter({ hasText: "Quinta do Crasto" });
+    const shown = row.locator("img");
+    await expect(shown).toHaveAttribute("src", new RegExp(`^${filesUrl}/`));
+    await expect(shown).toHaveJSProperty("naturalWidth", 1);
   });
 });
