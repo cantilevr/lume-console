@@ -2,10 +2,7 @@ import { cn } from "cn";
 import { initialsOf } from "@/ui/initials";
 import { Spinner } from "@/ui/spinner";
 
-type Props = (
-  | { name: string; icon?: never }
-  | { icon: React.ReactNode; name?: never }
-) & {
+type Props = ({ name: string; icon?: never } | { icon: React.ReactNode; name?: never }) & {
   src: string | null;
   isBusy?: boolean;
   isInvalid?: boolean;
