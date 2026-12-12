@@ -18,7 +18,8 @@ src/
                             top-bar.tsx, place.ts (where a route is, for the top bar), and its locales/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable,
-                            uploadToStorage: the plain fetch PUT to a prepared URL, failing as no answer,
+                            uploadToStorage: the plain fetch PUT to a prepared URL, failing as no answer, giving up
+                            after 60 seconds or the time it's given,
                             inTurn: work on one key that waits for the work before it
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
                             product-off-page.tsx
@@ -29,7 +30,8 @@ src/
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
     document/               watchPointer: data-pointer on <html>; useFocusOnMount; useFocusAfterRemoving: focus
-                            on Upload, else the field, once a removed image is gone
+                            on Upload, else the field, once a removed image or file is gone; keepFocusIn: focus
+                            on a field when what has focus inside it is about to go
     live/                   the account's stream: useAccountStream, onChange, openStream
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
@@ -194,7 +196,9 @@ Cellar's pages need these too:
 | `Select` | shadcn's, its trigger as wide as its field and a control tall: a format's size |
 | `Thumbnail` | An image fitted whole in a 40 or 64px square on a muted background, or an icon when there's none or it doesn't load: a wine's photo |
 | `DropZone` | A dashed area that takes the files dropped on it, with a `FileButton` inside |
-| `FileRow` | A file's icon, name and size, its status (a spinner, a tick, an error) and its actions |
+| `FileRow` | A bordered row: a file's icon, its name, a link opening the file in a new tab when it has one, a line under it, and its actions, or a spinner in their place while busy; a destructive border when invalid: a wine's technical sheet |
+| `FileField` | A fieldset with a legend, its file (a `FileRow`, a `FileButton` or "Not set"), and under it an optional hint with a polite status, or an error with a footer; it takes the first file dropped on it, keeps any drop from the browser, and can take focus, as `ImageField` does |
+| `FieldColumns` | Fields side by side in two columns from `md` up, one under the other below it: a wine's photo and sheet |
 | `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures and the link |
 
 ## How a page is cut into parts

@@ -4,9 +4,9 @@
 sheet and form, and publishing it. It needs `cellar:wines:view`.
 
 Made of `Page`, `PageHeader` (`WineThumbnail` in its image slot, the name, `WineStatusBadge` in its badge slot,
-Publish or Unpublish, and a menu with Remove), `MissingAlert` for a draft, `PhotoField`, `SheetField`,
-a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:change`, `SheetField`, a
-`Separator` and `WineDetails`, a `DescriptionList`.
+Publish or Unpublish, and a menu with Remove), `MissingAlert` for a draft, `PhotoField` and `SheetField`
+side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`), or, without
+`cellar:wines:change`, `SheetField`, a `Separator` and `WineDetails`, a `DescriptionList`.
 
 ## Calls
 
@@ -44,12 +44,13 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   the refusal shown in the form as Save's would be, and focus on its field when it has one; a failed
   publish closes it, with its toast. Publish and Unpublish wait while the form saves, so they never
   send the version that save replaces; each answer's version is taken by the form, as `data.md`'s
-  Versions says. The photo's buttons, and a drop on it, wait while the form saves too. The page's
-  changes to the wine go one at a time (`data.md`, Versions): Save pressed while the photo's last
-  request, Publish or Unpublish is out shows its spinner until that has answered, then sends the
-  version it answered with, and Publish or Unpublish pressed while the photo's last request is out
-  shows its spinner the same way; a photo whose file reached storage while the form saves stays
-  dimmed until the save has answered, then sends the save's version.
+  Versions says. The photo's and the sheet's buttons, and a drop on either, wait while the form saves
+  too. The page's changes to the wine go one at a time (`data.md`, Versions): Save pressed while the
+  photo's or sheet's last request, Publish or Unpublish is out shows its spinner until that has
+  answered, then sends the version it answered with, and Publish or Unpublish pressed while the
+  photo's or sheet's last request is out shows its spinner the same way; a photo or sheet whose file
+  reached storage while the form saves stays uploading until the save has answered, then sends the
+  save's version.
 - **Unpublish** takes the wine off the shared link at once, without asking: publishing it again puts
   it back. A seller hides a sold-out wine this way.
 - **A published wine's form refuses a change that would leave it incomplete,** with
@@ -95,9 +96,12 @@ upload to storage gives up after 60 seconds. Its states are `LogoField`'s, with 
 
 ### The technical sheet
 
-`SheetField`: a `FileRow` with a PDF icon, "Technical sheet" and "PDF", opening the PDF in a new
-tab; Change and Remove beside it. With none, "Upload a technical sheet", a `FileButton` for PDFs.
-A PDF up to 10 MB, checked before sending. While it uploads, the row shows a spinner and "Uploading".
+`SheetField`: a `FileField` holding a `FileRow` with a PDF icon, "Technical sheet" and "PDF",
+opening the PDF in a new tab; Change and Remove beside it. With none, "Upload a technical sheet", a
+`FileButton` for PDFs. A PDF dropped anywhere on the field uploads too. A PDF up to 10 MB, checked
+before sending from the request's schema; a size refusal's `{{size}}` comes from the picked file, as
+the photo's does. While it uploads, the row shows a spinner and "Uploading" in place of its buttons,
+and focus, when it was inside the field, moves to the field itself.
 The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 
 ## Milestones
