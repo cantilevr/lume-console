@@ -169,6 +169,11 @@ router's defaults: Console opening is `_signedIn`'s `pendingComponent`, `PageSpi
   change.
 - A part that changes what it shows at once, as `LogoField`, sends the version in the cache: the
   account it's showing.
+- A wine's changes go one at a time: Save, Publish, Unpublish, and the photo's change and removal
+  each run in their turn on the wine (`inTurn` from `platform/api/`, keyed by the wine's query key).
+  One started while another is out waits until it has answered, the form has taken its version and
+  the lists have reloaded, then reads the version: nothing on the page conflicts with what the page
+  itself just sent. The photo's turn is only its last request, after the file is in storage.
 - `conflict.stale` shows the form's alert (see `forms.md`). So does a stream message that brings a
   newer version than the form's, at once (see `live.md`).
 - A list with "Load more" is a TanStack Query infinite query; invalidating it refetches its pages

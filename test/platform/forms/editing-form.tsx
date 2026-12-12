@@ -33,14 +33,15 @@ function valuesOf(account: AccountResponse) {
 
 type Props = {
   sends?: "whole";
+  inTurn?: <Result>(work: () => Promise<Result>) => Promise<Result>;
 };
 
-function EditingForm({ sends }: Props) {
+function EditingForm({ sends, inTurn }: Props) {
   const [isDone, setIsDone] = useState<boolean | null>(null);
   const form = useLumeForm({
     schema: schemas.ChangeAccountDetailsBody,
     defaults: starting,
-    action: { run: (values) => changeAccountDetails(accountId, values), pending: false },
+    action: { run: (values) => changeAccountDetails(accountId, values), pending: false, inTurn },
     edits: { valuesOf, loadLatest: async () => valuesOf(await getAccount(accountId)), sends },
   });
   return (
@@ -70,7 +71,7 @@ function EditingForm({ sends }: Props) {
   }
 }
 
-export function renderEditingForm({ sends }: Props = {}) {
+export function renderEditingForm({ sends, inTurn }: Props = {}) {
   const root = createRootRoute({ component: Outlet });
   const formRoute = createRoute({
     getParentRoute: () => root,
@@ -78,7 +79,7 @@ export function renderEditingForm({ sends }: Props = {}) {
     component: () => (
       <>
         <Link to={"/elsewhere" as never}>Elsewhere</Link>
-        <EditingForm sends={sends} />
+        <EditingForm sends={sends} inTurn={inTurn} />
       </>
     ),
   });

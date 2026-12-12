@@ -111,6 +111,10 @@ const form = useLumeForm({
 - `form.takeVersion(sent, answered)` moves the form to the version another change on the same page
   answered with, keeping what was typed, when that change was sent from the form's own version (see
   `data.md`, Versions): the details page's logo.
+- An action with `inTurn`, as `useChangeWine`'s, saves in its turn: Save waits, saving, until the
+  page's other changes to the same thing that are already out have answered, and sends the version
+  the form holds once its turn comes, so one taken meanwhile with `takeVersion` is sent (see
+  `data.md`, Versions).
 - Its `defaults` carry the `version` it opened with when the request has one: `version` is never a
   field, never counts as a change, and is sent with every save.
 - A 403 `access.denied` or `product.off` shows no alert: the toast says it, and the route checks
@@ -179,7 +183,7 @@ stateDiagram-v2
 | Nothing changed | Save is disabled |
 | Something changed | Save is on, and, in a form that edits, Discard appears, which puts back the values the form opened with and moves focus to the first field, since Discard itself goes |
 | You press Save, or Enter | In a form that edits, only the fields you changed are sent, as a merge patch, unless it sends the whole (`sends: 'whole'`), which sends every field; elsewhere, every field. An emptied optional field is sent as `null`. A failed check moves focus to the first field with an error |
-| Saving | Until the action, and what follows it (`onDone`, `onAdded`), is done, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
+| Saving | From Save until the action, and what follows it (`onDone`, `onAdded`), is done, its turn's wait included, the fields are read-only, Cancel does nothing and Save is disabled, then Save shows a spinner (see `data.md`); read-only, not disabled, so the field you pressed Enter in keeps focus |
 | Added | `onAdded`: the page moves on |
 | Saved | The answer is the form's new starting point, with its version; "Saved" shows beside Save for 3 seconds from the latest save (`useSavedFor`, which can also start from a save made on the page before, for what's left of its time), in a polite status region, and goes as you type, Discard or typing back included; focus stays where it was |
 | A refusal tied to a field | Under the field, by its path: `grapes[2]` under the grapes, marking that chip, `name.pt` under the name, `offers[2].price` under the third format's price. Focus moves to the first, to the deepest field its path names: `offers.2.price` itself, `grapes` for `grapes[2]`. A refusal of a whole list that has no field of its own, as `offers`, shows under the list and moves no focus. It stays until its field changes, or the next Save; a whole list's stays until the next Save, adding or removing a row included, and a format refused as listed twice is checked again by Console's own rule (see `FormatsField`) |

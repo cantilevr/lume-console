@@ -2,7 +2,7 @@ import type { WineResponse } from "@cantilevr/lume-api-client";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
@@ -71,6 +71,21 @@ function acceptUpload(accountId: string, path: string, changed: WineResponse) {
     answer("get", `/accounts/${accountId}/cellar/wines`, aPageOf([changed])),
   );
   return calls;
+}
+
+function held(path: string, body: object, method: "put" | "post" = "put") {
+  const sent: { version?: number }[] = [];
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  onTestFinished(release);
+  api.use(
+    http[method](`${apiUrl}${path}`, async ({ request }) => {
+      sent.push((await request.json()) as { version?: number });
+      await released;
+      return HttpResponse.json(body);
+    }),
+  );
+  return { sent, release };
 }
 
 describe("PhotoField", () => {
@@ -154,6 +169,63 @@ describe("PhotoField", () => {
     // then
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0]?.version).toBe(5);
+  });
+
+  it("waits to save the form until the photo's change has answered, then sends its version", async () => {
+    // given
+    const { user, wine, path, accountId } = await openWine({ photoUrl: null });
+    acceptUpload(accountId, path, wine);
+    const photo = held(`${path}/photo`, { ...wine, photoUrl: storedPhoto, version: 5 });
+    const saves = held(path, { ...wine, photoUrl: storedPhoto, version: 6 });
+    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.upload(fileInput(), aPng());
+    await waitFor(() => expect(photo.sent).toHaveLength(1));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await delay(50);
+    expect(saves.sent).toEqual([]);
+    photo.release();
+    await waitFor(() => expect(saves.sent).toHaveLength(1));
+    saves.release();
+
+    // then
+    expect(photo.sent[0]?.version).toBe(4);
+    expect(saves.sent[0]?.version).toBe(5);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Discard" })).toBeNull());
+    expect(screen.queryByText(/changed by someone else/)).toBeNull();
+  });
+
+  it("waits to change the photo until the form's save has answered, then sends its version", async () => {
+    // given
+    const { user, wine, path, accountId } = await openWine({ photoUrl: null });
+    const calls = acceptUpload(accountId, path, { ...wine, photoUrl: storedPhoto, version: 6 });
+    const preparing = held(
+      `${path}/photo/upload`,
+      {
+        url: storageUrl,
+        key: "pending/key",
+        expiresAt: "2026-12-06T10:10:00Z",
+      },
+      "post",
+    );
+    const saves = held(path, { ...wine, region: "Douro Superior", version: 5 });
+    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.upload(fileInput(), aPng());
+    await waitFor(() => expect(preparing.sent).toHaveLength(1));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(saves.sent).toHaveLength(1));
+    preparing.release();
+    await delay(50);
+    expect(calls.changed).toEqual([]);
+    saves.release();
+
+    // then
+    await waitFor(() => expect(shownPhoto()).toBe(storedPhoto));
+    expect(calls.changed).toEqual([{ key: "pending/key", version: 5 }]);
+    expect(screen.queryByText(/changed by someone else/)).toBeNull();
   });
 
   it("shows the picked file dimmed while it uploads, and the buttons wait", async () => {

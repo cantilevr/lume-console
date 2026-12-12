@@ -12,6 +12,7 @@ import { reloadWineLists } from "./reload-wine-lists";
 import { isWineGone, wineQuery } from "./use-wine";
 import { missingText } from "@/features/cellar/components/missing-text";
 import { useAction } from "@/platform/access/use-action";
+import { inTurn } from "@/platform/api/in-turn";
 import type { Language } from "@/platform/i18n/language";
 
 export type WineChange = ChangeWineRequest;
@@ -66,5 +67,9 @@ export function useChangeWine(accountId: string, wineId: string) {
     });
   }
 
-  return { ...action, run };
+  return {
+    ...action,
+    run,
+    inTurn: <Result>(work: () => Promise<Result>) => inTurn(queryClient, wine.queryKey, work),
+  };
 }

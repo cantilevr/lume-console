@@ -18,7 +18,8 @@ src/
                             top-bar.tsx, place.ts (where a route is, for the top bar), and its locales/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable,
-                            uploadToStorage: the plain fetch PUT to a prepared URL, failing as no answer
+                            uploadToStorage: the plain fetch PUT to a prepared URL, failing as no answer,
+                            inTurn: work on one key that waits for the work before it
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
