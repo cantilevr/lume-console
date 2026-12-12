@@ -90,14 +90,14 @@ async function confirmRemoving(user: ReturnType<typeof userEvent.setup>) {
   await user.click(within(dialog).getByRole("button", { name: "Remove" }));
 }
 
-function held(path: string, body: object, method: "put" | "post" | "get" = "put") {
+function held(path: string, body: object, method: "put" | "post" = "put") {
   const sent: { version?: number }[] = [];
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
   api.use(
     http[method](`${apiUrl}${path}`, async ({ request }) => {
-      sent.push(method === "get" ? {} : ((await request.json()) as { version?: number }));
+      sent.push((await request.json()) as { version?: number });
       await released;
       return HttpResponse.json(body);
     }),
