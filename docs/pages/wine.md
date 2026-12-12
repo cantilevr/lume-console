@@ -44,7 +44,7 @@ a `Separator` and `WineForm` (see `add-wine.md`), or, without `cellar:wines:chan
   the refusal shown in the form as Save's would be, and focus on its field when it has one; a failed
   publish closes it, with its toast. Publish and Unpublish wait while the form saves, so they never
   send the version that save replaces; each answer's version is taken by the form, as `data.md`'s
-  Versions says.
+  Versions says. The photo's buttons, and a drop on it, wait while the form saves too.
 - **Unpublish** takes the wine off the shared link at once, without asking: publishing it again puts
   it back. A seller hides a sold-out wine this way.
 - **A published wine's form refuses a change that would leave it incomplete,** with

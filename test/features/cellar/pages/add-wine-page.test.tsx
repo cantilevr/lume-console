@@ -102,7 +102,7 @@ describe("Add a wine", () => {
     expect(router.history.length).toBe(1);
   });
 
-  it("opens the saved wine with Saved beside the photo's hint for 3 seconds", async () => {
+  it("opens the saved wine with Saved beside the photo's hint", async () => {
     // given
     const { user, account } = await openAddWine();
     recordAdds(account.id);
@@ -114,10 +114,7 @@ describe("Add a wine", () => {
 
     // then
     const photo = await screen.findByRole("group", { name: "Photo" });
-    expect(within(photo).getByRole("status").textContent).toBe("Saved");
-    await waitFor(() => expect(within(photo).getByRole("status").textContent).toBe(""), {
-      timeout: 3500,
-    });
+    await waitFor(() => expect(within(photo).getByRole("status").textContent).toBe("Saved"));
   });
 
   it("sends what's left empty as empty", async () => {

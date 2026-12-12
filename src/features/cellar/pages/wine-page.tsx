@@ -87,7 +87,12 @@ function WineEditor({ accountId, wine }: WineProps) {
     <Page>
       <WineHeader accountId={accountId} wine={wine} form={form} />
       <MissingAlert wine={wine} />
-      <PhotoField accountId={accountId} wine={wine} onChanged={takenBy(form)} />
+      <PhotoField
+        accountId={accountId}
+        wine={wine}
+        onChanged={takenBy(form)}
+        isFormSaving={form.isSaving}
+      />
       <Separator />
       <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />
     </Page>

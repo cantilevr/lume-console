@@ -179,6 +179,110 @@ describe("PhotoField", () => {
     ).toBe(true);
   });
 
+  it("uploads a file dropped on the photo", async () => {
+    // given
+    const { wine, path, accountId } = await openWine({ photoUrl: null });
+    const calls = acceptUpload(accountId, path, { ...wine, photoUrl: storedPhoto, version: 5 });
+    const frame = photoGroup().querySelector("[data-slot=image-frame]");
+    if (!frame) throw new Error("no frame");
+    const drop = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(drop, "dataTransfer", { value: { files: [aPng(4096)] } });
+
+    // when
+    frame.dispatchEvent(drop);
+
+    // then
+    await waitFor(() => expect(shownPhoto()).toBe(storedPhoto));
+    expect(calls.prepared).toEqual([{ contentType: "image/png", size: 4096 }]);
+  });
+
+  it("names the picked file's size when the API finds it too large", async () => {
+    // given
+    const { user, wine, path, accountId } = await openWine({ photoUrl: storedPhoto });
+    acceptUpload(accountId, path, wine);
+    api.use(
+      refuse("put", `${path}/photo`, 422, "request.invalid", {
+        errors: [{ field: "key", code: "listing.photo.too_large", params: {} }],
+      }),
+    );
+
+    // when
+    await user.upload(fileInput(), aPng(Math.round(4.2 * 1_048_576)));
+
+    // then
+    expect(await within(photoGroup()).findByText("Up to 5 MB. This file is 4.2 MB.")).toBeDefined();
+    expect(shownPhoto()).toBe(storedPhoto);
+  });
+
+  it("says it couldn't upload when the file never reached storage", async () => {
+    // given
+    const { user, wine, path, accountId } = await openWine({ photoUrl: storedPhoto });
+    acceptUpload(accountId, path, wine);
+    api.use(
+      refuse("put", `${path}/photo`, 422, "request.invalid", {
+        errors: [{ field: "key", code: "listing.photo.not_uploaded", params: {} }],
+      }),
+    );
+
+    // when
+    await user.upload(fileInput(), aPng());
+
+    // then
+    expect(
+      await within(photoGroup()).findByText("Couldn't upload the photo. Try again."),
+    ).toBeDefined();
+    expect(within(photoGroup()).queryByText(/Reference/)).toBeNull();
+  });
+
+  it("holds the photo's buttons while the form saves", async () => {
+    // given
+    const { user, path } = await openWine({ photoUrl: storedPhoto });
+    api.use(
+      http.put(`${apiUrl}${path}`, async () => {
+        await delay("infinite");
+        return HttpResponse.json({});
+      }),
+    );
+    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await waitFor(() =>
+      expect(
+        within(photoGroup()).getByRole("button", { name: "Change" }).hasAttribute("disabled"),
+      ).toBe(true),
+    );
+    expect(
+      within(photoGroup()).getByRole("button", { name: "Remove" }).hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
+  it("reloads the wine and says so when removing finds it changed elsewhere", async () => {
+    // given
+    const { user, wine, path } = await openWine({ photoUrl: storedPhoto });
+    const other = "http://files.lume.test/accounts/listing/other.png";
+    api.use(
+      refuse("delete", `${path}/photo`, 409, "conflict.stale"),
+      answer("get", path, { ...wine, photoUrl: other, version: 7 }),
+    );
+    await user.click(within(photoGroup()).getByRole("button", { name: "Remove" }));
+
+    // when
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }),
+    );
+
+    // then
+    expect(
+      await screen.findByText("This wine was changed by someone else. Check it and try again."),
+    ).toBeDefined();
+    await waitFor(() => expect(shownPhoto()).toBe(other));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(within(photoGroup()).queryByRole("alert")).toBeNull();
+  });
+
   it("refuses a file that isn't PNG, JPEG or WebP before sending it", async () => {
     // given
     const { user } = await openWine({ photoUrl: storedPhoto });

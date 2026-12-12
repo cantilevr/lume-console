@@ -146,7 +146,7 @@ A loading indicator appears only after 300 ms, and once shown stays at least 500
 | Loading a list's next page | "Load more" is disabled at once, then shows its spinner; the rows loaded stay |
 | Data already on screen reloading | Nothing changes until it arrives |
 | An action running | Its button is disabled at once, then shows a spinner: `Button`'s `isPending` and `showsSpinner` |
-| A logo uploading | The exception, as designed: the picked picture shows at once, dimmed, with its spinner, since the picture itself is the change being made (`details.md`) |
+| A logo or a wine's photo uploading | The exception, as designed: the picked picture shows at once, dimmed, with its spinner, since the picture itself is the change being made (`details.md`, `wine.md`) |
 
 A page's skeleton is its route's `pendingComponent`, so it shows only while that page loads something of
 its own: the home's shows while it loads its cards' figures, as Cellar's counts. Switching accounts

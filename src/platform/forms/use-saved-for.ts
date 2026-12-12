@@ -3,9 +3,12 @@ import { useEffect, useState } from "react";
 export const savedMs = 3000;
 
 export function useSavedFor(ms: number, isHidden: boolean, savedSince: number | null = null) {
-  const [savedAt, setSavedAt] = useState<number | null>(() =>
-    savedSince !== null && Date.now() - savedSince < ms ? savedSince : null,
-  );
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+
+  // Set once drawn, not as it's drawn: a live region reads out a change, not what it starts with.
+  useEffect(() => {
+    if (savedSince !== null && Date.now() - savedSince < ms) setSavedAt(savedSince);
+  }, [savedSince, ms]);
 
   useEffect(() => {
     if (savedAt === null) return;

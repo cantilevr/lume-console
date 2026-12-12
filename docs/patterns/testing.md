@@ -126,6 +126,7 @@ link:
 - A test that needs wines adds them through the API once signed in, with `addWine`
   (`e2e/support/wines.ts`): a `POST` through Console's `/api` proxy, with the session's cookie and an
   `Idempotency-Key`.
+- A test that uploads an image uses `onePixelPng` (`e2e/support/files.ts`).
 - The API's sign-in links point at the test's Console address, `https://localhost:4173/sign-in`;
   RustFS accepts uploads from it.
 - The API runs with `lume.web.cookie-domain` unset and `lume.web.allowed-origin` at the test's

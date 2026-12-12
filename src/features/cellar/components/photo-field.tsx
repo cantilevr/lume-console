@@ -46,6 +46,7 @@ type Props = {
   accountId: string;
   wine: Wine;
   onChanged?: OnChanged;
+  isFormSaving?: boolean;
 };
 
 type Problem = {
@@ -58,14 +59,14 @@ const fileCodes = ["listing.photo.wrong_type", "listing.photo.too_large"];
 
 const megabyte = 1_048_576;
 
-export function PhotoField({ accountId, wine, onChanged }: Props) {
+export function PhotoField({ accountId, wine, onChanged, isFormSaving = false }: Props) {
   const { t } = useTranslation("cellar");
   const { t: platformText } = useTranslation("platform");
   const { can } = useAccess();
   const photo = usePhoto(accountId, wine, onChanged);
   const canUpload = can("cellar:photos:upload") && can("cellar:photos:change");
   const canRemove = can("cellar:photos:remove") && wine.photoUrl !== null;
-  const isBusy = photo.isUploading || photo.isRemoving;
+  const isBusy = photo.isUploading || photo.isRemoving || isFormSaving;
   const showsRemoving = useDelayedPending(photo.isRemoving);
 
   return (
