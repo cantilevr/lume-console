@@ -456,17 +456,16 @@ describe("Wines", () => {
     expect(asked.at(-1)?.has("producer")).toBe(false);
   });
 
-  it("says No wines match when a producer matches none, and the filters' Clear filters lists them all", async () => {
+  it("says No wines match when a producer matches none, and its Clear filters lists them all", async () => {
     // given
     const { owner, account } = anOwnerWithCellar();
     answerWines(account.id, {
       first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
-      DRAFT: aCountedPageOf([], 0),
+      Adega: aCountedPageOf([], 0),
     });
-    const { router } = renderRoute(
-      `/accounts/${account.id}/cellar/wines?status=DRAFT&producer=Adega`,
-      { as: owner },
-    );
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines?producer=Adega`, {
+      as: owner,
+    });
     const main = await mainOf();
     expect(
       await main.findByRole("heading", { level: 2, name: "No wines match these filters." }),
@@ -474,7 +473,7 @@ describe("Wines", () => {
     expect(main.queryByRole("heading", { name: "No wines yet" })).toBeNull();
 
     // when
-    await userEvent.click(main.getByRole("button", { name: "Clear filters" }));
+    await userEvent.click(main.getByRole("link", { name: "Clear filters" }));
 
     // then
     expect(await main.findByRole("cell", { name: "Reserva" })).toBeDefined();
@@ -519,7 +518,81 @@ describe("Wines", () => {
       expect(main.querySelector("[data-slot=data-table] [data-slot=skeleton]")).not.toBeNull(),
     );
     expect(within(main).queryByRole("cell", { name: "Reserva" })).toBeNull();
+    expect(within(main).getByRole("radio", { name: "Drafts" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    expect(within(main).getByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
     release();
+  });
+
+  it("keeps the focus in a filter while the wines it changed load", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { release } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      Douro: "held",
+    });
+    api.use(answer("get", `/accounts/${account.id}/cellar/suggestions`, { values: [] }));
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await screen.findByRole("main");
+    await within(main).findByRole("cell", { name: "Reserva" });
+    const region = within(main).getByRole("combobox", { name: "Region" });
+
+    // when
+    await userEvent.type(region, "Douro{Enter}");
+
+    // then
+    await waitFor(() =>
+      expect(main.querySelector("[data-slot=data-table] [data-slot=skeleton]")).not.toBeNull(),
+    );
+    expect(document.activeElement).toBe(region);
+    release();
+  });
+
+  it("keeps a filter applied while its wines load when another one changes", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    const { asked, release } = answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      Douro: "held",
+      DRAFT: aCountedPageOf([aWine({ name: { pt: "Rascunho do Douro" } })], 1),
+    });
+    api.use(answer("get", `/accounts/${account.id}/cellar/suggestions`, { values: [] }));
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Reserva" });
+
+    // when
+    await userEvent.type(main.getByRole("combobox", { name: "Region" }), "Douro{Enter}");
+    await userEvent.click(main.getByRole("radio", { name: "Drafts" }));
+
+    // then
+    expect(await main.findByRole("cell", { name: "Rascunho do Douro" })).toBeDefined();
+    expect(router.state.location.search).toEqual({ region: "Douro", status: "DRAFT" });
+    expect(asked.at(-1)?.get("region")).toBe("Douro");
+    expect(main.getByRole<HTMLInputElement>("combobox", { name: "Region" }).value).toBe("Douro");
+    release();
+  });
+
+  it("says the page couldn't load when a changed filter's wines fail, and loads them on Try again", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    answerWines(account.id, {
+      first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1),
+      DRAFT: "failed",
+    });
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Reserva" });
+    await userEvent.click(main.getByRole("radio", { name: "Drafts" }));
+    expect(await screen.findByRole("heading", { name: "This page couldn't load." })).toBeDefined();
+    answerWines(account.id, { DRAFT: aCountedPageOf([aWine({ name: { pt: "Rascunho" } })], 1) });
+
+    // when
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    // then
+    expect(await screen.findByRole("cell", { name: "Rascunho" })).toBeDefined();
   });
 
   it("shows its skeleton while the wines load", async () => {

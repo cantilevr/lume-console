@@ -16,7 +16,7 @@ Where each failure shows, so the same failure looks the same everywhere. Every c
 | The account's own load: 403, 404 `account.account.not_found`, or an `accountId` that isn't one | "No access to this account", without the shell | The account layout |
 | The account's own load, or your accounts for its menu: no answer, or a 5xx | "This account couldn't load", without the shell, with "Try again" | The account layout |
 | A list's next page, from "Load more": no answer, a 5xx, or any other 4xx | `FailureAlert` under the list, with the reference when there's one; the rows loaded and "Load more" stay | The page: Wines |
-| A page's data in the shell: no answer, a 5xx, or any other 4xx | "This page couldn't load.", "Check your connection and try again.", in the shell, with "Try again" and the reference when there's one | `PageError`, the router's default error page, from `platform/errors` |
+| A page's data in the shell: no answer, a 5xx, or any other 4xx | "This page couldn't load.", "Check your connection and try again.", in the shell, with "Try again" and the reference when there's one | `PageError`, the router's default error page, from `platform/errors`. Its "Try again" loads the route again, and lets a query that failed in the page itself, as Wines' list does when a filter changes, ask again on mounting |
 | `GET /identity/me` or your accounts: no answer, or a 5xx | "Couldn't reach lume", a page of its own, with "Try again" | The signed-in layout, for you; `/` and `/accounts`, for your accounts (`UnreachableFailure`) |
 | An address that isn't a page | "Page not found", a page of its own | The root route |
 | A bug in Console: a page throws | In the shell: "Something went wrong on this page.", with "Reload", and sent to Sentry | `PageError` |

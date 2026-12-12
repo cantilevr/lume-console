@@ -26,7 +26,8 @@ export function WinesPage({ accountId, filters }: Props) {
   const { t } = useTranslation("cellar");
   const navigate = useNavigate();
   const wines = useWines(accountId, filters);
-  const hasNone = wines.wines.length === 0 && !hasFilters(filters);
+  const showsSkeleton = useDelayedPending(wines.isChanging);
+  const hasNone = wines.wines.length === 0 && !hasFilters(filters) && !wines.isChanging;
   const { can } = useAccess();
   const canAdd = can("cellar:wines:add");
 
@@ -37,18 +38,22 @@ export function WinesPage({ accountId, filters }: Props) {
         <WineFilters
           accountId={accountId}
           filters={filters}
-          onFiltersChange={(chosen) =>
+          onFiltersChange={(changed) =>
             void navigate({
               to: "/accounts/$accountId/cellar/wines",
               params: { accountId },
-              search: chosen,
+              search: (current) => ({ ...current, ...changed }),
             })
+          }
+          onClear={() =>
+            void navigate({ to: "/accounts/$accountId/cellar/wines", params: { accountId } })
           }
         />
       )}
-      {hasNone && <NoWinesYet accountId={accountId} canAdd={canAdd} />}
-      {!hasNone && wines.wines.length === 0 && <NoMatch accountId={accountId} />}
-      {wines.wines.length > 0 && (
+      {showsSkeleton && <DataTableSkeleton columns={6} hasMedia />}
+      {!showsSkeleton && hasNone && <NoWinesYet accountId={accountId} canAdd={canAdd} />}
+      {!showsSkeleton && !hasNone && wines.wines.length === 0 && <NoMatch accountId={accountId} />}
+      {!showsSkeleton && wines.wines.length > 0 && (
         <PagedList
           count={t("wineCount", { count: wines.total })}
           failure={wines.loadMoreFailure && <LoadMoreFailed error={wines.loadMoreFailure} />}

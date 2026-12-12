@@ -7,8 +7,9 @@ import {
 } from "@cantilevr/lume-api-client";
 import {
   infiniteQueryOptions,
+  keepPreviousData,
   type QueryClient,
-  useSuspenseInfiniteQuery,
+  useInfiniteQuery,
 } from "@tanstack/react-query";
 
 export type Wine = WineResponse;
@@ -37,12 +38,16 @@ export function hasFilters(filters: WineFilterValues) {
   return Object.values(filters).some((value) => value !== undefined);
 }
 
-function definedOf(filters: WineFilterValues): WineFilterValues {
-  return Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined));
+export function wineFiltersOf(search: Record<string, unknown>): WineFilterValues {
+  return {
+    status: wineStatusOf(search.status),
+    producer: filterTextOf(search.producer),
+    region: filterTextOf(search.region),
+    grape: filterTextOf(search.grape),
+  };
 }
 
-export function winesQuery(accountId: string, given: WineFilterValues = {}) {
-  const filters = definedOf(given);
+export function winesQuery(accountId: string, filters: WineFilterValues = {}) {
   return infiniteQueryOptions({
     queryKey: getListWinesQueryKey(accountId, { limit: pageSize, count: true, ...filters }),
     queryFn: ({ pageParam, signal }) =>
@@ -63,11 +68,17 @@ export function loadWines(queryClient: QueryClient, accountId: string, filters?:
 }
 
 export function useWines(accountId: string, filters?: WineFilterValues) {
-  const query = useSuspenseInfiniteQuery(winesQuery(accountId, filters));
-  const wines = query.data.pages.flatMap((page) => page.items);
+  const query = useInfiniteQuery({
+    ...winesQuery(accountId, filters),
+    placeholderData: keepPreviousData,
+    throwOnError: (_error, failed) => failed.state.data === undefined,
+  });
+  const pages = query.data?.pages ?? [];
+  const wines = pages.flatMap((page) => page.items);
   return {
     wines,
-    total: query.data.pages[0].total ?? wines.length,
+    isChanging: query.isPlaceholderData || pages.length === 0,
+    total: pages[0]?.total ?? wines.length,
     hasMore: query.hasNextPage,
     loadMore: () => void query.fetchNextPage(),
     isLoadingMore: query.isFetchingNextPage,

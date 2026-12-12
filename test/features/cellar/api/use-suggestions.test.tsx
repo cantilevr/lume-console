@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { suggestAfterMs, useSuggestions } from "@/features/cellar/api/use-suggestions";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl } from "@/platform/testing/api";
+import { api, apiUrl, refuse } from "@/platform/testing/api";
 
 const accountId = crypto.randomUUID();
 
@@ -86,5 +86,43 @@ describe("useSuggestions", () => {
     // then
     expect(result.current).toEqual([]);
     expect(asked).toEqual(["field=producer&prefix=Qu"]);
+  });
+
+  it("offers only the suggestions still starting with what's typed, case and accents ignored, until the next answer", async () => {
+    // given
+    const asked = recordAsked(["Quinta do Crasto", "Quinta do Vallado", "Quinta da Pellada"]);
+    const { result, rerender } = renderSuggestions("Quinta");
+    await waitFor(() => expect(result.current).toHaveLength(3));
+
+    // when
+    rerender({ text: "quínta do v" });
+
+    // then
+    expect(result.current).toEqual(["Quinta do Vallado"]);
+    expect(asked).toEqual(["field=producer&prefix=Quinta"]);
+  });
+
+  it("offers none once what's typed no longer starts any suggestion", async () => {
+    // given
+    recordAsked(["Quinta do Crasto"]);
+    const { result, rerender } = renderSuggestions("Quinta");
+    await waitFor(() => expect(result.current).toEqual(["Quinta do Crasto"]));
+
+    // when
+    rerender({ text: "Niepoort" });
+
+    // then
+    expect(result.current).toEqual([]);
+  });
+
+  it("offers none when asking for them fails", async () => {
+    // given
+    api.use(refuse("get", `/accounts/${accountId}/cellar/suggestions`, 500, "server.error"));
+
+    // when
+    const { result } = renderSuggestions("Quinta");
+
+    // then
+    await waitFor(() => expect(result.current).toEqual([]));
   });
 });

@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type SuggestionField, useSuggestions } from "@/features/cellar/api/use-suggestions";
+import { type SuggestField, useSuggestions } from "@/features/cellar/api/use-suggestions";
 import {
   filterTextOf,
   hasFilters,
@@ -16,23 +16,23 @@ import { ToggleGroup, ToggleGroupItem } from "@/ui/toggle-group";
 type Props = {
   accountId: string;
   filters: WineFilterValues;
-  onFiltersChange: (filters: WineFilterValues) => void;
+  onFiltersChange: (changed: WineFilterValues) => void;
+  onClear: () => void;
 };
 
 const all = "ALL";
 
-const textFields: SuggestionField[] = ["producer", "region", "grape"];
+const textFields: SuggestField[] = ["producer", "region", "grape"];
 
-export function WineFilters({ accountId, filters, onFiltersChange }: Props) {
+export function WineFilters({ accountId, filters, onFiltersChange, onClear }: Props) {
   const { t } = useTranslation("cellar");
-  const change = (changed: WineFilterValues) => onFiltersChange({ ...filters, ...changed });
   return (
     <FilterBar>
       <ToggleGroup
         label={t("status")}
         variant="outline"
         value={filters.status ?? all}
-        onValueChange={(chosen) => change({ status: wineStatusOf(chosen) })}
+        onValueChange={(chosen) => onFiltersChange({ status: wineStatusOf(chosen) })}
       >
         <ToggleGroupItem value={all}>{t("all")}</ToggleGroupItem>
         <ToggleGroupItem value="DRAFT">{t("drafts")}</ToggleGroupItem>
@@ -44,11 +44,11 @@ export function WineFilters({ accountId, filters, onFiltersChange }: Props) {
           accountId={accountId}
           field={field}
           value={filters[field]}
-          onApply={(value) => change({ [field]: value })}
+          onApply={(value) => onFiltersChange({ [field]: value })}
         />
       ))}
       {hasFilters(filters) && (
-        <Button variant="ghost" onClick={() => onFiltersChange({})}>
+        <Button variant="ghost" onClick={onClear}>
           <X data-icon="inline-start" />
           {t("clearFilters")}
         </Button>
@@ -59,7 +59,7 @@ export function WineFilters({ accountId, filters, onFiltersChange }: Props) {
 
 type TextFilterProps = {
   accountId: string;
-  field: SuggestionField;
+  field: SuggestField;
   value: string | undefined;
   onApply: (value: string | undefined) => void;
 };

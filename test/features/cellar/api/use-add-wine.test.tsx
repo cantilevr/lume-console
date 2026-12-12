@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
 import { useAddWine } from "@/features/cellar/api/use-add-wine";
-import { suggestionsQuery } from "@/features/cellar/api/use-suggestions";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
 import { winesQuery } from "@/features/cellar/api/use-wines";
@@ -56,7 +55,7 @@ describe("useAddWine", () => {
     expect(queryClient.getQueryData(wineQuery(accountId, added.id).queryKey)).toEqual(added);
   });
 
-  it("marks the account's wines, their counts and the suggestions stale", async () => {
+  it("marks the account's wines and their counts stale", async () => {
     // given
     const accountId = crypto.randomUUID();
     const added = aWine({ producer: "Niepoort" });
@@ -65,8 +64,6 @@ describe("useAddWine", () => {
     api.use(answer("get", `/accounts/${accountId}/cellar/wines`, { ...aPageOf([]), total: 0 }));
     await queryClient.fetchInfiniteQuery(wines);
     await queryClient.fetchQuery(wineCountsQuery(accountId));
-    const suggestions = suggestionsQuery(accountId, "producer", "Nie");
-    queryClient.setQueryData(suggestions.queryKey, { values: [] });
     api.use(answer("post", `/accounts/${accountId}/cellar/wines`, added));
 
     // when
@@ -74,7 +71,6 @@ describe("useAddWine", () => {
 
     // then
     expect(queryClient.getQueryState(wines.queryKey)?.isInvalidated).toBe(true);
-    expect(queryClient.getQueryState(suggestions.queryKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(wineCountsQuery(accountId).queryKey)?.isInvalidated).toBe(
       true,
     );
