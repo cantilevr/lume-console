@@ -264,13 +264,17 @@ test.describe("Cellar", () => {
       buffer: onePagePdf,
     });
     await expect(sheet.getByText("Saved", { exact: true })).toBeVisible();
+    const link = sheet.getByRole("link", { name: "Technical sheet" });
     const opened = page.waitForEvent("popup");
-    await sheet.getByRole("link", { name: "Technical sheet" }).click();
+    await link.click();
 
     // then
-    const tab = await opened;
-    await expect(tab).toHaveURL(new RegExp(`^${filesUrl}/`));
-    const served = await page.request.get(tab.url());
+    // A headless browser downloads a PDF rather than showing it, so the new tab stays blank: the
+    // test reads the address the link opened from the link itself.
+    await opened;
+    const href = await link.getAttribute("href");
+    expect(href).toMatch(new RegExp(`^${filesUrl}/`));
+    const served = await page.request.get(href ?? "");
     expect(served.headers()["content-type"]).toBe("application/pdf");
     expect(await served.body()).toEqual(onePagePdf);
   });
