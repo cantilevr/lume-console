@@ -1,3 +1,4 @@
+import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +15,7 @@ type Props = {
 export function PageFailed({ error }: Props) {
   const { t } = useTranslation("platform");
   const router = useRouter();
+  const { reset } = useQueryErrorResetBoundary();
   const traceId = referenceOf(error);
   return (
     <PageMessage
@@ -21,7 +23,16 @@ export function PageFailed({ error }: Props) {
       icon={<TriangleAlert />}
       title={t("pageFailed")}
       description={t("checkConnection")}
-      action={<Button onClick={() => router.invalidate()}>{t("tryAgain")}</Button>}
+      action={
+        <Button
+          onClick={() => {
+            reset();
+            void router.invalidate();
+          }}
+        >
+          {t("tryAgain")}
+        </Button>
+      }
       footer={traceId && <Reference traceId={traceId} />}
     />
   );

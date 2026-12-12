@@ -1,5 +1,6 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
+import { useQuery } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -45,6 +46,13 @@ function failingToLoad(error: unknown, { times = Infinity } = {}) {
   };
 }
 
+function queryingPage(answer: () => Promise<string>) {
+  return (): React.ReactNode => {
+    const query = useQuery({ queryKey: ["page"], queryFn: answer, throwOnError: true });
+    return <h1>{query.data ?? "Loading"}</h1>;
+  };
+}
+
 describe("PageError", () => {
   it("shows This page couldn't load where the page would be, with the reference", async () => {
     // when
@@ -83,6 +91,24 @@ describe("PageError", () => {
         times: 1,
       }),
     });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Details" })).toBeDefined();
+  });
+
+  it("asks again, on Try again, for what the page itself failed to load", async () => {
+    // given
+    const user = userEvent.setup();
+    let asked = 0;
+    const answer = async () => {
+      asked += 1;
+      if (asked === 1) throw new LumeApiError({ status: 503, code: "server.unavailable", traceId });
+      return "Details";
+    };
+    renderInAccount(anAccount(), queryingPage(answer));
 
     // when
     await user.click(await screen.findByRole("button", { name: "Try again" }));

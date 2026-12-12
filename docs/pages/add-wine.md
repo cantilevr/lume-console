@@ -48,7 +48,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   and saving keeps it.
 - **Suggestions** come after two characters, 250 ms after typing stops, up to 10, as the seller has
   typed them before. Picking one fills it exactly, so a producer is spelt the same way on every wine.
-  Typing something new is fine: it's suggested next time.
+  Typing something new is fine: it's suggested next time. When asking for them fails, no list shows
+  and the field takes what's typed.
 - **`listing.language.unused`** comes when another owner removed a language while this form was open:
   the account reloads, its translated fields drop that language, and the sentence shows under the
   field it was on, `{{language}}` being the language's name, `platform`'s.

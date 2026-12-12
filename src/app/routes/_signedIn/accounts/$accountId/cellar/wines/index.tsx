@@ -3,20 +3,21 @@ import i18next from "i18next";
 import { accountName } from "@/features/account";
 import {
   loadWines,
+  wineFiltersOf,
+  type WineFilterValues,
   WinesPage,
   WinesSkeleton,
-  type WineStatus,
-  wineStatusOf,
 } from "@/features/cellar";
 
 export const Route = createFileRoute("/_signedIn/accounts/$accountId/cellar/wines/")({
   staticData: { place: { section: "cellar", page: "wines" } },
-  validateSearch: (search): { status?: WineStatus } => ({
-    status: wineStatusOf(search.status),
-  }),
-  loaderDeps: ({ search }) => ({ status: search.status }),
-  loader: ({ context, params, deps }) =>
-    loadWines(context.queryClient, params.accountId, deps.status),
+  validateSearch: (search): WineFilterValues => wineFiltersOf(search),
+  shouldReload: ({ cause }) => cause === "enter",
+  loader: {
+    handler: ({ context, params, location }) =>
+      loadWines(context.queryClient, params.accountId, wineFiltersOf(location.search)),
+    staleReloadMode: "blocking",
+  },
   head: ({ match, params }) => ({
     meta: [
       {
@@ -30,6 +31,6 @@ export const Route = createFileRoute("/_signedIn/accounts/$accountId/cellar/wine
 
 function WinesRoute() {
   const { accountId } = Route.useParams();
-  const { status } = Route.useSearch();
-  return <WinesPage accountId={accountId} status={status} />;
+  const filters = Route.useSearch();
+  return <WinesPage accountId={accountId} filters={filters} />;
 }

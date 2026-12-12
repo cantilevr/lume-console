@@ -15,16 +15,26 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or grape filter |
 
 - The filters are in the address, `?status=DRAFT&producer=...&region=...&grape=...`, so a filtered
-  list can be linked to and survives a reload. A value the address holds that isn't one of the
-  statuses is ignored.
+  list can be linked to and survives a reload. A status the address holds that isn't one of the
+  statuses is ignored, and so is a producer, region or grape that's blank or not text; the others are
+  trimmed.
 - **A list marked stale loads again on opening:** once an action elsewhere marks the wine lists stale,
   as adding a wine does, opening Wines loads its list again, showing the skeleton after `data.md`'s
   delay, never the list cached before the change. A list not marked stale opens from the cache.
-- **Changing a filter is a page change:** the route's loader depends on the filters, so the list
-  stays, then the skeleton after `data.md`'s delay, until the filtered list arrives.
+- **Changing a filter isn't a page change:** the route's loader reads the filters only on opening, so
+  the header and the filters stay, keeping the focus, and only the list waits: it stays, then the
+  table's skeleton after `data.md`'s delay, until the filtered list arrives. A filter changed while
+  another's list loads keeps both. When the filtered list fails, the page shows "This page couldn't
+  load." (`errors.md`), whose "Try again" asks for it again.
 - **A filter matches an exact value,** case and accents ignored, as the API does: picking a suggestion
-  sends it as spelt; a value typed and not picked is sent as typed, and matches only wines with exactly
-  that value.
+  sends it as spelt; a value typed and not picked is sent as typed, trimmed, on Enter or on leaving
+  the field, and matches only wines with exactly that value. Typing alone changes nothing.
+- **The suggestions** come as on Add a wine: after two characters, 250 ms after typing stops, up to 10,
+  the first highlighted; with none, no list shows. While the next answer comes, the list keeps only the
+  suggestions still starting with what's typed, case and accents ignored, so Enter never picks one
+  that no longer fits. A filter set from the address shows its value and asks for none until it's
+  typed in. When asking for them fails, no list shows and the filter takes what's typed.
+- **Emptying a filter** and pressing Enter or leaving it removes it, and the list widens again.
 - The list has one order, the API's: producer, region, vintage, empty values last. Pages are 50 wines,
   joined into one table by TanStack Query's infinite query; the count comes with the first.
 - Each row opens the wine's page. Its name is in your language when the account has it and the wine
@@ -79,7 +89,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 
 | Part | Holds |
 |---|---|
-| `WineFilters` | Status as a `ToggleGroup` (All, Drafts, Published), and producer, region and grape as `Combobox`es fed by the suggestions; "Clear filters" while any is set |
+| `WineFilters` | A `FilterBar`: status as a `ToggleGroup` (All, Drafts, Published), and producer, region and grape as `Combobox`es fed by the suggestions, each named and with a placeholder by its label; "Clear filters", a ghost button with an X, while any is set, clearing them all. Its skeleton, `WineFiltersSkeleton`, is `FilterBarSkeleton` with three fields |
 | `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price; each row links to the wine's page |
 | `WineThumbnail` | The photo fitted in a 40px square, or the bottle icon; also on the wine's page header, at 64px |
 | `SharedLinkLine` | The address with Copy and Open, or the line asking for one; also on the home's Cellar card |

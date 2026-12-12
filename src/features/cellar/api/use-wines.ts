@@ -7,8 +7,9 @@ import {
 } from "@cantilevr/lume-api-client";
 import {
   infiniteQueryOptions,
+  keepPreviousData,
   type QueryClient,
-  useSuspenseInfiniteQuery,
+  useInfiniteQuery,
 } from "@tanstack/react-query";
 
 export type Wine = WineResponse;
@@ -27,8 +28,26 @@ export function wineStatusOf(value: unknown): WineStatus | undefined {
   return value === "DRAFT" || value === "PUBLISHED" ? value : undefined;
 }
 
-export function winesQuery(accountId: string, status?: WineStatus) {
-  const filters: ListWinesParams = status ? { status } : {};
+export type WineFilterValues = Pick<ListWinesParams, "status" | "producer" | "region" | "grape">;
+
+export function filterTextOf(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+}
+
+export function hasFilters(filters: WineFilterValues) {
+  return Object.values(filters).some((value) => value !== undefined);
+}
+
+export function wineFiltersOf(search: Record<string, unknown>): WineFilterValues {
+  return {
+    status: wineStatusOf(search.status),
+    producer: filterTextOf(search.producer),
+    region: filterTextOf(search.region),
+    grape: filterTextOf(search.grape),
+  };
+}
+
+export function winesQuery(accountId: string, filters: WineFilterValues = {}) {
   return infiniteQueryOptions({
     queryKey: getListWinesQueryKey(accountId, { limit: pageSize, count: true, ...filters }),
     queryFn: ({ pageParam, signal }) =>
@@ -42,18 +61,25 @@ export function winesQuery(accountId: string, status?: WineStatus) {
   });
 }
 
-export function loadWines(queryClient: QueryClient, accountId: string, status?: WineStatus) {
-  const query = winesQuery(accountId, status);
+export function loadWines(queryClient: QueryClient, accountId: string, filters?: WineFilterValues) {
+  const query = winesQuery(accountId, filters);
   const stale = queryClient.getQueryState(query.queryKey)?.isInvalidated;
   return stale ? queryClient.fetchInfiniteQuery(query) : queryClient.ensureInfiniteQueryData(query);
 }
 
-export function useWines(accountId: string, status?: WineStatus) {
-  const query = useSuspenseInfiniteQuery(winesQuery(accountId, status));
-  const wines = query.data.pages.flatMap((page) => page.items);
+export function useWines(accountId: string, filters?: WineFilterValues) {
+  const query = useInfiniteQuery({
+    ...winesQuery(accountId, filters),
+    placeholderData: keepPreviousData,
+    throwOnError: (_error, failed) => failed.state.data === undefined,
+  });
+  const pages = query.data?.pages ?? [];
+  const wines = pages.flatMap((page) => page.items);
   return {
     wines,
-    total: query.data.pages[0].total ?? wines.length,
+    hasList: pages.length > 0,
+    isChanging: query.isPlaceholderData || pages.length === 0,
+    total: pages[0]?.total ?? wines.length,
     hasMore: query.hasNextPage,
     loadMore: () => void query.fetchNextPage(),
     isLoadingMore: query.isFetchingNextPage,

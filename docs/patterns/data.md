@@ -40,6 +40,10 @@ export function useChangeAccountDetails(accountId: AccountId) {
   page's error, so the route prefetches it (`prefetchQuery`, which never throws) and the card reads it
   with `useQuery`, `retryOnMount` off: loaded while it has counts, even if reloading them fails; failed
   once it has failed with none, even while it loads again; loading only before its first answer.
+- Wines' list, `useWines()`, is the other: its filters change without a page change, so it reads with
+  `useInfiniteQuery`, keeping the list shown (`keepPreviousData`) while a changed filter's list loads,
+  and throwing to the page's error only when it fails with no list for those filters. The route loads
+  the list it opens on, waiting for it when it was marked stale, and not again while you stay. The suggestions, `useSuggestions()`, read with `useQuery` and never throw.
 - A component reads server data through its hook: never through the generated functions, never
   copied into its own state, never passed down as a prop only to be passed on. A form takes its
   starting values from the hook, then owns what's typed.
@@ -142,7 +146,8 @@ A loading indicator appears only after 300 ms, and once shown stays at least 500
 | Moment | Shows |
 |---|---|
 | Console opening | A blank page, then a centred spinner, until you and your account are known |
-| Moving to another page, or changing a list's filters, which are in the address | The page you're on stays; then the next page's skeleton, in the shell |
+| Moving to another page | The page you're on stays; then the next page's skeleton, in the shell |
+| Changing a list's filters, which are in the address | The page stays, its filters keeping the focus; the list stays, then its table's skeleton (Wines) |
 | Loading a list's next page | "Load more" is disabled at once, then shows its spinner; the rows loaded stay |
 | Data already on screen reloading | Nothing changes until it arrives |
 | An action running | Its button is disabled at once, then shows a spinner: `Button`'s `isPending` and `showsSpinner` |

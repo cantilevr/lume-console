@@ -8,7 +8,7 @@ import { aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
 import { loadWines, useWines, winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl } from "@/platform/testing/api";
+import { answerOnRelease, api, apiUrl } from "@/platform/testing/api";
 
 const accountId = crypto.randomUUID();
 
@@ -49,15 +49,56 @@ describe("useWines", () => {
     expect(asked).toEqual(["limit=50&count=true"]);
   });
 
+  it("has no list, and is changing, before its first answer", async () => {
+    // given
+    const { release, handler } = answerOnRelease(
+      "get",
+      `/accounts/${accountId}/cellar/wines`,
+      aPageOf([aWine()]),
+    );
+    api.use(handler);
+    const queryClient = aQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    // when
+    const { result } = renderHook(() => useWines(accountId), { wrapper });
+
+    // then
+    expect(result.current.hasList).toBe(false);
+    expect(result.current.isChanging).toBe(true);
+    release();
+    await waitFor(() => expect(result.current.hasList).toBe(true));
+    expect(result.current.isChanging).toBe(false);
+  });
+
   it("reads only the wines of the status asked for", async () => {
     // given
     const asked = recordAsked({ first: aPageOf([aWine()]) });
 
     // when
-    await aQueryClient().fetchInfiniteQuery(winesQuery(accountId, "PUBLISHED"));
+    await aQueryClient().fetchInfiniteQuery(winesQuery(accountId, { status: "PUBLISHED" }));
 
     // then
     expect(asked).toEqual(["limit=50&count=true&status=PUBLISHED"]);
+  });
+
+  it("reads only the wines of the producer, region and grape asked for, leaving out those not set", async () => {
+    // given
+    const asked = recordAsked({ first: aPageOf([aWine()]) });
+
+    // when
+    await aQueryClient().fetchInfiniteQuery(
+      winesQuery(accountId, {
+        producer: "Quinta do Crasto",
+        region: undefined,
+        grape: "Touriga Nacional",
+      }),
+    );
+
+    // then
+    expect(asked).toEqual(["limit=50&count=true&producer=Quinta+do+Crasto&grape=Touriga+Nacional"]);
   });
 
   it("reads the next page of a status with the same status", async () => {
@@ -68,7 +109,10 @@ describe("useWines", () => {
     });
 
     // when
-    await aQueryClient().fetchInfiniteQuery({ ...winesQuery(accountId, "DRAFT"), pages: 2 });
+    await aQueryClient().fetchInfiniteQuery({
+      ...winesQuery(accountId, { status: "DRAFT" }),
+      pages: 2,
+    });
 
     // then
     expect(asked).toEqual([

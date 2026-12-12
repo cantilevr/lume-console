@@ -13,6 +13,7 @@ export const en = {
   publishedOne: "Published",
   producer: "Producer",
   region: "Region",
+  grape: "Grape",
   vintage: "Vintage",
   name: "Name",
   price: "Price",
