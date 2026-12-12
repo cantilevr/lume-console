@@ -7,6 +7,7 @@ import { anAccount, aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
+import { winesQuery } from "@/features/cellar/api/use-wines";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, apiUrl } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -593,6 +594,39 @@ describe("Wines", () => {
 
     // then
     expect(await screen.findByRole("cell", { name: "Rascunho" })).toBeDefined();
+  });
+
+  it("loads its list again on coming back once it was marked stale, never showing the one cached", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    answerWines(account.id, { first: aCountedPageOf([aWine({ name: { pt: "Reserva" } })], 1) });
+    const { router, queryClient } = renderRoute(`/accounts/${account.id}/cellar/wines`, {
+      as: owner,
+    });
+    const main = await mainOf();
+    await main.findByRole("cell", { name: "Reserva" });
+    await router.navigate({ to: "/accounts/$accountId", params: { accountId: account.id } });
+    await waitFor(() => expect(main.queryByRole("cell", { name: "Reserva" })).toBeNull());
+    await queryClient.invalidateQueries({ queryKey: winesQuery(account.id).queryKey });
+    const held = answerOnRelease(
+      "get",
+      `/accounts/${account.id}/cellar/wines`,
+      aCountedPageOf([aWine({ name: { pt: "Encruzado" } })], 1),
+    );
+    api.use(held.handler);
+
+    // when
+    void router.navigate({
+      to: "/accounts/$accountId/cellar/wines",
+      params: { accountId: account.id },
+    });
+
+    // then
+    await waitFor(() => expect(router.state.status).toBe("pending"));
+    expect(screen.queryByRole("cell", { name: "Reserva" })).toBeNull();
+    held.release();
+    expect(await screen.findByRole("cell", { name: "Encruzado" })).toBeDefined();
+    expect(screen.queryByRole("cell", { name: "Reserva" })).toBeNull();
   });
 
   it("shows its skeleton while the wines load", async () => {

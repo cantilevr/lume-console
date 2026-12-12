@@ -12,9 +12,12 @@ import {
 export const Route = createFileRoute("/_signedIn/accounts/$accountId/cellar/wines/")({
   staticData: { place: { section: "cellar", page: "wines" } },
   validateSearch: (search): WineFilterValues => wineFiltersOf(search),
-  shouldReload: false,
-  loader: ({ context, params, location }) =>
-    loadWines(context.queryClient, params.accountId, wineFiltersOf(location.search)),
+  shouldReload: ({ cause }) => cause === "enter",
+  loader: {
+    handler: ({ context, params, location }) =>
+      loadWines(context.queryClient, params.accountId, wineFiltersOf(location.search)),
+    staleReloadMode: "blocking",
+  },
   head: ({ match, params }) => ({
     meta: [
       {

@@ -77,6 +77,7 @@ export function useWines(accountId: string, filters?: WineFilterValues) {
   const wines = pages.flatMap((page) => page.items);
   return {
     wines,
+    hasList: pages.length > 0,
     isChanging: query.isPlaceholderData || pages.length === 0,
     total: pages[0]?.total ?? wines.length,
     hasMore: query.hasNextPage,

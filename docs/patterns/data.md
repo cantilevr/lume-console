@@ -43,7 +43,7 @@ export function useChangeAccountDetails(accountId: AccountId) {
 - Wines' list, `useWines()`, is the other: its filters change without a page change, so it reads with
   `useInfiniteQuery`, keeping the list shown (`keepPreviousData`) while a changed filter's list loads,
   and throwing to the page's error only when it fails with no list for those filters. The route loads
-  the list it opens on. The suggestions, `useSuggestions()`, read with `useQuery` and never throw.
+  the list it opens on, waiting for it when it was marked stale, and not again while you stay. The suggestions, `useSuggestions()`, read with `useQuery` and never throw.
 - A component reads server data through its hook: never through the generated functions, never
   copied into its own state, never passed down as a prop only to be passed on. A form takes its
   starting values from the hook, then owns what's typed.

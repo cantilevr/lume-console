@@ -52,7 +52,9 @@ export function WinesPage({ accountId, filters }: Props) {
       )}
       {showsSkeleton && <DataTableSkeleton columns={6} hasMedia />}
       {!showsSkeleton && hasNone && <NoWinesYet accountId={accountId} canAdd={canAdd} />}
-      {!showsSkeleton && !hasNone && wines.wines.length === 0 && <NoMatch accountId={accountId} />}
+      {!showsSkeleton && wines.hasList && !hasNone && wines.wines.length === 0 && (
+        <NoMatch accountId={accountId} />
+      )}
       {!showsSkeleton && wines.wines.length > 0 && (
         <PagedList
           count={t("wineCount", { count: wines.total })}
