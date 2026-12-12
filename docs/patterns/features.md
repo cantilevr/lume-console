@@ -17,7 +17,8 @@ src/
     shell/                  account-shell.tsx, account-switcher.tsx, shell-nav.tsx, person-menu.tsx,
                             top-bar.tsx, place.ts (where a route is, for the top bar), and its locales/
   platform/                 what every feature uses, and nothing about any one feature
-    api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
+    api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable,
+                            uploadToStorage: the plain fetch PUT to a prepared URL, failing as no answer
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
@@ -83,7 +84,6 @@ features/account/
     load-home.ts            loadHome, the home's loader, and HomeModule, the type of modules.ts' parts
     use-change-account-details.ts
     use-prepare-logo-upload.ts  usePrepareLogoUpload, and checkedLogo: a file checked against the request's schema
-    upload-to-storage.ts    the plain fetch PUT to a prepared URL, failing as no answer
     use-change-logo.ts
     use-remove-logo.ts
     use-sign-out-and-leave.ts  identity's sign-out, then forgetting the last account and going to /sign-in

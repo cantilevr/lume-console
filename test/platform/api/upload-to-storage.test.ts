@@ -1,7 +1,7 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { uploadToStorage } from "@/features/account/api/upload-to-storage";
+import { uploadToStorage } from "@/platform/api/upload-to-storage";
 import { api } from "@/platform/testing/api";
 
 const url = "http://storage.lume.test/pending/accounts/x?signature=y";

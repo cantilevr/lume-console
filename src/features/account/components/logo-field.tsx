@@ -1,7 +1,7 @@
 import { ImageUp, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { uploadToStorage } from "@/features/account/api/upload-to-storage";
+import { uploadToStorage } from "@/platform/api/upload-to-storage";
 import { type Account, useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import { useChangeLogo } from "@/features/account/api/use-change-logo";
 import {
