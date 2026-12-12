@@ -17,6 +17,7 @@ import { useUnpublishWine } from "@/features/cellar/api/use-unpublish-wine";
 import { isWineGone, useReloadWine, useWine } from "@/features/cellar/api/use-wine";
 import type { Wine } from "@/features/cellar/api/use-wines";
 import { MissingAlert } from "@/features/cellar/components/missing-alert";
+import { PhotoField } from "@/features/cellar/components/photo-field";
 import { SheetField } from "@/features/cellar/components/sheet-field";
 import { WineDetails } from "@/features/cellar/components/wine-details";
 import { WineForm } from "@/features/cellar/components/wine-form";
@@ -86,6 +87,12 @@ function WineEditor({ accountId, wine }: WineProps) {
     <Page>
       <WineHeader accountId={accountId} wine={wine} form={form} />
       <MissingAlert wine={wine} />
+      <PhotoField
+        accountId={accountId}
+        wine={wine}
+        onChanged={takenBy(form)}
+        isFormSaving={form.isSaving}
+      />
       <Separator />
       <WineForm accountId={accountId} form={form} maxima={changeWineMaxima} />
     </Page>

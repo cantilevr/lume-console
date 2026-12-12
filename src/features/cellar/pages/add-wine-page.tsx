@@ -7,6 +7,7 @@ import {
   type NewWine,
   useAddWine,
 } from "@/features/cellar/api/use-add-wine";
+import { wineSavedNow } from "@/features/cellar/components/photo-field";
 import { newFormat, WineForm } from "@/features/cellar/components/wine-form";
 import { duplicateOffers } from "@/platform/forms/formats-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
@@ -44,6 +45,7 @@ export function AddWinePage({ accountId }: Props) {
           params: { accountId, wineId: added.id },
           replace: true,
           ignoreBlocker: true,
+          state: wineSavedNow(),
         }),
     },
   });

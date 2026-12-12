@@ -105,6 +105,9 @@ flowchart TB
 - Each route states what it needs, and its `beforeLoad` checks it before anything is drawn, so a
   page you can't open never shows (see `access.md`).
 - A route loads its data in its loader, so its page never waits for it (see `data.md`).
+- What one page tells the next it opens goes in the history state, typed on `@tanstack/history`'s
+  `HistoryState` by the feature that reads it, never in the address: Add a wine tells the wine's page
+  when it was saved (`wineSavedAt`, see `add-wine.md`).
 - A `wineId` or `importId` that isn't a UUID is refused before any call, as `accountId` is, and shows
   "Page not found".
 - When the account itself can't load, the shell can't be drawn: a 403 or 404, or an `accountId` that

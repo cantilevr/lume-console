@@ -28,6 +28,15 @@ describe("ImageFrame", () => {
     expect(screen.getByText("CF").getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("shows its icon in place of the initials, hidden from screen readers, when there's no image", () => {
+    // when
+    const { container } = render(<ImageFrame src={null} icon={<svg data-testid="icon" />} />);
+
+    // then
+    expect(screen.getByTestId("icon").parentElement?.getAttribute("aria-hidden")).toBe("true");
+    expect(frame(container).textContent).toBe("");
+  });
+
   it("fits the image whole inside an 80px square", async () => {
     // when
     const { container } = render(<ImageFrame src={wide} name="Casa Ferreira" />);

@@ -95,4 +95,12 @@ export const pt = {
   saveAndPublish: "Guardar e publicar",
   publishFailed: "Não foi possível publicar o vinho. Tente de novo.",
   unpublishFailed: "Não foi possível despublicar o vinho. Tente de novo.",
+  photo: "Fotografia",
+  photoHint: "PNG, JPEG ou WebP, até 5 MB.",
+  uploadPhoto: "Carregar fotografia",
+  change: "Alterar",
+  photoFailed: "Não foi possível carregar a fotografia. Tente de novo.",
+  removePhotoTitle: "Remover a fotografia?",
+  removePhotoBody: "No seu lugar, aparece uma garrafa.",
+  photoRemoveFailed: "Não foi possível remover a fotografia. Tente de novo.",
 };

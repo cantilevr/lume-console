@@ -17,7 +17,9 @@ src/
     shell/                  account-shell.tsx, account-switcher.tsx, shell-nav.tsx, person-menu.tsx,
                             top-bar.tsx, place.ts (where a route is, for the top bar), and its locales/
   platform/                 what every feature uses, and nothing about any one feature
-    api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable
+    api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable,
+                            uploadToStorage: the plain fetch PUT to a prepared URL, failing as no answer,
+                            inTurn: work on one key that waits for the work before it
     access/                 account-query.ts, held.ts, use-access.ts, can.tsx, use-action.ts, needs.ts, no-access-page.tsx,
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
@@ -26,7 +28,8 @@ src/
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
-    document/               watchPointer: data-pointer on <html>; useFocusOnMount
+    document/               watchPointer: data-pointer on <html>; useFocusOnMount; useFocusAfterRemoving: focus
+                            on Upload, else the field, once a removed image is gone
     live/                   the account's stream: useAccountStream, onChange, openStream
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
@@ -83,7 +86,6 @@ features/account/
     load-home.ts            loadHome, the home's loader, and HomeModule, the type of modules.ts' parts
     use-change-account-details.ts
     use-prepare-logo-upload.ts  usePrepareLogoUpload, and checkedLogo: a file checked against the request's schema
-    upload-to-storage.ts    the plain fetch PUT to a prepared URL, failing as no answer
     use-change-logo.ts
     use-remove-logo.ts
     use-sign-out-and-leave.ts  identity's sign-out, then forgetting the last account and going to /sign-in
@@ -156,7 +158,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `Page` | A page's width, and the space between its sections |
 | `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line and an optional badge under it, and actions on the right; its skeleton, with a place for the image and the line (or the badge) when there are ones |
 | `DescriptionList`, `DescriptionItem`, `DescriptionLines`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; a value of several lines as a list, one each, as a wine's formats; its skeleton. A line above it only with `hasDivider`, as the home's has; read-only details has the separator under the logo instead |
-| `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or the initials of its name when there's none; dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
+| `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or, when there's none, the initials of its name, or its icon when it's given one instead (a wine's bottle); dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
 | `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |
 | `FileButton` | A `Button` that opens a hidden file input of the types it accepts, and gives the file picked |
 | `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |

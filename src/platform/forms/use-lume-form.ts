@@ -1,6 +1,6 @@
 import { codeOf, LumeApiError } from "@cantilevr/lume-api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type DefaultValues,
   type FieldErrors,
@@ -28,6 +28,7 @@ type Issue = Parameters<typeof codeOf>[0];
 export type Action<Values, Answer = unknown> = {
   run: (values: Values) => Promise<Answer>;
   pending: boolean;
+  inTurn?: <Result>(work: () => Promise<Result>) => Promise<Result>;
 };
 
 export type Edits<Values, Answer> = {
@@ -85,6 +86,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const { t } = useTranslation("platform");
   const [failure, setFailure] = useState<Failure | null>(null);
   const [start, setStart] = useState(defaults);
+  const latestStart = useRef(defaults);
   const [isLoadingLatest, setIsLoadingLatest] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const methods = useForm<Values, unknown, Values>({
@@ -102,14 +104,20 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const setIsFocusingFirst = useFocusFirstField(methods, fieldNames(start)[0]);
 
   function startFrom(values: DefaultValues<Values>) {
-    setStart(values);
+    restart(values);
     methods.reset(values);
+  }
+
+  function restart(values: DefaultValues<Values>) {
+    latestStart.current = values;
+    setStart(values);
   }
 
   async function save(values: Values) {
     setIsSending(true);
     try {
-      const answer = await action.run(sentOf(values));
+      const inTurn = action.inTurn ?? ((work: () => Promise<Answer>) => work());
+      const answer = await inTurn(() => action.run(sentOf(values)));
       if (adds) await adds.onAdded(answer);
       if (!edits) return true;
       startFrom(edits.valuesOf(answer));
@@ -129,8 +137,9 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
 
   function sentOf(values: Values) {
     if (!edits) return values;
-    if (edits.sends === "whole") return { ...values, version: versionOf(start) };
-    return patchOf(values, start, schema);
+    const current = latestStart.current;
+    if (edits.sends === "whole") return { ...values, version: versionOf(current) };
+    return patchOf(values, current, schema);
   }
 
   function staleOf(latest: Edits<Values, Answer>, error: LumeApiError): Failure {
@@ -180,9 +189,8 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   }
 
   function takeVersion(sent: number, answered: number) {
-    setStart((current) =>
-      versionOf(current) === sent ? { ...current, version: answered } : current,
-    );
+    const current = latestStart.current;
+    if (versionOf(current) === sent) restart({ ...current, version: answered });
   }
 
   function focusFirstError() {

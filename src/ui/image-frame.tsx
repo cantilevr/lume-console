@@ -2,15 +2,14 @@ import { cn } from "cn";
 import { initialsOf } from "@/ui/initials";
 import { Spinner } from "@/ui/spinner";
 
-type Props = {
+type Props = ({ name: string; icon?: never } | { icon: React.ReactNode; name?: never }) & {
   src: string | null;
-  name: string;
   isBusy?: boolean;
   isInvalid?: boolean;
   onDropFile?: (file: File) => void;
 };
 
-function ImageFrame({ src, name, isBusy = false, isInvalid = false, onDropFile }: Props) {
+function ImageFrame({ src, name, icon, isBusy = false, isInvalid = false, onDropFile }: Props) {
   return (
     <div
       data-slot="image-frame"
@@ -28,9 +27,13 @@ function ImageFrame({ src, name, isBusy = false, isInvalid = false, onDropFile }
     >
       {src ? (
         <img src={src} alt="" className={cn("size-full object-contain", isBusy && "opacity-40")} />
+      ) : icon ? (
+        <span aria-hidden className="text-muted-foreground [&_svg]:size-8">
+          {icon}
+        </span>
       ) : (
         <span aria-hidden className="text-lg font-medium text-muted-foreground">
-          {initialsOf(name)}
+          {initialsOf(name ?? "")}
         </span>
       )}
       {isBusy && <Spinner aria-hidden className="absolute size-5" />}

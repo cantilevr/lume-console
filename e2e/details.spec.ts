@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { onePixelPng } from "./support/files.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
 import { consoleUrl, filesUrl } from "./support/services.ts";
@@ -35,7 +36,7 @@ test.describe("Details", () => {
     await logo.locator("input[type=file]").setInputFiles({
       name: "logo.png",
       mimeType: "image/png",
-      buffer: Buffer.from(onePixelPng, "base64"),
+      buffer: onePixelPng,
     });
     await expect(logo.getByText("Saved", { exact: true })).toBeVisible();
     await page.goto(`/accounts/${owner.accountId}`);
@@ -46,6 +47,3 @@ test.describe("Details", () => {
     await expect(shown).toHaveJSProperty("naturalWidth", 1);
   });
 });
-
-const onePixelPng =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC";

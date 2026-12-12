@@ -10,4 +10,7 @@ export const pt = {
   "listing.quantity.invalid": "Escreva os mililitros.",
   "listing.offer.not_found":
     "Este formato foi removido por outra pessoa. Carregue a versão mais recente.",
+  "listing.photo.wrong_type": "Use um ficheiro PNG, JPEG ou WebP.",
+  "listing.photo.too_large": "Até 5 MB. Este ficheiro tem {{size}} MB.",
+  "listing.photo.not_uploaded": "Não foi possível carregar a fotografia. Tente de novo.",
 };
