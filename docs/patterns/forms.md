@@ -88,10 +88,10 @@ const form = useLumeForm({
     first language as a plain field. It writes `{ [language]: text }`, keeping the text of any other
     language the value holds, and `null` once emptied with none other. Its error is the one at
     `name.<language>`, else at `name`, else another language's.
-- `useLumeForm`'s `action` is any `{ run, pending, inTurn? }`, which `useAction` answers. A form may name its
-  own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the link. Try
-  again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and the page
-  places it.
+- `useLumeForm`'s `action` is any `{ run, pending, inTurn? }`, which `useAction` answers. A form may
+  name its own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the
+  link. Try again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and
+  the page places it.
 - A form whose request replaces the whole resource, as a wine's `PUT`, passes `edits` with
   `sends: 'whole'`: it sends every field, still counting only the changed ones for Save and Discard.
 - A form that edits what's saved passes `edits`: `valuesOf`, the form's values from the action's
