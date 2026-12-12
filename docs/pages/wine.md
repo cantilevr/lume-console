@@ -17,6 +17,7 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
 | `PUT .../published`, `usePublishWine` | Publish, with the cache's version |
 | `DELETE .../published?version=`, `useUnpublishWine` | Unpublish |
 | `DELETE .../{wineId}?version=`, `useRemoveWine` | Remove, once confirmed |
+| `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or a grape, as on Add a wine (see `add-wine.md`) |
 | `POST .../photo/upload`, `usePreparePhotoUpload`, then the `PUT` to storage, then `PUT .../photo`, `useChangePhoto` | A photo picked or dropped, with `cellar:photos:upload` and `cellar:photos:change` |
 | `DELETE .../photo?version=`, `useRemovePhoto` | Remove the photo, once confirmed, with `cellar:photos:remove` |
 | `POST .../sheet/upload`, `usePrepareSheetUpload`, then the `PUT` to storage, then `PUT .../sheet`, `useChangeSheet` | A PDF picked or dropped, with `cellar:sheets:upload` and `cellar:sheets:change` |

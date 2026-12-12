@@ -163,7 +163,7 @@ describe("PhotoField", () => {
     );
 
     // when
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
@@ -177,7 +177,7 @@ describe("PhotoField", () => {
     acceptUpload(accountId, path, wine);
     const photo = held(`${path}/photo`, { ...wine, photoUrl: storedPhoto, version: 5 });
     const saves = held(path, { ...wine, photoUrl: storedPhoto, version: 6 });
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.upload(fileInput(), aPng());
     await waitFor(() => expect(photo.sent).toHaveLength(1));
 
@@ -210,7 +210,7 @@ describe("PhotoField", () => {
       "post",
     );
     const saves = held(path, { ...wine, region: "Douro Superior", version: 5 });
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.upload(fileInput(), aPng());
     await waitFor(() => expect(preparing.sent).toHaveLength(1));
 
@@ -245,7 +245,7 @@ describe("PhotoField", () => {
     api.use(answer("delete", `${path}/photo`, removed));
     const lists = held(`/accounts/${accountId}/cellar/wines`, aPageOf([removed]), "get");
     const saves = held(path, { ...removed, version: 6 });
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.click(within(photoGroup()).getByRole("button", { name: "Remove" }));
     const dialog = screen.getByRole("alertdialog", { name: "Remove the photo?" });
     await user.click(within(dialog).getByRole("button", { name: "Remove" }));
@@ -357,7 +357,7 @@ describe("PhotoField", () => {
         return HttpResponse.json({});
       }),
     );
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));

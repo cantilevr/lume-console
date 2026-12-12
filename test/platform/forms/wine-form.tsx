@@ -1,6 +1,7 @@
 import { addWine, type AddWineRequest, schemas } from "@cantilevr/lume-api-client";
 import { render } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { useState } from "react";
 import type { DefaultValues } from "react-hook-form";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { type Checks, type LumeFormState, useLumeForm } from "@/platform/forms/use-lume-form";
@@ -50,4 +51,27 @@ export function recordAdds() {
     }),
   );
   return sent;
+}
+
+type SuggestingProps = {
+  values: string[];
+  onTyped?: (typed: string) => void;
+  children: (suggesting: {
+    suggestions: string[];
+    onTyped: (typed: string) => void;
+  }) => React.ReactNode;
+};
+
+/** A field's suggestions: those starting with what's typed, as `useSuggestions` gives them. */
+export function Suggesting({ values, onTyped = () => {}, children }: SuggestingProps) {
+  const [typed, setTyped] = useState("");
+  const start = typed.trim().toLocaleLowerCase();
+  return children({
+    suggestions:
+      start === "" ? [] : values.filter((value) => value.toLocaleLowerCase().startsWith(start)),
+    onTyped: (text) => {
+      setTyped(text);
+      onTyped(text);
+    },
+  });
 }

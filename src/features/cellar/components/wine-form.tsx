@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account";
 import type { NewWine } from "@/features/cellar/api/use-add-wine";
 import type { WineChange } from "@/features/cellar/api/use-change-wine";
+import { type SuggestField, useSuggestions } from "@/features/cellar/api/use-suggestions";
+import { useAccess } from "@/platform/access/use-access";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { ComboboxField } from "@/platform/forms/combobox-field";
 import { FormActions } from "@/platform/forms/form-actions";
@@ -26,6 +29,9 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
   const form = either as LumeFormState<NewWine>;
   const { t } = useTranslation("cellar");
   const { languages } = useAccount(accountId);
+  const producer = useFieldSuggestions(accountId, "producer");
+  const region = useFieldSuggestions(accountId, "region");
+  const grape = useFieldSuggestions(accountId, "grape");
   const sizes: Size[] = [
     { label: t("size375"), volumeMl: 375, units: 1 },
     { label: t("size500"), volumeMl: 500, units: 1 },
@@ -37,9 +43,9 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
 
   return (
     <LumeForm form={form}>
-      <ComboboxField form={form} name="producer" label={t("producer")} />
+      <ComboboxField form={form} name="producer" label={t("producer")} {...producer} />
       <TranslatedField form={form} name="name" label={t("name")} languages={languages} />
-      <ComboboxField form={form} name="region" label={t("region")} />
+      <ComboboxField form={form} name="region" label={t("region")} {...region} />
       <TagsField
         form={form}
         name="grapes"
@@ -48,6 +54,7 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
         duplicateText={t("cellar.grapes.duplicate")}
         max={maxima.grapes}
         maxText={t("cellar.grapes.too_many", { max: maxima.grapes })}
+        {...grape}
       />
       <NumberField
         form={form}
@@ -103,4 +110,12 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
       <FormActions form={form} cancel={cancel} />
     </LumeForm>
   );
+}
+
+/** The account's values for a field, for what's typed in it; none without `cellar:wines:list`. */
+function useFieldSuggestions(accountId: string, field: SuggestField) {
+  const { can } = useAccess();
+  const [typed, setTyped] = useState("");
+  const suggestions = useSuggestions(accountId, field, can("cellar:wines:list") ? typed : "");
+  return { suggestions, onTyped: setTyped };
 }

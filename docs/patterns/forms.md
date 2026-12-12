@@ -35,7 +35,11 @@ const form = useLumeForm({
 - Every field holds the request's own value, so the schema checks it as it is, and draws its label,
   its control, and under them its error, else its description (`FieldFrame`). Each shows the error at
   its own path, and read-only while saving:
-  - `ComboboxField` is `TextField`'s input until its suggestions come.
+  - `ComboboxField` (on `ui/`'s `Combobox`) and `TagsField` take `suggestions`, and tell their owner
+    what's typed in them as it's typed (`onTyped`), and nothing once it's left or a suggestion is
+    picked, so the owner asks for the suggestions of what's typed alone. A suggestion picked is the
+    value exactly as spelt: `ComboboxField` holds it, `TagsField` adds it as a chip, by the same rules
+    as one typed. Anything not suggested is still taken as typed.
   - A field in a row, as a format's, may hide its label from sight (`isLabelHidden`): screen readers
     still read it, `ui/`'s `FieldLabel` `isHidden`.
   - `NumberField` (`decimals`, `invalidText`, an optional `prefix` before the input and `suffix`

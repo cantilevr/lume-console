@@ -112,13 +112,14 @@ test.describe("Cellar", () => {
     await expect(rows.nth(1).getByRole("cell").nth(2)).toHaveText("Niepoort");
   });
 
-  test("adds a wine with two formats from Wines, lands on its page, and opens it again from Wines", async ({
+  test("adds a wine with two formats from Wines, its producer picked from its suggestions, lands on its page, and opens it again from Wines", async ({
     page,
   }) => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
     await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await addWine(page, owner.accountId, { producer: "Quinta do Crasto", region: "Douro" });
     await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
     await page.getByRole("main").getByRole("link", { name: "Add a wine" }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: "Add a wine" })).toBeVisible();
@@ -128,11 +129,12 @@ test.describe("Cellar", () => {
     });
 
     // when
-    await page.getByLabel("Producer").fill("Quinta do Crasto");
+    await page.getByRole("combobox", { name: "Producer" }).fill("quinta");
+    await page.getByRole("option", { name: "Quinta do Crasto" }).click();
     await page.getByLabel("Name").fill("Reserva Vinhas Velhas");
-    await page.getByLabel("Region").fill("Douro");
-    await page.getByLabel("Grapes").fill("Touriga Nacional");
-    await page.getByLabel("Grapes").press("Enter");
+    await page.getByRole("combobox", { name: "Region" }).fill("Douro");
+    await page.getByRole("combobox", { name: "Grapes" }).fill("Touriga Nacional");
+    await page.getByRole("combobox", { name: "Grapes" }).press("Enter");
     await page.getByLabel("Vintage").fill("2020");
     await page.getByLabel("Alcohol").fill("14,5");
     await page.getByLabel("Tasting notes").fill("Ripe plum and violets.");
@@ -149,7 +151,7 @@ test.describe("Cellar", () => {
       .filter({ has: page.getByRole("link", { name: "Home" }) })
       .getByRole("link", { name: "Wines" })
       .click();
-    await expect(page.getByText("1 wine", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 wines", { exact: true })).toBeVisible();
     await page.getByRole("table").getByRole("link", { name: "Reserva Vinhas Velhas" }).click();
 
     // then

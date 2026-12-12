@@ -1,36 +1,49 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import { recordAdds, renderWineForm, winesPath } from "./wine-form";
+import { describe, expect, it, vi } from "vitest";
+import { recordAdds, renderWineForm, Suggesting, winesPath } from "./wine-form";
 import { TagsField } from "@/platform/forms/tags-field";
 import { changeLanguage } from "@/platform/i18n/language";
 import { api, refuse } from "@/platform/testing/api";
 
 type Options = {
   grapes?: string[];
+  onTyped?: (typed: string) => void;
   max?: number;
   isSaving?: boolean;
 };
 
-function renderGrapes({ grapes = [], max = 10, isSaving = false }: Options = {}) {
+const tourigas = ["Touriga Nacional", "Touriga Franca"];
+
+function renderGrapes({
+  grapes = [],
+  onTyped = () => {},
+  max = 10,
+  isSaving = false,
+}: Options = {}) {
   renderWineForm(
     (form) => (
-      <TagsField
-        form={form}
-        name="grapes"
-        label="Grapes"
-        description="Press Enter after each."
-        max={max}
-        maxText={`Up to ${max} grapes.`}
-        duplicateText="This grape is already listed."
-      />
+      <Suggesting values={tourigas} onTyped={onTyped}>
+        {(suggesting) => (
+          <TagsField
+            form={form}
+            name="grapes"
+            label="Grapes"
+            description="Press Enter after each."
+            max={max}
+            maxText={`Up to ${max} grapes.`}
+            duplicateText="This grape is already listed."
+            {...suggesting}
+          />
+        )}
+      </Suggesting>
     ),
     { defaults: { grapes }, isSaving },
   );
 }
 
 function grapesInput() {
-  return screen.getByLabelText("Grapes");
+  return screen.getByRole("combobox", { name: "Grapes" });
 }
 
 function chips() {
@@ -70,6 +83,59 @@ describe("TagsField", () => {
     // then
     expect(chips()).toEqual(["Touriga Nacional", "Baga", "Tinta Roriz"]);
     expect(await save()).toEqual(["Touriga Nacional", "Baga", "Tinta Roriz"]);
+  });
+
+  it("adds a suggestion picked as a chip, spelt as suggested", async () => {
+    // given
+    const user = userEvent.setup();
+    renderGrapes({ grapes: ["Baga"] });
+
+    // when
+    await user.type(grapesInput(), "touriga f");
+    await user.click(await screen.findByRole("option", { name: "Touriga Franca" }));
+
+    // then
+    expect(chips()).toEqual(["Baga", "Touriga Franca"]);
+    expect(grapesInput()).toHaveProperty("value", "");
+    expect(await save()).toEqual(["Baga", "Touriga Franca"]);
+  });
+
+  it("doesn't add a suggestion already listed, and says so", async () => {
+    // given
+    const user = userEvent.setup();
+    renderGrapes({ grapes: ["Touriga Nacional"] });
+
+    // when
+    await user.type(grapesInput(), "Tour{Enter}");
+
+    // then
+    expect(chips()).toEqual(["Touriga Nacional"]);
+    expect(screen.getByText("This grape is already listed.")).toBeDefined();
+  });
+
+  it("says what's typed and not yet added, and nothing once it's left", async () => {
+    // given
+    const user = userEvent.setup();
+    const onTyped = vi.fn();
+    renderGrapes({ onTyped });
+
+    // when
+    await user.type(grapesInput(), "Baga,Tou");
+    await user.tab();
+
+    // then
+    expect(onTyped.mock.calls.map(([typed]) => typed)).toEqual([
+      "B",
+      "Ba",
+      "Bag",
+      "Baga",
+      "",
+      "T",
+      "To",
+      "Tou",
+      "",
+      "",
+    ]);
   });
 
   it("removes the last chip on Backspace in an empty input", async () => {

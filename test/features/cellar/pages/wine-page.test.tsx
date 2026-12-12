@@ -531,7 +531,7 @@ describe("A wine", () => {
     answerWines(account.id);
     const sent = recordChanges(account.id, wine);
     await user.click(await screen.findByRole("button", { name: "Publish" }));
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -708,7 +708,7 @@ describe("A wine", () => {
     answerWines(account.id);
     const sent = recordChanges(account.id, wine);
     await user.click(await screen.findByRole("button", { name: "Unpublish" }));
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));

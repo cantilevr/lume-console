@@ -75,7 +75,14 @@ function AddingForm({ onAdded, offers }: Props) {
     <LumeForm form={form}>
       <TextField form={form} name="producer" label="Producer" />
       <TranslatedField form={form} name="name" label="Name" languages={["pt"]} />
-      <TagsField form={form} name="grapes" label="Grapes" duplicateText="Listed already." />
+      <TagsField
+        form={form}
+        name="grapes"
+        label="Grapes"
+        duplicateText="Listed already."
+        suggestions={[]}
+        onTyped={() => {}}
+      />
       <TranslatedField form={form} name="notes" label="Notes" languages={["pt"]} isMultiline />
       {offers && (
         <FormatsField

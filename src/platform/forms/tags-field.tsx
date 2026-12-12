@@ -13,6 +13,9 @@ type Props<Values extends FieldValues> = {
   description?: string;
   max?: number;
   maxText?: string;
+  suggestions: string[];
+  /** What's typed in it and not yet added, as it changes; empty once it's left. */
+  onTyped: (typed: string) => void;
 };
 
 type TagError = { message: string; index?: number };
@@ -27,6 +30,8 @@ export function TagsField<Values extends FieldValues>({
   description,
   max = Infinity,
   maxText,
+  suggestions,
+  onTyped,
 }: Props<Values>) {
   const id = useId();
   const { t } = useTranslation("platform");
@@ -41,6 +46,7 @@ export function TagsField<Values extends FieldValues>({
 
   function onValueChange(value: string) {
     setDraft({ text: value, isRefused: false, typedOn: tags });
+    onTyped(value);
   }
 
   function onAdd(texts: string[], rest: string) {
@@ -48,6 +54,7 @@ export function TagsField<Values extends FieldValues>({
     const next = added.length > 0 ? [...tags, ...added] : tags;
     if (added.length > 0) field.onChange(next);
     setDraft({ text: refused ?? rest, isRefused: refused !== undefined, typedOn: next });
+    onTyped(refused ?? rest);
   }
 
   function onRemove(index: number) {
@@ -62,12 +69,17 @@ export function TagsField<Values extends FieldValues>({
         ref={field.ref}
         name={field.name}
         id={id}
+        label={label}
         tags={tags}
+        suggestions={suggestions}
         value={text}
         onValueChange={onValueChange}
         onAdd={onAdd}
         onRemove={onRemove}
-        onBlur={field.onBlur}
+        onBlur={() => {
+          field.onBlur();
+          onTyped("");
+        }}
         removeLabel={(tag) => t("removeTag", { tag })}
         invalidIndex={tagError?.index}
         isFull={isFull}
