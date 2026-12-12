@@ -1,14 +1,14 @@
 import type { Permission, WineResponse } from "@cantilevr/lume-api-client";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { delay, http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 import type { Person } from "@/platform/testing/render-route";
 import { renderRoute } from "@/platform/testing/render-route";
 
@@ -88,6 +88,21 @@ async function confirmRemoving(user: ReturnType<typeof userEvent.setup>) {
   await user.click(button("Remove"));
   const dialog = screen.getByRole("alertdialog", { name: "Remove the technical sheet?" });
   await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+}
+
+function held(path: string, body: object, method: "put" | "post" | "get" = "put") {
+  const sent: { version?: number }[] = [];
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  onTestFinished(release);
+  api.use(
+    http[method](`${apiUrl}${path}`, async ({ request }) => {
+      sent.push(method === "get" ? {} : ((await request.json()) as { version?: number }));
+      await released;
+      return HttpResponse.json(body);
+    }),
+  );
+  return { sent, release };
 }
 
 describe("SheetField", () => {
@@ -207,12 +222,7 @@ describe("SheetField", () => {
   ])("shows the row uploading, with a spinner, for %s", async (_, sheetUrl: string | null) => {
     // given
     const { user, path } = await openWine({ sheetUrl });
-    api.use(
-      http.post(`${apiUrl}${path}/sheet/upload`, async () => {
-        await delay("infinite");
-        return HttpResponse.json({});
-      }),
-    );
+    api.use(answerOnRelease("post", `${path}/sheet/upload`, {}).handler);
 
     // when
     await user.upload(fileInput(), aPdf());
@@ -240,13 +250,11 @@ describe("SheetField", () => {
 
   it("holds the sheet's buttons, and takes no drop, while the form saves", async () => {
     // given
-    const { user, path } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path } = await openWine({ sheetUrl: storedSheet });
     const prepared: unknown[] = [];
+    const saves = answerOnRelease("put", path, { ...wine, version: 5 });
     api.use(
-      http.put(`${apiUrl}${path}`, async () => {
-        await delay("infinite");
-        return HttpResponse.json({});
-      }),
+      saves.handler,
       http.post(`${apiUrl}${path}/sheet/upload`, () => {
         prepared.push({});
         return HttpResponse.json({});
@@ -263,8 +271,10 @@ describe("SheetField", () => {
     const drop = new Event("drop", { bubbles: true, cancelable: true });
     Object.defineProperty(drop, "dataTransfer", { value: { files: [aPdf()] } });
     sheetGroup().dispatchEvent(drop);
-    await delay(50);
+    saves.release();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Discard" })).toBeNull());
     expect(prepared).toEqual([]);
+    expect(within(sheetGroup()).queryByText("Uploading")).toBeNull();
   });
 
   it("refuses a file that isn't a PDF before sending it, and the old sheet stays", async () => {
@@ -433,5 +443,103 @@ describe("SheetField", () => {
       await within(sheetGroup()).findByText("Couldn't remove the technical sheet. Try again."),
     ).toBeDefined();
     expect(sheetLink()?.getAttribute("href")).toBe(storedSheet);
+  });
+
+  it("moves focus to the field when Change, which had it, gives way to the spinner", async () => {
+    // given
+    const { user, path } = await openWine({ sheetUrl: storedSheet });
+    api.use(answerOnRelease("post", `${path}/sheet/upload`, {}).handler);
+    button("Change").focus();
+
+    // when
+    await user.upload(fileInput(), aPdf());
+
+    // then
+    await within(sheetGroup()).findByText("Uploading");
+    expect(document.activeElement).toBe(sheetGroup());
+  });
+
+  it("waits to save the form until the sheet's change has answered, then sends its version", async () => {
+    // given
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: null });
+    acceptUpload(accountId, path, wine);
+    const sheet = held(`${path}/sheet`, { ...wine, sheetUrl: storedSheet, version: 5 });
+    const saves = held(path, { ...wine, sheetUrl: storedSheet, version: 6 });
+    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.upload(fileInput(), aPdf());
+    await waitFor(() => expect(sheet.sent).toHaveLength(1));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(saves.sent).toEqual([]);
+    sheet.release();
+    await waitFor(() => expect(saves.sent).toHaveLength(1));
+    saves.release();
+
+    // then
+    expect(sheet.sent[0]?.version).toBe(4);
+    expect(saves.sent[0]?.version).toBe(5);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Discard" })).toBeNull());
+    expect(screen.queryByText(/changed by someone else/)).toBeNull();
+  });
+
+  it("waits to change the sheet until the form's save has answered, then sends its version", async () => {
+    // given
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: null });
+    const calls = acceptUpload(accountId, path, { ...wine, sheetUrl: storedSheet, version: 6 });
+    const preparing = held(
+      `${path}/sheet/upload`,
+      { url: storageUrl, key: "pending/key", expiresAt: "2026-12-06T10:10:00Z" },
+      "post",
+    );
+    const saves = held(path, { ...wine, region: "Douro Superior", version: 5 });
+    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.upload(fileInput(), aPdf());
+    await waitFor(() => expect(preparing.sent).toHaveLength(1));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(saves.sent).toHaveLength(1));
+    preparing.release();
+    await waitFor(() => expect(calls.stored).toHaveLength(1));
+    expect(calls.changed).toEqual([]);
+    saves.release();
+
+    // then
+    await waitFor(() => expect(sheetLink()?.getAttribute("href")).toBe(storedSheet));
+    expect(calls.changed).toEqual([{ key: "pending/key", version: 5 }]);
+    expect(screen.queryByText(/changed by someone else/)).toBeNull();
+  });
+
+  it("says it couldn't upload when storage refuses the file, and the old sheet stays", async () => {
+    // given
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    acceptUpload(accountId, path, wine);
+    api.use(http.put(storageUrl, () => new HttpResponse(null, { status: 403 })));
+
+    // when
+    await user.upload(fileInput(), aPdf());
+
+    // then
+    expect(
+      await within(sheetGroup()).findByText("Couldn't upload the technical sheet. Try again."),
+    ).toBeDefined();
+    expect(sheetLink()?.getAttribute("href")).toBe(storedSheet);
+  });
+
+  it("shows that the wine was removed when it's gone", async () => {
+    // given
+    const { user, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    api.use(
+      refuse("delete", `${path}/sheet`, 404, "cellar.wine.not_found"),
+      refuse("get", path, 404, "cellar.wine.not_found"),
+      answer("get", `/accounts/${accountId}/cellar/wines`, aPageOf([])),
+    );
+
+    // when
+    await confirmRemoving(user);
+
+    // then
+    expect(await screen.findByText("This wine was removed.")).toBeDefined();
   });
 });

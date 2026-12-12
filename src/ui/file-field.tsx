@@ -30,6 +30,8 @@ function FileField({
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
+        // A dialog it holds is portalled outside it, and its drops bubble here through React.
+        if (!event.currentTarget.contains(event.target as Node)) return;
         const dropped = event.dataTransfer.files[0];
         if (dropped) onDropFile?.(dropped);
       }}

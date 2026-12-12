@@ -24,6 +24,7 @@ export const en = {
   pt: "Português",
   en: "English",
   lume: "lume",
+  pdf: "PDF",
   accountNoAccessTitle: "No access to this account",
   accountNoAccessBody: "You don't have access to this account.",
   goToAccounts: "Go to your accounts",

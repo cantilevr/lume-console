@@ -100,7 +100,8 @@ upload to storage gives up after 60 seconds. Its states are `LogoField`'s, with 
 opening the PDF in a new tab; Change and Remove beside it. With none, "Upload a technical sheet", a
 `FileButton` for PDFs. A PDF dropped anywhere on the field uploads too. A PDF up to 10 MB, checked
 before sending from the request's schema; a size refusal's `{{size}}` comes from the picked file, as
-the photo's does. While it uploads, the row shows a spinner and "Uploading".
+the photo's does. While it uploads, the row shows a spinner and "Uploading" in place of its buttons,
+and focus, when it was on one of them, moves to the field.
 The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 
 ## Milestones

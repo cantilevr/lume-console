@@ -1,5 +1,6 @@
 import "@/ui/index.css";
 import { render, screen, within } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 import { FileField } from "@/ui/file-field";
 
@@ -77,6 +78,23 @@ describe("FileField", () => {
     const drop = dropOn(screen.getByText("row"), new File(["x"], "sheet.pdf"));
 
     // then
+    expect(drop.defaultPrevented).toBe(true);
+  });
+
+  it("takes no file dropped on a dialog it holds, which shows outside it", () => {
+    // given
+    const onDropFile = vi.fn();
+    render(
+      <FileField legend="Technical sheet" file={<span>row</span>} onDropFile={onDropFile}>
+        {createPortal(<p>dialog</p>, document.body)}
+      </FileField>,
+    );
+
+    // when
+    const drop = dropOn(screen.getByText("dialog"), new File(["%PDF"], "sheet.pdf"));
+
+    // then
+    expect(onDropFile).not.toHaveBeenCalled();
     expect(drop.defaultPrevented).toBe(true);
   });
 });

@@ -16,6 +16,7 @@ import { useAccess } from "@/platform/access/use-access";
 import { isAccessChanged } from "@/platform/api/access-changed";
 import { isApiFailure } from "@/platform/api/failures";
 import { uploadToStorage } from "@/platform/api/upload-to-storage";
+import { keepFocusIn } from "@/platform/document/keep-focus-in";
 import { useFocusAfterRemoving } from "@/platform/document/use-focus-after-removing";
 import { failureOf } from "@/platform/errors/failure-of";
 import { Reference } from "@/platform/errors/reference";
@@ -155,6 +156,7 @@ type RowProps = {
 
 function SheetRow({ wine, isUploading = false, isInvalid, actions }: RowProps) {
   const { t } = useTranslation("cellar");
+  const { t: platformText } = useTranslation("platform");
 
   if (!wine.sheetUrl && !isUploading) return <NotSet />;
   return (
@@ -162,7 +164,7 @@ function SheetRow({ wine, isUploading = false, isInvalid, actions }: RowProps) {
       icon={<FileText />}
       name={t("sheet")}
       href={wine.sheetUrl}
-      detail={isUploading ? t("uploading") : "PDF"}
+      detail={isUploading ? t("uploading") : platformText("pdf")}
       isBusy={isUploading}
       isInvalid={isInvalid}
       actions={actions}
@@ -194,9 +196,7 @@ function useSheet(accountId: string, wine: Wine, onChanged: OnChanged | undefine
       setProblem(fileRefusal(checked.refusal, file));
       return;
     }
-    // The buttons give way to the row's spinner: focus stays in the field rather than on the page.
-    const group = afterRemoving.group.current;
-    if (group?.contains(document.activeElement)) group.focus();
+    keepFocusIn(afterRemoving.group.current);
     setIsUploading(true);
     try {
       const { url, key } = await prepare.run(checked.upload);
