@@ -1,7 +1,6 @@
 import { ImageUp, Pencil, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { uploadToStorage } from "@/platform/api/upload-to-storage";
 import { type Account, useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import { useChangeLogo } from "@/features/account/api/use-change-logo";
 import {
@@ -13,6 +12,8 @@ import { useRemoveLogo } from "@/features/account/api/use-remove-logo";
 import { useAccess } from "@/platform/access/use-access";
 import { isAccessChanged } from "@/platform/api/access-changed";
 import { isApiFailure } from "@/platform/api/failures";
+import { uploadToStorage } from "@/platform/api/upload-to-storage";
+import { useFocusAfterRemoving } from "@/platform/document/use-focus-after-removing";
 import { failureOf } from "@/platform/errors/failure-of";
 import { type Failure, FormAlert } from "@/platform/errors/form-alert";
 import { Reference } from "@/platform/errors/reference";
@@ -243,18 +244,4 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
     ask: () => setIsAsking(true),
     stopAsking: () => setIsAsking(false),
   };
-}
-
-function useFocusAfterRemoving(isRemoved: boolean) {
-  const uploadButton = useRef<HTMLButtonElement>(null);
-  const group = useRef<HTMLFieldSetElement>(null);
-  const [isFocusing, setIsFocusing] = useState(false);
-
-  useEffect(() => {
-    if (!isFocusing || !isRemoved) return;
-    setIsFocusing(false);
-    (uploadButton.current ?? group.current)?.focus();
-  }, [isFocusing, isRemoved]);
-
-  return { uploadButton, group, focusOnceRemoved: () => setIsFocusing(true) };
 }

@@ -203,6 +203,9 @@ importers:
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0))
+      '@tanstack/history':
+        specifier: 1.162.5
+        version: 1.162.5
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)

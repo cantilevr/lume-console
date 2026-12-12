@@ -96,4 +96,12 @@ export const en = {
   saveAndPublish: "Save and publish",
   publishFailed: "Couldn't publish the wine. Try again.",
   unpublishFailed: "Couldn't unpublish the wine. Try again.",
+  photo: "Photo",
+  photoHint: "PNG, JPEG or WebP, up to 5 MB.",
+  uploadPhoto: "Upload a photo",
+  change: "Change",
+  photoFailed: "Couldn't upload the photo. Try again.",
+  removePhotoTitle: "Remove the photo?",
+  removePhotoBody: "A bottle shows in its place.",
+  photoRemoveFailed: "Couldn't remove the photo. Try again.",
 } satisfies Record<keyof typeof pt, string>;

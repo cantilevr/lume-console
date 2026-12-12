@@ -24,6 +24,30 @@ describe("useSavedFor", () => {
     expect(result.current.isSaved).toBe(false);
   });
 
+  it("says saved for what's left of its time, from a save made before it", () => {
+    // given
+    vi.useFakeTimers();
+    const savedSince = Date.now() - 1000;
+
+    // when
+    const { result } = renderHook(() => useSavedFor(3000, false, savedSince));
+
+    // then
+    expect(result.current.isSaved).toBe(true);
+    act(() => vi.advanceTimersByTime(1999));
+    expect(result.current.isSaved).toBe(true);
+    act(() => vi.advanceTimersByTime(1));
+    expect(result.current.isSaved).toBe(false);
+  });
+
+  it("doesn't say saved for a save made longer ago than its time", () => {
+    // when
+    const { result } = renderHook(() => useSavedFor(3000, false, Date.now() - 3000));
+
+    // then
+    expect(result.current.isSaved).toBe(false);
+  });
+
   it("stops saying saved when told", () => {
     // given
     const { result } = renderHook(() => useSavedFor(3000, false));

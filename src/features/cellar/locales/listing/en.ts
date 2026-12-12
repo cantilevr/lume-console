@@ -11,4 +11,7 @@ export const en = {
   "listing.offer.units_invalid": "Enter 1 or more.",
   "listing.quantity.invalid": "Enter the millilitres.",
   "listing.offer.not_found": "This format was removed by someone else. Load the latest.",
+  "listing.photo.wrong_type": "Use a PNG, JPEG or WebP file.",
+  "listing.photo.too_large": "Up to 5 MB. This file is {{size}} MB.",
+  "listing.photo.not_uploaded": "Couldn't upload the photo. Try again.",
 } satisfies Record<keyof typeof pt, string>;

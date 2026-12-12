@@ -27,7 +27,8 @@ src/
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
-    document/               watchPointer: data-pointer on <html>; useFocusOnMount
+    document/               watchPointer: data-pointer on <html>; useFocusOnMount; useFocusAfterRemoving: focus
+                            on Upload, else the field, once a removed image is gone
     live/                   the account's stream: useAccountStream, onChange, openStream
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
