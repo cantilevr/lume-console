@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import { TagInput } from "@/ui/tag-input";
 
 type Props = {
   tags?: string[];
+  suggestions?: string[];
   onAdd?: (texts: string[], rest: string) => void;
   onRemove?: (index: number) => void;
   invalidIndex?: number;
@@ -16,6 +17,7 @@ type Props = {
 
 function Grapes({
   tags = [],
+  suggestions = [],
   onAdd = () => {},
   onRemove = () => {},
   invalidIndex,
@@ -26,7 +28,9 @@ function Grapes({
   return (
     <TagInput
       aria-label="Grapes"
+      label="Grapes"
       tags={tags}
+      suggestions={value === "" ? [] : suggestions}
       value={value}
       onValueChange={setValue}
       onAdd={(texts, rest) => {
@@ -41,6 +45,8 @@ function Grapes({
     />
   );
 }
+
+const tourigas = ["Touriga Nacional", "Touriga Franca"];
 
 describe("TagInput", () => {
   it("shows its tags as chips, each with a button that removes it", async () => {
@@ -97,6 +103,73 @@ describe("TagInput", () => {
 
     // then
     expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Baga"], "");
+  });
+
+  it("lists the suggestions under its chips, and gives the one picked with Enter as a tag", async () => {
+    // given
+    const user = userEvent.setup();
+    const onAdd = vi.fn();
+    render(<Grapes tags={["Baga"]} suggestions={tourigas} onAdd={onAdd} />);
+    const input = screen.getByRole("combobox", { name: "Grapes" });
+
+    // when
+    await user.type(input, "Tour");
+    const options = await screen.findAllByRole("option");
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    // then
+    expect(options.map((option) => option.textContent)).toEqual(tourigas);
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Touriga Franca"], "");
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("gives a suggestion clicked as a tag, keeping the focus in the input", async () => {
+    // given
+    const user = userEvent.setup();
+    const onAdd = vi.fn();
+    render(<Grapes suggestions={tourigas} onAdd={onAdd} />);
+    const input = screen.getByRole("combobox", { name: "Grapes" });
+    await user.type(input, "Tour");
+
+    // when
+    await user.click(await screen.findByRole("option", { name: "Touriga Franca" }));
+
+    // then
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Touriga Franca"], "");
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("closes its list, and picks no suggestion on Enter, once it's full", async () => {
+    // given
+    const user = userEvent.setup();
+    const onAdd = vi.fn();
+    const { rerender } = render(<Grapes tags={["Baga"]} suggestions={tourigas} onAdd={onAdd} />);
+    await user.type(screen.getByRole("combobox", { name: "Grapes" }), "Tour");
+    await screen.findByRole("listbox");
+
+    // when
+    rerender(<Grapes tags={["Baga"]} suggestions={tourigas} onAdd={onAdd} isFull />);
+    await user.keyboard("{Enter}");
+
+    // then
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(onAdd).not.toHaveBeenCalledWith(["Touriga Nacional"], "");
+  });
+
+  it("gives what's typed on Enter once Escape closes the suggestions", async () => {
+    // given
+    const user = userEvent.setup();
+    const onAdd = vi.fn();
+    render(<Grapes suggestions={tourigas} onAdd={onAdd} />);
+    await user.type(screen.getByRole("combobox", { name: "Grapes" }), "Tour");
+    await screen.findByRole("listbox");
+
+    // when
+    await user.keyboard("{Escape}{Enter}");
+
+    // then
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith(["Tour"], "");
   });
 
   it("removes the last tag on Backspace when nothing is typed", async () => {

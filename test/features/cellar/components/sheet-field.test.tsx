@@ -208,7 +208,7 @@ describe("SheetField", () => {
     );
 
     // when
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
@@ -260,7 +260,7 @@ describe("SheetField", () => {
         return HttpResponse.json({});
       }),
     );
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -465,7 +465,7 @@ describe("SheetField", () => {
     acceptUpload(accountId, path, wine);
     const sheet = held(`${path}/sheet`, { ...wine, sheetUrl: storedSheet, version: 5 });
     const saves = held(path, { ...wine, sheetUrl: storedSheet, version: 6 });
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.upload(fileInput(), aPdf());
     await waitFor(() => expect(sheet.sent).toHaveLength(1));
 
@@ -493,7 +493,7 @@ describe("SheetField", () => {
       "post",
     );
     const saves = held(path, { ...wine, region: "Douro Superior", version: 5 });
-    await user.type(screen.getByRole("textbox", { name: "Region" }), " Superior");
+    await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.upload(fileInput(), aPdf());
     await waitFor(() => expect(preparing.sent).toHaveLength(1));
 

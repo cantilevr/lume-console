@@ -1,21 +1,58 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { anOwner } from "../../../builders/people";
+import { aWine } from "../../../builders/wine";
+import { suggestAfterMs, suggestionsQuery } from "@/features/cellar/api/use-suggestions";
+import { accountQuery } from "@/platform/access/account-query";
+import { answer, api, apiUrl } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
+const owner = anOwner({ products: ["cellar"] });
+const [account] = owner.accounts;
+
 async function openWineForm() {
-  const owner = anOwner({ products: ["cellar"] });
-  const [account] = owner.accounts;
-  renderRoute(`/accounts/${account.id}/cellar/wines/new`, { as: owner });
+  const rendered = renderRoute(`/accounts/${account.id}/cellar/wines/new`, { as: owner });
   await screen.findByRole("heading", { level: 1, name: "Add a wine" });
-  return within(screen.getByRole("main"));
+  return { form: within(screen.getByRole("main")), ...rendered };
 }
+
+const values: Record<string, string[]> = {
+  producer: ["Quinta do Crasto", "Quinta do Vallado"],
+  region: ["Douro", "Dão"],
+  grape: ["Touriga Nacional", "Touriga Franca"],
+};
+
+function suggestTheAccountsValues() {
+  const asked: string[] = [];
+  api.use(
+    http.get(`${apiUrl}/accounts/${account.id}/cellar/suggestions`, ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      asked.push(query.toString());
+      const prefix = query.get("prefix")?.toLocaleLowerCase() ?? "";
+      const field = query.get("field") ?? "";
+      return HttpResponse.json({
+        values: values[field].filter((value) => value.toLocaleLowerCase().startsWith(prefix)),
+      });
+    }),
+  );
+  return asked;
+}
+
+async function suggested() {
+  const options = await screen.findAllByRole("option");
+  return options.map((option) => option.textContent);
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("WineForm", () => {
   it("shows every field empty, with its hints, alcohol in percent, and one 750 ml format without a price", async () => {
     // when
-    const form = await openWineForm();
+    const { form } = await openWineForm();
 
     // then
     for (const label of ["Producer", "Name", "Region", "Grapes", "Vintage", "Alcohol"]) {
@@ -35,7 +72,7 @@ describe("WineForm", () => {
   it("offers the sizes a wine is sold in, and up to 20 formats", async () => {
     // given
     const user = userEvent.setup();
-    const form = await openWineForm();
+    const { form } = await openWineForm();
 
     // when
     await user.click(form.getByRole("combobox", { name: "Size" }));
@@ -62,7 +99,7 @@ describe("WineForm", () => {
   it("takes up to 10 grapes, saying so", async () => {
     // given
     const user = userEvent.setup();
-    const form = await openWineForm();
+    const { form } = await openWineForm();
     const grapes = Array.from({ length: 10 }, (_, index) => `Grape ${index + 1}`);
 
     // when
@@ -71,5 +108,91 @@ describe("WineForm", () => {
     // then
     expect(form.getByText("Up to 10 grapes.")).toBeDefined();
     expect(form.getByLabelText("Grapes").getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("suggests the account's producers, regions and grapes as they're typed, and takes one not suggested", async () => {
+    // given
+    const user = userEvent.setup();
+    const asked = suggestTheAccountsValues();
+    const sent: unknown[] = [];
+    api.use(
+      http.post(`${apiUrl}/accounts/${account.id}/cellar/wines`, async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(aWine());
+      }),
+    );
+    const { form } = await openWineForm();
+
+    // when
+    await user.type(form.getByRole("combobox", { name: "Producer" }), "quinta");
+    const producers = await suggested();
+    await user.keyboard("{ArrowDown}{Enter}");
+    await user.type(form.getByRole("combobox", { name: "Region" }), "Dou");
+    const regions = await suggested();
+    await user.keyboard("{Escape}");
+    await user.type(form.getByRole("combobox", { name: "Region" }), "ro Superior");
+    await user.type(form.getByRole("combobox", { name: "Grapes" }), "touriga");
+    const grapes = await suggested();
+    await user.keyboard("{Enter}");
+    await user.type(form.getByLabelText("Price"), "12");
+    await user.click(form.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(producers).toEqual(values.producer);
+    expect(regions).toEqual(["Douro"]);
+    expect(grapes).toEqual(values.grape);
+    expect(asked).toEqual(
+      expect.arrayContaining([
+        "field=producer&prefix=quinta",
+        "field=region&prefix=Dou",
+        "field=grape&prefix=touriga",
+      ]),
+    );
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({
+      producer: "Quinta do Vallado",
+      region: "Douro Superior",
+      grapes: ["Touriga Nacional"],
+    });
+  });
+
+  it("shows the same suggestions in a wine's own form", async () => {
+    // given
+    const user = userEvent.setup();
+    suggestTheAccountsValues();
+    const wine = aWine({ producer: "Niepoort" });
+    const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
+    api.use(answer("get", path, wine));
+    renderRoute(path, { as: owner });
+    const producer = await screen.findByRole("combobox", { name: "Producer" });
+
+    // when
+    await user.clear(producer);
+    await user.type(producer, "Quinta do");
+
+    // then
+    expect(await suggested()).toEqual(values.producer);
+  });
+
+  it("offers no suggestions once the account no longer lets you list its wines", async () => {
+    // given
+    suggestTheAccountsValues();
+    const { form, queryClient } = await openWineForm();
+    const permissions = account.permissions.filter((each) => each !== "cellar:wines:list");
+    api.use(answer("get", `/accounts/${account.id}`, { ...account, permissions }));
+    await queryClient.refetchQueries({ queryKey: accountQuery(account.id).queryKey });
+
+    // when
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const producer = form.getByRole("combobox", { name: "Producer" });
+    await user.type(producer, "Quinta");
+    await act(() => vi.advanceTimersByTimeAsync(suggestAfterMs));
+
+    // then
+    const quinta = suggestionsQuery(account.id, "producer", "Quinta").queryKey;
+    expect(queryClient.getQueryCache().find({ queryKey: quinta })).toBeUndefined();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect((producer as HTMLInputElement).value).toBe("Quinta");
   });
 });
