@@ -43,10 +43,11 @@ describe("useSavedFor", () => {
   it("starts not saved, then says saved, so a live region announces it", () => {
     // given
     const shown: boolean[] = [];
+    const savedSince = Date.now();
 
     // when
     renderHook(() => {
-      const saved = useSavedFor(3000, false, Date.now());
+      const saved = useSavedFor(3000, false, savedSince);
       shown.push(saved.isSaved);
       return saved;
     });
