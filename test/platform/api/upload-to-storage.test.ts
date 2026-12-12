@@ -1,6 +1,6 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { uploadToStorage } from "@/platform/api/upload-to-storage";
 import { api } from "@/platform/testing/api";
 
@@ -44,5 +44,20 @@ describe("uploadToStorage", () => {
       code: "client.api.unreachable",
       traceId: null,
     });
+  });
+
+  it.each([
+    ["60 seconds by default", undefined, 60_000],
+    ["the time it's given", 120_000, 120_000],
+  ])("gives up after %s", async (_, given, expected) => {
+    // given
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    api.use(http.put(url, () => new HttpResponse(null, { status: 200 })));
+
+    // when
+    await uploadToStorage(url, new File(["x"], "sheet.pdf", { type: "application/pdf" }), given);
+
+    // then
+    expect(timeout).toHaveBeenCalledWith(expected);
   });
 });
