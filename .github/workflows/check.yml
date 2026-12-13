@@ -51,6 +51,7 @@ jobs:
           PACKAGES_READ_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: pnpm build
       - run: pnpm e2e
+      - run: pnpm e2e e2e/cellar.spec.ts -g "changes its price" --project=chromium --repeat-each=100
       - if: failure()
         run: docker compose -f e2e/compose.yaml logs
         env:
