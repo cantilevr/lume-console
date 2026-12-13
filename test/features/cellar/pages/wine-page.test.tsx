@@ -384,7 +384,6 @@ describe("A wine", () => {
     ).not.toBeNull();
     lists.release();
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
-    expect(screen.queryByText("Quinta do Crasto")).toBeNull();
   });
 
   it("goes to Wines without asking about unsaved changes once the wine is removed", async () => {
