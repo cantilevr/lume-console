@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { reloadAfterRefusal } from "./reload-after-refusal";
 import { reloadWineLists } from "./reload-wine-lists";
-import { wineQuery } from "./use-wine";
+import { stopReloadingWine, wineQuery } from "./use-wine";
 import { useAction } from "@/platform/access/use-action";
 
 export function useRemoveWine(accountId: string, wineId: string) {
@@ -19,6 +19,7 @@ export function useRemoveWine(accountId: string, wineId: string) {
         params: { accountId },
         search: {},
       } as const;
+      await stopReloadingWine(queryClient, accountId, wineId);
       await reloadWineLists(queryClient, accountId);
       await router.preloadRoute(wines);
       await router.navigate({ ...wines, ignoreBlocker: true });

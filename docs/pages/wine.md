@@ -64,10 +64,14 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
   stale alert is only for the form's own saves.
 - **Remove,** in the header's "More" menu, asks first, then goes to Wines, with a toast, "Wine
   removed.". Its photo and sheet go with it. Confirming is the decision: with unsaved changes in the
-  form, Console goes to Wines without the leave guard asking. `useRemoveWine` loads the account's wine
-  lists and counts again, runs Wines' loader (`router.preloadRoute`), so the dialog waits until Wines
-  has its list, cached or not, goes to Wines, then drops the wine from the cache, so coming back to it
-  opens it from the API. A failed removal, no answer, a 5xx or a code other than those below, shows
+  form, Console goes to Wines without the leave guard asking. Once the removal answers,
+  `useRemoveWine` stops reloading the wine (`stopReloadingWine`: coming back to the tab or
+  reconnecting no longer asks for it, so the page can't turn into "This wine was removed." under the
+  dialog), loads the account's wine lists and counts again, runs Wines' loader
+  (`router.preloadRoute`), so the dialog waits until Wines has its list, cached or not, goes to
+  Wines, then drops the wine from the cache, so coming back to it opens it from the API. If Wines'
+  list fails, entering Wines asks for it once more before Wines shows its error, the dialog waiting
+  through both. A failed removal, no answer, a 5xx or a code other than those below, shows
   its toast, with the reference when there's one, and the wine stays.
 - **Changed by someone else:** when a stream message brings a newer version than the form's, the form
   shows its stale alert at once, keeping what you typed (see `live.md`). The header, photo and sheet
