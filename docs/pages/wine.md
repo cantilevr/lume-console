@@ -65,7 +65,8 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
 - **Remove,** in the header's "More" menu, asks first, then goes to Wines, with a toast, "Wine
   removed.". Its photo and sheet go with it. Confirming is the decision: with unsaved changes in the
   form, Console goes to Wines without the leave guard asking. `useRemoveWine` loads the account's wine
-  lists and counts again, goes to Wines, then drops the wine from the cache, so coming back to it
+  lists and counts again, runs Wines' loader (`router.preloadRoute`), so the dialog waits until Wines
+  has its list, cached or not, goes to Wines, then drops the wine from the cache, so coming back to it
   opens it from the API. A failed removal, no answer, a 5xx or a code other than those below, shows
   its toast, with the reference when there's one, and the wine stays.
 - **Changed by someone else:** when a stream message brings a newer version than the form's, the form
@@ -128,7 +129,7 @@ stale form is found by the 409 on saving.
 | [Refused as incomplete, on saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-save-incomplete) | The form's `FormAlert`, from the refusal's `missing` | `WineForm`, the form pattern |
 | [Changed by someone else, on a button](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-changed-on-button) | The wine refetched, and the toast | The page |
 | [Removing](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-remove) | The dialog | The page |
-| [Removing, waiting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-removing) | The dialog's Remove shows a spinner, after `data.md`'s delay; Cancel and Escape wait | The page |
+| [Removing, waiting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-removing) | The dialog's Remove shows a spinner, after `data.md`'s delay, until Wines has loaded its list; Cancel and Escape wait | The page |
 | [Couldn't remove](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-remove-failed) | A toast: "Couldn't remove the wine. Try again.", the reference when there's one | The page |
 | [Removed by someone else](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-gone) | `PageMessage` "This wine was removed." | The page |
 | The form's states: [stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-stale), [one language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-one-language) | As `add-wine.md`, and the stale alert at once on a stream message | `WineForm`, the form pattern |

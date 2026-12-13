@@ -1,5 +1,5 @@
 import type { ChangeWineRequest, WineResponse } from "@cantilevr/lume-api-client";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import { aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
+import { pendingMs } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -350,7 +351,7 @@ describe("A wine", () => {
     ).toBeDefined();
   });
 
-  it("holds the dialog open, with a spinner, until the removal and the reloaded lists answer", async () => {
+  it("holds the dialog open, with a spinner, until the removal answers and Wines has loaded", async () => {
     // given
     const { user, account, path } = await openWine();
     const removal = answerOnRelease("delete", path);
@@ -375,8 +376,15 @@ describe("A wine", () => {
         within(dialog).getByRole("button", { name: "Remove" }).querySelector("[data-slot=spinner]"),
       ).not.toBeNull(),
     );
+    await act(() => new Promise((resolve) => setTimeout(resolve, pendingMs)));
+    expect(
+      within(screen.getByRole("alertdialog", { name: "Remove this wine?" }))
+        .getByRole("button", { name: "Remove" })
+        .querySelector("[data-slot=spinner]"),
+    ).not.toBeNull();
     lists.release();
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(screen.queryByText("Quinta do Crasto")).toBeNull();
   });
 
   it("goes to Wines without asking about unsaved changes once the wine is removed", async () => {

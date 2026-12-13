@@ -14,13 +14,14 @@ export function useRemoveWine(accountId: string, wineId: string) {
     permission: permissionOf.removeWine,
     mutation: useRemoveWineMutation(),
     onDone: async () => {
-      await reloadWineLists(queryClient, accountId);
-      await router.navigate({
+      const wines = {
         to: "/accounts/$accountId/cellar/wines",
         params: { accountId },
         search: {},
-        ignoreBlocker: true,
-      });
+      } as const;
+      await reloadWineLists(queryClient, accountId);
+      await router.preloadRoute(wines);
+      await router.navigate({ ...wines, ignoreBlocker: true });
       queryClient.removeQueries({ queryKey: wine.queryKey, exact: true });
     },
   });
