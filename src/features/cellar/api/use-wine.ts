@@ -9,11 +9,23 @@ import { notFound, useRouter } from "@tanstack/react-router";
 import { reloadWineLists } from "./reload-wine-lists";
 import type { Wine } from "./use-wines";
 
+const removed = new WeakSet<object>();
+const unlessRemoved = (query: object) => !removed.has(query);
+
 export function wineQuery(accountId: string, wineId: string) {
   return queryOptions({
     queryKey: getGetWineQueryKey(accountId, wineId),
     queryFn: ({ signal }) => getWine(accountId, wineId, { signal }),
+    refetchOnWindowFocus: unlessRemoved,
+    refetchOnReconnect: unlessRemoved,
   });
+}
+
+export function stopReloadingWine(queryClient: QueryClient, accountId: string, wineId: string) {
+  const { queryKey } = wineQuery(accountId, wineId);
+  const query = queryClient.getQueryCache().find({ queryKey, exact: true });
+  if (query) removed.add(query);
+  return queryClient.cancelQueries({ queryKey, exact: true });
 }
 
 function isWineId(wineId: string) {

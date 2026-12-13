@@ -127,7 +127,7 @@ sequenceDiagram
 | Any call but the account's own load gets 403 `access.denied` or `product.off` | Every account in the cache reloads at once; if any answers differently, the route checks again. The toast shows either way (`access.md`) |
 | Any call but signing out gets 401 `auth.required`, once `GET /identity/me` has answered in this tab | The cache is cleared, Sentry's user with it, and you're sent to `/sign-in?ended`. You stay in the cache for as long as the tab is open (`gcTime: Infinity`), so "has answered" holds however long you stay on a page |
 | You sign in | The cache is cleared, since it may be someone else now |
-| You come back to the tab | You and the account reload, if older than 30 seconds; what's on screen too |
+| You come back to the tab | You and the account reload, if older than 30 seconds; what's on screen too, except a wine its page has just removed, while it goes to Wines (`wine.md`) |
 | A message on the account's stream | What its feature maps it to is invalidated, and refetched if a page shows it (see `live.md`) |
 | The account's stream reconnects | Every query of that account is invalidated |
 | You sign out | The cache is cleared |

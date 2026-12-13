@@ -1,12 +1,14 @@
 import type { ChangeWineRequest, WineResponse } from "@cantilevr/lume-api-client";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
+import { staleTime } from "@/platform/api/query-client";
+import { pendingMs } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -99,6 +101,13 @@ function unpublishes(path: string, wine: WineResponse) {
     }),
   );
   return sent;
+}
+
+function comeBackToTheTabLater() {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  onTestFinished(() => void vi.useRealTimers());
+  vi.setSystemTime(Date.now() + staleTime + 1);
+  document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
 }
 
 function answerWines(accountId: string) {
@@ -350,7 +359,7 @@ describe("A wine", () => {
     ).toBeDefined();
   });
 
-  it("holds the dialog open, with a spinner, until the removal and the reloaded lists answer", async () => {
+  it("holds the dialog open, with a spinner, until the removal answers and Wines has loaded", async () => {
     // given
     const { user, account, path } = await openWine();
     const removal = answerOnRelease("delete", path);
@@ -375,8 +384,46 @@ describe("A wine", () => {
         within(dialog).getByRole("button", { name: "Remove" }).querySelector("[data-slot=spinner]"),
       ).not.toBeNull(),
     );
+    await act(() => new Promise((resolve) => setTimeout(resolve, pendingMs)));
+    expect(
+      within(screen.getByRole("alertdialog", { name: "Remove this wine?" }))
+        .getByRole("button", { name: "Remove" })
+        .querySelector("[data-slot=spinner]"),
+    ).not.toBeNull();
     lists.release();
     expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+  });
+
+  it("doesn't ask for the removed wine again on coming back to the tab while Wines loads", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    removes(path);
+    const lists = answerOnRelease("get", `/accounts/${account.id}/cellar/wines`, aPageOf([]));
+    let isListAsked = false;
+    let isWineAskedAgain = false;
+    api.use(lists.handler);
+    const dialog = await askToRemove(user);
+    const record = ({ request }: { request: Request }) => {
+      const { pathname } = new URL(request.url);
+      if (pathname === new URL(`${apiUrl}/accounts/${account.id}/cellar/wines`).pathname) {
+        isListAsked = true;
+      }
+      if (request.method === "GET" && pathname === new URL(`${apiUrl}${path}`).pathname) {
+        isWineAskedAgain = true;
+      }
+    };
+    api.events.on("request:start", record);
+    onTestFinished(() => void api.events.removeListener("request:start", record));
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(isListAsked).toBe(true));
+
+    // when
+    comeBackToTheTabLater();
+
+    // then
+    lists.release();
+    expect(await screen.findByRole("heading", { level: 1, name: "Wines" })).toBeDefined();
+    expect(isWineAskedAgain).toBe(false);
   });
 
   it("goes to Wines without asking about unsaved changes once the wine is removed", async () => {

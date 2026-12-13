@@ -25,8 +25,10 @@ for, not on Vitest's limit.
 A test never races the clock. To see what shows while a call runs, it holds the API's answer with
 `answerOnRelease` (`platform/testing/api.ts`; with no body it answers an empty 204), inside the test, and releases it once it has seen it;
 that answer is released when the test ends, even when it fails. A test that checks something didn't happen checks
-it once the work that would have done it has settled, never after a fixed sleep. A timing test takes
-`pendingMs` and `pendingMinMs` rather than writing 300 and 500.
+it once the work that would have done it has settled, never after a fixed sleep. The one exception is
+the router's pending state: to show a page's pending state never came, a test holds the call it waits
+on and pauses `pendingMs`, the delay after which it would have shown, before checking. A timing test
+takes `pendingMs` and `pendingMinMs` rather than writing 300 and 500.
 
 | Kind | Owns | Never tests |
 |---|---|---|
