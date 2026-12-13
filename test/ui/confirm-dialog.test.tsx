@@ -152,11 +152,49 @@ describe("ConfirmDialog", () => {
   it("gives focus to what its owner focuses as it closes, when its owner focuses something", async () => {
     // given
     const user = userEvent.setup();
+    const openerFocused = vi.fn();
     function Opener() {
       const [isOpen, setIsOpen] = useState(false);
       return (
         <>
           <input aria-label="Price" />
+          <button onClick={() => setIsOpen(true)} onFocus={openerFocused}>
+            Publish
+          </button>
+          <ConfirmDialog
+            isOpen={isOpen}
+            title="Save your changes before publishing?"
+            confirm="Save and publish"
+            cancel="Cancel"
+            onConfirm={() => setIsOpen(false)}
+            onCancel={() => setIsOpen(false)}
+            focusOnClose={async () => {
+              await new Promise((resolve) => setTimeout(resolve));
+              screen.getByLabelText("Price").focus();
+            }}
+          />
+        </>
+      );
+    }
+    render(<Opener />);
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    openerFocused.mockClear();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save and publish" }));
+
+    // then
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Price")));
+    expect(openerFocused).not.toHaveBeenCalled();
+  });
+
+  it("gives focus back to what had it when it opened, when its owner focuses nothing", async () => {
+    // given
+    const user = userEvent.setup();
+    function Opener() {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <>
           <button onClick={() => setIsOpen(true)}>Publish</button>
           <ConfirmDialog
             isOpen={isOpen}
@@ -165,10 +203,7 @@ describe("ConfirmDialog", () => {
             cancel="Cancel"
             onConfirm={() => setIsOpen(false)}
             onCancel={() => setIsOpen(false)}
-            focusOnClose={() => {
-              screen.getByLabelText("Price").focus();
-              return true;
-            }}
+            focusOnClose={() => Promise.resolve()}
           />
         </>
       );
@@ -180,6 +215,8 @@ describe("ConfirmDialog", () => {
     await user.click(screen.getByRole("button", { name: "Save and publish" }));
 
     // then
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Price")));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Publish" })),
+    );
   });
 });

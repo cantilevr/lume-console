@@ -70,7 +70,7 @@ export type LumeFormState<Values extends FieldValues> = {
   isChanged: boolean;
   isSaved: boolean;
   takeVersion: (sent: number, answered: number) => void;
-  focusFirstError: () => boolean;
+  focusFirstError: () => Promise<void>;
 };
 
 export function useLumeForm<Schema extends RequestSchema, Answer>({
@@ -193,12 +193,14 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     if (versionOf(current) === sent) restart({ ...current, version: answered });
   }
 
-  function focusFirstError() {
+  async function focusFirstError() {
     const errors = Object.fromEntries(
       fieldNames(start).map((name) => [name, methods.getFieldState(name as Path<Values>).error]),
     );
     const path = firstErrorPath(errors, fieldNames(start));
-    return path !== undefined && focusDeepest(methods, path);
+    if (path === undefined) return;
+    focusDeepest(methods, path);
+    await afterFocus();
   }
 
   return {
@@ -401,15 +403,17 @@ function showUnderFields<Values extends FieldValues>(
   focusDeepest(methods, pathOf(error.fields[0].field));
 }
 
+// setFocus focuses in a setTimeout, and only a registered field: asked from the list down to the
+// path itself, the deepest registered field is focused last, so it keeps focus.
 function focusDeepest<Values extends FieldValues>(
   methods: UseFormReturn<Values, unknown, Values>,
   path: string,
 ) {
-  const before = document.activeElement;
-  return pathsUp(path).some((each) => {
-    methods.setFocus(each as Path<Values>);
-    return document.activeElement !== before;
-  });
+  pathsDown(path).forEach((each) => methods.setFocus(each as Path<Values>));
+}
+
+function afterFocus() {
+  return new Promise((resolve) => setTimeout(resolve));
 }
 
 function firstErrorPath(errors: object, names: string[]): string | undefined {
@@ -423,7 +427,7 @@ function firstErrorPath(errors: object, names: string[]): string | undefined {
   return undefined;
 }
 
-function pathsUp(path: string) {
+function pathsDown(path: string) {
   const parts = path.split(".");
-  return parts.map((_, index) => parts.slice(0, parts.length - index).join("."));
+  return parts.map((_, index) => parts.slice(0, index + 1).join("."));
 }
