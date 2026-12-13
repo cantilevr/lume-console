@@ -477,7 +477,7 @@ describe("useLumeForm, editing what's saved", () => {
     await user.click(screen.getByRole("button", { name: "Focus the first error" }));
 
     // then
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Name")));
+    expect(document.activeElement).toBe(screen.getByLabelText("Name"));
   });
 
   it("sends an emptied optional field as null", async () => {
