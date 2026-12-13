@@ -22,7 +22,7 @@ type Props = {
   isPending?: boolean;
   showsSpinner?: boolean;
   isDestructive?: boolean;
-  focusOnClose?: () => boolean;
+  focusOnClose?: () => Promise<void>;
 };
 
 function ConfirmDialog({
@@ -40,6 +40,12 @@ function ConfirmDialog({
 }: Props) {
   const opener = useRef<HTMLElement | null>(null);
 
+  async function focusAsItCloses() {
+    await focusOnClose?.();
+    if (document.activeElement !== document.body) return;
+    if (opener.current?.isConnected) opener.current.focus();
+  }
+
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && !isPending && onCancel()}>
       <AlertDialogContent
@@ -50,8 +56,7 @@ function ConfirmDialog({
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          if (focusOnClose?.()) return;
-          if (opener.current?.isConnected) opener.current.focus();
+          void focusAsItCloses();
         }}
       >
         <AlertDialogHeader>

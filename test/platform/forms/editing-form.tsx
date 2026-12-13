@@ -54,7 +54,7 @@ function EditingForm({ sends, inTurn }: Props) {
         Save from outside the form
       </button>
       {isDone !== null && <p>{isDone ? "It saved" : "It didn't save"}</p>}
-      <button type="button" onClick={() => form.focusFirstError()}>
+      <button type="button" onClick={() => void form.focusFirstError()}>
         Focus the first error
       </button>
       <button type="button" onClick={() => form.takeVersion(3, 7)}>
