@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import type { z } from "zod";
 import { savedMs, useSavedFor } from "./use-saved-for";
 import { isAccessChanged } from "@/platform/api/access-changed";
-import { failureOf, fieldOf, isOnFields, pathOf } from "@/platform/errors/failure-of";
+import { failureOf, isOnFields, pathOf } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
 import { textFor } from "@/platform/i18n/text-for";
 
@@ -70,7 +70,7 @@ export type LumeFormState<Values extends FieldValues> = {
   isChanged: boolean;
   isSaved: boolean;
   takeVersion: (sent: number, answered: number) => void;
-  focusFirstError: () => boolean;
+  focusFirstError: () => Promise<void>;
 };
 
 export function useLumeForm<Schema extends RequestSchema, Answer>({
@@ -193,17 +193,14 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     if (versionOf(current) === sent) restart({ ...current, version: answered });
   }
 
-  function focusFirstError() {
+  async function focusFirstError() {
     const errors = Object.fromEntries(
       fieldNames(start).map((name) => [name, methods.getFieldState(name as Path<Values>).error]),
     );
     const path = firstErrorPath(errors, fieldNames(start));
-    if (path === undefined) return false;
-    const before = document.activeElement;
-    return pathsUp(path).some((each) => {
-      methods.setFocus(each as Path<Values>);
-      return document.activeElement !== before;
-    });
+    if (path === undefined) return;
+    focusDeepest(methods, path);
+    await afterFocus();
   }
 
   return {
@@ -403,18 +400,20 @@ function showUnderFields<Values extends FieldValues>(
       message: textFor(refusal),
     }),
   );
-  methods.setFocus(registeredOn(methods, pathOf(error.fields[0].field)) as Path<Values>);
+  focusDeepest(methods, pathOf(error.fields[0].field));
 }
 
-function registeredOn<Values extends FieldValues>(
+// setFocus focuses in a setTimeout, and only a registered field: asked from the list down to the
+// path itself, the deepest registered field is focused last, so it keeps focus.
+function focusDeepest<Values extends FieldValues>(
   methods: UseFormReturn<Values, unknown, Values>,
   path: string,
 ) {
-  const parts = path.split(".");
-  const paths = parts.map((_, index) => parts.slice(0, parts.length - index).join("."));
-  const isField = (each: string) =>
-    (get(methods.control._fields, each) as { _f?: unknown } | undefined)?._f !== undefined;
-  return paths.find(isField) ?? fieldOf(path);
+  pathsDown(path).forEach((each) => methods.setFocus(each as Path<Values>));
+}
+
+function afterFocus() {
+  return new Promise((resolve) => setTimeout(resolve));
 }
 
 function firstErrorPath(errors: object, names: string[]): string | undefined {
@@ -428,7 +427,7 @@ function firstErrorPath(errors: object, names: string[]): string | undefined {
   return undefined;
 }
 
-function pathsUp(path: string) {
+function pathsDown(path: string) {
   const parts = path.split(".");
-  return parts.map((_, index) => parts.slice(0, parts.length - index).join("."));
+  return parts.map((_, index) => parts.slice(0, index + 1).join("."));
 }

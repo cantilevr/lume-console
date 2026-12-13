@@ -918,6 +918,7 @@ describe("useLumeForm, adding", () => {
     // then
     expect(await screen.findByText("Up to 120 characters.")).toBeDefined();
     expect(screen.getByLabelText("Grapes").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByLabelText("Grapes"));
     expect(screen.queryByText(/Something went wrong/)).toBeNull();
     expect(onAdded).not.toHaveBeenCalled();
   });
