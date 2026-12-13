@@ -140,3 +140,7 @@ The dev server reaches a local API through a `/api` proxy on its own origin, to 
 `/api` taken off, and `VITE_API_URL=/api` from `.env`, so the session cookie works without
 `console.lumeserve.com`. `vite preview`, and so the end-to-end tests, use the same proxy. A deploy sets its
 own `VITE_API_URL`, which wins over `.env`.
+
+`.env` is committed and holds only `VITE_API_URL`. What is a developer's own, `PACKAGES_READ_TOKEN` for
+the end-to-end tests, goes in `.env.local`, which git ignores; `.env.local.example` lists it, empty.
+Vite loads `.env.local` too, but only `VITE_` variables reach the bundle, so the token never does.

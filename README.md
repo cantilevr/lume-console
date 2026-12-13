@@ -11,8 +11,9 @@ is in `lume-backlog` (the Console document); this repo holds its code and its ow
 - `git config core.hooksPath .githooks` once, so commitlint checks every commit message.
 - `pnpm install`, then `pnpm exec playwright install chromium webkit`: Chromium for the tests of
   `src/ui/`, both for the end-to-end tests.
-- For the end-to-end tests, Docker, and the same token exported as `PACKAGES_READ_TOKEN` and given to
-  `docker login ghcr.io`, to read `lume-api`'s image (see `docs/patterns/testing.md`).
+- For the end-to-end tests, Docker, and the same token, to read `lume-api`'s image (see
+  `docs/patterns/testing.md`): copy `.env.local.example` to `.env.local` and fill in
+  `PACKAGES_READ_TOKEN`, which `pnpm e2e:up` reads, and `docker login ghcr.io` with it once.
 
 | Script | Does |
 |---|---|

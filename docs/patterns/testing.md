@@ -138,7 +138,9 @@ link:
   `e2e/api-version.sh` reads from GHCR. Versions are only published from milestones' integration
   branches, so it is the running milestone's latest. `lume-cli` is a pinned dev dependency from
   GitHub Packages. CI reads both with `PACKAGES_READ_TOKEN`, a `read:packages` token in the repo's
-  secrets; locally, export one under that name and `docker login ghcr.io` with it.
+  secrets; locally, it goes in `.env.local` (from `.env.local.example`, and ignored by git), which
+  `pnpm e2e:up` loads when there is one, and `docker login ghcr.io` with it once. A token already
+  exported under that name works too, and wins over `.env.local`.
 - The services run with Docker Compose, from `e2e/compose.yaml`, locally and in CI:
   `pnpm e2e:up` picks the API's version and starts them, waiting until the API is ready;
   `pnpm e2e:down` stops them and drops their data. `pnpm e2e` only runs Playwright.
