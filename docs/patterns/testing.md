@@ -140,7 +140,7 @@ link:
   GitHub Packages. CI reads both with `PACKAGES_READ_TOKEN`, a `read:packages` token in the repo's
   secrets; locally, it goes in `.env.local` (from `.env.local.example`, and ignored by git), which
   `pnpm e2e:up` loads when there is one, and `docker login ghcr.io` with it once. A token already
-  exported under that name works too.
+  exported under that name works too, and wins over `.env.local`.
 - The services run with Docker Compose, from `e2e/compose.yaml`, locally and in CI:
   `pnpm e2e:up` picks the API's version and starts them, waiting until the API is ready;
   `pnpm e2e:down` stops them and drops their data. `pnpm e2e` only runs Playwright.
