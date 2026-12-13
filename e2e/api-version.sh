@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-: "${PACKAGES_READ_TOKEN:?set PACKAGES_READ_TOKEN to a token with read:packages}"
+: "${PACKAGES_READ_TOKEN:?set PACKAGES_READ_TOKEN, in .env.local or exported, to a token with read:packages}"
 
 fail() {
   echo "$1" >&2
