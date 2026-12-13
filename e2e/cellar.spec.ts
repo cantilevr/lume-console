@@ -184,7 +184,7 @@ test.describe("Cellar", () => {
     // when
     await page.getByLabel("Price").fill("14,00");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Saved")).toBeVisible();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     await page.reload();
 
     // then
