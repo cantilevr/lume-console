@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import type { z } from "zod";
 import { savedMs, useSavedFor } from "./use-saved-for";
 import { isAccessChanged } from "@/platform/api/access-changed";
-import { failureOf, fieldOf, isOnFields, pathOf } from "@/platform/errors/failure-of";
+import { failureOf, isOnFields, pathOf } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
 import { textFor } from "@/platform/i18n/text-for";
 
@@ -198,12 +198,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
       fieldNames(start).map((name) => [name, methods.getFieldState(name as Path<Values>).error]),
     );
     const path = firstErrorPath(errors, fieldNames(start));
-    if (path === undefined) return false;
-    const before = document.activeElement;
-    return pathsUp(path).some((each) => {
-      methods.setFocus(each as Path<Values>);
-      return document.activeElement !== before;
-    });
+    return path !== undefined && focusDeepest(methods, path);
   }
 
   return {
@@ -403,18 +398,18 @@ function showUnderFields<Values extends FieldValues>(
       message: textFor(refusal),
     }),
   );
-  methods.setFocus(registeredOn(methods, pathOf(error.fields[0].field)) as Path<Values>);
+  focusDeepest(methods, pathOf(error.fields[0].field));
 }
 
-function registeredOn<Values extends FieldValues>(
+function focusDeepest<Values extends FieldValues>(
   methods: UseFormReturn<Values, unknown, Values>,
   path: string,
 ) {
-  const parts = path.split(".");
-  const paths = parts.map((_, index) => parts.slice(0, parts.length - index).join("."));
-  const isField = (each: string) =>
-    (get(methods.control._fields, each) as { _f?: unknown } | undefined)?._f !== undefined;
-  return paths.find(isField) ?? fieldOf(path);
+  const before = document.activeElement;
+  return pathsUp(path).some((each) => {
+    methods.setFocus(each as Path<Values>);
+    return document.activeElement !== before;
+  });
 }
 
 function firstErrorPath(errors: object, names: string[]): string | undefined {
