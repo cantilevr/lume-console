@@ -35,4 +35,13 @@ export const en = {
   removeLogoTitle: "Remove the logo?",
   removeLogoBody: "The account's initials are shown in its place.",
   cancel: "Cancel",
+  languages: "Languages",
+  languagesHint:
+    "The languages your wines' names and notes are written in. With two, buyers choose.",
+  mainLanguage: "Main language",
+  mainLanguageHint:
+    "Shown when a text isn't in the buyer's language, and the one buyers' carts are sent in.",
+  removeLanguageTitle: "Remove {{language}}?",
+  removeLanguageBody:
+    "Texts in {{language}} are kept, hidden. Adding {{language}} back shows them again.",
 } satisfies Record<keyof typeof pt, string>;

@@ -18,6 +18,12 @@ window.matchMedia ??= (media: string) =>
 URL.createObjectURL ??= () => `blob:${crypto.randomUUID()}`;
 URL.revokeObjectURL ??= () => undefined;
 
+window.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.setPointerCapture ??= () => undefined;
 Element.prototype.releasePointerCapture ??= () => undefined;

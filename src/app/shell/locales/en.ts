@@ -4,6 +4,7 @@ export const en = {
   home: "Home",
   settings: "Settings",
   details: "Details",
+  languages: "Languages",
   wines: "Wines",
   addWine: "Add a wine",
   yourAccounts: "Your accounts",

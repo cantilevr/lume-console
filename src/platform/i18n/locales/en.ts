@@ -73,4 +73,6 @@ export const en = {
   "email.invalid": "Enter a valid email address.",
   "language.required": "Choose Português or English.",
   "language.invalid": "Choose Português or English.",
+  "languages.required": "Choose at least one language.",
+  "languages.duplicate": "Choose at least one language.",
 } satisfies Record<keyof typeof pt, string>;

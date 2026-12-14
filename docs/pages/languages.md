@@ -6,7 +6,9 @@ the account's, not Cellar's, so Menu's dishes will use it too. Your own language
 in your menu (see `patterns/language.md`). It needs `account:accounts:view`; changing it needs
 `account:languages:change`.
 
-Made of `Page`, `PageHeader`, and the form, with `LanguagesField`.
+Made of `Page`, `PageHeader`, and the form, with `LanguagesField` (`ui/`'s `CheckboxOption`s and a
+`RadioGroup` of `RadioOption`s) and a `ConfirmDialog`; without permission to change, a
+`DescriptionList`.
 
 ## Calls
 
@@ -17,11 +19,17 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField`.
 
 - **`LanguagesField`:** a checkbox per language, Português and English, in that order, and, when both
   are ticked, "Main language", a radio group of the two. The last one ticked can't be unticked, so the
-  account always has one. Ticking a second makes the first the main one, until you choose.
+  account always has one. Ticking a second makes the first the main one, until you choose. It holds
+  the request's `languages`, the main one first, so choosing the main language reorders them. Its
+  boxes and radios are disabled while saving, since Radix's have no read-only. Discard and "Load the
+  latest" give focus to its first box that isn't disabled. Its error is the list's, else the first
+  language's.
 - It sends the languages with the main one first, and the account's version. The answer is the
   account, which replaces it in the cache; a stale version shows the form's stale alert.
 - **Removing a language asks first,** on Save: "Remove English?", "Texts in English are kept, hidden.
-  Adding English back shows them again.", with Remove and Cancel.
+  Adding English back shows them again.", with Remove and Cancel. The page asks through `LumeForm`'s
+  `onSubmit` (see `forms.md`), when a language the account has isn't ticked; Remove saves, waiting
+  in the dialog, and Cancel sends nothing and keeps what's ticked.
 - **A published wine named only in the removed language goes back to drafts,** since buyers would see
   it with no name. The dialog counts them first, with the call above, and says so when there are any:
   "3 published wines are named only in English and go back to drafts." The count comes from
@@ -59,7 +67,7 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField`.
 | `wineDrafted_one`, in `cellar` | {{count}} published wine is named only in {{language}} and goes back to drafts. | {{count}} vinho publicado só tem nome em {{language}} e volta a rascunho. |
 | `wineDrafted_other`, in `cellar` | {{count}} published wines are named only in {{language}} and go back to drafts. | {{count}} vinhos publicados só têm nome em {{language}} e voltam a rascunho. |
 | `winesDraftedUncounted`, in `cellar` | Published wines named only in {{language}} go back to drafts. | Os vinhos publicados que só têm nome em {{language}} voltam a rascunho. |
-| `languages.required`, `languages.duplicate`, in `account` | Choose at least one language. | Escolha pelo menos um idioma. |
+| `languages.required`, `languages.duplicate`, in `platform`, since a code with no module is looked up there (`textFor`) | Choose at least one language. | Escolha pelo menos um idioma. |
 
 The languages' names are `platform`'s, as on the sign-in page. A language that isn't one of the two,
 `language.invalid` on `languages[i]`, reads `platform`'s sentence, as every code not in `account`.
@@ -67,3 +75,9 @@ The languages' names are `platform`'s, as on the sign-in page. A language that i
 ## Milestones
 
 The whole page comes with the Languages milestone. Before it, every account has Portuguese alone.
+
+- Its first slice has no wines' count: the dialog says only "Remove English?" and its body, until the
+  call to `namedOnlyIn` and the count's sentence come with the wines a removal sends back to drafts.
+- Shared link, before it in Settings, comes with Shared catalogue; until then, Settings lists
+  Languages right after Details.
+- Until Import's streams, Wines and a wine's page show a removal's effect on their next refetch.

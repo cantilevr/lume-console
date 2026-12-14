@@ -38,7 +38,7 @@ takes `pendingMs` and `pendingMinMs` rather than writing 300 and 500.
 | `platform`, file by file | `useDelayedPending` with fake timers; `useAction` with MSW; the forms, with a form of one or two fields written in the test; the route checks and the 401 and 403 handlers, called as the functions they are; `textFor`; switching language | Any feature |
 | Accessibility | No `axe` violations: one check per page, in its main state, inside its test | Anything else |
 | Completeness | Every code the client lists has a sentence in both languages | Whether the sentence is right |
-| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo, opening Wines from the sidebar, listing wines added through the API, filtering Wines by a producer picked from its suggestions, Cellar's card counting a wine added through the API, adding a wine with two formats through Add a wine, its producer picked from its suggestions, landing on its page and opening it again from Wines, opening a wine by its address and changing its price, removing a wine from its page, publishing a wine from its page and finding it published on Wines, uploading a wine's technical sheet and opening it; and that the built app opens without an error | Refusals, failures, states |
+| End to end, with Playwright | That the real pieces connect: signing in from the email's link, changing the details, changing the logo, opening Wines from the sidebar, listing wines added through the API, filtering Wines by a producer picked from its suggestions, Cellar's card counting a wine added through the API, adding a wine with two formats through Add a wine, its producer picked from its suggestions, landing on its page and opening it again from Wines, opening a wine by its address and changing its price, removing a wine from its page, publishing a wine from its page and finding it published on Wines, uploading a wine's technical sheet and opening it; adding English on Languages and finding both ticked after a reload; and that the built app opens without an error | Refusals, failures, states |
 
 
 ```mermaid
@@ -103,8 +103,9 @@ renderRoute(`/accounts/${account.id}/settings/details`, { as: owner })
   answers those every signed-in page makes.
   `test/setup-i18n.ts` starts i18next, and each test begins in English. `test/setup.ts` clears
   `localStorage` after each test. `test/setup-jsdom.ts` gives jsdom the `matchMedia` it lacks, which
-  Sonner's toaster reads, `URL.createObjectURL`, for a picked logo's preview, and the pointer capture
-  and `scrollIntoView` Radix's `Select` calls, and dismisses every toast after each test, since Sonner
+  Sonner's toaster reads, `URL.createObjectURL`, for a picked logo's preview, the pointer capture
+  and `scrollIntoView` Radix's `Select` calls, and the `ResizeObserver` Radix's `Checkbox` and
+  `RadioGroup` measure with inside a form, and dismisses every toast after each test, since Sonner
   keeps them between renders. `platform/forms`' tests of a form that edits what's saved draw it in a small
   route tree written in the tests (`test/platform/forms/editing-form.tsx`), with a link elsewhere to
   leave by; a form that adds, in one of its own (`test/platform/forms/adding-form.tsx`), whose Cancel

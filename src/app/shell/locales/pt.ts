@@ -2,6 +2,7 @@ export const pt = {
   home: "Início",
   settings: "Definições",
   details: "Detalhes",
+  languages: "Idiomas",
   wines: "Vinhos",
   addWine: "Adicionar vinho",
   yourAccounts: "As suas contas",
