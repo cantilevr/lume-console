@@ -23,6 +23,7 @@ type Props = {
   showsSpinner?: boolean;
   isDestructive?: boolean;
   focusOnClose?: () => Promise<void>;
+  children?: React.ReactNode;
 };
 
 function ConfirmDialog({
@@ -37,6 +38,7 @@ function ConfirmDialog({
   showsSpinner = false,
   isDestructive = true,
   focusOnClose,
+  children,
 }: Props) {
   const opener = useRef<HTMLElement | null>(null);
 
@@ -61,7 +63,14 @@ function ConfirmDialog({
       >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
+          {description && (
+            <AlertDialogDescription asChild>
+              <div className="grid gap-1.5">
+                <p>{description}</p>
+                {children}
+              </div>
+            </AlertDialogDescription>
+          )}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>{cancel}</AlertDialogCancel>
@@ -83,4 +92,8 @@ function ConfirmDialog({
   );
 }
 
-export { ConfirmDialog };
+function ConfirmDialogLine({ children }: { children: React.ReactNode }) {
+  return <p>{children}</p>;
+}
+
+export { ConfirmDialog, ConfirmDialogLine };

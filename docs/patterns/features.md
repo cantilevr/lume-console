@@ -122,13 +122,19 @@ features/account/
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
 - A product is a folder in the same shape: `features/cellar/`, whose `api/live.ts` maps its stream
   messages (see `live.md`), and whose `index.ts` exports `useWineTitle`, for the top bar's breadcrumb on a wine, `CellarCard` and `loadWineCounts`, for the
-  home, and `CellarLinkLine`, for Shared link.
+  home, `CellarLinkLine`, for Shared link, and `countNamedOnlyIn` and `WinesDrafted`, for Languages.
 - **`account` never imports a product** (lint enforces it), since a product imports `account`. `app/modules.ts` lists each
   product module's parts for the account's pages, `{ product, card, loadCard, linkLine, namedOnlyIn }`,
   typed by `account` (`HomeModule`), and the home, Shared link and Languages routes pass them to their
   pages as props: the home's loader, `loadHome`, runs each `loadCard` whose module you have, and the
   home draws each `card` whose module you have,
-  Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count. A new product adds
+  Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count.
+- `namedOnlyIn`, optional, is `{ count(queryClient, accountId, language): Promise<number>; Sentence:
+  ComponentType<{ count: number | null; language: Language }> }`, so `account` never knows a product's
+  texts: on a Save that removes a language, Languages awaits each `count` of the modules you have (a
+  failure is `null`), and its dialog draws each `Sentence`. Cellar's `count` is `countNamedOnlyIn`, on
+  `queryClient.query` with `staleTime: 0`, so each Save counts afresh; its `Sentence`, `WinesDrafted`,
+  says how many published wines go back to drafts, that some do for `null`, and nothing for 0. A new product adds
   its line to `modules.ts`, and `account` doesn't change.
 
 ## File names
@@ -174,7 +180,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `FieldActions` | A form's row of buttons, with a polite status beside them: Save, Discard and "Saved" |
 | `FormSkeleton` | A label and an input for each field, and a place for an image and its button when there's one: the details' skeleton |
 | `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
-| `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it waits for its owner's `focusOnClose`, if it has one, and gives focus back to what had it when it opened, if that's still there, unless something else has it by then: leaving with changes, removing the logo, saving before publishing |
+| `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; lines under its description, its children, each a `ConfirmDialogLine` in the description's style, all describing it (a removal's wines); confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it waits for its owner's `focusOnClose`, if it has one, and gives focus back to what had it when it opened, if that's still there, unless something else has it by then: leaving with changes, removing the logo, saving before publishing |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |

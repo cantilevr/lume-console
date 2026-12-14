@@ -14,7 +14,7 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField` (`ui/`'s `Chec
 
 | Call | When |
 |---|---|
-| `GET /accounts/{accountId}/cellar/wines?status=PUBLISHED&nameOnlyIn=en&limit=1&count=true`, `cellar`'s `useNamedOnlyIn`, through `modules.ts`' `namedOnlyIn` | Save, when it removes a language and the account has Cellar on, with `cellar:wines:list`; before the dialog |
+| `GET /accounts/{accountId}/cellar/named-only-in?language=en`, `cellar`'s `countNamedOnlyIn`, through `modules.ts`' `namedOnlyIn` | Save, when it removes a language and the account has Cellar on, with `cellar:wines:list`; before the dialog, afresh each time |
 | `PUT /accounts/{accountId}/languages`, `useChangeLanguages` | Save |
 
 - **`LanguagesField`:** a checkbox per language, Português and English, in that order, and, when both
@@ -34,9 +34,12 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField` (`ui/`'s `Chec
 - **A published wine named only in the removed language goes back to drafts,** since buyers would see
   it with no name. The dialog counts them first, with the call above, and says so when there are any:
   "3 published wines are named only in English and go back to drafts." The count comes from
-  `features/cellar` the way the home's card does, through `app/modules.ts` (see `features.md`). If
-  it can't load, the dialog says "Published wines named only in English go back to drafts." without
-  the number.
+  `features/cellar` the way the home's card does, through `app/modules.ts` (see `features.md`): the
+  page awaits each `namedOnlyIn.count` of the modules you have, and the dialog draws each module's
+  `Sentence` under its body. While it counts, the form is held as saving (`form.hold`, see
+  `forms.md`): Save shows its spinner, and the boxes and Discard are disabled, so nothing changes
+  between Save and the dialog. If it can't load, the dialog says "Published wines named only in
+  English go back to drafts." without the number.
 - **One language** hides every language switch: Console's `TranslatedField`, on a wine, and
   lume-cellar's, for buyers.
 - Settings shows it as "Languages", after Shared link.
@@ -49,7 +52,7 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField` (`ui/`'s `Chec
 | [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages) | Its box ticked and disabled; no main language | `LanguagesField` |
 | [Two languages](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-two) | Both ticked, and "Main language", the first one chosen until you choose | `LanguagesField` |
 | [Removing a language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-removing) | The dialog, on Save | The page |
-| [Removing, counting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-counting) | Save's spinner while the count loads, then the dialog | The page |
+| [Removing, counting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-counting) | Save's spinner while the count loads, the boxes and Discard disabled, then the dialog | The page |
 | [Removing, wines go back](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-drafted) | The dialog, with the count's sentence | The page |
 | [Saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-saving), [saved](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-saved), [couldn't save](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-failed), [stale](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-stale) | As every form | The form pattern |
 | [Without `account:languages:change`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-read-only) | The languages as a value, the main one first: "Português, English" | The page |
@@ -77,8 +80,6 @@ The languages' names are `platform`'s, as on the sign-in page. A language that i
 
 The whole page comes with the Languages milestone. Before it, every account has Portuguese alone.
 
-- Its first slice has no wines' count: the dialog says only "Remove English?" and its body, until the
-  call to `namedOnlyIn` and the count's sentence come with the wines a removal sends back to drafts.
 - Shared link, before it in Settings, comes with Shared catalogue; until then, Settings lists
   Languages right after Details.
 - Until Import's streams, Wines and a wine's page show a removal's effect on their next refetch.

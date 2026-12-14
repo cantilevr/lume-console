@@ -131,6 +131,9 @@ const form = useLumeForm({
   the page can ask before saving: Languages asks "Remove English?" when a language is unticked, and
   calls `form.submit(event)` itself when there's nothing to ask; its dialog's confirm awaits
   `form.submit()`.
+- `form.hold(work)` runs the page's own work before it saves, holding the form as saving until it's
+  done, and answers what the work answers: Languages counts, with `namedOnlyIn`, the wines a removal
+  sends back to drafts before it asks, with Save's spinner, and the fields and Discard held.
 - `form.takeVersion(sent, answered)` moves the form to the version another change on the same page
   answered with, keeping what was typed, when that change was sent from the form's own version (see
   `data.md`, Versions): the details page's logo.

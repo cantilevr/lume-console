@@ -1,6 +1,11 @@
 import type { HomeModule } from "@/features/account";
-import { CellarCard, loadWineCounts } from "@/features/cellar";
+import { CellarCard, countNamedOnlyIn, loadWineCounts, WinesDrafted } from "@/features/cellar";
 
 export const modules: HomeModule[] = [
-  { product: "cellar", card: CellarCard, loadCard: loadWineCounts },
+  {
+    product: "cellar",
+    card: CellarCard,
+    loadCard: loadWineCounts,
+    namedOnlyIn: { count: countNamedOnlyIn, Sentence: WinesDrafted },
+  },
 ];

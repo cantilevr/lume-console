@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import i18next from "i18next";
+import { modules } from "@/app/modules";
 import { accountName, LanguagesPage } from "@/features/account";
 import { needs } from "@/platform/access/needs";
 
@@ -19,5 +20,5 @@ export const Route = createFileRoute("/_signedIn/accounts/$accountId/settings/la
 
 function LanguagesRoute() {
   const { accountId } = Route.useParams();
-  return <LanguagesPage accountId={accountId} />;
+  return <LanguagesPage accountId={accountId} modules={modules} />;
 }
