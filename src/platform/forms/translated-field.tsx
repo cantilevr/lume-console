@@ -42,7 +42,7 @@ export function TranslatedField<Values extends FieldValues>({
   const { field, fieldState } = useController({ control, name });
   const language = useShownLanguage(languages, fieldState.error, useFormState({ control }));
   const texts = (field.value ?? null) as Texts | null;
-  const error = errorIn(fieldState.error, language.shown);
+  const error = errorIn(fieldState.error, language.shown, languages);
   const Control = isMultiline ? Textarea : Input;
 
   function onChange(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -160,8 +160,13 @@ function languageErrorIn(error: FieldError | undefined, language: Language) {
   return byLanguageOf(error)[language]?.message;
 }
 
-function errorIn(error: FieldError | undefined, language: Language) {
+// The other language's error is marked on its switch, not shown under this one's text. One in a
+// language the account no longer has shows here, since nothing else would show it.
+function errorIn(error: FieldError | undefined, shown: Language, languages: Language[]) {
   const byLanguage = byLanguageOf(error);
-  const other = Object.values(byLanguage).find((each) => typeof each?.message === "string");
-  return byLanguage[language]?.message ?? error?.message ?? other?.message;
+  const removed = Object.entries(byLanguage).find(
+    ([language, each]) =>
+      !languages.includes(language as Language) && typeof each?.message === "string",
+  );
+  return byLanguage[shown]?.message ?? error?.message ?? removed?.[1]?.message;
 }

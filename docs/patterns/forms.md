@@ -97,7 +97,8 @@ const form = useLumeForm({
     (Português, English), with ", has text" or ", has an error" when it's marked. It writes
     `{ [language]: text }` in the language shown, keeping the text of any other language the value
     holds, and `null` once emptied with none other. Its error is the one at `name.<language>` of the
-    language shown, else at `name`, else another language's. Once a Save is refused, by the schema
+    language shown, else at `name`, else one in a language the account no longer has; the account's
+    other language's error is marked on its switch only, so valid text never shows as invalid. Once a Save is refused, by the schema
     or the API, it shows the language of its first error, in the account's order, so the refusal
     and its focus land in that language, as `#add-wine-refused-en` draws it; typing, leaving the
     field or switching never moves it on its own.

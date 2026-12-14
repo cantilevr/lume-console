@@ -113,7 +113,7 @@ describe("TranslatedField", () => {
     expect(screen.getByLabelText("Name").getAttribute("aria-invalid")).toBe("true");
   });
 
-  it("shows an error in a language it doesn't show", async () => {
+  it("shows an error in a language the account no longer has under the field", async () => {
     // given
     const user = userEvent.setup();
     renderName({ name: { pt: "Reserva", en: "R".repeat(121) } });
@@ -218,6 +218,22 @@ describe("TranslatedField", () => {
     // then
     expect(shown()).toEqual(["PT"]);
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Reserva Especial");
+  });
+
+  it("shows the other language's error on its switch only, not under the text shown", async () => {
+    // given
+    const user = userEvent.setup();
+    renderName({ languages: ["pt", "en"], name: { pt: "Reserva", en: "R".repeat(121) } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText("Up to 120 characters.");
+
+    // when
+    await user.click(screen.getByRole("radio", { name: /^Português/ }));
+
+    // then
+    expect(screen.queryByText("Up to 120 characters.")).toBeNull();
+    expect(screen.getByLabelText("Name").getAttribute("aria-invalid")).toBeNull();
+    expect(screen.getByRole("radio", { name: "English, has an error" })).toBeDefined();
   });
 
   it("is a text area when it's multiline", () => {

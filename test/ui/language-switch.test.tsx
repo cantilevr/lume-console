@@ -62,9 +62,13 @@ describe("LanguageSwitch", () => {
     expect(dotOf(plain)).toBeNull();
     const textDot = dotOf(withText);
     const errorDot = dotOf(withError);
-    expect(textDot && colourOf(textDot)).not.toBe(errorDot && colourOf(errorDot));
-    expect(getComputedStyle(withError).color).toBe(errorDot && colourOf(errorDot));
-    expect(getComputedStyle(withText).color).not.toBe(textDot && colourOf(textDot));
+    if (!textDot || !errorDot) throw new Error("Each marked language has a dot.");
+    const transparent = "rgba(0, 0, 0, 0)";
+    expect(colourOf(textDot)).not.toBe(transparent);
+    expect(colourOf(errorDot)).not.toBe(transparent);
+    expect(colourOf(textDot)).not.toBe(colourOf(errorDot));
+    expect(getComputedStyle(withError).color).toBe(colourOf(errorDot));
+    expect(getComputedStyle(withText).color).not.toBe(colourOf(textDot));
   });
 
   it("reports the language pressed", async () => {
