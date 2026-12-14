@@ -8,7 +8,6 @@ import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { staleTime } from "@/platform/api/query-client";
-import type { Language } from "@/platform/i18n/language";
 import { pendingMs } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
@@ -34,8 +33,8 @@ const crasto = {
   version: 4,
 };
 
-function anOwnerWithCellar(languages: Language[] = ["pt"]) {
-  const owner = anOwner({ products: ["cellar"], languages });
+function anOwnerWithCellar() {
+  const owner = anOwner({ products: ["cellar"] });
   const [account] = owner.accounts;
   return { owner, account };
 }
@@ -52,8 +51,8 @@ function recordChanges(accountId: string, wine: WineResponse) {
   return sent;
 }
 
-async function openWine(wine = aWine(crasto), languages: Language[] = ["pt"]) {
-  const { owner, account } = anOwnerWithCellar(languages);
+async function openWine(wine = aWine(crasto)) {
+  const { owner, account } = anOwnerWithCellar();
   const user = userEvent.setup();
   const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
   api.use(answer("get", path, wine));
