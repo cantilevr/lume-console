@@ -81,6 +81,26 @@ function Field({
   );
 }
 
+function FieldLabelRow({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="field-label-row"
+      className={cn("flex items-center justify-between gap-2", className)}
+      {...props}
+    />
+  );
+}
+
+function FieldControlRow({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="field-control-row"
+      className={cn("flex items-start gap-2 *:first:min-w-0 *:first:flex-1", className)}
+      {...props}
+    />
+  );
+}
+
 function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -217,10 +237,12 @@ function FieldError({
 export {
   Field,
   FieldContent,
+  FieldControlRow,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLabelRow,
   FieldLegend,
   FieldSeparator,
   FieldSet,

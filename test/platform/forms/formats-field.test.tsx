@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { recordAdds, renderWineForm, winesPath } from "./wine-form";
 import { duplicateOffers, FormatsField, type Size } from "@/platform/forms/formats-field";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
+import type { Language } from "@/platform/i18n/language";
 import { api, refuse } from "@/platform/testing/api";
 
 const sizes: Size[] = [
@@ -39,7 +40,11 @@ const euros = (cents: number) => ({ cents, currency: "EUR" as const });
 
 type Offers = DefaultValues<AddWineRequest>["offers"];
 
-function renderFormats(offers: Offers = [{ volumeMl: 750, units: 1 }], isSaving = false) {
+function renderFormats(
+  offers: Offers = [{ volumeMl: 750, units: 1 }],
+  isSaving = false,
+  languages: Language[] = ["pt"],
+) {
   const user = userEvent.setup();
   renderWineForm(
     (form) => (
@@ -49,7 +54,7 @@ function renderFormats(offers: Offers = [{ volumeMl: 750, units: 1 }], isSaving 
           name="offers"
           sizes={sizes}
           max={3}
-          languages={["pt"]}
+          languages={languages}
           text={text}
         />
         <Checking form={form} />
@@ -779,6 +784,24 @@ describe("FormatsField", () => {
     // then
     await waitFor(() => expect(screen.queryByText("This format is already listed.")).toBeNull());
     expect(screen.getByRole("textbox", { name: "Label" }).getAttribute("aria-invalid")).toBeNull();
+  });
+
+  it("switches a format's label between the account's two languages", async () => {
+    // given
+    const user = renderFormats(
+      [{ volumeMl: 750, units: 1, label: { pt: "Garrafeira", en: "Private cellar" } }],
+      false,
+      ["pt", "en"],
+    );
+    const label = screen.getByRole<HTMLInputElement>("textbox", { name: "Label" });
+    expect(label.value).toBe("Garrafeira");
+
+    // when
+    await user.click(screen.getByRole("radio", { name: "English, has text" }));
+
+    // then
+    expect(screen.getByRole("radiogroup", { name: "Language of Label" })).toBeDefined();
+    expect(label.value).toBe("Private cellar");
   });
 
   it("holds Add and Remove while saving", () => {

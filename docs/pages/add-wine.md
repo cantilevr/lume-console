@@ -77,7 +77,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   "Other", the millilitres ("ml" after) and the units ("x" before) under it; the price in euros,
   shown with both decimals, "12,50", typed with a comma or a point, sent in cents as `Money`, with
   "€" after it; an optional label, a `TranslatedField`, such as "Garrafeira", up to 80 characters
-  each, with "Optional, such as Garrafeira." as its placeholder; and Remove. Each field's label is
+  each, with "Optional, such as Garrafeira." as its placeholder, its PT and EN switch after the
+  input with two languages, since its label is hidden; and Remove. Each field's label is
   read by screen readers only; "VAT included." shows once, under "Formats and prices", since the
   shared link shows prices so, and describes each price.
 - "Add a format" adds a row with no size chosen, its size showing "Choose a size", and without a
@@ -110,7 +111,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | [Couldn't save](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-failed) | `FormAlert` above the buttons, with the reference when there's one; what's typed stays | The form pattern |
 | [Leaving with changes](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-leave) | "Discard your changes?" | The form pattern |
 | [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-one-language) | No switch: each translated field a plain field | `TranslatedField` |
-| [A refusal in English](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-en) | Under the field, and the EN switch marked | `TranslatedField` |
+| [A refusal in English](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-en) | The field showing English, the refusal under it, focus in it, and the EN switch marked | `TranslatedField` |
 | [A refusal on a format](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-refused-format) | Under its row's field: `offers[2].price` under the third row's price, which takes focus | `FormatsField` |
 | [Another size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-other-size) | "Other", with the millilitres and the units under it | `FormatsField` |
 | [No size](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-no-size) | An added row: its size showing "Choose a size", and once its size is left without choosing one before Save, or on Save, "Choose the size." under it | `FormatsField` |
@@ -121,7 +122,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 ## Milestones
 
 The form comes with the Catalogue milestone, when every account has Portuguese alone, so its translated
-fields are plain fields. Their PT and EN switch comes with the Languages milestone.
+fields are plain fields. Their PT and EN switch comes with the Languages milestone's first slice
+(LUME-202); a text kept in a removed language, and `listing.language.unused`, come with LUME-203.
 
 ## Text
 
@@ -156,8 +158,6 @@ fields are plain fields. Their PT and EN switch comes with the Languages milesto
 | `sizeOther` | Other | Outro |
 | `sizeChoose` | Choose a size | Escolha um formato |
 | `sizeRequired` | Choose the size. | Escolha o formato. |
-| `languagePt` | PT | PT |
-| `languageEn` | EN | EN |
 | `alcoholDecimals` | Up to one decimal, such as 13,5. | Até uma casa decimal, como 13,5. |
 | `priceRequired` | Enter the price. | Escreva o preço. |
 | `priceHint` | VAT included. | IVA incluído. |

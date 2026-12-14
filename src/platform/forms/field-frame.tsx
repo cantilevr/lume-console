@@ -1,4 +1,11 @@
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/ui/field";
+import {
+  Field,
+  FieldControlRow,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLabelRow,
+} from "@/ui/field";
 
 type Props = {
   id: string;
@@ -6,16 +13,44 @@ type Props = {
   error?: string;
   description?: string;
   isLabelHidden?: boolean;
+  aside?: React.ReactNode;
   children: React.ReactNode;
 };
 
-export function FieldFrame({ id, label, error, description, isLabelHidden, children }: Props) {
+// What's aside, as a language switch, sits beside the label, or, when the label is hidden from
+// sight, after the control.
+export function FieldFrame({
+  id,
+  label,
+  error,
+  description,
+  isLabelHidden,
+  aside,
+  children,
+}: Props) {
+  const fieldLabel = (
+    <FieldLabel htmlFor={id} isHidden={isLabelHidden}>
+      {label}
+    </FieldLabel>
+  );
   return (
     <Field data-invalid={error ? true : undefined}>
-      <FieldLabel htmlFor={id} isHidden={isLabelHidden}>
-        {label}
-      </FieldLabel>
-      {children}
+      {aside && !isLabelHidden ? (
+        <FieldLabelRow>
+          {fieldLabel}
+          {aside}
+        </FieldLabelRow>
+      ) : (
+        fieldLabel
+      )}
+      {aside && isLabelHidden ? (
+        <FieldControlRow>
+          {children}
+          {aside}
+        </FieldControlRow>
+      ) : (
+        children
+      )}
       {error ? (
         <FieldError id={hintIdOf(id)}>{error}</FieldError>
       ) : (
