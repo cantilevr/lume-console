@@ -44,8 +44,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   no switch, and sends that language alone. With two, it shows one at a time, the main one first; its
   switch marks a language that holds text, and one with an error, so an error in English isn't hidden
   while Portuguese shows. A wine needs a name in either to be published; the shared link shows each
-  buyer their language, else the main one. A text kept in a language the account removed isn't shown,
-  and saving keeps it.
+  buyer their language, else the main one. A text a wine keeps in a language the account removed isn't shown,
+  and saving a change keeps it; on Add, a text in a removed language isn't sent.
 - **Suggestions** come after two characters, 250 ms after typing stops, up to 10, as the seller has
   typed them before. Picking one fills it exactly, so a producer is spelt the same way on every wine.
   Typing something new is fine: it's suggested next time. Grapes already on the wine aren't
