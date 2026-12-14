@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { anAccount } from "../../../builders/account";
-import { anOwner, aPerson } from "../../../builders/people";
+import { anOwner, anOwnerWithout, aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function openAsOwner(account: Parameters<typeof anOwner>[0] = {}) {
@@ -27,6 +27,23 @@ function recordSaves(accountId: string, answer: object) {
     }),
   );
   return sent;
+}
+
+function answerCounts(accountId: string, total: number) {
+  const asked: (string | null)[] = [];
+  api.use(
+    http.get(`${apiUrl}/accounts/${accountId}/cellar/named-only-in`, ({ request }) => {
+      asked.push(new URL(request.url).searchParams.get("language"));
+      return HttpResponse.json({ total });
+    }),
+  );
+  return asked;
+}
+
+async function removeEnglish(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("checkbox", { name: "English" }));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  return screen.findByRole("alertdialog", { name: "Remove English?" });
 }
 
 describe("Languages", () => {
@@ -64,6 +81,7 @@ describe("Languages", () => {
     // given
     const { user, account } = await openAsOwner({ languages: ["pt", "en"] });
     const sent = recordSaves(account.id, account);
+    answerCounts(account.id, 0);
     await user.click(screen.getByRole("checkbox", { name: "English" }));
 
     // when
@@ -86,6 +104,7 @@ describe("Languages", () => {
     // given
     const { user, account } = await openAsOwner({ languages: ["pt", "en"], version: 4 });
     const sent = recordSaves(account.id, { ...account, languages: ["pt"], version: 5 });
+    answerCounts(account.id, 0);
     await user.click(screen.getByRole("checkbox", { name: "English" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -100,10 +119,126 @@ describe("Languages", () => {
     expect(screen.getByRole("checkbox", { name: "Português", checked: true })).toBeDefined();
   });
 
+  it("holds the form while it counts the published wines named only in English, then says how many go back to drafts", async () => {
+    // given
+    const { user, account } = await openAsOwner({ languages: ["pt", "en"] });
+    const counting = answerOnRelease("get", `/accounts/${account.id}/cellar/named-only-in`, {
+      total: 3,
+    });
+    api.use(counting.handler);
+
+    // when
+    await user.click(screen.getByRole("checkbox", { name: "English" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" }).getAttribute("aria-busy")).toBe("true"),
+    );
+    expect(screen.getByRole("checkbox", { name: "Português" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Discard" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    counting.release();
+    const dialog = await screen.findByRole("alertdialog", { name: "Remove English?" });
+    expect(
+      within(dialog).getByText(
+        "3 published wines are named only in English and go back to drafts.",
+      ),
+    ).toBeDefined();
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("asks for the removed language's count, and says one wine in the singular", async () => {
+    // given
+    const { user, account } = await openAsOwner({ languages: ["en", "pt"] });
+    const asked = answerCounts(account.id, 1);
+
+    // when
+    const dialog = await removeEnglish(user);
+
+    // then
+    expect(asked).toEqual(["en"]);
+    expect(
+      within(dialog).getByText(
+        "1 published wine is named only in English and goes back to drafts.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("says nothing about wines when none would go back to drafts", async () => {
+    // given
+    const { user, account } = await openAsOwner({ languages: ["pt", "en"] });
+    answerCounts(account.id, 0);
+
+    // when
+    const dialog = await removeEnglish(user);
+
+    // then
+    expect(within(dialog).queryByText(/drafts/)).toBeNull();
+  });
+
+  it("says wines go back to drafts, without a number, when the count can't load", async () => {
+    // given
+    const { user, account } = await openAsOwner({ languages: ["pt", "en"] });
+    api.use(refuse("get", `/accounts/${account.id}/cellar/named-only-in`, 500, "server.error"));
+
+    // when
+    const dialog = await removeEnglish(user);
+
+    // then
+    expect(
+      within(dialog).getByText("Published wines named only in English go back to drafts."),
+    ).toBeDefined();
+  });
+
+  it("counts afresh on each Save", async () => {
+    // given
+    const { user, account } = await openAsOwner({ languages: ["pt", "en"] });
+    const asked = answerCounts(account.id, 2);
+    const first = await removeEnglish(user);
+    await user.click(within(first).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    await screen.findByRole("alertdialog", { name: "Remove English?" });
+    expect(asked).toEqual(["en", "en"]);
+  });
+
+  it("counts no wines when the account has Cellar off", async () => {
+    // given
+    const { user } = await openAsOwner({ languages: ["pt", "en"], products: ["menu"] });
+
+    // when
+    const dialog = await removeEnglish(user);
+
+    // then
+    expect(within(dialog).queryByText(/drafts/)).toBeNull();
+  });
+
+  it("counts no wines for someone without cellar:wines:list", async () => {
+    // given
+    const person = anOwnerWithout(["cellar:wines:list"], { languages: ["pt", "en"] });
+    const [opened] = person.accounts;
+    if (!opened) throw new Error("anOwnerWithout gives an account");
+    const user = userEvent.setup();
+    renderRoute(`/accounts/${opened.id}/settings/languages`, { as: person });
+    await screen.findByRole("checkbox", { name: "English" });
+
+    // when
+    const dialog = await removeEnglish(user);
+
+    // then
+    expect(within(dialog).queryByText(/drafts/)).toBeNull();
+  });
+
   it("shows the form's stale alert when the languages changed elsewhere meanwhile", async () => {
     // given
     const { user, account } = await openAsOwner({ languages: ["pt", "en"] });
     api.use(refuse("put", `/accounts/${account.id}/languages`, 409, "conflict.stale"));
+    answerCounts(account.id, 0);
     await user.click(screen.getByRole("checkbox", { name: "English" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
 

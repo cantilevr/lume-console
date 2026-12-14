@@ -114,4 +114,7 @@ export const pt = {
   removeSheetTitle: "Remover a ficha técnica?",
   removeSheetBodyEarly: "É removida do vinho.",
   sheetRemoveFailed: "Não foi possível remover a ficha técnica. Tente de novo.",
+  wineDrafted_one: "{{count}} vinho publicado só tem nome em {{language}} e volta a rascunho.",
+  wineDrafted_other: "{{count}} vinhos publicados só têm nome em {{language}} e voltam a rascunho.",
+  winesDraftedUncounted: "Os vinhos publicados que só têm nome em {{language}} voltam a rascunho.",
 };

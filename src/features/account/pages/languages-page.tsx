@@ -1,5 +1,7 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { HomeModule, NamedOnlyIn } from "@/features/account/api/load-home";
 import { type Account, useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import {
   changeLanguagesSchema,
@@ -20,9 +22,16 @@ import { PageHeader } from "@/ui/page-header";
 
 type Props = {
   accountId: string;
+  modules: HomeModule[];
 };
 
-export function LanguagesPage({ accountId }: Props) {
+type Counted = {
+  product: HomeModule["product"];
+  Sentence: NamedOnlyIn["Sentence"];
+  count: number | null;
+};
+
+export function LanguagesPage({ accountId, modules }: Props) {
   const { t } = useTranslation("account");
   const { can } = useAccess();
 
@@ -30,7 +39,7 @@ export function LanguagesPage({ accountId }: Props) {
     <Page>
       <PageHeader title={t("languages")} description={t("languagesHint")} />
       {can("account:languages:change") ? (
-        <LanguagesForm accountId={accountId} />
+        <LanguagesForm accountId={accountId} modules={modules} />
       ) : (
         <LanguagesValues accountId={accountId} />
       )}
@@ -38,8 +47,10 @@ export function LanguagesPage({ accountId }: Props) {
   );
 }
 
-function LanguagesForm({ accountId }: Props) {
+function LanguagesForm({ accountId, modules }: Props) {
   const { t } = useTranslation("account");
+  const queryClient = useQueryClient();
+  const { hasModule } = useAccess();
   const { t: tPlatform } = useTranslation("platform");
   const account = useAccount(accountId);
   const change = useChangeLanguages(accountId);
@@ -56,17 +67,32 @@ function LanguagesForm({ accountId }: Props) {
   });
   const [isAsking, setIsAsking] = useState(false);
   const [removed, setRemoved] = useState<Language>("en");
+  const [counts, setCounts] = useState<Counted[]>([]);
   const showsSpinner = useDelayedPending(form.isSaving);
 
-  function askBeforeRemoving(event: React.SubmitEvent<HTMLFormElement>) {
+  async function askBeforeRemoving(event: React.SubmitEvent<HTMLFormElement>) {
     const unticked = removedFrom(account.languages, form.methods.getValues("languages"));
     if (unticked === undefined) {
       void form.submit(event);
       return;
     }
     event.preventDefault();
+    setCounts(await form.hold(() => countsOf(unticked)));
     setRemoved(unticked);
     setIsAsking(true);
+  }
+
+  function countsOf(language: Language) {
+    const asked = modules.flatMap(({ product, namedOnlyIn }) =>
+      namedOnlyIn && hasModule(product) ? [{ product, namedOnlyIn }] : [],
+    );
+    return Promise.all(
+      asked.map(async ({ product, namedOnlyIn }) => ({
+        product,
+        Sentence: namedOnlyIn.Sentence,
+        count: await namedOnlyIn.count(queryClient, accountId, language).catch(() => null),
+      })),
+    );
   }
 
   async function remove() {
@@ -78,7 +104,7 @@ function LanguagesForm({ accountId }: Props) {
 
   return (
     <>
-      <LumeForm form={form} onSubmit={askBeforeRemoving}>
+      <LumeForm form={form} onSubmit={(event) => void askBeforeRemoving(event)}>
         <LanguagesField form={form} />
         <FormAlert failure={form.failure} />
         <FormActions form={form} />
@@ -94,12 +120,16 @@ function LanguagesForm({ accountId }: Props) {
         isPending={form.isSaving}
         showsSpinner={showsSpinner}
         focusOnClose={form.focusFirstError}
-      />
+      >
+        {counts.map(({ product, Sentence, count }) => (
+          <Sentence key={product} count={count} language={removed} />
+        ))}
+      </ConfirmDialog>
     </>
   );
 }
 
-function LanguagesValues({ accountId }: Props) {
+function LanguagesValues({ accountId }: Pick<Props, "accountId">) {
   const { t } = useTranslation("account");
   const { t: tPlatform } = useTranslation("platform");
   const { languages } = useAccount(accountId);

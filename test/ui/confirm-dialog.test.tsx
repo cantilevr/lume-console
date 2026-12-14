@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { ConfirmDialog, ConfirmDialogLine } from "@/ui/confirm-dialog";
 
 function renderDialog(isOpen = true, pending = { isPending: false, showsSpinner: false }) {
   const onConfirm = vi.fn();
@@ -42,6 +42,31 @@ describe("ConfirmDialog", () => {
     // then
     expect(screen.getByRole("alertdialog", { name: "Discard your changes?" })).toBeDefined();
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it("describes itself with its description and the lines under it", () => {
+    // when
+    render(
+      <ConfirmDialog
+        isOpen
+        title="Remove English?"
+        description="Texts in English are kept, hidden."
+        confirm="Remove"
+        cancel="Cancel"
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      >
+        <ConfirmDialogLine>3 published wines go back to drafts.</ConfirmDialogLine>
+      </ConfirmDialog>,
+    );
+
+    // then
+    expect(
+      screen.getByRole("alertdialog", {
+        description:
+          /^Texts in English are kept, hidden\.\s*3 published wines go back to drafts\.$/,
+      }),
+    ).toBeDefined();
   });
 
   it("cancels with its cancel button or Escape", async () => {

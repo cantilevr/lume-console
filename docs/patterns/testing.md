@@ -128,7 +128,8 @@ link:
   (`e2e/support/mailpit.ts`). The addresses and the test admin key are in `e2e/support/services.ts`.
 - A test that needs wines adds them through the API once signed in, with `addWine`
   (`e2e/support/wines.ts`): a `POST` through Console's `/api` proxy, with the session's cookie and an
-  `Idempotency-Key`.
+  `Idempotency-Key`. A test that needs one published publishes it with `publishWine(page, accountId,
+  wine)`, a `PUT` of the wine's version to its `published`.
 - A test that needs the account in two languages changes them through the API once signed in, with
   `changeLanguages(page, accountId, languages)` (`e2e/support/account.ts`), the main one first: it
   reads the account's version, then `PUT`s its languages, with an `Idempotency-Key`.

@@ -62,6 +62,7 @@ type Options<Schema extends RequestSchema, Answer> = {
 export type LumeFormState<Values extends FieldValues> = {
   methods: UseFormReturn<Values, unknown, Values>;
   submit: (event?: React.BaseSyntheticEvent) => Promise<boolean>;
+  hold: <Result>(work: () => Promise<Result>) => Promise<Result>;
   discard: () => void;
   failure: Failure | null;
   isSaving: boolean;
@@ -89,6 +90,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const latestStart = useRef(defaults);
   const [isLoadingLatest, setIsLoadingLatest] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [isHeld, setIsHeld] = useState(false);
   const methods = useForm<Values, unknown, Values>({
     mode: "onBlur",
     reValidateMode: "onSubmit",
@@ -178,6 +180,15 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     return isDone;
   }
 
+  async function hold<Result>(work: () => Promise<Result>) {
+    setIsHeld(true);
+    try {
+      return await work();
+    } finally {
+      setIsHeld(false);
+    }
+  }
+
   function discard() {
     methods.reset(start);
     setFailure(null);
@@ -206,9 +217,10 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   return {
     methods,
     submit,
+    hold,
     discard,
     failure: withLoading(failure),
-    isSaving: isSending || action.pending || isLoadingLatest,
+    isSaving: isHeld || isSending || action.pending || isLoadingLatest,
     isEditing: edits !== undefined,
     isAdding: adds !== undefined,
     isChanged,

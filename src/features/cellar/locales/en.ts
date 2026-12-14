@@ -115,4 +115,9 @@ export const en = {
   removeSheetTitle: "Remove the technical sheet?",
   removeSheetBodyEarly: "It's removed from the wine.",
   sheetRemoveFailed: "Couldn't remove the technical sheet. Try again.",
+  wineDrafted_one:
+    "{{count}} published wine is named only in {{language}} and goes back to drafts.",
+  wineDrafted_other:
+    "{{count}} published wines are named only in {{language}} and go back to drafts.",
+  winesDraftedUncounted: "Published wines named only in {{language}} go back to drafts.",
 } satisfies Record<keyof typeof pt, string>;
