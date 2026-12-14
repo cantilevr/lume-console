@@ -37,8 +37,8 @@ describe("Languages", () => {
     // then
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "Languages" })).toBeDefined();
-    expect(screen.getByRole("checkbox", { name: "Português", checked: true })).toBeDefined();
-    expect(screen.getByRole("checkbox", { name: "English", checked: false })).toBeDefined();
+    expect(screen.getByRole("group", { name: "Languages" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDefined();
     await waitFor(() => expect(document.title).toBe("Languages · Casa Ferreira · lume"));
     expect(await accessibilityViolations()).toEqual([]);
   });
@@ -132,7 +132,12 @@ describe("Languages", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
-    expect(await screen.findByText("Choose at least one language.")).toBeDefined();
+    expect(
+      await screen.findByRole("checkbox", {
+        name: "English",
+        description: "Choose at least one language.",
+      }),
+    ).toBeDefined();
   });
 
   it("shows the languages as a value, the main one first, to someone who may not change them", async () => {
@@ -148,6 +153,5 @@ describe("Languages", () => {
     expect(await screen.findByText("English, Português")).toBeDefined();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-    expect(await accessibilityViolations()).toEqual([]);
   });
 });

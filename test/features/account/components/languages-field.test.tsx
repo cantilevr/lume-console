@@ -49,7 +49,12 @@ describe("LanguagesField", () => {
     await user.click(screen.getByRole("checkbox", { name: "English" }));
 
     // then
-    expect(screen.getByText("Main language")).toBeDefined();
+    expect(
+      screen.getByRole("radiogroup", {
+        description:
+          "Shown when a text isn't in the buyer's language, and the one buyers' carts are sent in.",
+      }),
+    ).toBeDefined();
     expect(screen.getByRole("radio", { name: "Português", checked: true })).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(run).toHaveBeenCalledExactlyOnceWith({ languages: ["pt", "en"], version: 1 });

@@ -5,7 +5,7 @@ import { initReactI18next } from "react-i18next";
 
 export type { Language };
 
-const languages: Language[] = ["pt", "en"];
+export const everyLanguage: Language[] = ["pt", "en"];
 
 const storageKey = "lume.language";
 
@@ -18,7 +18,7 @@ export function startI18n(resources: Resource) {
     .use(initReactI18next)
     .init({
       resources,
-      supportedLngs: languages,
+      supportedLngs: everyLanguage,
       fallbackLng: "pt",
       defaultNS: "platform",
       keySeparator: false,
@@ -48,7 +48,7 @@ export function firstSupported(preferred: readonly string[]) {
 }
 
 function isLanguage(code: string): code is Language {
-  return languages.some((language) => language === code);
+  return everyLanguage.some((language) => language === code);
 }
 
 function browserLanguageDetector() {

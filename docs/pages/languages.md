@@ -23,13 +23,14 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField` (`ui/`'s `Chec
   the request's `languages`, the main one first, so choosing the main language reorders them. Its
   boxes and radios are disabled while saving, since Radix's have no read-only. Discard and "Load the
   latest" give focus to its first box that isn't disabled. Its error is the list's, else the first
-  language's.
+  language's, describing every box; "Main language"'s hint describes its radio group.
 - It sends the languages with the main one first, and the account's version. The answer is the
   account, which replaces it in the cache; a stale version shows the form's stale alert.
 - **Removing a language asks first,** on Save: "Remove English?", "Texts in English are kept, hidden.
   Adding English back shows them again.", with Remove and Cancel. The page asks through `LumeForm`'s
   `onSubmit` (see `forms.md`), when a language the account has isn't ticked; Remove saves, waiting
-  in the dialog, and Cancel sends nothing and keeps what's ticked.
+  in the dialog, and Cancel sends nothing and keeps what's ticked. Once saved, focus isn't moved:
+  Save, which had it, is disabled with nothing left to save.
 - **A published wine named only in the removed language goes back to drafts,** since buyers would see
   it with no name. The dialog counts them first, with the call above, and says so when there are any:
   "3 published wines are named only in English and go back to drafts." The count comes from
@@ -45,8 +46,8 @@ Made of `Page`, `PageHeader`, and the form, with `LanguagesField` (`ui/`'s `Chec
 
 | State | Shows | Owner |
 |---|---|---|
-| [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages) | Its box ticked and disabled; no main language | The page |
-| [Two languages](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-two) | Both ticked, and "Main language" | The page |
+| [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages) | Its box ticked and disabled; no main language | `LanguagesField` |
+| [Two languages](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-two) | Both ticked, and "Main language", the first one chosen until you choose | `LanguagesField` |
 | [Removing a language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-removing) | The dialog, on Save | The page |
 | [Removing, counting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-counting) | Save's spinner while the count loads, then the dialog | The page |
 | [Removing, wines go back](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#languages-drafted) | The dialog, with the count's sentence | The page |

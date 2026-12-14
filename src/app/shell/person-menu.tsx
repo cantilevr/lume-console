@@ -2,7 +2,7 @@ import { Languages, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSignOutAndLeave } from "@/features/account";
 import { useChangeMyLanguage, useMe } from "@/features/identity";
-import type { Language } from "@/platform/i18n/language";
+import { everyLanguage } from "@/platform/i18n/language";
 import {
   DropdownMenu,
   DropdownMenuGroup,
@@ -17,8 +17,6 @@ import {
 } from "@/ui/dropdown-menu";
 import { LogoAvatar } from "@/ui/logo-avatar";
 import { ShellIdentityButton, ShellMenuContent, ShellMenuIdentity } from "@/ui/shell-menu";
-
-const languages: Language[] = ["pt", "en"];
 
 export function PersonMenu() {
   const { t, i18n } = useTranslation("shell");
@@ -48,7 +46,7 @@ export function PersonMenu() {
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuRadioGroup value={i18n.resolvedLanguage}>
-                {languages.map((language) => (
+                {everyLanguage.map((language) => (
                   <DropdownMenuRadioItem
                     key={language}
                     value={language}

@@ -54,25 +54,27 @@ function LanguagesForm({ accountId }: Props) {
       sends: "whole",
     },
   });
-  const [removing, setRemoving] = useState<Language | null>(null);
+  const [isAsking, setIsAsking] = useState(false);
+  const [removed, setRemoved] = useState<Language>("en");
   const showsSpinner = useDelayedPending(form.isSaving);
 
   function askBeforeRemoving(event: React.SubmitEvent<HTMLFormElement>) {
-    const removed = removedFrom(account.languages, form.methods.getValues("languages"));
-    if (removed === undefined) {
+    const unticked = removedFrom(account.languages, form.methods.getValues("languages"));
+    if (unticked === undefined) {
       void form.submit(event);
       return;
     }
     event.preventDefault();
-    setRemoving(removed);
+    setRemoved(unticked);
+    setIsAsking(true);
   }
 
   async function remove() {
     await form.submit();
-    setRemoving(null);
+    setIsAsking(false);
   }
 
-  const language = removing && tPlatform(removing);
+  const language = tPlatform(removed);
 
   return (
     <>
@@ -82,13 +84,13 @@ function LanguagesForm({ accountId }: Props) {
         <FormActions form={form} />
       </LumeForm>
       <ConfirmDialog
-        isOpen={removing !== null}
+        isOpen={isAsking}
         title={t("removeLanguageTitle", { language })}
         description={t("removeLanguageBody", { language })}
         confirm={t("remove")}
         cancel={t("cancel")}
         onConfirm={() => void remove()}
-        onCancel={() => setRemoving(null)}
+        onCancel={() => setIsAsking(false)}
         isPending={form.isSaving}
         showsSpinner={showsSpinner}
         focusOnClose={form.focusFirstError}
