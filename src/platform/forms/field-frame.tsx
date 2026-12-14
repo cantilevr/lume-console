@@ -18,7 +18,7 @@ type Props = {
 };
 
 // What's aside, as a language switch, sits beside the label, or, when the label is hidden from
-// sight, beside the control.
+// sight, after the control.
 export function FieldFrame({
   id,
   label,

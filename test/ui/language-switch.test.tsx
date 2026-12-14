@@ -9,6 +9,14 @@ const choices: LanguageChoice[] = [
   { value: "en", code: "EN", label: "English, has an error", mark: "error" },
 ];
 
+function dotOf(choice: HTMLElement) {
+  return choice.querySelector("[aria-hidden]");
+}
+
+function colourOf(dot: Element) {
+  return getComputedStyle(dot).backgroundColor;
+}
+
 function renderSwitch(onValueChange = vi.fn()) {
   render(
     <LanguageSwitch
@@ -34,13 +42,29 @@ describe("LanguageSwitch", () => {
     expect(screen.getByRole("radio", { name: "English, has an error" }).textContent).toBe("EN");
   });
 
-  it("marks each language as it's told", () => {
+  it("marks a language with text with a dot, and one with an error with a destructive dot and code", () => {
     // when
-    renderSwitch();
+    render(
+      <LanguageSwitch
+        label="Language of Name"
+        value="pt"
+        onValueChange={() => {}}
+        choices={[
+          { value: "pt", code: "PT", label: "Português" },
+          { value: "en", code: "EN", label: "English, has text", mark: "text" },
+          { value: "es", code: "ES", label: "Español, has an error", mark: "error" },
+        ]}
+      />,
+    );
 
     // then
-    expect(screen.getByRole("radio", { name: /^Português/ }).dataset.mark).toBe("text");
-    expect(screen.getByRole("radio", { name: /^English/ }).dataset.mark).toBe("error");
+    const [plain, withText, withError] = screen.getAllByRole("radio");
+    expect(dotOf(plain)).toBeNull();
+    const textDot = dotOf(withText);
+    const errorDot = dotOf(withError);
+    expect(textDot && colourOf(textDot)).not.toBe(errorDot && colourOf(errorDot));
+    expect(getComputedStyle(withError).color).toBe(errorDot && colourOf(errorDot));
+    expect(getComputedStyle(withText).color).not.toBe(textDot && colourOf(textDot));
   });
 
   it("reports the language pressed", async () => {

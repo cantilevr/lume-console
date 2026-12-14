@@ -30,7 +30,6 @@ function LanguageSwitch({ label, value, onValueChange, choices }: Props) {
           key={choice.value}
           value={choice.value}
           aria-label={choice.label}
-          data-mark={choice.mark}
           className={cn("px-2 text-xs", choice.mark === "error" && "text-destructive")}
         >
           {choice.code}
