@@ -45,6 +45,9 @@ export function useChangeAccountDetails(accountId: AccountId) {
   `useInfiniteQuery`, keeping the list shown (`keepPreviousData`) while a changed filter's list loads,
   and throwing to the page's error only when it fails with no list for those filters. The route loads
   the list it opens on, waiting for it when it was marked stale, and not again while you stay. The suggestions, `useSuggestions()`, read with `useQuery` and never throw.
+- What Languages counts before a removal, `namedOnlyIn`'s `count` (Cellar's `countNamedOnlyIn`), is
+  read only on Save, by the page, with `queryClient.query` and `staleTime: 0`, so each Save counts
+  afresh; the page turns its failure into `null` (see `features.md`).
 - A component reads server data through its hook: never through the generated functions, never
   copied into its own state, never passed down as a prop only to be passed on. A form takes its
   starting values from the hook, then owns what's typed.

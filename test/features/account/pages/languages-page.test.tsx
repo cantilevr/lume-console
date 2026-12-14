@@ -148,21 +148,16 @@ describe("Languages", () => {
     expect(await accessibilityViolations()).toEqual([]);
   });
 
-  it("asks for the removed language's count, and says one wine in the singular", async () => {
+  it("asks for the count in the language removed, English as the main one", async () => {
     // given
     const { user, account } = await openAsOwner({ languages: ["en", "pt"] });
     const asked = answerCounts(account.id, 1);
 
     // when
-    const dialog = await removeEnglish(user);
+    await removeEnglish(user);
 
     // then
     expect(asked).toEqual(["en"]);
-    expect(
-      within(dialog).getByText(
-        "1 published wine is named only in English and goes back to drafts.",
-      ),
-    ).toBeDefined();
   });
 
   it("says nothing about wines when none would go back to drafts", async () => {

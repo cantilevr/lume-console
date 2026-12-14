@@ -2,6 +2,7 @@ import { type AddWineRequest, requestSignInLink, schemas } from "@cantilevr/lume
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { useState } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { aWine } from "../../builders/wine";
 import { renderAddingForm, winesPath as addingPath } from "./adding-form";
@@ -1018,5 +1019,78 @@ describe("useLumeForm, a refusal inside a list", () => {
     // then
     expect(await screen.findByText("Enter 1 or more.")).toBeDefined();
     expect(document.activeElement).toBe(screen.getByLabelText("Units"));
+  });
+});
+
+describe("useLumeForm, holding while the page's own work runs", () => {
+  function HeldForm({ work }: { work: () => Promise<string> }) {
+    const form = useLumeForm({
+      schema: schemas.RequestSignInLinkBody,
+      defaults: { email: "" },
+      action: { run: (values) => requestSignInLink(values), pending: false },
+    });
+    const [answered, setAnswered] = useState("");
+
+    async function check() {
+      try {
+        setAnswered(await form.hold(work));
+      } catch {
+        setAnswered("failed");
+      }
+    }
+
+    return (
+      <LumeForm form={form}>
+        <TextField form={form} name="email" label="Email" />
+        <button type="button" onClick={() => void check()}>
+          Check
+        </button>
+        {form.isSaving && <p>Held</p>}
+        {answered && <p>{answered}</p>}
+      </LumeForm>
+    );
+  }
+
+  function work() {
+    let settle: { resolve: (answer: string) => void; reject: () => void } = {
+      resolve: () => {},
+      reject: () => {},
+    };
+    const done = new Promise<string>((resolve, reject) => (settle = { resolve, reject }));
+    return { run: () => done, settle };
+  }
+
+  it("holds the form as saving while the work runs, and answers what the work answers", async () => {
+    // given
+    const user = userEvent.setup();
+    const { run, settle } = work();
+    render(<HeldForm work={run} />);
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Check" }));
+
+    // then
+    expect(await screen.findByText("Held")).toBeDefined();
+    expect(screen.getByLabelText("Email").hasAttribute("readonly")).toBe(true);
+    settle.resolve("3");
+    expect(await screen.findByText("3")).toBeDefined();
+    expect(screen.queryByText("Held")).toBeNull();
+  });
+
+  it("lets the form go when the work fails", async () => {
+    // given
+    const user = userEvent.setup();
+    const { run, settle } = work();
+    render(<HeldForm work={run} />);
+    await user.click(screen.getByRole("button", { name: "Check" }));
+    await screen.findByText("Held");
+
+    // when
+    settle.reject();
+
+    // then
+    expect(await screen.findByText("failed")).toBeDefined();
+    expect(screen.queryByText("Held")).toBeNull();
+    expect(screen.getByLabelText("Email").hasAttribute("readonly")).toBe(false);
   });
 });
