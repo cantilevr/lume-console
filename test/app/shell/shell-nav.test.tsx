@@ -46,6 +46,28 @@ describe("The sidebar's links", () => {
     expect(sidebarLink("Home").dataset.active).toBe("false");
   });
 
+  it("opens Languages from Settings, after Details, and marks it as where you are", async () => {
+    // given
+    const user = userEvent.setup();
+    const owner = anOwner();
+    const [account] = owner.accounts;
+    const { router } = renderRoute(`/accounts/${account.id}`, { as: owner });
+    await screen.findAllByRole("link", { name: "Home" });
+
+    // when
+    await user.click(sidebarLink("Languages"));
+
+    // then
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/accounts/${account.id}/settings/languages`),
+    );
+    expect(sidebarLink("Languages").dataset.active).toBe("true");
+    expect(sidebarLink("Details").dataset.active).toBe("false");
+    expect(sidebarLink("Details").compareDocumentPosition(sidebarLink("Languages"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   it("opens Wines from Cellar with Cellar's module, and marks it as where you are", async () => {
     // given
     const user = userEvent.setup();

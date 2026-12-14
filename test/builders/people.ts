@@ -6,6 +6,7 @@ import type { Person } from "@/platform/testing/render-route";
 const everyOwnerPermission: Permission[] = [
   "account:accounts:view",
   "account:details:change",
+  "account:languages:change",
   "account:logo:change",
   "account:logo:remove",
   "account:logo:upload",

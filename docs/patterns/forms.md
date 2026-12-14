@@ -114,6 +114,10 @@ const form = useLumeForm({
   action, as a wine's Save and publish. `form.focusFirstError()` moves focus to the first field
   showing an error, to the deepest field its path names, and resolves once it has: a dialog that held
   focus while the form saved gives it there as it closes.
+- `LumeForm`'s `onSubmit`, when a page gives one, takes Save and Enter in place of `form.submit`, so
+  the page can ask before saving: Languages asks "Remove English?" when a language is unticked, and
+  calls `form.submit(event)` itself when there's nothing to ask; its dialog's confirm awaits
+  `form.submit()`.
 - `form.takeVersion(sent, answered)` moves the form to the version another change on the same page
   answered with, keeping what was typed, when that change was sent from the form's own version (see
   `data.md`, Versions): the details page's logo.

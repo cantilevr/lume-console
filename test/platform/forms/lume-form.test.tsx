@@ -9,16 +9,17 @@ import { useLumeForm } from "@/platform/forms/use-lume-form";
 
 type Props = {
   run: (values: { email: string }) => Promise<unknown>;
+  onSubmit?: (event: React.SubmitEvent<HTMLFormElement>) => void;
 };
 
-function EmailForm({ run }: Props) {
+function EmailForm({ run, onSubmit }: Props) {
   const form = useLumeForm({
     schema: schemas.RequestSignInLinkBody,
     defaults: { email: "" },
     action: { run, pending: false },
   });
   return (
-    <LumeForm form={form}>
+    <LumeForm form={form} onSubmit={onSubmit}>
       <TextField form={form} name="email" label="Email" />
     </LumeForm>
   );
@@ -36,6 +37,21 @@ describe("LumeForm", () => {
 
     // then
     await vi.waitFor(() => expect(run).toHaveBeenCalledWith({ email: "ana@casaferreira.pt" }));
+  });
+
+  it("gives Enter to its onSubmit, in place of saving", async () => {
+    // given
+    const run = vi.fn(async () => undefined);
+    const onSubmit = vi.fn((event: React.SubmitEvent<HTMLFormElement>) => event.preventDefault());
+    const user = userEvent.setup();
+    render(<EmailForm run={run} onSubmit={onSubmit} />);
+
+    // when
+    await user.type(screen.getByLabelText("Email"), "ana@casaferreira.pt{Enter}");
+
+    // then
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(run).not.toHaveBeenCalled();
   });
 
   it("leaves a form that adds without asking while nothing is typed", async () => {

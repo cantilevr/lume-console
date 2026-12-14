@@ -33,4 +33,13 @@ export const pt = {
   removeLogoTitle: "Remover o logótipo?",
   removeLogoBody: "No seu lugar, aparecem as iniciais da conta.",
   cancel: "Cancelar",
+  languages: "Idiomas",
+  languagesHint:
+    "Os idiomas em que escreve os nomes e as notas dos seus vinhos. Com dois, os compradores escolhem.",
+  mainLanguage: "Idioma principal",
+  mainLanguageHint:
+    "Mostrado quando um texto não está no idioma do comprador, e aquele em que os carrinhos lhe são enviados.",
+  removeLanguageTitle: "Remover {{language}}?",
+  removeLanguageBody:
+    "Os textos em {{language}} são guardados, escondidos. Voltar a adicionar {{language}} mostra-os de novo.",
 };

@@ -72,4 +72,6 @@ export const pt = {
   "email.invalid": "Escreva um endereço de email válido.",
   "language.required": "Escolha Português ou English.",
   "language.invalid": "Escolha Português ou English.",
+  "languages.required": "Escolha pelo menos um idioma.",
+  "languages.duplicate": "Escolha pelo menos um idioma.",
 };

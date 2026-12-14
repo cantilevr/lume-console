@@ -36,7 +36,7 @@ src/
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
     identity/               signing in, you, your language
-    account/                the home, the details, the logo, the shared link, choosing an account
+    account/                the home, the details, the logo, the shared link, the languages, choosing an account
     cellar/                 the wines, their photos and sheets, publishing, imports, the home's card
 test/                       the tests, mirroring src/ path for path, and builders/ for their data
 ```
@@ -87,6 +87,7 @@ features/account/
     use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
     load-home.ts            loadHome, the home's loader, and HomeModule, the type of modules.ts' parts
     use-change-account-details.ts
+    use-change-languages.ts
     use-prepare-logo-upload.ts  usePrepareLogoUpload, and checkedLogo: a file checked against the request's schema
     use-change-logo.ts
     use-remove-logo.ts
@@ -94,6 +95,7 @@ features/account/
   pages/
     home-page.tsx
     details-page.tsx
+    languages-page.tsx
     choose-account-page.tsx
     no-account-page.tsx
     account-no-access-page.tsx
@@ -104,6 +106,7 @@ features/account/
     account-logo.tsx
     account-summary.tsx
     logo-field.tsx
+    languages-field.tsx     the languages' boxes and, with two, the main language
     whatsapp.ts             formattedWhatsapp, for the home's summary and the details
   storage/                  what it keeps in this browser
     last-account.ts         the last account you opened, as lume.lastAccount
@@ -181,6 +184,13 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 | `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |
+
+Languages needs these too:
+
+| In `ui/` | For |
+|---|---|
+| `Checkbox`, `CheckboxOption` | shadcn's `Checkbox`; an option of it, its box and its label as one row a control tall, the label clicking the box: the account's languages |
+| `RadioGroup`, `RadioOption` | shadcn's `RadioGroup`, its options one under the other with no gap; an option, its radio and its label as one row a control tall: the main language |
 
 Cellar's pages need these too:
 
