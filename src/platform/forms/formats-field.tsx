@@ -14,7 +14,7 @@ import {
 import { describedBy, FieldFrame } from "./field-frame";
 import { MoneyField } from "./money-field";
 import { NumberField } from "./number-field";
-import { TranslatedField } from "./translated-field";
+import { textsIn, TranslatedField } from "./translated-field";
 import type { CheckRefusal, LumeFormState } from "./use-lume-form";
 import type { Language } from "@/platform/i18n/language";
 import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/ui/field";
@@ -360,25 +360,31 @@ function isSize(offer: Offer, size: Size) {
   return offer.volumeMl === size.volumeMl && offer.units === size.units;
 }
 
-export function duplicateOffers(offers: Offer[], name: string): CheckRefusal[] {
+// Labels are compared in the account's languages alone, as the API compares what's sent: a label
+// hidden in a removed language doesn't tell two formats apart.
+export function duplicateOffers(
+  offers: Offer[],
+  name: string,
+  languages: Language[],
+): CheckRefusal[] {
   return offers.flatMap((offer, index) =>
-    offers.slice(0, index).some((earlier) => isAlike(earlier, offer))
+    offers.slice(0, index).some((earlier) => isAlike(earlier, offer, languages))
       ? [{ field: `${name}[${index}].label`, code: "listing.offer.duplicate" }]
       : [],
   );
 }
 
-function isAlike(one: Offer, other: Offer) {
+function isAlike(one: Offer, other: Offer, languages: Language[]) {
   return (
     hasSize(one) &&
     one.volumeMl === other.volumeMl &&
     one.units === other.units &&
-    labelOf(one) === labelOf(other)
+    labelOf(one, languages) === labelOf(other, languages)
   );
 }
 
-function labelOf(offer: Offer) {
-  const entries = Object.entries(offer.label ?? {})
+function labelOf(offer: Offer, languages: Language[]) {
+  const entries = Object.entries(textsIn(offer.label, languages) ?? {})
     .map(([language, label]) => [language, comparable(label)])
     .sort(([a], [b]) => a.localeCompare(b));
   return JSON.stringify(entries);

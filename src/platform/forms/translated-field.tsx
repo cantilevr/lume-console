@@ -144,6 +144,18 @@ function useShownLanguage(
   };
 }
 
+/** The texts in these languages alone, so a removed language's is never sent; `null` once none is left. */
+export function textsIn<None extends null | undefined>(
+  texts: Record<string, string> | None,
+  languages: Language[],
+): Record<string, string> | None | null {
+  if (texts === null || texts === undefined) return texts;
+  const kept = Object.entries(texts).filter(([language]) =>
+    languages.includes(language as Language),
+  );
+  return kept.length === 0 ? null : Object.fromEntries(kept);
+}
+
 function withText(texts: Texts | null, language: Language, text: string): Texts | null {
   const others = Object.fromEntries(
     Object.entries(texts ?? {}).filter(([key]) => key !== language),

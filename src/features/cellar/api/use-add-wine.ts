@@ -7,6 +7,7 @@ import {
 } from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { wineQuery } from "./use-wine";
+import { useWineLanguages } from "./wine-languages";
 import { useAction } from "@/platform/access/use-action";
 
 export type NewWine = AddWineRequest;
@@ -20,6 +21,7 @@ export const addWineMaxima = {
 
 export function useAddWine(accountId: string) {
   const queryClient = useQueryClient();
+  const languages = useWineLanguages(accountId);
   const action = useAction({
     permission: permissionOf.addWine,
     mutation: useAddWineMutation(),
@@ -29,8 +31,12 @@ export function useAddWine(accountId: string) {
     },
   });
 
-  function run(wine: NewWine) {
-    return action.run({ accountId, data: wine });
+  async function run(wine: NewWine) {
+    try {
+      return await action.run({ accountId, data: languages.sendable(wine) });
+    } catch (error) {
+      throw await languages.afterRefusal(error);
+    }
   }
 
   return { ...action, run };

@@ -10,6 +10,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { reloadWineLists } from "./reload-wine-lists";
 import { isWineGone, wineQuery } from "./use-wine";
+import { useWineLanguages } from "./wine-languages";
 import { missingText } from "@/features/cellar/components/missing-text";
 import { useAction } from "@/platform/access/use-action";
 import { inTurn } from "@/platform/api/in-turn";
@@ -29,6 +30,7 @@ export function useChangeWine(accountId: string, wineId: string) {
   const router = useRouter();
   const { t, i18n } = useTranslation("cellar");
   const wine = wineQuery(accountId, wineId);
+  const languages = useWineLanguages(accountId);
   const action = useAction({
     permission: permissionOf.changeWine,
     mutation: useChangeWineMutation(),
@@ -41,10 +43,10 @@ export function useChangeWine(accountId: string, wineId: string) {
 
   async function run(change: WineChange) {
     try {
-      return await action.run({ accountId, wineId, data: change });
+      return await action.run({ accountId, wineId, data: languages.sendable(change) });
     } catch (error) {
       if (isWineGone(error)) await reloadGone();
-      throw withMissingNamed(error);
+      throw withMissingNamed(await languages.afterRefusal(error));
     }
   }
 

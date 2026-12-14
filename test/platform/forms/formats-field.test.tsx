@@ -63,7 +63,7 @@ function renderFormats(
     {
       defaults: { offers },
       isSaving,
-      checks: (wine) => duplicateOffers(wine.offers, "offers"),
+      checks: (wine) => duplicateOffers(wine.offers, "offers", languages),
     },
   );
   return user;
@@ -643,6 +643,22 @@ describe("FormatsField", () => {
     const user = renderFormats([
       { volumeMl: 750, units: 1, price: euros(1250), label: { pt: "Garrafeira" } },
       { volumeMl: 750, units: 1, price: euros(1300), label: { pt: "garrafeirá" } },
+    ]);
+
+    // when
+    await save(user);
+
+    // then
+    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+
+  it("counts two labels apart only in a language the account no longer has as alike, as the API does", async () => {
+    // given
+    const sent = recordAdds();
+    const user = renderFormats([
+      { volumeMl: 750, units: 1, price: euros(1250), label: { pt: "Garrafeira", en: "Reserve" } },
+      { volumeMl: 750, units: 1, price: euros(1300), label: { pt: "Garrafeira", en: "Cellar" } },
     ]);
 
     // when

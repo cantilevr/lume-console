@@ -72,11 +72,12 @@ type WineProps = {
 function WineEditor({ accountId, wine }: WineProps) {
   const change = useChangeWine(accountId, wine.id);
   const reload = useReloadWine(accountId, wine.id);
+  const { languages } = useAccount(accountId);
   const form = useLumeForm({
     schema: changeWineSchema,
     defaults: valuesOf(wine),
     action: change,
-    checks: (values) => duplicateOffers(values.offers, "offers"),
+    checks: (values) => duplicateOffers(values.offers, "offers", languages),
     edits: {
       valuesOf,
       loadLatest: async () => valuesOf(await reload()),

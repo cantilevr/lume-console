@@ -9,11 +9,12 @@ import {
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
+import { anAccount, aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
 import { useChangeWine } from "@/features/cellar/api/use-change-wine";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { winesQuery } from "@/features/cellar/api/use-wines";
+import { accountQuery } from "@/platform/access/account-query";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api, refuse } from "@/platform/testing/api";
 
@@ -31,6 +32,7 @@ const change = {
 
 async function renderChange(accountId: string, wineId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
+  queryClient.setQueryData(accountQuery(accountId).queryKey, anAccount({ id: accountId }));
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={routerShowing(children)} />

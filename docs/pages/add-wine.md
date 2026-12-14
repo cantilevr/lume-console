@@ -95,7 +95,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 - Checked before sending: a price above zero, the millilitres and the units, from the spec
   (`listing.offer.price_invalid`, `listing.quantity.invalid`, `listing.offer.units_invalid`); a price
   with more than two decimals, or that isn't a number, "Up to two decimals, such as 12,50."; and two
-  rows alike, by size, units and label, case and accents ignored, as the API compares them, refused
+  rows alike, by size, units and label in the account's languages, case and accents ignored, as the API compares them, refused
   on the second row's label (a row with no size yet is alike none), "This format is already
   listed.", Console's own check, since the spec can't say it; the refusal goes once the rows are told apart. A refusal of an offer's field
   shows under that row's field: `offers[2].price` under the third row's price.
@@ -122,8 +122,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 ## Milestones
 
 The form comes with the Catalogue milestone, when every account has Portuguese alone, so its translated
-fields are plain fields. Their PT and EN switch comes with the Languages milestone's first slice
-(LUME-202); a text kept in a removed language, and `listing.language.unused`, come with LUME-203.
+fields are plain fields. Their PT and EN switch (LUME-202), a text kept in a removed language, and
+`listing.language.unused` (LUME-203) come with the Languages milestone's first slice.
 
 ## Text
 

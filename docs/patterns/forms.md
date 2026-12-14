@@ -82,7 +82,9 @@ const form = useLumeForm({
     the row's size again when it was refused; picking Other on a row with no size resets its
     `volumeMl` and `units` to `null`, refusal and leaving included, so the millilitres and units are
     checked once left (before Save; see Checking). Its file exports `duplicateOffers`, the check of two rows alike, case and
-    accents ignored as the API does (see Checking), a row with no size being alike none; once a row
+    accents ignored as the API does (see Checking), a row with no size being alike none. It
+    compares labels in the account's `languages` alone, as the API compares what's sent, so a label
+    hidden in a removed language tells no two rows apart; once a row
     is refused as a duplicate,
     any change to the rows, a row added or removed included, checks it again, so the refusal goes
     as soon as they're told apart. Adding or removing a row checks nothing else (see Checking); it
@@ -96,7 +98,10 @@ const form = useLumeForm({
     the same control. The switch is named "Language of {{field}}", each language by its name
     (Português, English), with ", has text" or ", has an error" when it's marked. It writes
     `{ [language]: text }` in the language shown, keeping the text of any other language the value
-    holds, and `null` once emptied with none other. Its error is the one at `name.<language>` of the
+    holds, and `null` once emptied with none other. A text in a language the account no longer
+    has stays in the value, hidden, and is never sent: the product's actions keep only the account's
+    languages with `textsIn(texts, languages)` (Cellar's `useWineLanguages`, for a wine's name, notes
+    and labels), so the API keeps it, and it shows again once the language comes back. Its error is the one at `name.<language>` of the
     language shown, else at `name`, else one in a language the account no longer has; the account's
     other language's error is marked on its switch only, so valid text never shows as invalid. Once a Save is refused, by the schema
     or the API, it shows the language of its first error, in the account's order, so the refusal
