@@ -89,11 +89,18 @@ const form = useLumeForm({
     moves focus itself, so the added row's price isn't focused and left. A
     size's `Select` is disabled while saving, since Radix's has no read-only. `add-wine.md` says what
     it shows and does.
-  - `TranslatedField` (`languages`, the account's; `isMultiline` for a `Textarea`; an optional
-    `placeholder`) shows, for now, the
-    first language as a plain field. It writes `{ [language]: text }`, keeping the text of any other
-    language the value holds, and `null` once emptied with none other. Its error is the one at
-    `name.<language>`, else at `name`, else another language's.
+  - `TranslatedField` (`languages`, the account's, the main one first; `isMultiline` for a
+    `Textarea`; an optional `placeholder`) is one control. With one language it's a plain field.
+    With two, it shows the main one first, and `LanguageSwitch` (`FieldFrame`'s `aside`: beside its
+    label, or after the control when the label is hidden, as a format's) shows the other's text in
+    the same control. The switch is named "Language of {{field}}", each language by its name
+    (Português, English), with ", has text" or ", has an error" when it's marked. It writes
+    `{ [language]: text }` in the language shown, keeping the text of any other language the value
+    holds, and `null` once emptied with none other. Its error is the one at `name.<language>` of the
+    language shown, else at `name`, else another language's. Once a Save is refused, by the schema
+    or the API, it shows the language of its first error, in the account's order, so the refusal
+    and its focus land in that language, as `#add-wine-refused-en` draws it; typing, leaving the
+    field or switching never moves it on its own.
 - `useLumeForm`'s `action` is any `{ run, pending, inTurn? }`, which `useAction` answers. A form may
   name its own sentence for no answer or a 5xx, `unreachableText`, as sign-in's "Couldn't send the
   link. Try again."; otherwise it's "Couldn't save...". `form.failure` is what `FormAlert` shows, and
@@ -216,3 +223,7 @@ stateDiagram-v2
 | Leaving, text | What you changed on this page hasn't been saved yet. | O que alterou nesta página ainda não foi guardado. |
 | Leaving, buttons | Discard, Keep editing | Descartar, Continuar a editar |
 | A chip's remove button, `removeTag` | Remove {{tag}} | Remover {{tag}} |
+| A language's code, `languagePt`, `languageEn` | PT, EN | PT, EN |
+| The language switch, `languageOf` | Language of {{field}} | Idioma de {{field}} |
+| A language that holds text, `languageHasText` | {{language}}, has text | {{language}}, tem texto |
+| A language with an error, `languageHasError` | {{language}}, has an error | {{language}}, tem um erro |

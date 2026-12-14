@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { changeLanguages } from "./support/account.ts";
 import { onePagePdf, onePixelPng } from "./support/files.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
@@ -304,5 +305,23 @@ test.describe("Cellar", () => {
     const served = await page.request.get(href ?? "");
     expect(served.headers()["content-type"]).toBe("application/pdf");
     expect(await served.body()).toEqual(onePagePdf);
+  });
+
+  test("shows Add a wine's PT and EN switch, English first, once English is the main language", async ({
+    page,
+  }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await changeLanguages(page, owner.accountId, ["en", "pt"]);
+
+    // when
+    await page.goto(`/accounts/${owner.accountId}/cellar/wines/new`);
+
+    // then
+    const languages = page.getByRole("radiogroup", { name: "Language of Name" });
+    await expect(languages.getByRole("radio")).toHaveText(["EN", "PT"]);
+    await expect(languages.getByRole("radio", { name: "English" })).toBeChecked();
   });
 });
