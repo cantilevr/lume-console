@@ -224,6 +224,30 @@ describe("A wine", () => {
     );
   });
 
+  it("hides the texts in a language the account no longer has, and saves without sending them", async () => {
+    // given
+    const { user, account, wine } = await openWine(
+      aWine({
+        ...crasto,
+        name: { en: "Reserve" },
+        notes: { pt: "Ameixa.", en: "Plum." },
+        offers: [{ ...crasto.offers[0], label: { pt: "Garrafa", en: "Bottle" } }],
+      }),
+    );
+    const sent = recordChanges(account.id, wine);
+    expect((await screen.findByLabelText<HTMLInputElement>("Name")).value).toBe("");
+    await user.type(screen.getByLabelText("Region"), " Superior");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Saved")).toBeDefined();
+    expect(
+      sent.map(({ name, notes, offers }) => ({ name, notes, label: offers[0].label })),
+    ).toEqual([{ name: null, notes: { pt: "Ameixa." }, label: { pt: "Garrafa" } }]);
+  });
+
   it("names what's missing when a save is refused as incomplete", async () => {
     // given
     const { user, path } = await openWine(aWine({ ...crasto, status: "PUBLISHED", missing: [] }));

@@ -44,8 +44,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   no switch, and sends that language alone. With two, it shows one at a time, the main one first; its
   switch marks a language that holds text, and one with an error, so an error in English isn't hidden
   while Portuguese shows. A wine needs a name in either to be published; the shared link shows each
-  buyer their language, else the main one. A text kept in a language the account removed isn't shown,
-  and saving keeps it.
+  buyer their language, else the main one. A text a wine keeps in a language the account removed isn't shown,
+  and saving a change keeps it; on Add, a text in a removed language isn't sent.
 - **Suggestions** come after two characters, 250 ms after typing stops, up to 10, as the seller has
   typed them before. Picking one fills it exactly, so a producer is spelt the same way on every wine.
   Typing something new is fine: it's suggested next time. Grapes already on the wine aren't
@@ -95,7 +95,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 - Checked before sending: a price above zero, the millilitres and the units, from the spec
   (`listing.offer.price_invalid`, `listing.quantity.invalid`, `listing.offer.units_invalid`); a price
   with more than two decimals, or that isn't a number, "Up to two decimals, such as 12,50."; and two
-  rows alike, by size, units and label, case and accents ignored, as the API compares them, refused
+  rows alike, by size, units and label in the account's languages, case and accents ignored, as the API compares them, refused
   on the second row's label (a row with no size yet is alike none), "This format is already
   listed.", Console's own check, since the spec can't say it; the refusal goes once the rows are told apart. A refusal of an offer's field
   shows under that row's field: `offers[2].price` under the third row's price.
@@ -122,8 +122,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 ## Milestones
 
 The form comes with the Catalogue milestone, when every account has Portuguese alone, so its translated
-fields are plain fields. Their PT and EN switch comes with the Languages milestone's first slice
-(LUME-202); a text kept in a removed language, and `listing.language.unused`, come with LUME-203.
+fields are plain fields. Their PT and EN switch (LUME-202), a text kept in a removed language, and
+`listing.language.unused` (LUME-203) come with the Languages milestone's first slice.
 
 ## Text
 

@@ -2,12 +2,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
+import { anAccount, aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
 import { useAddWine } from "@/features/cellar/api/use-add-wine";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
 import { winesQuery } from "@/features/cellar/api/use-wines";
+import { accountQuery } from "@/platform/access/account-query";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";
 
@@ -24,6 +25,7 @@ const newWine = {
 
 async function renderAdd(accountId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
+  queryClient.setQueryData(accountQuery(accountId).queryKey, anAccount({ id: accountId }));
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );

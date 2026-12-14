@@ -7,12 +7,13 @@ import { anAccount, aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
+import type { Language } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
-function anOwnerWithCellar() {
-  const owner = anOwner({ products: ["cellar"] });
+function anOwnerWithCellar(languages: Language[]) {
+  const owner = anOwner({ products: ["cellar"], languages });
   const [account] = owner.accounts;
   return { owner, account };
 }
@@ -31,8 +32,8 @@ function recordAdds(accountId: string) {
   return sent;
 }
 
-async function openAddWine() {
-  const { owner, account } = anOwnerWithCellar();
+async function openAddWine(languages: Language[] = ["pt"]) {
+  const { owner, account } = anOwnerWithCellar(languages);
   const user = userEvent.setup();
   const { router } = renderRoute(`/accounts/${account.id}/cellar/wines/new`, { as: owner });
   expect(await screen.findByRole("heading", { level: 1, name: "Add a wine" })).toBeDefined();
@@ -193,6 +194,29 @@ describe("Add a wine", () => {
     // then
     expect(await screen.findByText("Enter a year from 1800 to next year.")).toBeDefined();
     expect(screen.getByLabelText("Vintage").getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("drops a language removed while the form was open, and says why under the field it was on", async () => {
+    // given
+    const { user, account } = await openAddWine(["pt", "en"]);
+    const switchOfName = screen.getByRole("radiogroup", { name: "Language of Name" });
+    await user.click(within(switchOfName).getByRole("radio", { name: "English" }));
+    await user.type(screen.getByLabelText("Name"), "Reserve");
+    await user.click(screen.getByRole("button", { name: "Remove this format" }));
+    api.use(
+      refuse("post", `/accounts/${account.id}/cellar/wines`, 422, "request.invalid", {
+        errors: [{ field: "name.en", code: "listing.language.unused", params: { language: "en" } }],
+      }),
+      answer("get", `/accounts/${account.id}`, { ...account, languages: ["pt"] }),
+    );
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("This account no longer writes in English.")).toBeDefined();
+    expect(screen.queryByRole("radiogroup", { name: "Language of Name" })).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("");
   });
 
   it("goes back to Wines on Cancel, asking first when something was typed", async () => {

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useAccount } from "@/features/account";
 import {
   addWineMaxima,
   addWineSchema,
@@ -33,11 +34,12 @@ export function AddWinePage({ accountId }: Props) {
   const { t } = useTranslation("cellar");
   const navigate = useNavigate();
   const add = useAddWine(accountId);
+  const { languages } = useAccount(accountId);
   const form = useLumeForm({
     schema: addWineSchema,
     defaults: newWine,
     action: add,
-    checks: (wine) => duplicateOffers(wine.offers, "offers"),
+    checks: (wine) => duplicateOffers(wine.offers, "offers", languages),
     adds: {
       onAdded: (added) =>
         navigate({
