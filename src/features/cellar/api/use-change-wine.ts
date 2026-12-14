@@ -10,7 +10,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { reloadWineLists } from "./reload-wine-lists";
 import { isWineGone, wineQuery } from "./use-wine";
-import { useWineLanguages } from "./wine-languages";
+import { useWineLanguages } from "./use-wine-languages";
 import { missingText } from "@/features/cellar/components/missing-text";
 import { useAction } from "@/platform/access/use-action";
 import { inTurn } from "@/platform/api/in-turn";

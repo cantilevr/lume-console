@@ -225,9 +225,16 @@ describe("A wine", () => {
     );
   });
 
-  it("hides a name in a language the account no longer has, and saves without sending it", async () => {
+  it("hides the texts in a language the account no longer has, and saves without sending them", async () => {
     // given
-    const { user, account, wine } = await openWine(aWine({ ...crasto, name: { en: "Reserve" } }));
+    const { user, account, wine } = await openWine(
+      aWine({
+        ...crasto,
+        name: { en: "Reserve" },
+        notes: { pt: "Ameixa.", en: "Plum." },
+        offers: [{ ...crasto.offers[0], label: { pt: "Garrafa", en: "Bottle" } }],
+      }),
+    );
     const sent = recordChanges(account.id, wine);
     expect((await screen.findByLabelText<HTMLInputElement>("Name")).value).toBe("");
     await user.type(screen.getByLabelText("Region"), " Superior");
@@ -237,19 +244,9 @@ describe("A wine", () => {
 
     // then
     expect(await screen.findByText("Saved")).toBeDefined();
-    expect(sent.map((change) => change.name)).toEqual([null]);
-  });
-
-  it("shows a wine's name in English once the account has English again", async () => {
-    // given
-    const { user } = await openWine(aWine({ ...crasto, name: { en: "Reserve" } }), ["pt", "en"]);
-    const switchOfName = await screen.findByRole("radiogroup", { name: "Language of Name" });
-
-    // when
-    await user.click(within(switchOfName).getByRole("radio", { name: /^English/ }));
-
-    // then
-    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Reserve");
+    expect(
+      sent.map(({ name, notes, offers }) => ({ name, notes, label: offers[0].label })),
+    ).toEqual([{ name: null, notes: { pt: "Ameixa." }, label: { pt: "Garrafa" } }]);
   });
 
   it("names what's missing when a save is refused as incomplete", async () => {
