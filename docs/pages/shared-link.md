@@ -26,8 +26,9 @@ product's link with Copy and Open.
 - Under the form, once there's an address, a line per product on that uses it, Cellar for now:
   "Cellar", the link, Copy and Open: each product's `linkLine`, which the route passes in from
   `app/modules.ts` (see `features.md`).
-- **Without a WhatsApp contact,** the Cellar line says "Buyers can browse, but can't contact you or
-  send you a cart until you add your WhatsApp.", with "Add WhatsApp", to Details.
+- **Without a WhatsApp contact,** the Cellar line says "Buyers can browse, but can't contact you
+  until you add your WhatsApp." (`noWhatsappLinkEarly`), with "Add WhatsApp", to Details; from the
+  Cart milestone, `noWhatsappLink`, which names the cart.
 - Settings shows it as "Shared link", after Details.
 - The tab's title is "Shared link · Casa Ferreira · lume".
 
@@ -56,6 +57,7 @@ product's link with Copy and Open.
 | `changeAddressTitle` | Change the shared link? | Alterar o link partilhado? |
 | `changeAddressBody` | Links already sent with {{link}} stop working, and the old address can be taken by another account. | Os links já enviados com {{link}} deixam de funcionar, e o endereço antigo pode ser usado por outra conta. |
 | `changeAddress` | Change | Alterar |
+| `noWhatsappLinkEarly`, before the Cart milestone | Buyers can browse, but can't contact you until you add your WhatsApp. | Os compradores podem ver os vinhos, mas não o podem contactar até adicionar o seu WhatsApp. |
 | `noWhatsappLink` | Buyers can browse, but can't contact you or send you a cart until you add your WhatsApp. | Os compradores podem ver os vinhos, mas não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp. |
 | `account.address.invalid` | Use 3 to 40 lowercase letters, digits and single hyphens, not at the start or end. | Use 3 a 40 letras minúsculas, algarismos e hífenes simples, não no início nem no fim. |
 | `account.address.reserved` | This address is lume's own. Choose another. | Este endereço é do próprio lume. Escolha outro. |

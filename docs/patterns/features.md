@@ -129,6 +129,11 @@ features/account/
   pages as props: the home's loader, `loadHome`, runs each `loadCard` whose module you have, and the
   home draws each `card` whose module you have,
   Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count.
+- `linkLine`, optional, is `ComponentType<{ link: string; hasWhatsapp: boolean; asValue: boolean }>`:
+  the product's own line on Shared link, given the account's link (`https://cellar.lumeserve.com/quinta-x`),
+  whether the account has a WhatsApp contact, and `asValue` for a reader without
+  `account:address:claim`, who sees the link as a value, with no Copy and Open. Cellar's is
+  `CellarLinkLine`. Shared link draws one for each module of a product on.
 - `namedOnlyIn`, optional, is `{ count(queryClient, accountId, language): Promise<number>; Sentence:
   ComponentType<{ count: number | null; language: Language }> }`, so `account` never knows a product's
   texts: on a Save that removes a language, Languages awaits each `count` of the modules you have (a
