@@ -6,6 +6,12 @@ language below it: "Português · English", the language in effect as text and t
 (`ChoiceLinks`). Choosing one changes it at once and keeps it as the sign-in page's choice (see
 `language.md`), and reloads the route so the tab's title follows.
 
+Under the card, above the language, a line in small text says that signing in accepts lume's terms,
+`acceptTerms`: "By signing in, you accept the Terms of service and the Data processing agreement.
+Privacy policy." Each name links to its text on lume's site in the page's language,
+`https://lumeserve.com/pt/terms` or `/en/terms` (`platform`'s `legalUrl`), in a new tab. It shows on
+every state of the page.
+
 ## Calls
 
 | Call | When |
@@ -45,7 +51,7 @@ language below it: "Português · English", the language in effect as text and t
 
 | State | Shows | Owner |
 |---|---|---|
-| Ask for a link | The title, the line under it, the email field, "Email me a link" | The page |
+| [Ask for a link](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#sign-in) | The title, the line under it, the email field, "Email me a link"; under the card, the terms' line | The page |
 | Unknown email | `identity.email.unknown` under the field | The page |
 | Session ended, at `/sign-in?ended` | An alert above the field | The page |
 | Check your email | Its icon beside the title, the address, "Send again" counting down, "Use a different email" | The page |
@@ -98,6 +104,7 @@ stateDiagram-v2
 | `identity.link.invalid` | This link no longer works | Este link já não funciona |
 | `deadBody` | Sign-in links work once, and only for a while. Ask for a new one. | Os links de entrada funcionam uma vez, e só durante algum tempo. Peça um novo. |
 | `failedTitle` | Couldn't sign you in | Não foi possível entrar |
+| `acceptTerms` | By signing in, you accept the <terms>Terms of service</terms> and the <dpa>Data processing agreement</dpa>. <privacy>Privacy policy</privacy>. | Ao entrar, aceita os <terms>Termos de serviço</terms> e o <dpa>Acordo de tratamento de dados</dpa>. <privacy>Política de privacidade</privacy>. |
 | `failedBody` | Check your connection and try again. | Verifique a ligação e tente de novo. |
 
 The languages' names, and the group's label, are `platform`'s, since the names aren't translated:
