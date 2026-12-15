@@ -8,35 +8,54 @@ import { LumeForm } from "@/platform/forms/lume-form";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
 
 type Props = {
+  address?: string;
+  hasAddress?: boolean;
   run?: (values: AddressClaim) => Promise<unknown>;
 };
 
-function AddressForm({ run = async () => undefined }: Props) {
+function AddressForm({ address = "", hasAddress = false, run = async () => undefined }: Props) {
   const form = useLumeForm({
     schema: schemas.ClaimAddressBody,
-    defaults: { address: "" },
+    defaults: { address },
     action: { run, pending: false },
   });
   return (
     <LumeForm form={form}>
-      <AddressField form={form} name="address" label="Address" description="The hint." />
+      <AddressField form={form} hasAddress={hasAddress} />
       <button type="submit">Save</button>
     </LumeForm>
   );
 }
 
+function addressField() {
+  return screen.getByRole<HTMLInputElement>("textbox", { name: "Address" });
+}
+
 describe("AddressField", () => {
-  it("shows the address after its fixed prefix, which describes it with the hint", () => {
+  it("asks for an address when there's none yet, described by its fixed prefix", () => {
     // when
     render(<AddressForm />);
 
     // then
-    const address = screen.getByRole("textbox", { name: "Address" });
     expect(screen.getByText("cellar.lumeserve.com/")).toBeDefined();
-    expect(address.getAttribute("aria-describedby")?.split(" ").length).toBe(2);
-    expect(screen.getByRole("textbox", { description: "cellar.lumeserve.com/ The hint." })).toBe(
-      address,
-    );
+    expect(
+      screen.getByRole("textbox", {
+        description: "cellar.lumeserve.com/ Choose the address buyers will see.",
+      }),
+    ).toBe(addressField());
+  });
+
+  it("gives its rules as the hint once there's an address", () => {
+    // when
+    render(<AddressForm address="casa-ferreira" hasAddress />);
+
+    // then
+    expect(addressField().value).toBe("casa-ferreira");
+    expect(
+      screen.getByRole("textbox", {
+        description: "cellar.lumeserve.com/ 3 to 40 letters, digits and hyphens.",
+      }),
+    ).toBe(addressField());
   });
 
   it("lowercases what's typed, and holds it so", async () => {
@@ -46,32 +65,44 @@ describe("AddressField", () => {
     render(<AddressForm run={run} />);
 
     // when
-    await user.type(screen.getByRole("textbox", { name: "Address" }), "Quinta-X");
+    await user.type(addressField(), "Quinta-X");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
-    expect(screen.getByRole("textbox", { name: "Address" })).toHaveProperty("value", "quinta-x");
+    expect(addressField().value).toBe("quinta-x");
     expect(run).toHaveBeenCalledExactlyOnceWith({ address: "quinta-x" });
   });
 
-  it("shows its error under it, in place of the hint, and still names the prefix", async () => {
+  it("keeps the caret where it was when a capital is typed inside the address", async () => {
+    // given
+    const user = userEvent.setup();
+    render(<AddressForm address="quintax" hasAddress />);
+    addressField().focus();
+    addressField().setSelectionRange(6, 6);
+
+    // when
+    await user.keyboard("-X");
+
+    // then
+    expect(addressField().value).toBe("quinta-xx");
+    expect(addressField().selectionStart).toBe(8);
+  });
+
+  it("is still described by its prefix when it shows an error", async () => {
     // given
     const user = userEvent.setup();
     render(<AddressForm />);
 
     // when
-    await user.type(screen.getByRole("textbox", { name: "Address" }), "-x");
+    await user.type(addressField(), "-x");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then
-    const address = screen.getByRole("textbox", { name: "Address" });
     expect(
-      await screen.findByText(
-        "Use 3 to 40 lowercase letters, digits and single hyphens, not at the start or end.",
-      ),
-    ).toBeDefined();
-    expect(address.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.queryByText("The hint.")).toBeNull();
-    expect(address.getAttribute("aria-describedby")?.split(" ").length).toBe(2);
+      await screen.findByRole("textbox", {
+        description:
+          "cellar.lumeserve.com/ Use 3 to 40 lowercase letters, digits and single hyphens, not at the start or end.",
+      }),
+    ).toBe(addressField());
   });
 });

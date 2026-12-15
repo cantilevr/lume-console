@@ -65,13 +65,13 @@ describe("Shared link", () => {
     expect(screen.getByText("3 to 40 letters, digits and hyphens.")).toBeDefined();
   });
 
-  it("saves a first address at once, lowercased, without asking", async () => {
+  it("saves a first address at once, without asking", async () => {
     // given
     const { user, account } = await openAsOwner({ address: null });
     const sent = recordClaims(account.id, { ...account, address: "quinta-x" });
 
     // when
-    await typeAddress(user, "Quinta-X");
+    await typeAddress(user, "quinta-x");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     // then

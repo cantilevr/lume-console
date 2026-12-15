@@ -76,12 +76,7 @@ function AddressForm({ accountId }: Props) {
   return (
     <>
       <LumeForm form={form} onSubmit={(event) => void askBeforeChanging(event)}>
-        <AddressField
-          form={form}
-          name="address"
-          label={t("address")}
-          description={saved === null ? t("addressNone") : t("addressHint")}
-        />
+        <AddressField form={form} hasAddress={saved !== null} />
         <FormAlert failure={form.failure} />
         <FormActions form={form} />
       </LumeForm>
