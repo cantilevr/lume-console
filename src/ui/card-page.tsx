@@ -9,7 +9,7 @@ type Header = {
 
 type Props = (Header | { [K in keyof Header]?: never }) & {
   children: React.ReactNode;
-  finePrint?: React.ReactNode;
+  finePrint: React.ReactNode;
   smallPrint?: React.ReactNode;
 };
 
@@ -31,9 +31,7 @@ function CardPage({ icon, title, titleRef, description, children, finePrint, sma
           )}
           <CardContent>{children}</CardContent>
         </Card>
-        {finePrint && (
-          <p className="px-6 text-center text-xs text-balance text-muted-foreground">{finePrint}</p>
-        )}
+        <p className="px-6 text-center text-xs text-balance text-muted-foreground">{finePrint}</p>
         {smallPrint && (
           <div className="px-6 text-center text-sm text-muted-foreground">{smallPrint}</div>
         )}

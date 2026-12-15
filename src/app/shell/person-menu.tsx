@@ -53,13 +53,13 @@ export function PersonMenu() {
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuRadioGroup value={language}>
-                {everyLanguage.map((language) => (
+                {everyLanguage.map((choice) => (
                   <DropdownMenuRadioItem
-                    key={language}
-                    value={language}
-                    onSelect={() => void changeLanguage.run(language)}
+                    key={choice}
+                    value={choice}
+                    onSelect={() => void changeLanguage.run(choice)}
                   >
-                    {tPlatform(language)}
+                    {tPlatform(choice)}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
