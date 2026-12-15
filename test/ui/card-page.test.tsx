@@ -46,7 +46,7 @@ describe("CardPage", () => {
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Check your email" }));
   });
 
-  it("shows only its content and small print when it has no title", () => {
+  it("shows only its content, fine print and small print when it has no title", () => {
     // when
     render(
       <CardPage finePrint="By signing in, you accept the terms." smallPrint="Português · English">
@@ -57,6 +57,7 @@ describe("CardPage", () => {
     // then
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByText("Signing you in…")).toBeDefined();
+    expect(screen.getByText("By signing in, you accept the terms.")).toBeDefined();
     expect(screen.getByText("Português · English")).toBeDefined();
   });
 });
