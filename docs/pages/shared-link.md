@@ -17,10 +17,9 @@ product's link with Copy and Open.
 - The address is `AddressField` (`components/address-field.tsx`): a text field with
   `cellar.lumeserve.com/` before it as a fixed prefix, which also describes it, typed in lowercase as
   you go, the caret kept where it was. Without an address yet (`hasAddress`), its hint is
-  `addressNone`; once there's one, `addressHint`. Its
-  rules come from the request's schema: 3 to 40 letters, digits and single hyphens, not starting or
-  ending with one. Being taken or reserved is the API's alone, and shows under the field the same
-  way.
+  `addressNone`; once there's one, `addressHint`. Its rules come from the request's schema: 3 to 40
+  letters, digits and single hyphens, not starting or ending with one. Being taken or reserved is the
+  API's alone, and shows under the field the same way.
 - It carries no version, so it's never stale: claiming states a fact. The form edits what's saved
   and sends it whole (`sends: 'whole'`), as Discard, "Saved" and asking before leaving are every
   form's. The answer is the account, which replaces it in the cache.
