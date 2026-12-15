@@ -1,6 +1,7 @@
 import { MailCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AcceptTerms } from "./accept-terms";
 import { LanguageLinks } from "./language-links";
 import { useRequestSignInLink } from "@/features/identity/api/use-request-sign-in-link";
 import { isApiFailure } from "@/platform/api/failures";
@@ -55,6 +56,7 @@ export function CheckEmail({ sent, onSentAgain, onOtherEmail }: Props) {
       title={t("checkTitle")}
       titleRef={titleRef}
       description={t("checkBody", { email: sent.email })}
+      finePrint={<AcceptTerms />}
       smallPrint={<LanguageLinks />}
     >
       <FieldGroup>

@@ -21,6 +21,8 @@ export const en = {
   deadTitle: "This link no longer works",
   deadBody: "Sign-in links work once, and only for a while. Ask for a new one.",
   failedTitle: "Couldn't sign you in",
+  acceptTerms:
+    "By signing in, you accept the <terms>Terms of service</terms> and the <dpa>Data processing agreement</dpa>. <privacy>Privacy policy</privacy>.",
   failedBody: "Check your connection and try again.",
   "identity.email.unknown": "No account uses this email. Check it, or ask whoever invited you.",
   "identity.link.too_soon": "Wait a minute before asking for another link.",

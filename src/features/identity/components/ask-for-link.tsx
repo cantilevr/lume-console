@@ -1,6 +1,7 @@
 import { CircleAlert } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { AcceptTerms } from "./accept-terms";
 import type { Sent } from "./check-email";
 import { LanguageLinks } from "./language-links";
 import {
@@ -49,7 +50,7 @@ export function AskForLink({ email, isDead, isEnded, focusesEmail, onSent }: Pro
   }
 
   return (
-    <CardPage {...header} smallPrint={<LanguageLinks />}>
+    <CardPage {...header} finePrint={<AcceptTerms />} smallPrint={<LanguageLinks />}>
       <LumeForm form={form}>
         <FormAlert failure={form.failure} />
         {isEnded && (

@@ -45,6 +45,13 @@ async function waitSeconds(seconds: number) {
   for (let second = 0; second < seconds; second++) act(() => vi.advanceTimersByTime(1000));
 }
 
+function legalLinks() {
+  return ["Terms of service", "Data processing agreement", "Privacy policy"].map((name) => {
+    const link = screen.getByRole("link", { name });
+    return [name, link.getAttribute("href"), link.getAttribute("target")];
+  });
+}
+
 afterEach(() => {
   releaseSignInToken();
   vi.useRealTimers();
@@ -404,6 +411,60 @@ describe("the sign-in page", () => {
     ).toBeDefined();
   });
 
+  it("says under the card that signing in accepts the terms and the DPA, linking them and the privacy policy in new tabs", async () => {
+    // when
+    openSignIn();
+
+    // then
+    const line = await screen.findByText(/By signing in, you accept the/);
+    expect(line.textContent).toBe(
+      "By signing in, you accept the Terms of service and the Data processing agreement. Privacy policy.",
+    );
+    expect(legalLinks()).toEqual([
+      ["Terms of service", "https://lumeserve.com/en/terms", "_blank"],
+      ["Data processing agreement", "https://lumeserve.com/en/data-processing-agreement", "_blank"],
+      ["Privacy policy", "https://lumeserve.com/en/privacy", "_blank"],
+    ]);
+  });
+
+  it("links the legal texts in Portuguese when the page is in Portuguese", async () => {
+    // given
+    openSignIn();
+    await screen.findByRole("heading", { name: "Sign in to lume" });
+    const user = userEvent.setup();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Português" }));
+
+    // then
+    const line = await screen.findByText(/Ao entrar, aceita os/);
+    expect(line.textContent).toBe(
+      "Ao entrar, aceita os Termos de serviço e o Acordo de tratamento de dados. Política de privacidade.",
+    );
+    expect(screen.getByRole("link", { name: "Termos de serviço" }).getAttribute("href")).toBe(
+      "https://lumeserve.com/pt/terms",
+    );
+    expect(
+      screen.getByRole("link", { name: "Acordo de tratamento de dados" }).getAttribute("href"),
+    ).toBe("https://lumeserve.com/pt/data-processing-agreement");
+    expect(screen.getByRole("link", { name: "Política de privacidade" }).getAttribute("href")).toBe(
+      "https://lumeserve.com/pt/privacy",
+    );
+  });
+
+  it("links the legal texts while you check your email", async () => {
+    // given
+    sendLinks();
+    openSignIn();
+
+    // when
+    await askForLink("ana@casa.pt");
+
+    // then
+    await screen.findByRole("heading", { name: "Check your email" });
+    expect(legalLinks()).toHaveLength(3);
+  });
+
   it("changes the language from the links below the card", async () => {
     // given
     const user = userEvent.setup();
@@ -536,6 +597,21 @@ describe("opening the email's link", () => {
     expect(screen.getByText("Check your connection and try again.")).toBeDefined();
     expect(screen.queryByText(/Reference/)).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(title));
+  });
+
+  it.each([
+    ["while signing you in", neverAnswer, "Signing you in…"],
+    ["when it couldn't sign you in", () => HttpResponse.error(), "Couldn't sign you in"],
+  ])("links the legal texts %s", async (_, answerOf, shows) => {
+    // given
+    signIns([answerOf]);
+
+    // when
+    openLink();
+
+    // then
+    expect(await screen.findByText(shows)).toBeDefined();
+    expect(legalLinks()).toHaveLength(3);
   });
 
   it("says it couldn't sign you in on a 5xx, with the reference", async () => {
