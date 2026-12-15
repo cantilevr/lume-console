@@ -80,6 +80,4 @@ The languages' names are `platform`'s, as on the sign-in page. A language that i
 
 The whole page comes with the Languages milestone. Before it, every account has Portuguese alone.
 
-- Shared link, before it in Settings, comes with Shared catalogue; until then, Settings lists
-  Languages right after Details.
 - Until Import's streams, Wines and a wine's page show a removal's effect on their next refetch.

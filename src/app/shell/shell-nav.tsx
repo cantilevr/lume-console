@@ -40,6 +40,13 @@ export function ShellNav({ accountId }: Props) {
           link={<Link to="/accounts/$accountId/settings/details" params={params} />}
         />
         <ShellNavSubLink
+          label={t("sharedLink")}
+          isActive={Boolean(
+            matchRoute({ to: "/accounts/$accountId/settings/shared-link", params }),
+          )}
+          link={<Link to="/accounts/$accountId/settings/shared-link" params={params} />}
+        />
+        <ShellNavSubLink
           label={t("languages")}
           isActive={Boolean(matchRoute({ to: "/accounts/$accountId/settings/languages", params }))}
           link={<Link to="/accounts/$accountId/settings/languages" params={params} />}
