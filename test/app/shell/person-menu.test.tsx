@@ -9,9 +9,9 @@ import { anOwner, aPerson } from "../../builders/people";
 import { api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
-async function inAnAccount() {
+async function inAnAccount(language: "pt" | "en" = "en") {
   const account = anAccount();
-  const me = aMe({ name: "Ana Ferreira", email: "ana@casaferreira.pt", language: "en" });
+  const me = aMe({ name: "Ana Ferreira", email: "ana@casaferreira.pt", language });
   const rendered = renderRoute(`/accounts/${account.id}`, {
     as: aPerson({ me, accounts: [account] }),
   });
@@ -67,6 +67,50 @@ describe("Your menu", () => {
     expect(
       screen.getByRole("menuitemradio", { name: "Português" }).getAttribute("aria-checked"),
     ).toBe("false");
+  });
+
+  it("links the terms, the privacy policy and the DPA, between the language and Sign out, in new tabs", async () => {
+    // given
+    await inAnAccount();
+
+    // when
+    await openYourMenu();
+
+    // then
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Language",
+      "Terms of service",
+      "Privacy policy",
+      "Data processing agreement",
+      "Sign out",
+    ]);
+    expect(
+      items.slice(1, 4).map((item) => [item.getAttribute("href"), item.getAttribute("target")]),
+    ).toEqual([
+      ["https://lumeserve.com/en/terms", "_blank"],
+      ["https://lumeserve.com/en/privacy", "_blank"],
+      ["https://lumeserve.com/en/data-processing-agreement", "_blank"],
+    ]);
+  });
+
+  it("links the legal texts in Console's language", async () => {
+    // given
+    await inAnAccount("pt");
+
+    // when
+    await openYourMenu();
+
+    // then
+    expect(
+      (await screen.findByRole("menuitem", { name: "Termos de serviço" })).getAttribute("href"),
+    ).toBe("https://lumeserve.com/pt/terms");
+    expect(
+      screen.getByRole("menuitem", { name: "Política de privacidade" }).getAttribute("href"),
+    ).toBe("https://lumeserve.com/pt/privacy");
+    expect(
+      screen.getByRole("menuitem", { name: "Acordo de tratamento de dados" }).getAttribute("href"),
+    ).toBe("https://lumeserve.com/pt/data-processing-agreement");
   });
 
   it("switches the pages at once and saves your language", async () => {

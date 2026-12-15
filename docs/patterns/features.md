@@ -25,7 +25,8 @@ src/
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
                             TagsField, TranslatedField, FormatsField, FormActions, useSavedFor
-    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber
+    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber,
+                            legalUrl: a legal text's address on lumeserve.com, in a language
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
@@ -177,10 +178,10 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or, when there's none, the initials of its name, or its icon when it's given one instead (a wine's bottle); dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
 | `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |
 | `FileButton` | A `Button` that opens a hidden file input of the types it accepts, and gives the file picked |
-| `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |
+| `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and below the card a line of fine print, then the small print: the terms' line, then the languages |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots; the sidebar is the `navigation` landmark, and the page `main`. Its nav's parts: `ShellNavLink`, `ShellNavSection` (opens to its links), `ShellNavSubLink` |
 | `ShellIdentity`, `ShellIdentityButton`, `ShellMenuIdentity` | A picture, a name and a line under it: as a label, as the button that opens a menu, and at the top of that menu |
-| `ShellMenuContent`, `ShellMenuHeading`, `ShellMenuLink` | The shell's menus: opening to the right of the sidebar (below it on a phone), a small heading, and a link with an icon in a box |
+| `ShellMenuContent`, `ShellMenuHeading`, `ShellMenuLink`, `ShellMenuExternalLink` | The shell's menus: opening to the right of the sidebar (below it on a phone), a small heading, a link with an icon in a box, and an item opening an address in a new tab, with the external-link icon: the legal texts |
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
 | `FieldActions` | A form's row of buttons, with a polite status beside them: Save, Discard and "Saved" |
 | `FormSkeleton` | A label and an input for each field, and a place for an image and its button when there's one: the details' skeleton |
@@ -192,6 +193,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `BarPage` | A bar across the top, with a brand, what's beside it, muted, and an `action` after it (Sign out), and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
 | `LogoAvatar` | A square logo, 24, 32, 40 or 64px, or the initials of its name when there's none |
+| `NewTabLink` | A link in running text, underlined, opening its address in a new tab: the terms' line |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 | `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |

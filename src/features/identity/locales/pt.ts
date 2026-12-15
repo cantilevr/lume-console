@@ -19,6 +19,8 @@ export const pt = {
   deadTitle: "Este link já não funciona",
   deadBody: "Os links de entrada funcionam uma vez, e só durante algum tempo. Peça um novo.",
   failedTitle: "Não foi possível entrar",
+  acceptTerms:
+    "Ao entrar, aceita os <terms>Termos de serviço</terms> e o <dpa>Acordo de tratamento de dados</dpa>. <privacy>Política de privacidade</privacy>.",
   failedBody: "Verifique a ligação e tente de novo.",
   "identity.email.unknown":
     "Nenhuma conta usa este email. Confirme-o, ou fale com quem o convidou.",

@@ -6,6 +6,7 @@ import {
   ShellIdentity,
   ShellIdentityButton,
   ShellMenuContent,
+  ShellMenuExternalLink,
   ShellMenuHeading,
   ShellMenuIdentity,
   ShellMenuLink,
@@ -60,6 +61,28 @@ describe("The shell's menus", () => {
       "#accounts",
     );
     expect(screen.getByRole("menu").textContent).toContain("ana@casaferreira.pt");
+  });
+
+  it("opens an external item's address in a new tab", () => {
+    // when
+    render(
+      <SidebarProvider>
+        <DropdownMenu open>
+          <DropdownMenuTrigger>You</DropdownMenuTrigger>
+          <ShellMenuContent align="end">
+            <ShellMenuExternalLink href="https://lumeserve.com/en/terms">
+              Terms of service
+            </ShellMenuExternalLink>
+          </ShellMenuContent>
+        </DropdownMenu>
+      </SidebarProvider>,
+    );
+
+    // then
+    const item = screen.getByRole("menuitem", { name: "Terms of service" });
+    expect(item.getAttribute("href")).toBe("https://lumeserve.com/en/terms");
+    expect(item.getAttribute("target")).toBe("_blank");
+    expect(item.getAttribute("rel")).toBe("noreferrer");
   });
 
   it("leaves out an identity's detail when it has none", () => {
