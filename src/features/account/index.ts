@@ -10,4 +10,5 @@ export { DetailsPage, DetailsSkeleton } from "./pages/details-page";
 export { HomePage, HomeSkeleton } from "./pages/home-page";
 export { LanguagesPage } from "./pages/languages-page";
 export { NoAccountPage } from "./pages/no-account-page";
+export { SharedLinkPage } from "./pages/shared-link-page";
 export { forgetLastAccount } from "./storage/last-account";

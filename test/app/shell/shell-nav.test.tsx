@@ -46,6 +46,30 @@ describe("The sidebar's links", () => {
     expect(sidebarLink("Home").dataset.active).toBe("false");
   });
 
+  it("opens Shared link from Settings, between Details and Languages, and marks it as where you are", async () => {
+    // given
+    const user = userEvent.setup();
+    const owner = anOwner();
+    const [account] = owner.accounts;
+    const { router } = renderRoute(`/accounts/${account.id}`, { as: owner });
+    await screen.findAllByRole("link", { name: "Home" });
+
+    // when
+    await user.click(sidebarLink("Shared link"));
+
+    // then
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/accounts/${account.id}/settings/shared-link`),
+    );
+    await waitFor(() => expect(sidebarLink("Shared link").dataset.active).toBe("true"));
+    expect(sidebarLink("Details").compareDocumentPosition(sidebarLink("Shared link"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(sidebarLink("Shared link").compareDocumentPosition(sidebarLink("Languages"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   it("opens Languages from Settings, after Details, and marks it as where you are", async () => {
     // given
     const user = userEvent.setup();

@@ -33,6 +33,19 @@ export const pt = {
   removeLogoTitle: "Remover o logótipo?",
   removeLogoBody: "No seu lugar, aparecem as iniciais da conta.",
   cancel: "Cancelar",
+  sharedLink: "Link partilhado",
+  sharedLinkHint: "O endereço nos seus links para compradores e clientes.",
+  address: "Endereço",
+  addressHint: "3 a 40 letras, algarismos e hífenes.",
+  addressNone: "Escolha o endereço que os compradores vão ver.",
+  changeAddressTitle: "Alterar o link partilhado?",
+  changeAddressBody:
+    "Os links já enviados com {{oldLink}} deixam de funcionar, e o endereço antigo pode ser usado por outra conta.",
+  changeAddress: "Alterar",
+  "account.address.invalid":
+    "Use 3 a 40 letras minúsculas, algarismos e hífenes simples, não no início nem no fim.",
+  "account.address.reserved": "Este endereço é do próprio lume. Escolha outro.",
+  "account.address.taken": "Outra conta tem este endereço. Escolha outro.",
   languages: "Idiomas",
   languagesHint:
     "Os idiomas em que escreve os nomes e as notas dos seus vinhos. Com dois, os compradores escolhem.",

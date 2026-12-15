@@ -14,15 +14,20 @@ product's link with Copy and Open.
 |---|---|
 | `PUT /accounts/{accountId}/address`, `useClaimAddress` | Save |
 
-- The address is a `TextField` with `cellar.lumeserve.com/` before it as a fixed prefix, typed in
-  lowercase as you go. Its rules come from the request's schema: 3 to 40 letters, digits and single
-  hyphens, not starting or ending with one. Being taken or reserved is the API's alone, and shows under
-  the field the same way.
-- It carries no version, so it's never stale: claiming states a fact. The answer is the account,
-  which replaces it in the cache.
+- The address is `AddressField` (`components/address-field.tsx`): a text field with
+  `cellar.lumeserve.com/` before it as a fixed prefix, which also describes it, typed in lowercase as
+  you go, the caret kept where it was. Without an address yet (`hasAddress`), its hint is
+  `addressNone`; once there's one, `addressHint`. Its rules come from the request's schema: 3 to 40
+  letters, digits and single hyphens, not starting or ending with one. Being taken or reserved is the
+  API's alone, and shows under the field the same way.
+- It carries no version, so it's never stale: claiming states a fact. The form edits what's saved
+  and sends it whole (`sends: 'whole'`), as Discard, "Saved" and asking before leaving are every
+  form's. The answer is the account, which replaces it in the cache.
 - **Changing an address that's already set asks first:** "Change the shared link?", "Links already
   sent with cellar.lumeserve.com/quinta-x stop working, and the old address can be taken by another
-  account.", with Change and Cancel. A first address doesn't ask.
+  account.", with Change and Cancel. A first address doesn't ask. The field is checked before it
+  asks, so an address the schema refuses shows its error without the dialog; Change awaits the save,
+  as Languages' Remove does.
 - Under the form, once there's an address, a line per product on that uses it, Cellar for now:
   "Cellar", the link, Copy and Open: each product's `linkLine`, which the route passes in from
   `app/modules.ts` (see `features.md`).
@@ -55,7 +60,7 @@ product's link with Copy and Open.
 | `addressHint` | 3 to 40 letters, digits and hyphens. | 3 a 40 letras, algarismos e hífenes. |
 | `addressNone` | Choose the address buyers will see. | Escolha o endereço que os compradores vão ver. |
 | `changeAddressTitle` | Change the shared link? | Alterar o link partilhado? |
-| `changeAddressBody` | Links already sent with {{link}} stop working, and the old address can be taken by another account. | Os links já enviados com {{link}} deixam de funcionar, e o endereço antigo pode ser usado por outra conta. |
+| `changeAddressBody` | Links already sent with {{oldLink}} stop working, and the old address can be taken by another account. | Os links já enviados com {{oldLink}} deixam de funcionar, e o endereço antigo pode ser usado por outra conta. |
 | `changeAddress` | Change | Alterar |
 | `noWhatsappLinkEarly`, before the Cart milestone | Buyers can browse, but can't contact you until you add your WhatsApp. | Os compradores podem ver os vinhos, mas não o podem contactar até adicionar o seu WhatsApp. |
 | `noWhatsappLink` | Buyers can browse, but can't contact you or send you a cart until you add your WhatsApp. | Os compradores podem ver os vinhos, mas não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp. |
