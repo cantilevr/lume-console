@@ -37,6 +37,8 @@ export const pt = {
   copied: "Copiado",
   open: "Abrir",
   addWhatsapp: "Adicionar WhatsApp",
+  sharedLinkNone: "Defina o link partilhado para mostrar os vinhos publicados.",
+  sharedLinkNoneReadOnly: "Ainda sem link partilhado.",
   noWhatsappLinkEarly:
     "Os compradores podem ver os vinhos, mas não o podem contactar até adicionar o seu WhatsApp.",
   addWine: "Adicionar vinho",

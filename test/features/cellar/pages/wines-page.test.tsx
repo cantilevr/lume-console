@@ -13,7 +13,7 @@ import { answer, answerOnRelease, api, apiUrl } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function anOwnerWithCellar() {
-  const owner = anOwner({ products: ["cellar"] });
+  const owner = anOwner({ address: "quinta-x", products: ["cellar"] });
   const [account] = owner.accounts;
   return { owner, account };
 }

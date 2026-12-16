@@ -10,7 +10,10 @@ test.describe("Shared link", () => {
     const address = `e2e-${crypto.randomUUID().slice(0, 8)}`;
     await page.goto(await signInLinkFor(owner.email));
     await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
-    await page.getByRole("link", { name: "Shared link" }).click();
+    const sidebar = page
+      .getByRole("navigation")
+      .filter({ has: page.getByRole("link", { name: "Home" }) });
+    await sidebar.getByRole("link", { name: "Shared link" }).click();
 
     // when
     await page.getByLabel("Address").fill(address);

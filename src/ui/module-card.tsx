@@ -1,17 +1,18 @@
 import * as React from "react";
 import { Button } from "@/ui/button";
-import { Card, CardAction, CardDescription, CardFooter, CardHeader } from "@/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader } from "@/ui/card";
 import { Skeleton } from "@/ui/skeleton";
 
 type Props = {
   icon: React.ReactNode;
   name: string;
   figures?: string;
+  line?: React.ReactNode;
   link: React.ReactNode;
   action?: React.ReactNode;
 };
 
-function ModuleCard({ icon, name, figures, link, action }: Props) {
+function ModuleCard({ icon, name, figures, line, link, action }: Props) {
   return (
     <Card className="max-w-md">
       <CardHeader>
@@ -33,6 +34,7 @@ function ModuleCard({ icon, name, figures, link, action }: Props) {
           </CardAction>
         )}
       </CardHeader>
+      {line && <CardContent className="text-sm text-muted-foreground">{line}</CardContent>}
       <CardFooter>
         <Button variant="outline" size="sm" asChild>
           {link}
@@ -49,6 +51,9 @@ function ModuleCardSkeleton() {
         <Skeleton className="h-6 w-24" />
         <Skeleton className="h-5 w-40" />
       </CardHeader>
+      <CardContent>
+        <Skeleton className="h-(--control-height) w-64" />
+      </CardContent>
       <CardFooter>
         <Skeleton className="h-(--control-height) w-28" />
       </CardFooter>

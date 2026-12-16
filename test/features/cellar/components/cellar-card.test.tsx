@@ -60,6 +60,18 @@ describe("CellarCard", () => {
     );
   });
 
+  it("shows the shared link", async () => {
+    // given
+    const owner = anOwner({ address: "quinta-x", products: ["cellar"] });
+    api.use(answerWineCounts(owner.accounts[0]?.id ?? "", { published: 12, drafts: 3 }));
+
+    // when
+    const { card } = await cardOf(owner);
+
+    // then
+    expect(card.getByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
+  });
+
   it("counts one wine in the singular", async () => {
     // given
     const owner = anOwnerWithCellar();

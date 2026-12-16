@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { Wine as Bottle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { SharedLinkLine } from "./shared-link-line";
 import { useWineCounts, type WineCounts } from "@/features/cellar/api/use-wine-counts";
 import { useAccess } from "@/platform/access/use-access";
 import { ModuleCard } from "@/ui/module-card";
@@ -21,6 +22,7 @@ export function CellarCard({ accountId }: Props) {
       icon={<Bottle />}
       name={t("cellar", { ns: "platform" })}
       figures={figuresOf(counts, t)}
+      line={<SharedLinkLine accountId={accountId} />}
       link={
         <Link to="/accounts/$accountId/cellar/wines" params={{ accountId }}>
           {t("openCellar")}

@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus, Search, Wine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasFilters, useWines, type WineFilterValues } from "@/features/cellar/api/use-wines";
+import { SharedLinkLine } from "@/features/cellar/components/shared-link-line";
 import { WineFilters, WineFiltersSkeleton } from "@/features/cellar/components/wine-filters";
 import { WineTable } from "@/features/cellar/components/wine-table";
 import { useAccess } from "@/platform/access/use-access";
@@ -33,7 +34,11 @@ export function WinesPage({ accountId, filters }: Props) {
 
   return (
     <Page>
-      <PageHeader title={t("wines")} actions={canAdd && <AddWine accountId={accountId} />} />
+      <PageHeader
+        title={t("wines")}
+        description={<SharedLinkLine accountId={accountId} />}
+        actions={canAdd && <AddWine accountId={accountId} />}
+      />
       {!hasNone && (
         <WineFilters
           accountId={accountId}
@@ -164,7 +169,7 @@ function LoadMoreFailed({ error }: LoadMoreFailedProps) {
 export function WinesSkeleton() {
   return (
     <Page>
-      <PageHeaderSkeleton />
+      <PageHeaderSkeleton line="control" />
       <WineFiltersSkeleton />
       <DataTableSkeleton columns={6} hasMedia />
     </Page>

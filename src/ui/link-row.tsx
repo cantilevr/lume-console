@@ -3,6 +3,7 @@ import type * as React from "react";
 import { Alert, AlertDescription } from "@/ui/alert";
 import { Button } from "@/ui/button";
 import { useCopied } from "@/ui/use-copied";
+import { withoutScheme } from "@/ui/without-scheme";
 
 type Actions = {
   copy: string;
@@ -68,10 +69,6 @@ function LinkRowActions({ href, actions }: { href: string; actions: Actions }) {
       </Button>
     </div>
   );
-}
-
-function withoutScheme(href: string) {
-  return href.replace(/^https?:\/\//, "");
 }
 
 export { LinkRow };
