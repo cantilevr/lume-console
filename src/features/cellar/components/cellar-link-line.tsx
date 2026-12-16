@@ -13,7 +13,7 @@ type Props = {
 // without a WhatsApp contact, why buyers can't contact the seller yet.
 export function CellarLinkLine({ link, hasWhatsapp, asValue }: Props) {
   const { t } = useTranslation("cellar");
-  const { accountId = "" } = useParams({ strict: false });
+  const { accountId } = useParams({ from: "/_signedIn/accounts/$accountId/settings/shared-link" });
   const { can } = useAccess();
 
   return (

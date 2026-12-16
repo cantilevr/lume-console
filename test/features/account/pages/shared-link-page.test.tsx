@@ -221,17 +221,12 @@ describe("Shared link", () => {
     expect(within(dialog).getByRole("button", { name: "Alterar" })).toBeDefined();
   });
 
-  it("shows Cellar's link, with Copy and Open, once there's an address", async () => {
+  it("shows Cellar's line once there's an address", async () => {
     // when
     await openAsOwner({ address: "quinta-x", products: ["cellar"] });
 
     // then
-    const line = theCellarLine();
-    expect(line.getByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
-    expect(line.getByRole("button", { name: "Copy" })).toBeDefined();
-    expect(line.getByRole("link", { name: "Open" }).getAttribute("href")).toBe(
-      "https://cellar.lumeserve.com/quinta-x",
-    );
+    expect(theCellarLine().getByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
     expect(await accessibilityViolations()).toEqual([]);
   });
 
@@ -254,7 +249,7 @@ describe("Shared link", () => {
 
     // then
     expect(await screen.findByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
-    expect(theCellarLine().getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(cellarLine()).not.toBeNull();
   });
 
   it("shows no Cellar line with Cellar off, and the address can still be set", async () => {

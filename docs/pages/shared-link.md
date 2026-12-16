@@ -50,7 +50,7 @@ product's link with Copy and Open.
 | [Refused](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-taken) | Under the field: invalid, reserved or taken | The form pattern |
 | [Saving, saved, couldn't save](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-saving) | As every form | The form pattern |
 | [Without `account:address:claim`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-read-only) | The address and its links as values, or "Not set" | The page |
-| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-no-whatsapp) | The Cellar line's warning | The page |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-no-whatsapp) | The Cellar line's warning | `CellarLinkLine` |
 | [Cellar off](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shared-link-cellar-off) | No Cellar line; the address can still be set | The page |
 
 ## Text

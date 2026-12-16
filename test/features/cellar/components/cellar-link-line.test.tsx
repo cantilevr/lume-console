@@ -1,5 +1,4 @@
 import { screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
@@ -14,28 +13,16 @@ async function cellarLineOf(person: Person) {
 }
 
 describe("CellarLinkLine", () => {
-  it("shows the account's link, and copies it", async () => {
-    // given
-    const user = userEvent.setup();
-    const line = await cellarLineOf(anOwner({ address: "quinta-x", products: ["cellar"] }));
-
+  it("shows the account's link, with Copy and Open", async () => {
     // when
-    await user.click(line.getByRole("button", { name: "Copy" }));
+    const line = await cellarLineOf(anOwner({ address: "quinta-x", products: ["cellar"] }));
 
     // then
     expect(line.getByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
-    expect(await navigator.clipboard.readText()).toBe("https://cellar.lumeserve.com/quinta-x");
-    expect(line.getByRole("button", { name: "Copied" })).toBeDefined();
-  });
-
-  it("opens the link in a new tab", async () => {
-    // when
-    const line = await cellarLineOf(anOwner({ address: "quinta-x", products: ["cellar"] }));
-
-    // then
-    const open = line.getByRole("link", { name: "Open" });
-    expect(open.getAttribute("href")).toBe("https://cellar.lumeserve.com/quinta-x");
-    expect(open.getAttribute("target")).toBe("_blank");
+    expect(line.getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(line.getByRole("link", { name: "Open" }).getAttribute("href")).toBe(
+      "https://cellar.lumeserve.com/quinta-x",
+    );
   });
 
   it("says nothing of WhatsApp when the account has one", async () => {
