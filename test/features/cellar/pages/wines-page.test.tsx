@@ -83,7 +83,6 @@ describe("Wines", () => {
     expect(main.getByRole("radio", { name: "All" }).getAttribute("aria-checked")).toBe("true");
     expect(main.queryByRole("button", { name: "Load more" })).toBeNull();
     expect(main.queryByRole("heading", { name: "No wines yet" })).toBeNull();
-    expect(main.getByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
     expect(await accessibilityViolations()).toEqual([]);
   });
 

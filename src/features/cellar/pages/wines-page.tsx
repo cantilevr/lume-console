@@ -169,7 +169,7 @@ function LoadMoreFailed({ error }: LoadMoreFailedProps) {
 export function WinesSkeleton() {
   return (
     <Page>
-      <PageHeaderSkeleton hasDescription />
+      <PageHeaderSkeleton line="control" />
       <WineFiltersSkeleton />
       <DataTableSkeleton columns={6} hasMedia />
     </Page>

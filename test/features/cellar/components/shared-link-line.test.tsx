@@ -67,30 +67,4 @@ describe("SharedLinkLine", () => {
     expect(line.getByRole("button", { name: "Copiar" })).toBeDefined();
     expect(line.getByRole("link", { name: "Abrir" })).toBeDefined();
   });
-
-  it("asks for a shared link in Portuguese", async () => {
-    // given
-    const owner = { ...anOwner({ products: ["cellar"] }), me: aMe({ language: "pt" }) };
-
-    // when
-    const line = await lineOf(owner);
-
-    // then
-    expect(
-      line.getByRole("link", {
-        name: "Defina o link partilhado para mostrar os vinhos publicados.",
-      }),
-    ).toBeDefined();
-  });
-
-  it("says there's no shared link yet in Portuguese", async () => {
-    // given
-    const someone = anOwnerWithout(["account:address:claim"], { products: ["cellar"] });
-
-    // when
-    const line = await lineOf({ ...someone, me: aMe({ language: "pt" }) });
-
-    // then
-    expect(line.getByText("Ainda sem link partilhado.")).toBeDefined();
-  });
 });

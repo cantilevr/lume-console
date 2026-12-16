@@ -1,6 +1,7 @@
 import "@/ui/index.css";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { heightOf, pointers, setPointer } from "./control-height";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
 
 describe("PageHeader", () => {
@@ -58,9 +59,42 @@ describe("PageHeader", () => {
 
   it("has a skeleton with a place for its line when it has one", () => {
     // when
-    const { container } = render(<PageHeaderSkeleton hasDescription />);
+    const { container } = render(<PageHeaderSkeleton line="text" />);
 
     // then
     expect(container.querySelectorAll("[data-slot=skeleton]")).toHaveLength(2);
   });
+
+  it("lines its actions up with its title when it has no image", () => {
+    // when
+    render(
+      <PageHeader
+        title="Wines"
+        description={<button>Copy</button>}
+        actions={<button>Add a wine</button>}
+      />,
+    );
+
+    // then
+    const title = screen.getByRole("heading", { level: 1 }).getBoundingClientRect();
+    const action = screen.getByRole("button", { name: "Add a wine" }).getBoundingClientRect();
+    expect(action.top).toBe(title.top);
+  });
 });
+
+describe.each(pointers)(
+  "PageHeaderSkeleton's line of a control with a $pointer",
+  ({ pointer, height }) => {
+    it(`is ${height}px tall`, () => {
+      // given
+      setPointer(pointer);
+
+      // when
+      const { container } = render(<PageHeaderSkeleton line="control" />);
+
+      // then
+      const [, line] = container.querySelectorAll("[data-slot=skeleton]");
+      expect(line && heightOf(line)).toBe(height);
+    });
+  },
+);

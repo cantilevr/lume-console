@@ -307,7 +307,7 @@ function toastFailure(error: unknown, failed: string, changedElsewhere: string) 
 export function WineSkeleton() {
   return (
     <Page>
-      <PageHeaderSkeleton hasImage hasDescription />
+      <PageHeaderSkeleton hasImage line="text" />
       <FormSkeleton fields={8} />
     </Page>
   );
