@@ -9,6 +9,7 @@ export type HomeModule = {
   product: AccountProduct;
   card: ComponentType<{ accountId: string }>;
   loadCard: (queryClient: QueryClient, accountId: string) => Promise<void>;
+  linkLine?: ComponentType<{ link: string; hasWhatsapp: boolean; asValue: boolean }>;
   namedOnlyIn?: NamedOnlyIn;
 };
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { HomeModule } from "@/features/account/api/load-home";
 import { type Account, useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import { claimAddressSchema, useClaimAddress } from "@/features/account/api/use-claim-address";
 import { AddressField, addressPrefix } from "@/features/account/components/address-field";
@@ -18,18 +19,20 @@ type Props = {
   accountId: string;
 };
 
-export function SharedLinkPage({ accountId }: Props) {
+type PageProps = Props & {
+  modules: HomeModule[];
+};
+
+export function SharedLinkPage({ accountId, modules }: PageProps) {
   const { t } = useTranslation("account");
   const { can } = useAccess();
+  const canClaim = can("account:address:claim");
 
   return (
     <Page>
       <PageHeader title={t("sharedLink")} description={t("sharedLinkHint")} />
-      {can("account:address:claim") ? (
-        <AddressForm accountId={accountId} />
-      ) : (
-        <AddressValue accountId={accountId} />
-      )}
+      {canClaim ? <AddressForm accountId={accountId} /> : <AddressValue accountId={accountId} />}
+      <LinkLines accountId={accountId} modules={modules} asValue={!canClaim} />
     </Page>
   );
 }
@@ -107,6 +110,24 @@ function AddressValue({ accountId }: Props) {
         {address ?? t("notSet")}
       </DescriptionItem>
     </DescriptionList>
+  );
+}
+
+type LinkLinesProps = PageProps & {
+  asValue: boolean;
+};
+
+// Each product's line, for the modules you have, once the account has an address.
+function LinkLines({ accountId, modules, asValue }: LinkLinesProps) {
+  const { address, whatsapp } = useAccount(accountId);
+  const { hasModule } = useAccess();
+  if (address === null) return null;
+  const link = `https://${addressPrefix}${address}`;
+
+  return modules.map(({ product, linkLine: LinkLine }) =>
+    LinkLine && hasModule(product) ? (
+      <LinkLine key={product} link={link} hasWhatsapp={whatsapp !== null} asValue={asValue} />
+    ) : null,
   );
 }
 

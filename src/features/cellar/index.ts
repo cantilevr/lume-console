@@ -4,6 +4,7 @@ export { loadWineCounts } from "./api/use-wine-counts";
 export { useWineTitle, wineTitleIn } from "./api/use-wine-title";
 export { loadWines, wineFiltersOf, type WineFilterValues } from "./api/use-wines";
 export { CellarCard } from "./components/cellar-card";
+export { CellarLinkLine } from "./components/cellar-link-line";
 export { WinesDrafted } from "./components/wines-drafted";
 export { AddWinePage } from "./pages/add-wine-page";
 export { WineGonePage } from "./pages/wine-gone-page";

@@ -33,6 +33,12 @@ export const pt = {
   openCellar: "Abrir Cellar",
   noWinesShort: "Ainda sem vinhos.",
   countsFailed: "Não foi possível carregar os vinhos.",
+  copy: "Copiar",
+  copied: "Copiado",
+  open: "Abrir",
+  addWhatsapp: "Adicionar WhatsApp",
+  noWhatsappLinkEarly:
+    "Os compradores podem ver os vinhos, mas não o podem contactar até adicionar o seu WhatsApp.",
   addWine: "Adicionar vinho",
   cancel: "Cancelar",
   grapes: "Castas",
