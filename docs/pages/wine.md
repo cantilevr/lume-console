@@ -112,10 +112,10 @@ The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 
 ## Milestones
 
-The page comes with the Catalogue milestone, publishing included: published is what the shared link
-shows, from the Shared catalogue milestone, whose remove dialogs name it. Live updates come with the
-Import milestone: until then, no stream message reloads the wine or shows the stale alert at once,
-and a stale form is found by the 409 on saving.
+The page comes with the Catalogue milestone, publishing included. From the Shared catalogue
+milestone, published is what the shared link shows, and the remove dialogs name it. Live updates
+come with the Import milestone: until then, no stream message reloads the wine or shows the stale
+alert at once, and a stale form is found by the 409 on saving.
 
 ## States
 
