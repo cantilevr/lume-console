@@ -13,7 +13,7 @@ import { answer, answerOnRelease, api, apiUrl } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function anOwnerWithCellar() {
-  const owner = anOwner({ products: ["cellar"] });
+  const owner = anOwner({ address: "quinta-x", products: ["cellar"] });
   const [account] = owner.accounts;
   return { owner, account };
 }
@@ -83,6 +83,7 @@ describe("Wines", () => {
     expect(main.getByRole("radio", { name: "All" }).getAttribute("aria-checked")).toBe("true");
     expect(main.queryByRole("button", { name: "Load more" })).toBeNull();
     expect(main.queryByRole("heading", { name: "No wines yet" })).toBeNull();
+    expect(main.getByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
     expect(await accessibilityViolations()).toEqual([]);
   });
 

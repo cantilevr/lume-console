@@ -147,7 +147,7 @@ describe("Home", () => {
 
     // then
     await waitFor(() =>
-      expect(document.querySelectorAll("main [data-slot=skeleton]")).toHaveLength(7),
+      expect(document.querySelectorAll("main [data-slot=skeleton]")).toHaveLength(8),
     );
     held.release();
     expect(await screen.findByText("No wines yet.")).toBeDefined();

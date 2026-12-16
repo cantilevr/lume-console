@@ -173,7 +173,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | In `ui/` | For |
 |---|---|
 | `Page` | A page's width, and the space between its sections |
-| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line and an optional badge under it, and actions on the right; its skeleton, with a place for the image and the line (or the badge) when there are ones |
+| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line (text, or a part: Wines' shared link) and an optional badge under it, and actions on the right; its skeleton, with a place for the image and the line (or the badge) when there are ones |
 | `DescriptionList`, `DescriptionItem`, `DescriptionLines`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; a value of several lines as a list, one each, as a wine's formats; its skeleton. A line above it only with `hasDivider`, as the home's has; read-only details has the separator under the logo instead |
 | `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or, when there's none, the initials of its name, or its icon when it's given one instead (a wine's bottle); dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
 | `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |
@@ -188,7 +188,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
 | `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; lines under its description, its children, each a `ConfirmDialogLine` in the description's style, all describing it (a removal's wines); confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it waits for its owner's `focusOnClose`, if it has one, and gives focus back to what had it when it opened, if that's still there, unless something else has it by then: leaving with changes, removing the logo, saving before publishing |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
-| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it, saying it's copied for 2 seconds (`useCopied`, shared with `LinkRow`) |
+| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it, saying it's copied for 2 seconds (`useCopied`, shared with `LinkRow` and `CopyableLink`) |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
 | `BarPage` | A bar across the top, with a brand, what's beside it, muted, and an `action` after it (Sign out), and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
@@ -226,7 +226,9 @@ Cellar's pages need these too:
 | `FileField` | A fieldset with a legend, its file (a `FileRow`, a `FileButton` or "Not set"), and under it an optional hint with a polite status, or an error with a footer; it takes the first file dropped on it, keeps any drop from the browser, and can take focus, as `ImageField` does |
 | `FieldColumns` | Fields side by side in two columns from `md` up, one under the other below it: a wine's photo and sheet |
 | `LinkRow` | A bordered row: a name, its address under it without the scheme, and, given their labels, Copy, which says it's copied for 2 seconds, and Open, in a new tab; under them an optional notice, an `Alert` with its message and an optional action under it: Shared link's product lines |
-| `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures and the link |
+| `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, an optional line in its body, muted (Cellar's shared link), a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures, the line and the link |
+| `CopyableLink` | An address in a line of text, without the scheme, muted, then Copy and Open (a new tab) as small ghost icon buttons named by their labels, Copy named as copied for 2 seconds: the shared link under Wines' title and on Cellar's card |
+| `TextLink` | A link in a line of text, underlined, in the same tab, the app's own link through its child: "Set the shared link…" |
 
 ## How a page is cut into parts
 

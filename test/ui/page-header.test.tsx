@@ -24,6 +24,16 @@ describe("PageHeader", () => {
     expect(screen.getByRole("button", { name: "Edit details" })).toBeDefined();
   });
 
+  it("takes a part as its line", () => {
+    // when
+    render(
+      <PageHeader title="Wines" description={<a href="/shared-link">Set the shared link</a>} />,
+    );
+
+    // then
+    expect(screen.getByRole("link", { name: "Set the shared link" })).toBeDefined();
+  });
+
   it("shows only its title when given nothing else", () => {
     // when
     const { container } = render(<PageHeader title="Details" />);

@@ -8,6 +8,11 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/
 
 export const addressPrefix = "cellar.lumeserve.com/";
 
+// The account's link to buyers, for its address.
+export function sharedLinkOf(address: string) {
+  return `https://${addressPrefix}${address}`;
+}
+
 type Props = {
   form: LumeFormState<AddressClaim>;
   hasAddress: boolean;
