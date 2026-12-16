@@ -54,9 +54,9 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
   published wines.", linking to `settings/shared-link`, or, without `account:address:claim`, "No
   shared link yet."
 - **Without a WhatsApp contact,** buyers can't ask about a wine or send a cart, so the page shows a
-  `NoticeAlert` above the table: "Buyers can't contact you or send you a cart until you add your
-  WhatsApp.", with "Add WhatsApp", to `settings/details`, or, without `account:details:change`,
-  without the button. It goes once the account has one.
+  `NoticeAlert` under the header, above the filters and the table: "Buyers can't contact you or
+  send you a cart until you add your WhatsApp.", with "Add WhatsApp", to `settings/details`, or,
+  without `account:details:change`, without the button. It goes once the account has one.
 - The tab's title is "Wines · Casa Ferreira · lume". While it loads it shows its skeleton,
   `WinesSkeleton`: the header with a bar for its line, the filters and five rows.
 
@@ -74,7 +74,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
 | [Without `cellar:wines:add`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-read-only) | No "Add a wine"; "Import" stays with `cellar:imports:start` | The page |
 | [No shared link yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-address) | Under the title, "Set the shared link to show your published wines.", linking to Shared link; without `account:address:claim`, "No shared link yet." | `SharedLinkLine` |
-| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-whatsapp) | The notice above the table | The page |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-whatsapp) | The notice under the header, above the filters and the table | The page |
 | [Couldn't load more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-load-more-failed) | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
 
 ## Milestones

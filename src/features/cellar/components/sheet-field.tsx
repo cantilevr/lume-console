@@ -135,7 +135,7 @@ function SheetEditor({ accountId, wine, onChanged, isFormSaving }: EditorProps) 
       <ConfirmDialog
         isOpen={sheet.isAsking}
         title={t("removeSheetTitle")}
-        description={t("removeSheetBodyEarly")}
+        description={t("removeSheetBody")}
         confirm={t("remove")}
         cancel={t("cancel")}
         onConfirm={sheet.remove}

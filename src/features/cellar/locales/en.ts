@@ -39,6 +39,7 @@ export const en = {
   copied: "Copied",
   open: "Open",
   addWhatsapp: "Add WhatsApp",
+  noWhatsappContact: "Buyers can't contact you until you add your WhatsApp.",
   sharedLinkNone: "Set the shared link to show your published wines.",
   sharedLinkNoneReadOnly: "No shared link yet.",
   noWhatsappLinkEarly: "Buyers can browse, but can't contact you until you add your WhatsApp.",
@@ -91,7 +92,8 @@ export const en = {
   more: "More",
   remove: "Remove",
   removeWineTitle: "Remove this wine?",
-  removeWineBodyEarly: "Its photo and technical sheet go with it. This can't be undone.",
+  removeWineBody:
+    "It leaves the shared link, with its photo and technical sheet. This can't be undone.",
   wineRemoved: "Wine removed.",
   removeFailed: "Couldn't remove the wine. Try again.",
   changedElsewhere: "This wine was changed by someone else. Check it and try again.",
@@ -120,7 +122,7 @@ export const en = {
   sheetFailed: "Couldn't upload the technical sheet. Try again.",
   "cellar.sheet.not_uploaded": "Couldn't upload the technical sheet. Try again.",
   removeSheetTitle: "Remove the technical sheet?",
-  removeSheetBodyEarly: "It's removed from the wine.",
+  removeSheetBody: "Buyers won't see it on the shared link.",
   sheetRemoveFailed: "Couldn't remove the technical sheet. Try again.",
   wineDrafted_one:
     "{{count}} published wine is named only in {{language}} and goes back to drafts.",

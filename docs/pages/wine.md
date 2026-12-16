@@ -113,10 +113,9 @@ The upload gives up after 120 seconds, 10 MB being longer on a slow line.
 ## Milestones
 
 The page comes with the Catalogue milestone, publishing included: published is what the shared link
-will show. Until the Shared catalogue milestone, `removeWineBody` and `removeSheetBody` don't name the
-shared link: `removeWineBodyEarly` and `removeSheetBodyEarly`. Live updates come with the Import
-milestone: until then, no stream message reloads the wine or shows the stale alert at once, and a
-stale form is found by the 409 on saving.
+shows, from the Shared catalogue milestone, whose remove dialogs name it. Live updates come with the
+Import milestone: until then, no stream message reloads the wine or shows the stale alert at once,
+and a stale form is found by the 409 on saving.
 
 ## States
 
@@ -182,7 +181,6 @@ stale form is found by the 409 on saving.
 | `removeWineTitle` | Remove this wine? | Remover este vinho? |
 | `removeWineBody` | It leaves the shared link, with its photo and technical sheet. This can't be undone. | Sai do link partilhado, com a fotografia e a ficha técnica. Não é possível desfazer. |
 | `wineRemoved` | Wine removed. | Vinho removido. |
-| `removeWineBodyEarly`, before Shared catalogue | Its photo and technical sheet go with it. This can't be undone. | A fotografia e a ficha técnica vão com ele. Não é possível desfazer. |
 | `changedElsewhere` | This wine was changed by someone else. Check it and try again. | Este vinho foi alterado por outra pessoa. Verifique-o e tente de novo. |
 | `removeFailed` | Couldn't remove the wine. Try again. | Não foi possível remover o vinho. Tente de novo. |
 | `cellar.wine.not_found` | This wine was removed. | Este vinho foi removido. |
@@ -205,7 +203,6 @@ stale form is found by the 409 on saving.
 | `sheetFailed`, also `cellar.sheet.not_uploaded` | Couldn't upload the technical sheet. Try again. | Não foi possível carregar a ficha técnica. Tente de novo. |
 | `removeSheetTitle` | Remove the technical sheet? | Remover a ficha técnica? |
 | `removeSheetBody` | Buyers won't see it on the shared link. | Os compradores deixam de a ver no link partilhado. |
-| `removeSheetBodyEarly`, before Shared catalogue | It's removed from the wine. | É removida do vinho. |
 | `sheetRemoveFailed` | Couldn't remove the technical sheet. Try again. | Não foi possível remover a ficha técnica. Tente de novo. |
 | `change` | Change | Alterar |
 | `notSet` | Not set | Não definido |

@@ -37,6 +37,7 @@ export const pt = {
   copied: "Copiado",
   open: "Abrir",
   addWhatsapp: "Adicionar WhatsApp",
+  noWhatsappContact: "Os compradores não o podem contactar até adicionar o seu WhatsApp.",
   sharedLinkNone: "Defina o link partilhado para mostrar os vinhos publicados.",
   sharedLinkNoneReadOnly: "Ainda sem link partilhado.",
   noWhatsappLinkEarly:
@@ -90,7 +91,8 @@ export const pt = {
   more: "Mais",
   remove: "Remover",
   removeWineTitle: "Remover este vinho?",
-  removeWineBodyEarly: "A fotografia e a ficha técnica vão com ele. Não é possível desfazer.",
+  removeWineBody:
+    "Sai do link partilhado, com a fotografia e a ficha técnica. Não é possível desfazer.",
   wineRemoved: "Vinho removido.",
   removeFailed: "Não foi possível remover o vinho. Tente de novo.",
   changedElsewhere: "Este vinho foi alterado por outra pessoa. Verifique-o e tente de novo.",
@@ -120,7 +122,7 @@ export const pt = {
   sheetFailed: "Não foi possível carregar a ficha técnica. Tente de novo.",
   "cellar.sheet.not_uploaded": "Não foi possível carregar a ficha técnica. Tente de novo.",
   removeSheetTitle: "Remover a ficha técnica?",
-  removeSheetBodyEarly: "É removida do vinho.",
+  removeSheetBody: "Os compradores deixam de a ver no link partilhado.",
   sheetRemoveFailed: "Não foi possível remover a ficha técnica. Tente de novo.",
   wineDrafted_one: "{{count}} vinho publicado só tem nome em {{language}} e volta a rascunho.",
   wineDrafted_other: "{{count}} vinhos publicados só têm nome em {{language}} e voltam a rascunho.",

@@ -19,4 +19,23 @@ describe("NoticeAlert", () => {
     expect(screen.getByRole("alert").textContent).toBe("Changed elsewhere.Load the latest");
     expect(onAction).toHaveBeenCalledOnce();
   });
+
+  it("draws a link given in place of its button", () => {
+    // when
+    render(<NoticeAlert message="No WhatsApp yet." link={<a href="/details">Add WhatsApp</a>} />);
+
+    // then
+    const link = screen.getByRole("link", { name: "Add WhatsApp" });
+    expect(link.getAttribute("href")).toBe("/details");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("announces its message alone when it has no action", () => {
+    // when
+    render(<NoticeAlert message="No WhatsApp yet." link={false} />);
+
+    // then
+    expect(screen.getByRole("alert").textContent).toBe("No WhatsApp yet.");
+    expect(screen.queryByRole("link")).toBeNull();
+  });
 });
