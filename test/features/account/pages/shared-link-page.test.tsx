@@ -39,6 +39,17 @@ async function typeAddress(
   await user.type(field, address);
 }
 
+function cellarLine() {
+  const main = within(screen.getByRole("main"));
+  return main.queryByText("Cellar")?.closest<HTMLElement>("[data-slot=link-row]") ?? null;
+}
+
+function theCellarLine() {
+  const line = cellarLine();
+  if (!line) throw new Error("no Cellar line");
+  return within(line);
+}
+
 describe("Shared link", () => {
   it("asks an owner with no address yet to choose one", async () => {
     // when
@@ -208,5 +219,82 @@ describe("Shared link", () => {
     // then
     const dialog = await screen.findByRole("alertdialog", { name: "Alterar o link partilhado?" });
     expect(within(dialog).getByRole("button", { name: "Alterar" })).toBeDefined();
+  });
+
+  it("shows Cellar's link, with Copy and Open, once there's an address", async () => {
+    // when
+    await openAsOwner({ address: "quinta-x", products: ["cellar"] });
+
+    // then
+    const line = theCellarLine();
+    expect(line.getByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
+    expect(line.getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(line.getByRole("link", { name: "Open" }).getAttribute("href")).toBe(
+      "https://cellar.lumeserve.com/quinta-x",
+    );
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("shows no link before there's an address", async () => {
+    // when
+    await openAsOwner({ address: null, products: ["cellar"] });
+
+    // then
+    expect(cellarLine()).toBeNull();
+  });
+
+  it("shows Cellar's link once a first address is saved", async () => {
+    // given
+    const { user, account } = await openAsOwner({ address: null, products: ["cellar"] });
+    recordClaims(account.id, { ...account, address: "quinta-x" });
+
+    // when
+    await typeAddress(user, "quinta-x");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
+    expect(theCellarLine().getByRole("button", { name: "Copy" })).toBeDefined();
+  });
+
+  it("shows no Cellar line with Cellar off, and the address can still be set", async () => {
+    // when
+    await openAsOwner({ address: "quinta-x", products: ["menu"] });
+
+    // then
+    expect(cellarLine()).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Address" })).toBeDefined();
+  });
+
+  it("shows no Cellar line to someone who may not list its wines", async () => {
+    // given
+    const someone = anOwnerWithout(["cellar:wines:list"], {
+      address: "quinta-x",
+      products: ["cellar"],
+    });
+
+    // when
+    renderRoute(`/accounts/${someone.accounts[0]?.id}/settings/shared-link`, { as: someone });
+
+    // then
+    expect(await screen.findByRole("textbox", { name: "Address" })).toBeDefined();
+    expect(cellarLine()).toBeNull();
+  });
+
+  it("shows Cellar's link as a value, without Copy and Open, to someone who may not claim an address", async () => {
+    // given
+    const someone = anOwnerWithout(["account:address:claim"], {
+      address: "quinta-x",
+      products: ["cellar"],
+    });
+
+    // when
+    renderRoute(`/accounts/${someone.accounts[0]?.id}/settings/shared-link`, { as: someone });
+
+    // then
+    expect(await screen.findByText("cellar.lumeserve.com/quinta-x")).toBeDefined();
+    const line = theCellarLine();
+    expect(line.queryByRole("button")).toBeNull();
+    expect(line.queryByRole("link")).toBeNull();
   });
 });

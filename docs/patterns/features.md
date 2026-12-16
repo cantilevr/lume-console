@@ -188,7 +188,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
 | `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; lines under its description, its children, each a `ConfirmDialogLine` in the description's style, all describing it (a removal's wines); confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it waits for its owner's `focusOnClose`, if it has one, and gives focus back to what had it when it opened, if that's still there, unless something else has it by then: leaving with changes, removing the logo, saving before publishing |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
-| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
+| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it, saying it's copied for 2 seconds (`useCopied`, shared with `LinkRow`) |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
 | `BarPage` | A bar across the top, with a brand, what's beside it, muted, and an `action` after it (Sign out), and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
@@ -225,6 +225,7 @@ Cellar's pages need these too:
 | `FileRow` | A bordered row: a file's icon, its name, a link opening the file in a new tab when it has one, a line under it, and its actions, or a spinner in their place while busy; a destructive border when invalid: a wine's technical sheet |
 | `FileField` | A fieldset with a legend, its file (a `FileRow`, a `FileButton` or "Not set"), and under it an optional hint with a polite status, or an error with a footer; it takes the first file dropped on it, keeps any drop from the browser, and can take focus, as `ImageField` does |
 | `FieldColumns` | Fields side by side in two columns from `md` up, one under the other below it: a wine's photo and sheet |
+| `LinkRow` | A bordered row: a name, its address under it without the scheme, and, given their labels, Copy, which says it's copied for 2 seconds, and Open, in a new tab; under them an optional notice, an `Alert` with its message and an optional action under it: Shared link's product lines |
 | `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures and the link |
 
 ## How a page is cut into parts

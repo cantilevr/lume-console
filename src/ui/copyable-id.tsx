@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { Check, Copy } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { Button } from "@/ui/button";
+import { useCopied } from "@/ui/use-copied";
 
 type Props = {
   label: string;
@@ -12,20 +12,9 @@ type Props = {
 };
 
 const shownLength = 8;
-const copiedForMs = 2000;
 
 function CopyableId({ label, value, copyLabel, copiedLabel, align = "center" }: Props) {
-  const [isCopied, setIsCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  async function onCopy() {
-    await navigator.clipboard.writeText(value);
-    setIsCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setIsCopied(false), copiedForMs);
-  }
+  const { isCopied, copy } = useCopied(value);
 
   return (
     <p
@@ -41,7 +30,7 @@ function CopyableId({ label, value, copyLabel, copiedLabel, align = "center" }: 
         variant="ghost"
         size="icon-xs"
         aria-label={isCopied ? copiedLabel : copyLabel}
-        onClick={onCopy}
+        onClick={() => void copy()}
       >
         {isCopied ? <Check /> : <Copy />}
       </Button>
