@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus, Search, Wine } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useAccount } from "@/features/account";
 import { hasFilters, useWines, type WineFilterValues } from "@/features/cellar/api/use-wines";
 import { SharedLinkLine } from "@/features/cellar/components/shared-link-line";
 import { WineFilters, WineFiltersSkeleton } from "@/features/cellar/components/wine-filters";
@@ -13,6 +14,7 @@ import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
 import { Button } from "@/ui/button";
 import { DataTableSkeleton } from "@/ui/data-table";
 import { FailureAlert } from "@/ui/failure-alert";
+import { NoticeAlert } from "@/ui/notice-alert";
 import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
 import { PageMessage } from "@/ui/page-message";
@@ -39,6 +41,7 @@ export function WinesPage({ accountId, filters }: Props) {
         description={<SharedLinkLine accountId={accountId} />}
         actions={canAdd && <AddWine accountId={accountId} />}
       />
+      <NoWhatsapp accountId={accountId} />
       {!hasNone && (
         <WineFilters
           accountId={accountId}
@@ -90,6 +93,30 @@ function AddWine({ accountId }: AddWineProps) {
         {t("addWine")}
       </Link>
     </Button>
+  );
+}
+
+type NoWhatsappProps = {
+  accountId: string;
+};
+
+// Without a WhatsApp contact, buyers can't reach the seller: the way to add one, for whoever may.
+function NoWhatsapp({ accountId }: NoWhatsappProps) {
+  const { t } = useTranslation("cellar");
+  const { whatsapp } = useAccount(accountId);
+  const { can } = useAccess();
+  if (whatsapp !== null) return null;
+  return (
+    <NoticeAlert
+      message={t("noWhatsappContact")}
+      link={
+        can("account:details:change") && (
+          <Link to="/accounts/$accountId/settings/details" params={{ accountId }}>
+            {t("addWhatsapp")}
+          </Link>
+        )
+      }
+    />
   );
 }
 

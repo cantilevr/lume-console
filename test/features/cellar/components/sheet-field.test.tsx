@@ -418,7 +418,7 @@ describe("SheetField", () => {
     );
     await user.click(button("Remove"));
     const dialog = screen.getByRole("alertdialog", { name: "Remove the technical sheet?" });
-    expect(within(dialog).getByText("It's removed from the wine.")).toBeDefined();
+    expect(within(dialog).getByText("Buyers won't see it on the shared link.")).toBeDefined();
 
     // when
     await user.click(within(dialog).getByRole("button", { name: "Remove" }));

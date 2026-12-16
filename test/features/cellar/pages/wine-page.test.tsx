@@ -398,7 +398,9 @@ describe("A wine", () => {
     // then
     const dialog = screen.getByRole("alertdialog", { name: "Remove this wine?" });
     expect(
-      within(dialog).getByText("Its photo and technical sheet go with it. This can't be undone."),
+      within(dialog).getByText(
+        "It leaves the shared link, with its photo and technical sheet. This can't be undone.",
+      ),
     ).toBeDefined();
     expect(within(dialog).getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(
       true,

@@ -185,7 +185,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
 | `FieldActions` | A form's row of buttons, with a polite status beside them: Save, Discard and "Saved" |
 | `FormSkeleton` | A label and an input for each field, and a place for an image and its button when there's one: the details' skeleton |
-| `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
+| `NoticeAlert` | A neutral `Alert` with a message and, beside it, a button ("Load the latest"), or a link drawn as one, the app's own through `asChild` (Wines' "Add WhatsApp"), or neither |
 | `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; lines under its description, its children, each a `ConfirmDialogLine` in the description's style, all describing it (a removal's wines); confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it waits for its owner's `focusOnClose`, if it has one, and gives focus back to what had it when it opened, if that's still there, unless something else has it by then: leaving with changes, removing the logo, saving before publishing |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
 | `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it, saying it's copied for 2 seconds (`useCopied`, shared with `LinkRow` and `CopyableLink`) |
