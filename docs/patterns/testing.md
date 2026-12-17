@@ -13,8 +13,8 @@ check in the pull request.
 `test/ui/` runs in Vitest's browser mode, in Chromium, since a height can only be measured where CSS
 is laid out; every other test runs in jsdom. Its tests share `test/ui/control-height.ts`, which sets
 the pointer and measures a control, and `test/ui/breakpoints.ts`, which gives the widths either side
-of a lume-tokens breakpoint, so a component that switches at one is tested at the token's value. Its project lists the app's dependencies in `optimizeDeps.include`, so Vite
-bundles them before the first test rather than finding them mid-run and reloading the browser, which
+of a lume-tokens breakpoint, so a component that switches at one is tested at the token's value.
+Its project lists the app's dependencies in `optimizeDeps.include`, so Vite bundles them before the first test rather than finding them mid-run and reloading the browser, which
 fails whichever test file is loading; a dependency it warns about ("optimized dependencies changed")
 is added there.
 
