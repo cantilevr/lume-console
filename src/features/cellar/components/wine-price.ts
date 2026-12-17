@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { Offer, Wine } from "@/features/cellar/api/use-wines";
+import type { Offer, Wine } from "@/features/cellar/model/wine";
 import { formattedMoney, formattedNumber } from "@/platform/i18n/formats";
 import type { Language } from "@/platform/i18n/language";
 

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account";
-import type { NewWine } from "@/features/cellar/api/use-add-wine";
-import type { WineChange } from "@/features/cellar/api/use-change-wine";
-import { type SuggestField, useSuggestions } from "@/features/cellar/api/use-suggestions";
+import { useSuggestions } from "@/features/cellar/api/use-suggestions";
+import type { SuggestField } from "@/features/cellar/model/suggestion";
+import type { NewWine, WineChange } from "@/features/cellar/model/wine";
 import { useAccess } from "@/platform/access/use-access";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { ComboboxField } from "@/platform/forms/combobox-field";

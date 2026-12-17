@@ -43,7 +43,7 @@ describe("useAddWine", () => {
     expect(result.current.permission).toBe("cellar:wines:add");
   });
 
-  it("puts the answer in the cache as that wine, so its page opens without loading it", async () => {
+  it("puts the answer in the cache as that wine, so its page opens without loading it, and gives it back as cellar's model", async () => {
     // given
     const accountId = crypto.randomUUID();
     const added = aWine({ producer: "Niepoort" });
@@ -51,9 +51,10 @@ describe("useAddWine", () => {
     api.use(answer("post", `/accounts/${accountId}/cellar/wines`, added));
 
     // when
-    await act(() => result.current.run(newWine));
+    const mapped = await act(() => result.current.run(newWine));
 
     // then
+    expect(mapped).toEqual(added);
     expect(queryClient.getQueryData(wineQuery(accountId, added.id).queryKey)).toEqual(added);
   });
 

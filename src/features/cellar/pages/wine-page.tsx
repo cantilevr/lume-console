@@ -9,13 +9,11 @@ import {
   changeWineMaxima,
   changeWineSchema,
   useChangeWine,
-  type WineChange,
 } from "@/features/cellar/api/use-change-wine";
 import { usePublishWine } from "@/features/cellar/api/use-publish-wine";
 import { useRemoveWine } from "@/features/cellar/api/use-remove-wine";
 import { useUnpublishWine } from "@/features/cellar/api/use-unpublish-wine";
 import { isWineGone, useReloadWine, useWine } from "@/features/cellar/api/use-wine";
-import type { Wine } from "@/features/cellar/api/use-wines";
 import { MissingAlert } from "@/features/cellar/components/missing-alert";
 import { PhotoField } from "@/features/cellar/components/photo-field";
 import { SheetField } from "@/features/cellar/components/sheet-field";
@@ -24,6 +22,7 @@ import { WineForm } from "@/features/cellar/components/wine-form";
 import { wineTitle } from "@/features/cellar/components/wine-name";
 import { WineStatusBadge } from "@/features/cellar/components/wine-status-badge";
 import { WineThumbnail } from "@/features/cellar/components/wine-thumbnail";
+import type { Wine, WineChange } from "@/features/cellar/model/wine";
 import { useAccess } from "@/platform/access/use-access";
 import { isAccessChanged } from "@/platform/api/access-changed";
 import { isApiFailure } from "@/platform/api/failures";

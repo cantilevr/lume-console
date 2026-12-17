@@ -32,7 +32,7 @@ describe("usePreparePhotoUpload", () => {
     expect(result.current.permission).toBe("cellar:photos:upload");
   });
 
-  it("asks for an upload of the file's type and size, for the wine", async () => {
+  it("asks for an upload of the file's type and size, for the wine, and gives where to upload it", async () => {
     // given
     const accountId = crypto.randomUUID();
     const wineId = crypto.randomUUID();
@@ -58,7 +58,7 @@ describe("usePreparePhotoUpload", () => {
 
     // then
     expect(sent).toEqual([{ contentType: "image/webp", size: 10 }]);
-    expect(answered).toEqual(upload);
+    expect(answered).toEqual({ url: upload.url, key: upload.key });
   });
 });
 

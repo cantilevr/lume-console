@@ -5,8 +5,8 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { reloadAfterRefusal } from "./reload-after-refusal";
 import { reloadWineLists } from "./reload-wine-lists";
-import { wineQuery } from "./use-wine";
-import type { Wine } from "./use-wines";
+import { wineOf, wineQuery } from "./use-wine";
+import type { Wine } from "@/features/cellar/model/wine";
 import { useAction } from "@/platform/access/use-action";
 import { inTurn } from "@/platform/api/in-turn";
 
@@ -28,7 +28,7 @@ export function useUnpublishWine(accountId: string, wineId: string, onChanged?: 
     return inTurn(queryClient, wine.queryKey, async () => {
       const { version } = await queryClient.query({ ...wine, staleTime: "static" });
       try {
-        const changed = await action.run({ accountId, wineId, params: { version } });
+        const changed = wineOf(await action.run({ accountId, wineId, params: { version } }));
         onChanged?.(version, changed);
         return changed;
       } catch (error) {

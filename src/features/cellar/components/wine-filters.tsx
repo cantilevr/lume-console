@@ -1,13 +1,10 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type SuggestField, useSuggestions } from "@/features/cellar/api/use-suggestions";
-import {
-  filterTextOf,
-  hasFilters,
-  type WineFilterValues,
-  wineStatusOf,
-} from "@/features/cellar/api/use-wines";
+import { useSuggestions } from "@/features/cellar/api/use-suggestions";
+import { filterTextOf, hasFilters, wineStatusOf } from "@/features/cellar/api/use-wines";
+import type { SuggestField } from "@/features/cellar/model/suggestion";
+import type { WineFilterValues } from "@/features/cellar/model/wine";
 import { Button } from "@/ui/button";
 import { Combobox } from "@/ui/combobox";
 import { FilterBar, FilterBarSkeleton } from "@/ui/filter-bar";

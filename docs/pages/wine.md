@@ -23,7 +23,7 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
 | `POST .../sheet/upload`, `usePrepareSheetUpload`, then the `PUT` to storage, then `PUT .../sheet`, `useChangeSheet` | A PDF picked or dropped, with `cellar:sheets:upload` and `cellar:sheets:change` |
 | `DELETE .../sheet?version=`, `useRemoveSheet` | Remove the sheet, once confirmed, with `cellar:sheets:remove` |
 
-- **Save sends the whole wine,** `ChangeWineRequest`, since the API replaces it: every field, the
+- **Save sends the whole wine,** `WineChange`, the API's `ChangeWineRequest`, since the API replaces it: every field, the
   unchanged ones too, and each format with its `id`, so a format keeps its id while its price changes.
   The form counts changes and shows Discard and "Saved" as every form does (see `forms.md`).
   `useChangeWine` puts the answer in the cache as the wine, and loads the

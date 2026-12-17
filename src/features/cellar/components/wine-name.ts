@@ -1,4 +1,4 @@
-import type { Wine } from "@/features/cellar/api/use-wines";
+import type { Wine } from "@/features/cellar/model/wine";
 import type { Language } from "@/platform/i18n/language";
 
 export function translatedIn(

@@ -5,7 +5,7 @@ import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { aPageOf } from "../../../builders/account";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
-import { aWine } from "../../../builders/wine";
+import { aWine, type BuiltWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
 import type { Person } from "@/platform/testing/render-route";
@@ -19,7 +19,7 @@ function aPng(bytes = 1024) {
 }
 
 async function openWine(
-  wine: Partial<WineResponse> = {},
+  wine: Partial<BuiltWine> = {},
   as: Person = anOwner({ products: ["cellar"] }),
 ) {
   const [account] = as.accounts;

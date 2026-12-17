@@ -1,5 +1,5 @@
 import { Wine as Bottle } from "lucide-react";
-import type { Wine } from "@/features/cellar/api/use-wines";
+import type { Wine } from "@/features/cellar/model/wine";
 import { Thumbnail } from "@/ui/thumbnail";
 
 type Props = {

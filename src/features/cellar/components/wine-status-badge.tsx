@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { Wine } from "@/features/cellar/api/use-wines";
+import type { Wine } from "@/features/cellar/model/wine";
 import { Badge } from "@/ui/badge";
 
 type Props = {
