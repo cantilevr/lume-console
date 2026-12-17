@@ -44,7 +44,7 @@ export default mergeConfig(
           },
           test: {
             name: "ui",
-            include: ["test/ui/**/*.test.tsx"],
+            include: ["test/ui/**/*.test.{ts,tsx}"],
             setupFiles: ["test/setup.ts"],
             browser: {
               enabled: true,
