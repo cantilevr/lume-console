@@ -4,6 +4,8 @@
 @import "@fontsource-variable/geist";
 @import "@cantilevr/lume-tokens/tokens.css";
 
+@plugin "@cantilevr/lume-tokens/tailwind";
+
 @theme inline {
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
