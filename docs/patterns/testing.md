@@ -6,7 +6,7 @@ A file with logic (a condition, a state, an effect) has a test, and so does ever
 that only lays out what it's given. Tests live in `test/`, mirroring `src/` path for path:
 `src/features/account/components/logo-field.tsx` is tested by
 `test/features/account/components/logo-field.test.tsx`. Files that only wire (`main.tsx`,
-`router.tsx`, the route tree, `index.ts`, `locales/`) have none: what they wire is proven by the tests
+`router.tsx`, the route tree, `index.ts`, `messages/`) have none: what they wire is proven by the tests
 of what they wire. Lint rules and other tooling aren't tested; a task that adds one describes its
 check in the pull request.
 

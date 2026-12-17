@@ -15,7 +15,7 @@ src/
       _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets Sentry's user and the language
       _signedIn/accounts/$accountId.tsx   loads the account and your accounts, and draws the shell
     shell/                  account-shell.tsx, account-switcher.tsx, shell-nav.tsx, person-menu.tsx,
-                            top-bar.tsx, place.ts (where a route is, for the top bar), and its locales/
+                            top-bar.tsx, place.ts (where a route is, for the top bar), and its messages/
   platform/                 what every feature uses, and nothing about any one feature
     api/                    the client's setup, the query client, the 401 and 403 handling, isApiFailure, isUnreachable,
                             uploadToStorage: the plain fetch PUT to a prepared URL, failing as no answer, giving up
@@ -111,7 +111,7 @@ features/account/
     whatsapp.ts             formattedWhatsapp, for the home's summary and the details
   storage/                  what it keeps in this browser
     last-account.ts         the last account you opened, as lume.lastAccount
-  locales/
+  messages/                 its words, pt.ts and en.ts, which app/i18n.ts gathers
     pt.ts
     en.ts
 ```
