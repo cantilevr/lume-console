@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { wineName } from "./wine-name";
 import { winePrice } from "./wine-price";
 import { WineStatusBadge } from "./wine-status-badge";
 import { WineThumbnail } from "./wine-thumbnail";
 import { useAccount } from "@/features/account";
 import type { Wine } from "@/features/cellar/model/wine";
+import { wineName } from "@/features/cellar/model/wine-name";
 import type { Language } from "@/platform/i18n/language";
 import { type Column, DataTable } from "@/ui/data-table";
 

@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { HomeModule } from "@/features/account/api/load-home";
 import { useAccount } from "@/features/account/api/use-account";
 import { AccountLogo } from "@/features/account/components/account-logo";
 import { AccountSummary } from "@/features/account/components/account-summary";
+import type { HomeModule } from "@/features/account/model/home-module";
 import { useAccess } from "@/platform/access/use-access";
 import { Button } from "@/ui/button";
 import { DescriptionListSkeleton } from "@/ui/description-list";

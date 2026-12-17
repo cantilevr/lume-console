@@ -35,6 +35,7 @@ takes `pendingMs` and `pendingMinMs` rather than writing 300 and 500.
 |---|---|---|
 | A page's test | What the page decides: which parts it shows for which permission, what its actions send, where they lead, which refusals its use cases give and where they show | Its parts' own states; `platform`'s machinery; styles, layout, wording |
 | A part's test | Its own states and actions, as its page doc lists them | The page around it |
+| A model's test, in `model/` | Its pure functions, called with the model: `wineTitle`, `missingText`. Its types are the type check's | The API, the pages |
 | A hook's test, in `api/` | Its permission, what it changes in the cache, and what it maps: the model it gives for the API's answer | The pages |
 | `platform`, file by file | `useDelayedPending` with fake timers; `useAction` with MSW; the forms, with a form of one or two fields written in the test; the route checks and the 401 and 403 handlers, called as the functions they are; `textFor`; switching language | Any feature |
 | Accessibility | No `axe` violations: one check per page, in its main state, inside its test | Anything else |

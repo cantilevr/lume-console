@@ -49,6 +49,23 @@ const noClientImportExpression = {
   selector: "ImportExpression[source.value=/^@cantilevr\\/lume-api-client/]",
   message: "Only a feature's api/ and platform/ import the client.",
 };
+const apiSource = "/^(\\.\\/|@\\/features\\/[^/]+\\/)api\\//";
+const noApiTypes = [
+  ...[
+    `ImportDeclaration[importKind='type'][source.value=${apiSource}]`,
+    `ImportDeclaration[source.value=${apiSource}] > ImportSpecifier[importKind='type']`,
+    `TSImportType[argument.literal.value=${apiSource}]`,
+    `ExportNamedDeclaration[exportKind='type'][source.value=${apiSource}]`,
+    `ExportNamedDeclaration[source.value=${apiSource}] > ExportSpecifier[exportKind='type']`,
+  ].map((selector) => ({
+    selector,
+    message: "A type comes from the feature's model/, not its api/.",
+  })),
+  {
+    selector: `ExportAllDeclaration[source.value=${apiSource}]`,
+    message: "Re-export from api/ by name, never with export *.",
+  },
+];
 const noHtmlElements = {
   selector: "JSXOpeningElement[name.name=/^[a-z]/]",
   message: "Pages, feature components and the shell are made of components, not HTML elements.",
@@ -62,6 +79,32 @@ const noClient = {
   group: ["@cantilevr/lume-api-client", "@cantilevr/lume-api-client/*"],
   message: "Only a feature's api/ and platform/ import the client.",
 };
+
+const sameFeature = (...types) => ({
+  to: {
+    element: {
+      types,
+      captured: { feature: "{{ from.element.captured.feature }}" },
+    },
+  },
+});
+const anotherFeaturesIndex = {
+  to: {
+    element: {
+      type: "feature",
+      fileInternalPath: "index.ts",
+      captured: { feature: `!(${products.join("|")})` },
+    },
+  },
+};
+const featureParts = [
+  "feature",
+  "feature-model",
+  "feature-api",
+  "feature-components",
+  "feature-pages",
+  "feature-storage",
+];
 
 const noAliasWithinFolder = {
   meta: { type: "suggestion", schema: [] },
@@ -130,6 +173,12 @@ export default tseslint.config(
       "import/resolver": { typescript: { project: "./tsconfig.app.json" } },
       "boundaries/elements": [
         { type: "app", pattern: "src/app", partialMatch: false },
+        ...["model", "api", "components", "pages", "storage"].map((part) => ({
+          type: `feature-${part}`,
+          pattern: `src/features/*/${part}`,
+          partialMatch: false,
+          capture: ["feature"],
+        })),
         {
           type: "feature",
           pattern: "src/features/*",
@@ -150,28 +199,37 @@ export default tseslint.config(
             { allow: { to: { module: { origin: ["external", "core"] } } } },
             {
               from: { element: { type: "app" } },
-              allow: { to: { element: { types: ["app", "feature", "platform", "ui"] } } },
+              allow: { to: { element: { types: ["app", ...featureParts, "platform", "ui"] } } },
             },
             {
               from: { element: { type: "feature" } },
               allow: [
-                {
-                  to: {
-                    element: {
-                      type: "feature",
-                      captured: { feature: "{{ from.element.captured.feature }}" },
-                    },
-                  },
-                },
-                {
-                  to: {
-                    element: {
-                      type: "feature",
-                      fileInternalPath: "index.ts",
-                      captured: { feature: `!(${products.join("|")})` },
-                    },
-                  },
-                },
+                sameFeature(...featureParts),
+                anotherFeaturesIndex,
+                { to: { element: { types: ["platform", "ui"] } } },
+              ],
+            },
+            {
+              from: { element: { type: "feature-model" } },
+              allow: [
+                sameFeature("feature-model"),
+                anotherFeaturesIndex,
+                { to: { element: { type: "platform" } } },
+              ],
+            },
+            {
+              from: { element: { type: "feature-api" } },
+              allow: [
+                sameFeature("feature-api", "feature-model", "feature-storage"),
+                anotherFeaturesIndex,
+                { to: { element: { type: "platform" } } },
+              ],
+            },
+            {
+              from: { element: { types: ["feature-components", "feature-pages"] } },
+              allow: [
+                sameFeature("feature-components", "feature-pages", "feature-model", "feature-api"),
+                anotherFeaturesIndex,
                 { to: { element: { types: ["platform", "ui"] } } },
               ],
             },
@@ -234,10 +292,25 @@ export default tseslint.config(
         ...noPermissions,
         noClientImportExpression,
         noHtmlElements,
+        ...noApiTypes,
         ...actionThroughUseAction,
         ...useActionPermission,
       ],
       "react/forbid-component-props": ["error", { forbid: ["className", "style"] }],
+    },
+  },
+  {
+    files: ["src/features/*/index.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        noEnum,
+        ...noPermissions,
+        noClientImportExpression,
+        ...noApiTypes,
+        ...actionThroughUseAction,
+        ...useActionPermission,
+      ],
     },
   },
 );

@@ -86,12 +86,13 @@ features/account/
   model/                    account's own types for what it shows, which its hooks take and give
     account.ts              Account, Product, and what its forms send: AccountDetailsChange, LanguagesChange, AddressClaim
     logo.ts                 LogoUpload, LogoUploadTarget, LogoChange
+    home-module.ts          HomeModule and NamedOnlyIn, the type of modules.ts' parts (below)
   api/                      one file per use case, mapping the API's answers into model/
     use-account.ts          accountOf, the API's account as Account; useAccount, selecting it from
                             platform/access's accountQuery, whose cache keeps the API's answer;
                             loadAccount; accountName, for the tab's title
     use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
-    load-home.ts            loadHome, the home's loader, and HomeModule, the type of modules.ts' parts
+    load-home.ts            loadHome, the home's loader, running each module's loadCard
     use-change-account-details.ts
     use-change-languages.ts
     use-prepare-logo-upload.ts  usePrepareLogoUpload, and checkedLogo: a file checked against the request's schema
@@ -122,18 +123,43 @@ features/account/
 ```
 
 - A feature uses `platform/`, and another feature only through its `index.ts`.
+- A feature's folders are layers, as lume-cellar's are (its `docs/patterns/layout.md`), and lint
+  keeps what each imports (see `conventions.md`, Rules lint enforces):
+
+  | In a feature | Holds | Imports, of its own feature |
+  |---|---|---|
+  | `model/` | Its own types for what it shows, and pure functions on them | Only `model/` |
+  | `api/` | One file per use case, mapping the API's answers into `model/` | `api/`, `model/`, `storage/` |
+  | `components/`, `pages/` | Its parts and its pages, taking and showing `model/`'s types | `components/`, `pages/`, `model/`, and `api/`'s hooks and functions, never a type |
+  | `storage/` | What it keeps in this browser | Nothing |
+  | `index.ts`, `messages/` | What others may use; its words | Anything |
+
+  Each but `storage/`, which uses only the browser, may also import `platform/` and another
+  feature's `index.ts`; `components/` and `pages/` may also import `ui/`, and `model/` and `api/`
+  never do. Console differs from lume-cellar in three ways:
+  its components and pages call `api/`'s hooks, since a query runs in the browser, where lume-cellar
+  calls the API on the server and passes the model down; a `model/` imports `platform/`, for
+  `Language`; and `api/` keeps what the browser holds through `storage/`, which lume-cellar has no
+  need for.
 - `api/` has no `index.ts`: a page imports the hook it needs from its file.
 - `model/` holds the feature's own types for what it shows, and is the contract between `api/` and
   its pages and components, as lume-cellar's features have: the API client's types appear only in
-  `api/`, whose hooks take and give `model/`'s types. A query's cache keeps the API's answer, and its
-  hook maps it with `select`, so `platform/`'s handling, which reads the answer, is unchanged.
-  `identity`'s is `Me` and `SignInLinkRequest`; `cellar`'s is `Wine`, with its `Offer`s and
-  `WineStatus`, which `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's
-  `WineFilterValues`, what its form sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`,
-  `SheetUpload`, `UploadTarget`) and `SuggestField`. A model's union the API also has, as `Product`
-  or `LogoType`, lists the same values: a value only the API has fails the mapping's type check, and one only the model has fails
-  where it's sent back to the API or `platform/` (`hasModule`, a request). A wine's status, a string
-  in the API's answer though lume-api only sends `DRAFT` or `PUBLISHED`, is cast to `WineStatus`.
+  `api/`, whose hooks take and give `model/`'s types, and a type a page or a component names comes
+  from `model/`, never `api/`. The shell takes no type from `api/` either: not from the file, and not
+  through `index.ts`, which exports, and re-exports, no type from `api/`. A query's cache keeps the
+  API's answer, and its hook maps it with `select`, so `platform/`'s handling, which reads the
+  answer, is unchanged. `identity`'s is `Me` and `SignInLinkRequest`; `account`'s also holds
+  `HomeModule` (below); `cellar`'s is `Wine`, with its `Offer`s and `WineStatus`, which
+  `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's `WineFilterValues`, what its form
+  sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`, `SheetUpload`, `UploadTarget`),
+  `SuggestField`, and the home card's `WineCounts`; and its pure functions: `wine-name.ts`'
+  `wineName` and `wineTitle`, a wine's name and title in a language, and `missing-text.ts`'
+  `missingText`, the words naming a draft's missing fields, which `MissingAlert` and
+  `useChangeWine`'s refusal both write. A model's union the API also has, as `Product` or
+  `LogoType`, lists the same values: a value only the API has fails the mapping's type check, and
+  one only the model has fails where it's sent back to the API or `platform/` (`hasModule`, a
+  request). A wine's status, a string in the API's answer though lume-api only sends `DRAFT` or
+  `PUBLISHED`, is cast to `WineStatus`.
 - Routes live in `app/routes/`, since TanStack Router's plugin reads them only there. Each is a thin
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
@@ -142,7 +168,7 @@ features/account/
   home, `CellarLinkLine`, for Shared link, and `countNamedOnlyIn` and `WinesDrafted`, for Languages.
 - **`account` never imports a product** (lint enforces it), since a product imports `account`. `app/modules.ts` lists each
   product module's parts for the account's pages, `{ product, card, loadCard, linkLine, namedOnlyIn }`,
-  typed by `account` (`HomeModule`), and the home, Shared link and Languages routes pass them to their
+  typed by `account`'s model (`HomeModule`), and the home, Shared link and Languages routes pass them to their
   pages as props: the home's loader, `loadHome`, runs each `loadCard` whose module you have, and the
   home draws each `card` whose module you have,
   Shared link each `linkLine`, and Languages asks each `namedOnlyIn` for its count.

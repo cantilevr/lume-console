@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { HomeModule, NamedOnlyIn } from "@/features/account/api/load-home";
 import { useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import {
   changeLanguagesSchema,
@@ -9,6 +8,7 @@ import {
 } from "@/features/account/api/use-change-languages";
 import { LanguagesField } from "@/features/account/components/languages-field";
 import type { Account } from "@/features/account/model/account";
+import type { HomeModule, NamedOnlyIn } from "@/features/account/model/home-module";
 import { useAccess } from "@/platform/access/use-access";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { FormActions } from "@/platform/forms/form-actions";

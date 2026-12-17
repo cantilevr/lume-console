@@ -1,11 +1,6 @@
 import { getListWinesQueryKey, listWines } from "@cantilevr/lume-api-client";
 import { type QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
-import type { WineStatus } from "@/features/cellar/model/wine";
-
-export type WineCounts =
-  | { status: "loading" }
-  | { status: "failed" }
-  | { status: "loaded"; published: number; drafts: number };
+import type { WineCounts, WineStatus } from "@/features/cellar/model/wine";
 
 async function countOf(accountId: string, status: WineStatus, signal: AbortSignal) {
   const page = await listWines(accountId, { status, limit: 1, count: true }, { signal });
