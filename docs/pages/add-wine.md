@@ -13,7 +13,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | `POST /accounts/{accountId}/cellar/wines`, `useAddWine` | Save |
 | `GET /accounts/{accountId}/cellar/suggestions?field=&prefix=`, `useSuggestions` | Typing in the producer, region or a grape, with `cellar:wines:list`; without it, the fields take no suggestions |
 
-- Save sends the whole form, as `AddWineRequest`. A draft may be incomplete, so nothing is required
+- Save sends the whole form, as `NewWine`, the API's `AddWineRequest`. A draft may be incomplete, so nothing is required
   to save; the API refuses only what breaks a rule.
 - Once saved, Console goes to `/cellar/wines/{wineId}`, replacing this page in the history, with
   "Saved" beside the photo's hint for 3 seconds, so the next step is in view: the history state says

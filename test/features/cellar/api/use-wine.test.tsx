@@ -1,9 +1,15 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { type ReactNode, Suspense } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { aWine } from "../../../builders/wine";
-import { loadWine, useWine, wineQuery } from "@/features/cellar/api/use-wine";
+import { loadWine, useReloadWine, useWine, wineQuery } from "@/features/cellar/api/use-wine";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api, refuse } from "@/platform/testing/api";
 
@@ -121,5 +127,36 @@ describe("useWine", () => {
       }),
     );
     expect(queryClient.getQueryData(wineQuery(accountId, wine.id).queryKey)).toEqual(wine);
+  });
+});
+
+describe("useReloadWine", () => {
+  it("reads the wine afresh, and gives it as cellar's model", async () => {
+    // given
+    const accountId = crypto.randomUUID();
+    const wine = aWine({ version: 1 });
+    const latest = aWine({ ...wine, producer: "Niepoort", version: 2 });
+    api.use(answer("get", `/accounts/${accountId}/cellar/wines/${wine.id}`, latest));
+    const queryClient = aQueryClient();
+    queryClient.setQueryData(wineQuery(accountId, wine.id).queryKey, wine);
+    const router = (children: ReactNode) =>
+      createRouter({
+        routeTree: createRootRoute({ component: () => children }),
+        history: createMemoryHistory(),
+      });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router(children)} />
+      </QueryClientProvider>
+    );
+    const { result } = renderHook(() => useReloadWine(accountId, wine.id), { wrapper });
+    await waitFor(() => expect(result.current).not.toBeNull());
+
+    // when
+    const reloaded = await act(() => result.current());
+
+    // then
+    expect(reloaded).toEqual(latest);
+    expect(queryClient.getQueryData(wineQuery(accountId, wine.id).queryKey)).toEqual(latest);
   });
 });
