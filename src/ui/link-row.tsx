@@ -23,8 +23,6 @@ type Props = {
   notice?: Notice;
 };
 
-// A bordered row: a name, its address under it, without the scheme, and, with actions, Copy and
-// Open (a new tab); a notice under them, with its action, when there's one.
 function LinkRow({ name, href, actions, notice }: Props) {
   return (
     <div data-slot="link-row" className="flex flex-col gap-2 rounded-lg border p-4">

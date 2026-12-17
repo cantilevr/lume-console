@@ -14,10 +14,8 @@ type Props<Values extends FieldValues> = {
   max?: number;
   maxText?: string;
   suggestions: string[];
-  /**
-   * What's in its input and not added, as it changes: empty after an add, unless a duplicate was
-   * refused, and once it's left.
-   */
+  // What's in its input and not added, as it changes: empty after an add, unless a duplicate was
+  // refused, and once it's left.
   onTyped: (typed: string) => void;
 };
 

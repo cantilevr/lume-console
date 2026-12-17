@@ -11,11 +11,9 @@ export type SuggestionControl = {
     "aria-activedescendant": string | undefined;
     autoComplete: "off";
   };
-  /** Call as the input's text changes: the list opens on what's typed, the first highlighted. */
   onType: () => void;
-  /** Call first in the input's onKeyDown: true when it moved or picked, and the key is spent. */
+  // Call first in the input's onKeyDown: true when it moved or picked, and the key is spent.
   onKey: (event: React.KeyboardEvent<HTMLInputElement>) => boolean;
-  /** Call as the input is left. */
   onLeave: () => void;
 };
 
@@ -23,9 +21,7 @@ type Props = {
   label: string;
   suggestions: string[];
   onPick: (suggestion: string) => void;
-  /** While its input takes no text, as while saving or when full: no list, until typed in again. */
   isReadOnly?: boolean;
-  /** The element the list opens under, holding the input the control's props go on. */
   children: (control: SuggestionControl) => React.ReactElement;
 };
 

@@ -3,7 +3,7 @@ export const onePixelPng = Buffer.from(
   "base64",
 );
 
-/** The smallest PDF a reader opens: one empty page. */
+// The smallest PDF a reader opens: one empty page.
 export const onePagePdf = Buffer.from(
   [
     "%PDF-1.4",

@@ -10,7 +10,6 @@ type Props = {
   | { link?: React.ReactNode; action?: never; onAction?: never; isPending?: never }
 );
 
-// A neutral alert with a message and, beside it, a button or a link drawn as one.
 function NoticeAlert({ message, action, onAction, isPending = false, link }: Props) {
   return (
     <Alert className="items-center has-[>svg]:grid-cols-[auto_1fr_auto] has-data-[slot=alert-action]:pr-2.5">

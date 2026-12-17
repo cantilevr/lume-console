@@ -35,7 +35,6 @@ declare module "@tanstack/history" {
   }
 }
 
-/** The history state Add a wine opens the wine with, so its "Saved" shows beside the photo's hint. */
 export function wineSavedNow() {
   return { wineSavedAt: Date.now() };
 }

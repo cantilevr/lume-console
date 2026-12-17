@@ -10,7 +10,7 @@ type Props<Values extends FieldValues> = {
   label: string;
   description?: string;
   suggestions: string[];
-  /** What's typed in it, as it's typed; empty once a suggestion is picked or it's left. */
+  // What's typed in it, as it's typed; empty once a suggestion is picked or it's left.
   onTyped: (typed: string) => void;
 };
 

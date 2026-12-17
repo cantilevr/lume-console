@@ -33,7 +33,7 @@ Engineering conventions.
 | `async` and `await`, never `.then` chains | `promise/prefer-await-to-then` |
 | A failure is never caught only to hide it; only `platform/` turns errors into what's shown | `no-empty`, and review |
 | Booleans read as questions (`isSaving`, `canEdit`), hooks start with `use`, handlers with `on` | Review |
-| Comments only for what the code doesn't already say (see the Engineering conventions): in practice, almost none | Review |
+| Comments only for what the code doesn't already say (see the Engineering conventions): in practice, almost none. No doc comments (`/** */`): a unit, a constraint or a reason is a `//` line where it applies; shadcn's components in `ui/` keep upstream's comments, so their diff against shadcn stays clean | Review |
 | Code a reader follows top to bottom on first read: plain types written out, not derived; one job per file | Review |
 
 ## Rules lint enforces
