@@ -3,8 +3,8 @@ import { type QueryClient, useQuery } from "@tanstack/react-query";
 import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import { wineOf, wineQuery } from "./use-wine";
-import { wineTitle } from "@/features/cellar/components/wine-name";
 import type { Wine } from "@/features/cellar/model/wine";
+import { wineTitle } from "@/features/cellar/model/wine-name";
 import { accountQuery } from "@/platform/access/account-query";
 import type { Language } from "@/platform/i18n/language";
 

@@ -3,6 +3,12 @@ export type TranslatedText = Record<string, string> | null;
 
 export type WineStatus = "DRAFT" | "PUBLISHED";
 
+/** How many of the account's wines are published, and how many are drafts, as the home's card shows them. */
+export type WineCounts =
+  | { status: "loading" }
+  | { status: "failed" }
+  | { status: "loaded"; published: number; drafts: number };
+
 /** An amount in cents. */
 export type Money = {
   cents: number;

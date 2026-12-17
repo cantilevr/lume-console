@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aWine } from "../../../builders/wine";
-import { wineName, wineTitle } from "@/features/cellar/components/wine-name";
+import { wineName, wineTitle } from "@/features/cellar/model/wine-name";
 
 describe("wineName", () => {
   it("is the name in your language when the account has it", () => {

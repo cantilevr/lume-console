@@ -1,6 +1,6 @@
 import i18next from "i18next";
 import { describe, expect, it } from "vitest";
-import { missingText } from "@/features/cellar/components/missing-text";
+import { missingText } from "@/features/cellar/model/missing-text";
 
 const t = i18next.getFixedT(null, "cellar");
 

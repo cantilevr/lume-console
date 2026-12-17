@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { reloadWineLists } from "./reload-wine-lists";
 import { isWineGone, wineOf, wineQuery } from "./use-wine";
 import { useWineLanguages } from "./use-wine-languages";
-import { missingText } from "@/features/cellar/components/missing-text";
+import { missingText } from "@/features/cellar/model/missing-text";
 import type { WineChange } from "@/features/cellar/model/wine";
 import { useAction } from "@/platform/access/use-action";
 import { inTurn } from "@/platform/api/in-turn";

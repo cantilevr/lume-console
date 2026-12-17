@@ -1,6 +1,6 @@
 import { CircleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { missingText } from "./missing-text";
+import { missingText } from "@/features/cellar/model/missing-text";
 import type { Wine } from "@/features/cellar/model/wine";
 import type { Language } from "@/platform/i18n/language";
 import { Alert, AlertDescription, AlertTitle } from "@/ui/alert";

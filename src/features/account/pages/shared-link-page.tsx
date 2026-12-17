@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { HomeModule } from "@/features/account/api/load-home";
 import { useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import { claimAddressSchema, useClaimAddress } from "@/features/account/api/use-claim-address";
 import {
@@ -9,6 +8,7 @@ import {
   sharedLinkOf,
 } from "@/features/account/components/address-field";
 import type { Account } from "@/features/account/model/account";
+import type { HomeModule } from "@/features/account/model/home-module";
 import { useAccess } from "@/platform/access/use-access";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { FormActions } from "@/platform/forms/form-actions";

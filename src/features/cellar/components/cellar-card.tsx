@@ -3,7 +3,8 @@ import type { TFunction } from "i18next";
 import { Wine as Bottle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SharedLinkLine } from "./shared-link-line";
-import { useWineCounts, type WineCounts } from "@/features/cellar/api/use-wine-counts";
+import { useWineCounts } from "@/features/cellar/api/use-wine-counts";
+import type { WineCounts } from "@/features/cellar/model/wine";
 import { useAccess } from "@/platform/access/use-access";
 import { ModuleCard } from "@/ui/module-card";
 
