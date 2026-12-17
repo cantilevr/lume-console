@@ -130,8 +130,8 @@ features/account/
   `identity`'s is `Me` and `SignInLinkRequest`; `cellar`'s is `Wine`, with its `Offer`s and
   `WineStatus`, which `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's
   `WineFilterValues`, what its form sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`,
-  `SheetUpload`, `UploadTarget`) and `SuggestField`. A model's union the API also has, as `Product` or `LogoType`, lists the same
-  values: a value only the API has fails the mapping's type check, and one only the model has fails
+  `SheetUpload`, `UploadTarget`) and `SuggestField`. A model's union the API also has, as `Product`
+  or `LogoType`, lists the same values: a value only the API has fails the mapping's type check, and one only the model has fails
   where it's sent back to the API or `platform/` (`hasModule`, a request). A wine's status, a string
   in the API's answer though lume-api only sends `DRAFT` or `PUBLISHED`, is cast to `WineStatus`.
 - Routes live in `app/routes/`, since TanStack Router's plugin reads them only there. Each is a thin

@@ -139,14 +139,9 @@ describe("useReloadWine", () => {
     api.use(answer("get", `/accounts/${accountId}/cellar/wines/${wine.id}`, latest));
     const queryClient = aQueryClient();
     queryClient.setQueryData(wineQuery(accountId, wine.id).queryKey, wine);
-    const router = (children: ReactNode) =>
-      createRouter({
-        routeTree: createRootRoute({ component: () => children }),
-        history: createMemoryHistory(),
-      });
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router(children)} />
+        <RouterProvider router={routerShowing(children)} />
       </QueryClientProvider>
     );
     const { result } = renderHook(() => useReloadWine(accountId, wine.id), { wrapper });
@@ -160,3 +155,8 @@ describe("useReloadWine", () => {
     expect(queryClient.getQueryData(wineQuery(accountId, wine.id).queryKey)).toEqual(latest);
   });
 });
+
+function routerShowing(children: ReactNode) {
+  const root = createRootRoute({ component: () => children });
+  return createRouter({ routeTree: root, history: createMemoryHistory() });
+}
