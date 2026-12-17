@@ -149,15 +149,17 @@ features/account/
   through `index.ts`, which exports, and re-exports, no type from `api/`. A query's cache keeps the
   API's answer, and its hook maps it with `select`, so `platform/`'s handling, which reads the
   answer, is unchanged. `identity`'s is `Me` and `SignInLinkRequest`; `account`'s also holds
-  `HomeModule` (below); `cellar`'s is `Wine`, with its `Offer`s and `WineStatus`, which `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's
-  `WineFilterValues`, what its form sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`,
-  `SheetUpload`, `UploadTarget`), `SuggestField`, and the home card's `WineCounts`; and its pure
-  functions: `wine-name.ts`' `wineName` and `wineTitle`, a wine's name and title in a language, and
-  `missing-text.ts`' `missingText`, the words naming a draft's missing fields, which `MissingAlert`
-  and `useChangeWine`'s refusal both write. A model's union the API also has, as `Product`
-  or `LogoType`, lists the same values: a value only the API has fails the mapping's type check, and one only the model has fails
-  where it's sent back to the API or `platform/` (`hasModule`, a request). A wine's status, a string
-  in the API's answer though lume-api only sends `DRAFT` or `PUBLISHED`, is cast to `WineStatus`.
+  `HomeModule` (below); `cellar`'s is `Wine`, with its `Offer`s and `WineStatus`, which
+  `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's `WineFilterValues`, what its form
+  sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`, `SheetUpload`, `UploadTarget`),
+  `SuggestField`, and the home card's `WineCounts`; and its pure functions: `wine-name.ts`'
+  `wineName` and `wineTitle`, a wine's name and title in a language, and `missing-text.ts`'
+  `missingText`, the words naming a draft's missing fields, which `MissingAlert` and
+  `useChangeWine`'s refusal both write. A model's union the API also has, as `Product` or
+  `LogoType`, lists the same values: a value only the API has fails the mapping's type check, and
+  one only the model has fails where it's sent back to the API or `platform/` (`hasModule`, a
+  request). A wine's status, a string in the API's answer though lume-api only sends `DRAFT` or
+  `PUBLISHED`, is cast to `WineStatus`.
 - Routes live in `app/routes/`, since TanStack Router's plugin reads them only there. Each is a thin
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.
