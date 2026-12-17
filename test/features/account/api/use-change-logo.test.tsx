@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf, shownOf } from "../../../builders/account";
+import { anAccount, aPageOf } from "../../../builders/account";
 import { useChangeLogo } from "@/features/account/api/use-change-logo";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";
@@ -40,7 +40,7 @@ describe("useChangeLogo", () => {
 
     // then
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(changed);
-    expect(answered).toEqual(shownOf(changed));
+    expect(answered).toEqual({ ...changed, permissions: undefined });
     expect(queryClient.getQueryState(getListMyAccountsQueryKey())?.isInvalidated).toBe(true);
   });
 });

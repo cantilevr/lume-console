@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, shownOf } from "../../../builders/account";
+import { anAccount } from "../../../builders/account";
 import { useChangeLanguages } from "@/features/account/api/use-change-languages";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";
@@ -39,6 +39,6 @@ describe("useChangeLanguages", () => {
 
     // then
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(changed);
-    expect(answered).toEqual(shownOf(changed));
+    expect(answered).toEqual({ ...changed, permissions: undefined });
   });
 });

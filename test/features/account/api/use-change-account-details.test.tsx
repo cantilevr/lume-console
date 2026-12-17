@@ -9,7 +9,7 @@ import {
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf, shownOf } from "../../../builders/account";
+import { anAccount, aPageOf } from "../../../builders/account";
 import { useChangeAccountDetails } from "@/features/account/api/use-change-account-details";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";
@@ -54,7 +54,7 @@ describe("useChangeAccountDetails", () => {
 
     // then
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(changed);
-    expect(answered).toEqual(shownOf(changed));
+    expect(answered).toEqual({ ...changed, permissions: undefined });
     expect(queryClient.getQueryState(getListMyAccountsQueryKey())?.isInvalidated).toBe(true);
   });
 });

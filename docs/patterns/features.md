@@ -127,8 +127,9 @@ features/account/
   its pages and components, as lume-cellar's features have: the API client's types appear only in
   `api/`, whose hooks take and give `model/`'s types. A query's cache keeps the API's answer, and its
   hook maps it with `select`, so `platform/`'s handling, which reads the answer, is unchanged.
-  `identity`'s is `Me` and `SignInLinkRequest`. A model's union the API also has, as `Product`, lists
-  the same values, so the mapping fails the type check when they differ.
+  `identity`'s is `Me` and `SignInLinkRequest`. A model's union the API also has, as `Product` or `LogoType`,
+  lists the same values: a value only the API has fails the mapping's type check, and one only the
+  model has fails where it's sent back to the API or `platform/` (`hasModule`, a request).
 - Routes live in `app/routes/`, since TanStack Router's plugin reads them only there. Each is a thin
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.

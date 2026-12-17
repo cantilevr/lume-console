@@ -10,7 +10,7 @@ export function meQuery() {
   });
 }
 
-export function meOf({ id, email, name, language }: MeResponse): Me {
+function meOf({ id, email, name, language }: MeResponse): Me {
   return { id, email, name, language };
 }
 

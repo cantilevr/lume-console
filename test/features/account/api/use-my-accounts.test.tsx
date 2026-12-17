@@ -3,7 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { type ReactNode, Suspense } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf, shownOf } from "../../../builders/account";
+import { anAccount, aPageOf } from "../../../builders/account";
 import { useMyAccounts } from "@/features/account/api/use-my-accounts";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { api, apiUrl } from "@/platform/testing/api";
@@ -34,7 +34,12 @@ describe("useMyAccounts", () => {
     const { result } = renderHook(() => useMyAccounts(), { wrapper });
 
     // then
-    await waitFor(() => expect(result.current).toEqual([shownOf(adega), shownOf(casa)]));
+    await waitFor(() =>
+      expect(result.current).toEqual([
+        { ...adega, permissions: undefined },
+        { ...casa, permissions: undefined },
+      ]),
+    );
     expect(asked).toEqual(["limit=200", "limit=200&after=next-page"]);
   });
 });

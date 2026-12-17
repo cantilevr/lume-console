@@ -19,7 +19,7 @@ export function useRequestSignInLink() {
 
   async function run(request: SignInLinkRequest) {
     try {
-      await action.run({ data: { email: request.email } });
+      await action.run({ data: request });
       return secondsBetweenLinks;
     } catch (error) {
       if (isTooSoon(error)) return retryAfterOf(error);

@@ -4,7 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf, shownOf } from "../../../builders/account";
+import { anAccount, aPageOf } from "../../../builders/account";
 import { useRemoveLogo } from "@/features/account/api/use-remove-logo";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { api, apiUrl } from "@/platform/testing/api";
@@ -48,7 +48,7 @@ describe("useRemoveLogo", () => {
     // then
     expect(queries).toEqual(["?version=4"]);
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(removed);
-    expect(answered).toEqual(shownOf(removed));
+    expect(answered).toEqual({ ...removed, permissions: undefined });
     expect(queryClient.getQueryState(getListMyAccountsQueryKey())?.isInvalidated).toBe(true);
   });
 });
