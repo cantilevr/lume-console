@@ -16,7 +16,8 @@ modules' cards, a `ModuleCard` each, which each feature exports from its `index.
 
 - **Cellar's card,** `CellarCard`, from `features/cellar`, handed to the home by `app/modules.ts` (see
   `features.md`): "Cellar", "12 published, 3 drafts", the
-  shared link (`SharedLinkLine`, see `wines.md`), and "Open Cellar", to Wines. With no wines yet it
+  shared link (`SharedLinkLine`, see `wines.md`) in its body, whatever the counts' state, and "Open
+  Cellar", to Wines. With no wines yet it
   says "No wines yet.", and, with `cellar:wines:add`, offers "Add a wine" beside its name. It shows
   only with Cellar's module (`hasModule('cellar')`, see `access.md`).
 - The counts load in the route's loader, `account`'s `loadHome`, which loads each module's card you
@@ -49,7 +50,7 @@ until then, when the page is opened or the tab comes back.
 "Edit details" goes to `/accounts/{accountId}/settings/details`. The tab's title is "Home · Casa Ferreira
 · lume". While it loads it shows its skeleton,
 `HomeSkeleton`, the route's `pendingComponent` (see `data.md`): the header, the summary, and a
-`ModuleCardSkeleton` for each module you have.
+`ModuleCardSkeleton` for each module you have, with a bar for its line.
 
 ## Text
 

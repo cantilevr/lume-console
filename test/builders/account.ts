@@ -6,6 +6,7 @@ export function anAccount(account: Partial<AccountResponse> = {}): AccountRespon
     name: "Casa Ferreira",
     languages: ["pt"],
     logoUrl: null,
+    address: null,
     whatsapp: "+351912345678",
     products: ["cellar", "menu"],
     permissions: ["account:accounts:view"],

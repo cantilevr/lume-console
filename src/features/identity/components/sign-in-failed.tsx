@@ -1,5 +1,6 @@
 import { WifiOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AcceptTerms } from "./accept-terms";
 import { LanguageLinks } from "./language-links";
 import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
 import { Reference } from "@/platform/errors/reference";
@@ -23,6 +24,7 @@ export function SignInFailed({ traceId, onTryAgain }: Props) {
       title={t("failedTitle")}
       titleRef={titleRef}
       description={t("failedBody")}
+      finePrint={<AcceptTerms />}
       smallPrint={<LanguageLinks />}
     >
       <FieldGroup>

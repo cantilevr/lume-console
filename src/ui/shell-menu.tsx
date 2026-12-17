@@ -1,4 +1,4 @@
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown, ExternalLink } from "lucide-react";
 import * as React from "react";
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel } from "@/ui/dropdown-menu";
 import { SidebarMenuButton, useSidebar } from "@/ui/sidebar";
@@ -111,10 +111,27 @@ function ShellMenuLink({ icon, label, link }: MenuLinkProps) {
   );
 }
 
+type MenuExternalLinkProps = {
+  href: string;
+  children: string;
+};
+
+function ShellMenuExternalLink({ href, children }: MenuExternalLinkProps) {
+  return (
+    <DropdownMenuItem asChild>
+      <a href={href} target="_blank" rel="noreferrer">
+        <ExternalLink />
+        {children}
+      </a>
+    </DropdownMenuItem>
+  );
+}
+
 export {
   ShellIdentity,
   ShellIdentityButton,
   ShellMenuContent,
+  ShellMenuExternalLink,
   ShellMenuHeading,
   ShellMenuIdentity,
   ShellMenuLink,

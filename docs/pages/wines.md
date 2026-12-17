@@ -49,15 +49,16 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
   yet".
 - A wine with no vintage shows "NV", the trade's own mark for non-vintage.
 - The shared link shows under the title once the account has an address: `cellar.lumeserve.com/quinta-x`,
-  with Copy and Open (a new tab). Without one, the line says "Set the shared link to show your
+  muted, with Copy and Open (a new tab) as icon buttons after it (`CopyableLink`); Copy is named
+  "Copied" for 2 seconds. Without one, the line says "Set the shared link to show your
   published wines.", linking to `settings/shared-link`, or, without `account:address:claim`, "No
   shared link yet."
 - **Without a WhatsApp contact,** buyers can't ask about a wine or send a cart, so the page shows a
-  `NoticeAlert` above the table: "Buyers can't contact you or send you a cart until you add your
-  WhatsApp.", with "Add WhatsApp", to `settings/details`, or, without `account:details:change`,
-  without the button. It goes once the account has one.
+  `NoticeAlert` under the header, above the filters and the table: "Buyers can't contact you or
+  send you a cart until you add your WhatsApp.", with "Add WhatsApp", to `settings/details`, or,
+  without `account:details:change`, without the button. It goes once the account has one.
 - The tab's title is "Wines · Casa Ferreira · lume". While it loads it shows its skeleton,
-  `WinesSkeleton`: the header, the filters and five rows.
+  `WinesSkeleton`: the header with a bar for its line, the filters and five rows.
 
 ## States
 
@@ -73,7 +74,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines) | A bottle icon on a muted square, in the thumbnail's place | `WineThumbnail` |
 | [Without `cellar:wines:add`](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-read-only) | No "Add a wine"; "Import" stays with `cellar:imports:start` | The page |
 | [No shared link yet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-address) | Under the title, "Set the shared link to show your published wines.", linking to Shared link; without `account:address:claim`, "No shared link yet." | `SharedLinkLine` |
-| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-whatsapp) | The notice above the table | The page |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-no-whatsapp) | The notice under the header, above the filters and the table | The page |
 | [Couldn't load more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wines-load-more-failed) | `FailureAlert` under the table: "Couldn't load more wines. Try again.", with the reference; "Load more" stays | The page |
 
 ## Milestones
@@ -92,7 +93,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | `WineFilters` | A `FilterBar`: status as a `ToggleGroup` (All, Drafts, Published), and producer, region and grape as `Combobox`es fed by the suggestions, each named and with a placeholder by its label; "Clear filters", a ghost button with an X, while any is set, clearing them all. Its skeleton, `WineFiltersSkeleton`, is `FilterBarSkeleton` with three fields |
 | `WineTable` | A `DataTable` row per wine: `WineThumbnail`, the name, producer, region, vintage, the status and the price; each row links to the wine's page |
 | `WineThumbnail` | The photo fitted in a 40px square, or the bottle icon; also on the wine's page header, at 64px |
-| `SharedLinkLine` | The address with Copy and Open, or the line asking for one; also on the home's Cellar card |
+| `SharedLinkLine` | The account's address (`account`'s `useAccount`) as a `CopyableLink`, or the line asking for one, a `TextLink` to Shared link, or, without `account:address:claim`, "No shared link yet." as text; also on the home's Cellar card |
 
 ## Text
 

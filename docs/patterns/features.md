@@ -25,7 +25,8 @@ src/
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
                             TagsField, TranslatedField, FormatsField, FormActions, useSavedFor
-    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber
+    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber,
+                            legalUrl: a legal text's address on lumeserve.com, in a language
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
     testing/                renderRoute, answer, refuse, noAnswer, accessibilityViolations; the one part of platform/ that imports app/
@@ -133,7 +134,7 @@ features/account/
   the product's own line on Shared link, given the account's link (`https://cellar.lumeserve.com/quinta-x`),
   whether the account has a WhatsApp contact, and `asValue` for a reader without
   `account:address:claim`, who sees the link as a value, with no Copy and Open. Cellar's is
-  `CellarLinkLine`. Shared link draws one for each module of a product on.
+  `CellarLinkLine`. Shared link draws one for each module you have (`hasModule`).
 - `namedOnlyIn`, optional, is `{ count(queryClient, accountId, language): Promise<number>; Sentence:
   ComponentType<{ count: number | null; language: Language }> }`, so `account` never knows a product's
   texts: on a Save that removes a language, Languages awaits each `count` of the modules you have (a
@@ -175,26 +176,27 @@ text through props), no router (a link is the app's own, through `asChild`).
 | In `ui/` | For |
 |---|---|
 | `Page` | A page's width, and the space between its sections |
-| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line and an optional badge under it, and actions on the right; its skeleton, with a place for the image and the line (or the badge) when there are ones |
+| `PageHeader`, `PageHeaderSkeleton` | A title, an optional image before it, an optional line (text, or a part: Wines' shared link) and an optional badge under it, and actions on the right, level with the title, or centred beside the image when there's one; its skeleton, with a place for the image and the line (or the badge) when there are ones, a control tall for a line of controls (Wines' shared link) |
 | `DescriptionList`, `DescriptionItem`, `DescriptionLines`, `DescriptionListSkeleton` | A term and its value, muted when it's a placeholder ("Not set"): the home's summary, read-only details; a value of several lines as a list, one each, as a wine's formats; its skeleton. A line above it only with `hasDivider`, as the home's has; read-only details has the separator under the logo instead |
 | `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or, when there's none, the initials of its name, or its icon when it's given one instead (a wine's bottle); dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
 | `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |
 | `FileButton` | A `Button` that opens a hidden file input of the types it accepts, and gives the file picked |
-| `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and small print below the card |
+| `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and below the card a line of fine print, then the small print: the terms' line, then the languages |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots; the sidebar is the `navigation` landmark, and the page `main`. Its nav's parts: `ShellNavLink`, `ShellNavSection` (opens to its links), `ShellNavSubLink` |
 | `ShellIdentity`, `ShellIdentityButton`, `ShellMenuIdentity` | A picture, a name and a line under it: as a label, as the button that opens a menu, and at the top of that menu |
-| `ShellMenuContent`, `ShellMenuHeading`, `ShellMenuLink` | The shell's menus: opening to the right of the sidebar (below it on a phone), a small heading, and a link with an icon in a box |
+| `ShellMenuContent`, `ShellMenuHeading`, `ShellMenuLink`, `ShellMenuExternalLink` | The shell's menus: opening to the right of the sidebar (below it on a phone), a small heading, a link with an icon in a box, and an item opening an address in a new tab, with the external-link icon: the legal texts |
 | `Form` | A form with no browser checks, its fields in a `FieldGroup` |
 | `FieldActions` | A form's row of buttons, with a polite status beside them: Save, Discard and "Saved" |
 | `FormSkeleton` | A label and an input for each field, and a place for an image and its button when there's one: the details' skeleton |
-| `NoticeAlert` | A neutral `Alert` with a message and a button beside it: "Load the latest" |
+| `NoticeAlert` | A neutral `Alert` with a message and, beside it, a button ("Load the latest"), or a link drawn as one, the app's own through `asChild` (Wines' "Add WhatsApp"), or neither |
 | `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; lines under its description, its children, each a `ConfirmDialogLine` in the description's style, all describing it (a removal's wines); confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it waits for its owner's `focusOnClose`, if it has one, and gives focus back to what had it when it opened, if that's still there, unless something else has it by then: leaving with changes, removing the logo, saving before publishing |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
-| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it |
+| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it, saying it's copied for 2 seconds (`useCopied`, shared with `LinkRow` and `CopyableLink`) |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
 | `BarPage` | A bar across the top, with a brand, what's beside it, muted, and an `action` after it (Sign out), and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
 | `LogoAvatar` | A square logo, 24, 32, 40 or 64px, or the initials of its name when there's none |
+| `NewTabLink` | A link in running text, underlined, opening its address in a new tab: the terms' line |
 | `ChoiceLinks` | A row of choices, the current one as text and the others as link buttons: the sign-in page's languages |
 | `Announcement` | A message said once, politely, to a screen reader, and not shown: the sign-in countdown |
 | `SpinnerStatus` | A polite status region, empty until it shows a spinner and its label: signing you in |
@@ -226,7 +228,10 @@ Cellar's pages need these too:
 | `FileRow` | A bordered row: a file's icon, its name, a link opening the file in a new tab when it has one, a line under it, and its actions, or a spinner in their place while busy; a destructive border when invalid: a wine's technical sheet |
 | `FileField` | A fieldset with a legend, its file (a `FileRow`, a `FileButton` or "Not set"), and under it an optional hint with a polite status, or an error with a footer; it takes the first file dropped on it, keeps any drop from the browser, and can take focus, as `ImageField` does |
 | `FieldColumns` | Fields side by side in two columns from `md` up, one under the other below it: a wine's photo and sheet |
-| `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures and the link |
+| `LinkRow` | A bordered row: a name, its address under it without the scheme, and, given their labels, Copy, which says it's copied for 2 seconds, and Open, in a new tab; under them an optional notice, an `Alert` with its message and an optional action under it: Shared link's product lines |
+| `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, an optional line in its body, muted (Cellar's shared link), a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures, the line and the link |
+| `CopyableLink` | An address in a line of text, without the scheme, muted, then Copy and Open (a new tab) as small ghost icon buttons named by their labels, Copy named as copied for 2 seconds: the shared link under Wines' title and on Cellar's card |
+| `TextLink` | A link in a line of text, underlined, in the same tab, the app's own link through its child: "Set the shared link…" |
 
 ## How a page is cut into parts
 

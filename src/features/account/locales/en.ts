@@ -35,6 +35,19 @@ export const en = {
   removeLogoTitle: "Remove the logo?",
   removeLogoBody: "The account's initials are shown in its place.",
   cancel: "Cancel",
+  sharedLink: "Shared link",
+  sharedLinkHint: "The address in your links to buyers and guests.",
+  address: "Address",
+  addressHint: "3 to 40 letters, digits and hyphens.",
+  addressNone: "Choose the address buyers will see.",
+  changeAddressTitle: "Change the shared link?",
+  changeAddressBody:
+    "Links already sent with {{oldLink}} stop working, and the old address can be taken by another account.",
+  changeAddress: "Change",
+  "account.address.invalid":
+    "Use 3 to 40 lowercase letters, digits and single hyphens, not at the start or end.",
+  "account.address.reserved": "This address is lume's own. Choose another.",
+  "account.address.taken": "Another account has this address. Choose another.",
   languages: "Languages",
   languagesHint:
     "The languages your wines' names and notes are written in. With two, buyers choose.",

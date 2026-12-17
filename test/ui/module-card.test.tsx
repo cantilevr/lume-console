@@ -39,6 +39,24 @@ describe("ModuleCard", () => {
     expect(action.closest("[data-slot=card-header]")).not.toBeNull();
   });
 
+  it("shows its line between its figures and its link", () => {
+    // when
+    render(
+      <ModuleCard
+        icon={null}
+        name="Cellar"
+        figures="12 published, 3 drafts"
+        line="cellar.lumeserve.com/quinta-x"
+        link={<a href="/wines">Open Cellar</a>}
+      />,
+    );
+
+    // then
+    expect(
+      screen.getByText("cellar.lumeserve.com/quinta-x").closest("[data-slot=card-content]"),
+    ).not.toBeNull();
+  });
+
   it("shows a bar in place of its figures while they load", () => {
     // when
     const { container } = render(
@@ -50,12 +68,12 @@ describe("ModuleCard", () => {
     expect(screen.getByRole("link", { name: "Open Cellar" })).toBeDefined();
   });
 
-  it("has a skeleton with a place for its name, its figures and its link", () => {
+  it("has a skeleton with a place for its name, its figures, its line and its link", () => {
     // when
     const { container } = render(<ModuleCardSkeleton />);
 
     // then
-    expect(container.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
+    expect(container.querySelectorAll("[data-slot=skeleton]")).toHaveLength(4);
   });
 
   it("is as wide as its skeleton", () => {

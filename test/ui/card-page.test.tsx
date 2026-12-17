@@ -12,6 +12,7 @@ describe("CardPage", () => {
         icon={<svg data-testid="icon" />}
         title="Check your email"
         description="We sent a sign-in link to ana@casa.pt."
+        finePrint="By signing in, you accept the terms."
         smallPrint="Português · English"
       >
         <button>Send again</button>
@@ -24,14 +25,16 @@ describe("CardPage", () => {
     expect(screen.getByTestId("icon")).toBeDefined();
     expect(screen.getByText("We sent a sign-in link to ana@casa.pt.")).toBeDefined();
     expect(screen.getByRole("button", { name: "Send again" })).toBeDefined();
-    expect(screen.getByText("Português · English")).toBeDefined();
+    const finePrint = screen.getByText("By signing in, you accept the terms.");
+    const smallPrint = screen.getByText("Português · English");
+    expect(finePrint.compareDocumentPosition(smallPrint)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("gives its title to a ref, so it can take focus", () => {
     // given
     const titleRef = createRef<HTMLHeadingElement>();
     render(
-      <CardPage title="Check your email" titleRef={titleRef} description="">
+      <CardPage title="Check your email" titleRef={titleRef} description="" finePrint="">
         {null}
       </CardPage>,
     );
@@ -43,10 +46,10 @@ describe("CardPage", () => {
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Check your email" }));
   });
 
-  it("shows only its content and small print when it has no title", () => {
+  it("shows only its content, fine print and small print when it has no title", () => {
     // when
     render(
-      <CardPage smallPrint="Português · English">
+      <CardPage finePrint="By signing in, you accept the terms." smallPrint="Português · English">
         <p>Signing you in…</p>
       </CardPage>,
     );
@@ -54,6 +57,7 @@ describe("CardPage", () => {
     // then
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByText("Signing you in…")).toBeDefined();
+    expect(screen.getByText("By signing in, you accept the terms.")).toBeDefined();
     expect(screen.getByText("Português · English")).toBeDefined();
   });
 });

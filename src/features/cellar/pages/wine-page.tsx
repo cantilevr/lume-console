@@ -275,7 +275,7 @@ function WineMenu({ accountId, wine }: WineProps) {
       <ConfirmDialog
         isOpen={isAsking}
         title={t("removeWineTitle")}
-        description={t("removeWineBodyEarly")}
+        description={t("removeWineBody")}
         confirm={t("remove")}
         cancel={t("cancel")}
         onConfirm={() => void remove()}
@@ -307,7 +307,7 @@ function toastFailure(error: unknown, failed: string, changedElsewhere: string) 
 export function WineSkeleton() {
   return (
     <Page>
-      <PageHeaderSkeleton hasImage hasDescription />
+      <PageHeaderSkeleton hasImage line="text" />
       <FormSkeleton fields={8} />
     </Page>
   );

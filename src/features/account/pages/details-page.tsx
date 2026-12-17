@@ -45,7 +45,7 @@ export function DetailsPage({ accountId }: Props) {
 export function DetailsSkeleton() {
   return (
     <Page>
-      <PageHeaderSkeleton hasDescription />
+      <PageHeaderSkeleton line="text" />
       <FormSkeleton fields={2} hasImage />
     </Page>
   );

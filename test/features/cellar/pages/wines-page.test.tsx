@@ -13,7 +13,7 @@ import { answer, answerOnRelease, api, apiUrl } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function anOwnerWithCellar() {
-  const owner = anOwner({ products: ["cellar"] });
+  const owner = anOwner({ address: "quinta-x", products: ["cellar"] });
   const [account] = owner.accounts;
   return { owner, account };
 }
@@ -133,6 +133,55 @@ describe("Wines", () => {
     const main = await mainOf();
     expect(await main.findByRole("heading", { level: 2, name: "No wines yet" })).toBeDefined();
     expect(main.queryByRole("link", { name: "Add a wine" })).toBeNull();
+  });
+
+  it("says buyers can't contact the seller without WhatsApp, with Add WhatsApp, which opens Details", async () => {
+    // given
+    const user = userEvent.setup();
+    const owner = anOwner({ address: "quinta-x", whatsapp: null, products: ["cellar"] });
+    const [account] = owner.accounts;
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    const notice = within(await screen.findByRole("alert"));
+    expect(notice.getByText("Buyers can't contact you until you add your WhatsApp.")).toBeDefined();
+
+    // when
+    await user.click(notice.getByRole("link", { name: "Add WhatsApp" }));
+
+    // then
+    expect(await screen.findByRole("heading", { level: 1, name: "Details" })).toBeDefined();
+  });
+
+  it("says buyers can't contact the seller without WhatsApp, with no Add WhatsApp, without account:details:change", async () => {
+    // given
+    const account = anAccount({
+      whatsapp: null,
+      products: ["cellar"],
+      permissions: ["cellar:wines:list"],
+    });
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: aPerson({ accounts: [account] }) });
+
+    // then
+    const notice = within(await screen.findByRole("alert"));
+    expect(notice.getByText("Buyers can't contact you until you add your WhatsApp.")).toBeDefined();
+    expect(notice.queryByRole("link")).toBeNull();
+  });
+
+  it("says nothing about WhatsApp once the account has one", async () => {
+    // given
+    const { owner, account } = anOwnerWithCellar();
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+
+    // then
+    const main = await mainOf();
+    expect(await main.findByRole("heading", { level: 2, name: "No wines yet" })).toBeDefined();
+    expect(main.queryByRole("alert")).toBeNull();
   });
 
   it("narrows the wines to a status, kept in the address", async () => {
