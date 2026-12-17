@@ -59,8 +59,8 @@ Engineering conventions.
 - What pages, components and `app/shell/` take from a feature's `api/` is a hook or a function,
   never a type: `import type` and an inline `type` from `api/`, `import("…/api/…")` as a type, and
   a type exported from `api/`, or `export *` from it, are refused (`no-restricted-syntax`;
-  `eslint-plugin-boundaries` counts `import { useX, type X }` as a value). A feature's `index.ts`
-  imports no type from `./api/` and exports none, `export *` included (`no-restricted-syntax`), so
+  `eslint-plugin-boundaries` counts `import { useX, type X }` as a value), whether the path is
+  written `./api/` or `@/features/…/api/`. A feature's `index.ts` is held to the same, so
   the shell gets none through it either. The rest of `app/` is not held to this.
 - Only the files in a feature's `api/`, and `platform/`, import the generated client; pages and
   components never do (`no-restricted-imports`, and `no-restricted-syntax` for `import()`).

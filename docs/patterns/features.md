@@ -146,11 +146,10 @@ features/account/
   its pages and components, as lume-cellar's features have: the API client's types appear only in
   `api/`, whose hooks take and give `model/`'s types, and a type a page or a component names comes
   from `model/`, never `api/`. The shell takes no type from `api/` either: not from the file, and not
-  through `index.ts`, which exports, and re-exports, no type from `api/`. A query's cache keeps the API's answer, and its
-  hook maps it with `select`, so `platform/`'s handling, which reads the answer, is unchanged.
-  `identity`'s is `Me` and `SignInLinkRequest`; `account`'s also holds `HomeModule` (below);
-  `cellar`'s is `Wine`, with its `Offer`s and
-  `WineStatus`, which `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's
+  through `index.ts`, which exports, and re-exports, no type from `api/`. A query's cache keeps the
+  API's answer, and its hook maps it with `select`, so `platform/`'s handling, which reads the
+  answer, is unchanged. `identity`'s is `Me` and `SignInLinkRequest`; `account`'s also holds
+  `HomeModule` (below); `cellar`'s is `Wine`, with its `Offer`s and `WineStatus`, which `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's
   `WineFilterValues`, what its form sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`,
   `SheetUpload`, `UploadTarget`), `SuggestField`, and the home card's `WineCounts`; and its pure
   functions: `wine-name.ts`' `wineName` and `wineTitle`, a wine's name and title in a language, and

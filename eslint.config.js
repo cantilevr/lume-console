@@ -49,28 +49,23 @@ const noClientImportExpression = {
   selector: "ImportExpression[source.value=/^@cantilevr\\/lume-api-client/]",
   message: "Only a feature's api/ and platform/ import the client.",
 };
-const apiSource = "/^@\\/features\\/[^/]+\\/api\\//";
+const apiSource = "/^(\\.\\/|@\\/features\\/[^/]+\\/)api\\//";
 const noApiTypes = [
-  `ImportDeclaration[importKind='type'][source.value=${apiSource}]`,
-  `ImportDeclaration[source.value=${apiSource}] > ImportSpecifier[importKind='type']`,
-  `TSImportType[argument.literal.value=${apiSource}]`,
-  `ExportNamedDeclaration[exportKind='type'][source.value=${apiSource}]`,
-  `ExportNamedDeclaration[source.value=${apiSource}] > ExportSpecifier[exportKind='type']`,
-  `ExportAllDeclaration[source.value=${apiSource}]`,
-].map((selector) => ({
-  selector,
-  message: "A type comes from the feature's model/, not its api/.",
-}));
-const noApiTypesExported = [
-  "ExportNamedDeclaration[exportKind='type'][source.value=/^\\.\\/api\\//]",
-  "ExportNamedDeclaration[source.value=/^\\.\\/api\\//] > ExportSpecifier[exportKind='type']",
-  "ExportAllDeclaration[source.value=/^\\.\\/api\\//]",
-  "ImportDeclaration[importKind='type'][source.value=/^\\.\\/api\\//]",
-  "ImportDeclaration[source.value=/^\\.\\/api\\//] > ImportSpecifier[importKind='type']",
-].map((selector) => ({
-  selector,
-  message: "A feature exports its types from model/, not api/.",
-}));
+  ...[
+    `ImportDeclaration[importKind='type'][source.value=${apiSource}]`,
+    `ImportDeclaration[source.value=${apiSource}] > ImportSpecifier[importKind='type']`,
+    `TSImportType[argument.literal.value=${apiSource}]`,
+    `ExportNamedDeclaration[exportKind='type'][source.value=${apiSource}]`,
+    `ExportNamedDeclaration[source.value=${apiSource}] > ExportSpecifier[exportKind='type']`,
+  ].map((selector) => ({
+    selector,
+    message: "A type comes from the feature's model/, not its api/.",
+  })),
+  {
+    selector: `ExportAllDeclaration[source.value=${apiSource}]`,
+    message: "Re-export from api/ by name, never with export *.",
+  },
+];
 const noHtmlElements = {
   selector: "JSXOpeningElement[name.name=/^[a-z]/]",
   message: "Pages, feature components and the shell are made of components, not HTML elements.",
@@ -312,7 +307,7 @@ export default tseslint.config(
         noEnum,
         ...noPermissions,
         noClientImportExpression,
-        ...noApiTypesExported,
+        ...noApiTypes,
         ...actionThroughUseAction,
         ...useActionPermission,
       ],
