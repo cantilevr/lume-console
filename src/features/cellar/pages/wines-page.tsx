@@ -101,7 +101,6 @@ type NoWhatsappProps = {
   accountId: string;
 };
 
-// Without a WhatsApp contact, buyers can't reach the seller: the way to add one, for whoever may.
 function NoWhatsapp({ accountId }: NoWhatsappProps) {
   const { t } = useTranslation("cellar");
   const { whatsapp } = useAccount(accountId);

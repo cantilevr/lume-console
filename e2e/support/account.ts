@@ -3,7 +3,6 @@ import type { AccountResponse, ChangeLanguagesRequest, Language } from "@cantile
 import { expect, type Page } from "@playwright/test";
 import { consoleUrl } from "./services.ts";
 
-/** The account's languages, the main one first, as an owner changes them in Settings. */
 export async function changeLanguages(
   page: Page,
   accountId: string,

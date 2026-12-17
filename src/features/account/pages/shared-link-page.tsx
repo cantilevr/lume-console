@@ -122,7 +122,6 @@ type LinkLinesProps = PageProps & {
   asValue: boolean;
 };
 
-// Each product's line, for the modules you have, once the account has an address.
 function LinkLines({ accountId, modules, asValue }: LinkLinesProps) {
   const { address, whatsapp } = useAccount(accountId);
   const { hasModule } = useAccess();

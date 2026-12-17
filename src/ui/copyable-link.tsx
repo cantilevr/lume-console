@@ -10,8 +10,6 @@ type Props = {
   open: string;
 };
 
-// An address in a line of text, without the scheme, muted, then Copy and Open (a new tab) as icon
-// buttons named by their labels; Copy says it's copied for 2 seconds.
 function CopyableLink({ href, copy, copied, open }: Props) {
   const { isCopied, copy: copyHref } = useCopied(href);
 

@@ -2,7 +2,6 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 
 const lanes = new WeakMap<QueryClient, Map<string, Promise<void>>>();
 
-// Runs work once every earlier work on the same key has settled, so each reads what the one before answered.
 export function inTurn<Result>(
   queryClient: QueryClient,
   key: QueryKey,

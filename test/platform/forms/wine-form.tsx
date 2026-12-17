@@ -62,7 +62,6 @@ type SuggestingProps = {
   }) => React.ReactNode;
 };
 
-/** A field's suggestions: those starting with what's typed, as `useSuggestions` gives them. */
 export function Suggesting({ values, onTyped = () => {}, children }: SuggestingProps) {
   const [typed, setTyped] = useState("");
   const start = typed.trim().toLocaleLowerCase();

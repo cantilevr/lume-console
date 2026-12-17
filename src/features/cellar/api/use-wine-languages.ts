@@ -14,11 +14,6 @@ type Translated = {
   offers: { label?: Texts }[];
 };
 
-/**
- * A wine's texts in the account's languages: what's sent leaves out a removed language's text,
- * which the API keeps, hidden. A refusal of a language the account no longer has, removed by
- * someone else while the form was open, reloads the account and names the language.
- */
 export function useWineLanguages(accountId: string) {
   const queryClient = useQueryClient();
   const { t } = useTranslation("platform");

@@ -9,8 +9,6 @@ type Props = {
   asValue: boolean;
 };
 
-// Cellar's line on Shared link: the account's link, with Copy and Open unless it's a value, and,
-// without a WhatsApp contact, why buyers can't contact the seller yet.
 export function CellarLinkLine({ link, hasWhatsapp, asValue }: Props) {
   const { t } = useTranslation("cellar");
   const { accountId } = useParams({ from: "/_signedIn/accounts/$accountId/settings/shared-link" });

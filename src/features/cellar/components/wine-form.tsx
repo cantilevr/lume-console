@@ -112,7 +112,6 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
   );
 }
 
-/** The account's values for a field, for what's typed in it; none without `cellar:wines:list`. */
 function useFieldSuggestions(accountId: string, field: SuggestField) {
   const { can } = useAccess();
   const [typed, setTyped] = useState("");

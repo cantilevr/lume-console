@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 
 const copiedForMs = 2000;
 
-// Copies a value, and says it's copied for 2 seconds from the last copy.
 function useCopied(value: string) {
   const [isCopied, setIsCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

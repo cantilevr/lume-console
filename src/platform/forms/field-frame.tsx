@@ -17,8 +17,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-// What's aside, as a language switch, sits beside the label, or, when the label is hidden from
-// sight, after the control.
 export function FieldFrame({
   id,
   label,

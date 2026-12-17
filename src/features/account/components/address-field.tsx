@@ -8,7 +8,6 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/
 
 export const addressPrefix = "cellar.lumeserve.com/";
 
-// The account's link to buyers, for its address.
 export function sharedLinkOf(address: string) {
   return `https://${addressPrefix}${address}`;
 }
@@ -18,8 +17,6 @@ type Props = {
   hasAddress: boolean;
 };
 
-// The account's public address, after its fixed prefix, which also describes it, lowercased as
-// it's typed, the caret kept where it was.
 export function AddressField({ form, hasAddress }: Props) {
   const { t } = useTranslation("account");
   const id = useId();

@@ -3,7 +3,6 @@ import { http, HttpResponse } from "msw";
 import type { WineStatus } from "@/features/cellar/model/wine";
 import { apiUrl } from "@/platform/testing/api";
 
-/** The API's wine, whose status is one cellar's model knows, so it's a model's wine too. */
 export type BuiltWine = WineResponse & { status: WineStatus };
 
 export function aWine(wine: Partial<BuiltWine> = {}): BuiltWine {

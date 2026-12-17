@@ -16,7 +16,6 @@ export async function addWine(
   return (await response.json()) as WineResponse;
 }
 
-/** Publishes the wine through the API, as its page's Publish does. */
 export async function publishWine(
   page: Page,
   accountId: string,

@@ -123,9 +123,6 @@ function TextLanguages({ field, languages, shown, onShow, texts, error }: TextLa
   );
 }
 
-// The main language shows first. Once a Save is refused, the field shows the language of its first
-// error, in the account's order, so a refusal in English isn't hidden behind Portuguese; typing or
-// leaving the field never moves it.
 function useShownLanguage(
   languages: Language[],
   error: FieldError | undefined,
@@ -144,7 +141,6 @@ function useShownLanguage(
   };
 }
 
-/** The texts in these languages alone, so a removed language's is never sent; `null` once none is left. */
 export function textsIn<None extends null | undefined>(
   texts: Record<string, string> | None,
   languages: Language[],

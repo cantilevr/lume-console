@@ -9,8 +9,6 @@ type Props = {
   accountId: string;
 };
 
-// The account's shared link, with Copy and Open; without an address, the way to set one, or, for
-// someone who may not, that there's none yet.
 export function SharedLinkLine({ accountId }: Props) {
   const { t } = useTranslation("cellar");
   const { address } = useAccount(accountId);
