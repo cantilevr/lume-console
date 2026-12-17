@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { translatedIn } from "./wine-name";
 import { offerText } from "./wine-price";
 import { useAccount } from "@/features/account";
-import type { Wine } from "@/features/cellar/api/use-wines";
+import type { Wine } from "@/features/cellar/model/wine";
 import { formattedPercent } from "@/platform/i18n/formats";
 import type { Language } from "@/platform/i18n/language";
 import { DescriptionItem, DescriptionLines, DescriptionList } from "@/ui/description-list";

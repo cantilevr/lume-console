@@ -1,5 +1,4 @@
 import {
-  type ChangeWineRequest,
   LumeApiError,
   permissionOf,
   schemas,
@@ -9,14 +8,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { reloadWineLists } from "./reload-wine-lists";
-import { isWineGone, wineQuery } from "./use-wine";
+import { isWineGone, wineOf, wineQuery } from "./use-wine";
 import { useWineLanguages } from "./use-wine-languages";
 import { missingText } from "@/features/cellar/components/missing-text";
+import type { WineChange } from "@/features/cellar/model/wine";
 import { useAction } from "@/platform/access/use-action";
 import { inTurn } from "@/platform/api/in-turn";
 import type { Language } from "@/platform/i18n/language";
-
-export type WineChange = ChangeWineRequest;
 
 export const changeWineSchema = schemas.ChangeWineBody;
 
@@ -43,7 +41,7 @@ export function useChangeWine(accountId: string, wineId: string) {
 
   async function run(change: WineChange) {
     try {
-      return await action.run({ accountId, wineId, data: languages.sendable(change) });
+      return wineOf(await action.run({ accountId, wineId, data: languages.sendable(change) }));
     } catch (error) {
       if (isWineGone(error)) await reloadGone();
       throw withMissingNamed(await languages.afterRefusal(error));

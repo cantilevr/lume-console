@@ -1,16 +1,14 @@
 import {
-  type AddWineRequest,
   getListWinesQueryKey,
   permissionOf,
   schemas,
   useAddWine as useAddWineMutation,
 } from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { wineQuery } from "./use-wine";
+import { wineOf, wineQuery } from "./use-wine";
 import { useWineLanguages } from "./use-wine-languages";
+import type { NewWine } from "@/features/cellar/model/wine";
 import { useAction } from "@/platform/access/use-action";
-
-export type NewWine = AddWineRequest;
 
 export const addWineSchema = schemas.AddWineBody;
 
@@ -33,7 +31,7 @@ export function useAddWine(accountId: string) {
 
   async function run(wine: NewWine) {
     try {
-      return await action.run({ accountId, data: languages.sendable(wine) });
+      return wineOf(await action.run({ accountId, data: languages.sendable(wine) }));
     } catch (error) {
       throw await languages.afterRefusal(error);
     }

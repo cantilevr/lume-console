@@ -5,7 +5,7 @@ import { winePrice } from "./wine-price";
 import { WineStatusBadge } from "./wine-status-badge";
 import { WineThumbnail } from "./wine-thumbnail";
 import { useAccount } from "@/features/account";
-import type { Wine } from "@/features/cellar/api/use-wines";
+import type { Wine } from "@/features/cellar/model/wine";
 import type { Language } from "@/platform/i18n/language";
 import { type Column, DataTable } from "@/ui/data-table";
 

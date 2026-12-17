@@ -1,13 +1,11 @@
 import {
   codeOf,
   permissionOf,
-  type PreparePhotoUploadRequest,
   schemas,
   usePreparePhotoUpload as usePreparePhotoUploadMutation,
 } from "@cantilevr/lume-api-client";
+import type { PhotoUpload, UploadTarget } from "@/features/cellar/model/upload";
 import { useAction } from "@/platform/access/use-action";
-
-export type PhotoUpload = PreparePhotoUploadRequest;
 
 type Checked = { upload: PhotoUpload; refusal: null } | { upload: null; refusal: string };
 
@@ -28,8 +26,9 @@ export function usePreparePhotoUpload(accountId: string, wineId: string) {
     mutation: usePreparePhotoUploadMutation(),
   });
 
-  function run(upload: PhotoUpload) {
-    return action.run({ accountId, wineId, data: upload });
+  async function run(upload: PhotoUpload): Promise<UploadTarget> {
+    const { url, key } = await action.run({ accountId, wineId, data: upload });
+    return { url, key };
   }
 
   return { ...action, run };

@@ -11,7 +11,7 @@ import {
 } from "@/features/cellar/api/use-prepare-sheet-upload";
 import { useRemoveSheet } from "@/features/cellar/api/use-remove-sheet";
 import { isWineGone } from "@/features/cellar/api/use-wine";
-import type { Wine } from "@/features/cellar/api/use-wines";
+import type { Wine } from "@/features/cellar/model/wine";
 import { useAccess } from "@/platform/access/use-access";
 import { isAccessChanged } from "@/platform/api/access-changed";
 import { isApiFailure } from "@/platform/api/failures";

@@ -30,7 +30,7 @@ describe("useUnpublishWine", () => {
     expect(result.current.permission).toBe("cellar:wines:unpublish");
   });
 
-  it("sends the version in the cache, puts the answer in the cache, and loads the account's wines again", async () => {
+  it("sends the version in the cache, puts the answer in the cache, and loads the account's wines again, and gives it back as cellar's model", async () => {
     // given
     const accountId = crypto.randomUUID();
     const wine = aWine({ status: "PUBLISHED", version: 3 });
@@ -50,10 +50,11 @@ describe("useUnpublishWine", () => {
     );
 
     // when
-    await act(() => result.current.run());
+    const mapped = await act(() => result.current.run());
 
     // then
     expect(sent).toEqual(["?version=3"]);
+    expect(mapped).toEqual(answered);
     expect(queryClient.getQueryData(wineQuery(accountId, wine.id).queryKey)).toEqual(answered);
     expect(queryClient.getQueryData(winesQuery(accountId).queryKey)?.pages[0].items).toEqual([
       answered,

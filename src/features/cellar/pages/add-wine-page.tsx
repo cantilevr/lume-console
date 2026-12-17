@@ -2,14 +2,10 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account";
-import {
-  addWineMaxima,
-  addWineSchema,
-  type NewWine,
-  useAddWine,
-} from "@/features/cellar/api/use-add-wine";
+import { addWineMaxima, addWineSchema, useAddWine } from "@/features/cellar/api/use-add-wine";
 import { wineSavedNow } from "@/features/cellar/components/photo-field";
 import { newFormat, WineForm } from "@/features/cellar/components/wine-form";
+import type { NewWine } from "@/features/cellar/model/wine";
 import { duplicateOffers } from "@/platform/forms/formats-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
 import { Page } from "@/ui/page";

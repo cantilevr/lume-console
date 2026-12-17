@@ -1,13 +1,11 @@
 import {
   codeOf,
   permissionOf,
-  type PrepareSheetUploadRequest,
   schemas,
   usePrepareSheetUpload as usePrepareSheetUploadMutation,
 } from "@cantilevr/lume-api-client";
+import type { SheetUpload, UploadTarget } from "@/features/cellar/model/upload";
 import { useAction } from "@/platform/access/use-action";
-
-export type SheetUpload = PrepareSheetUploadRequest;
 
 type Checked = { upload: SheetUpload; refusal: null } | { upload: null; refusal: string };
 
@@ -28,8 +26,9 @@ export function usePrepareSheetUpload(accountId: string, wineId: string) {
     mutation: usePrepareSheetUploadMutation(),
   });
 
-  function run(upload: SheetUpload) {
-    return action.run({ accountId, wineId, data: upload });
+  async function run(upload: SheetUpload): Promise<UploadTarget> {
+    const { url, key } = await action.run({ accountId, wineId, data: upload });
+    return { url, key };
   }
 
   return { ...action, run };

@@ -29,7 +29,7 @@ function aQueryClient() {
 }
 
 describe("useWines", () => {
-  it("reads the first 50 wines, with their count", async () => {
+  it("reads the first 50 wines, with their count, as cellar's model, keeping the API's pages in the cache", async () => {
     // given
     const wine = aWine();
     const asked = recordAsked({ first: { ...aPageOf([wine]), total: 128 } });
@@ -47,6 +47,10 @@ describe("useWines", () => {
     await waitFor(() => expect(result.current.wines).toEqual([wine]));
     expect(result.current.total).toBe(128);
     expect(asked).toEqual(["limit=50&count=true"]);
+    expect(queryClient.getQueryData(winesQuery(accountId).queryKey)?.pages[0]).toEqual({
+      ...aPageOf([wine]),
+      total: 128,
+    });
   });
 
   it("has no list, and is changing, before its first answer", async () => {
@@ -145,10 +149,11 @@ describe("useWines", () => {
     const asked = recordAsked({ first: { ...aPageOf([wine]), total: 1 } });
 
     // when
-    const wines = await loadWines(queryClient, accountId);
+    await loadWines(queryClient, accountId);
 
     // then
-    expect(wines.pages[0].items).toEqual([wine]);
+    const wines = queryClient.getQueryData(winesQuery(accountId).queryKey);
+    expect(wines?.pages[0].items).toEqual([wine]);
     expect(asked).toEqual(["limit=50&count=true"]);
   });
 
@@ -161,10 +166,11 @@ describe("useWines", () => {
     const asked = recordAsked({ first: aPageOf([]) });
 
     // when
-    const wines = await loadWines(queryClient, accountId);
+    await loadWines(queryClient, accountId);
 
     // then
-    expect(wines.pages[0].items).toEqual([wine]);
+    const wines = queryClient.getQueryData(winesQuery(accountId).queryKey);
+    expect(wines?.pages[0].items).toEqual([wine]);
     expect(asked).toEqual([]);
   });
 });

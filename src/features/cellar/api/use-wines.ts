@@ -1,22 +1,13 @@
+import { getListWinesQueryKey, listWines, type WineResponsePage } from "@cantilevr/lume-api-client";
 import {
-  getListWinesQueryKey,
-  listWines,
-  type ListWinesParams,
-  type OfferResponse,
-  type WineResponse,
-} from "@cantilevr/lume-api-client";
-import {
+  type InfiniteData,
   infiniteQueryOptions,
   keepPreviousData,
   type QueryClient,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-
-export type Wine = WineResponse;
-
-export type Offer = OfferResponse;
-
-export type WineStatus = "DRAFT" | "PUBLISHED";
+import { wineOf } from "./use-wine";
+import type { WineFilterValues, WineStatus } from "@/features/cellar/model/wine";
 
 const pageSize = 50;
 
@@ -27,8 +18,6 @@ const firstPage: After = undefined;
 export function wineStatusOf(value: unknown): WineStatus | undefined {
   return value === "DRAFT" || value === "PUBLISHED" ? value : undefined;
 }
-
-export type WineFilterValues = Pick<ListWinesParams, "status" | "producer" | "region" | "grape">;
 
 export function filterTextOf(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
@@ -61,21 +50,30 @@ export function winesQuery(accountId: string, filters: WineFilterValues = {}) {
   });
 }
 
-export function loadWines(queryClient: QueryClient, accountId: string, filters?: WineFilterValues) {
+export async function loadWines(
+  queryClient: QueryClient,
+  accountId: string,
+  filters?: WineFilterValues,
+) {
   const query = winesQuery(accountId, filters);
   const stale = queryClient.getQueryState(query.queryKey)?.isInvalidated;
-  return stale
+  await (stale
     ? queryClient.infiniteQuery(query)
-    : queryClient.infiniteQuery({ ...query, staleTime: "static" });
+    : queryClient.infiniteQuery({ ...query, staleTime: "static" }));
+}
+
+function pagesOf(data: InfiniteData<WineResponsePage, string | undefined>) {
+  return data.pages.map((page) => ({ ...page, items: page.items.map(wineOf) }));
 }
 
 export function useWines(accountId: string, filters?: WineFilterValues) {
   const query = useInfiniteQuery({
     ...winesQuery(accountId, filters),
+    select: pagesOf,
     placeholderData: keepPreviousData,
     throwOnError: (_error, failed) => failed.state.data === undefined,
   });
-  const pages = query.data?.pages ?? [];
+  const pages = query.data ?? [];
   const wines = pages.flatMap((page) => page.items);
   return {
     wines,

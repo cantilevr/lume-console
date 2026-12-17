@@ -30,7 +30,7 @@ describe("useChangeSheet", () => {
     expect(result.current.permission).toBe("cellar:sheets:change");
   });
 
-  it("sends the key and the version in the cache, puts the answer in the cache, and loads the account's wines again", async () => {
+  it("sends the key and the version in the cache, puts the answer in the cache, and loads the account's wines again, and gives it back as cellar's model", async () => {
     // given
     const accountId = crypto.randomUUID();
     const wine = aWine({ version: 3 });
@@ -50,10 +50,11 @@ describe("useChangeSheet", () => {
     );
 
     // when
-    await act(() => result.current.run("pending/key"));
+    const mapped = await act(() => result.current.run("pending/key"));
 
     // then
     expect(sent).toEqual([{ key: "pending/key", version: 3 }]);
+    expect(mapped).toEqual(answered);
     expect(queryClient.getQueryData(wineQuery(accountId, wine.id).queryKey)).toEqual(answered);
     expect(queryClient.getQueryData(winesQuery(accountId).queryKey)?.pages[0].items).toEqual([
       answered,
