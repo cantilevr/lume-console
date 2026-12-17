@@ -36,9 +36,9 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
   `meta: { endsSession: true }`, which the 401 handler leaves alone, so no "Your session ended" shows.
   With no answer or a 5xx you're still signed in: you stay where you are, with the toast "Couldn't
   sign you out. Try again." (`identity`'s `signOutFailed`).
-- Below 768px wide (a phone) the sidebar is shadcn's sheet, named "Menu" (`menu`), the navigation
-  landmark as on a laptop. The designs cover only a laptop and a landscape tablet; the phone isn't
-  designed yet.
+- Below lume-tokens' `breakpoint.md`, 768px wide (a phone), the sidebar is shadcn's sheet, named
+  "Menu" (`menu`), the navigation landmark as on a laptop. The designs cover only a laptop and a
+  landscape tablet; the phone isn't designed yet.
 - Where there's no logo, an account shows its initials: the first letters of its name's first and last
   words, Casa Ferreira as CF, Adega do Porto as AP. You show yours the same way, from your name.
 
