@@ -1,13 +1,11 @@
 import {
   LumeApiError,
   permissionOf,
-  type RequestSignInLinkRequest,
   schemas,
   useRequestSignInLink as useRequestSignInLinkMutation,
 } from "@cantilevr/lume-api-client";
+import type { SignInLinkRequest } from "@/features/identity/model/sign-in-link";
 import { useAction } from "@/platform/access/use-action";
-
-export type SignInLinkRequest = RequestSignInLinkRequest;
 
 export const signInLinkSchema = schemas.RequestSignInLinkBody;
 

@@ -1,14 +1,13 @@
 import {
-  type ChangeLogoRequest,
   getListMyAccountsQueryKey,
   permissionOf,
   useChangeLogo as useChangeLogoMutation,
 } from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
+import { accountOf } from "./use-account";
+import type { LogoChange } from "@/features/account/model/logo";
 import { accountQuery } from "@/platform/access/account-query";
 import { useAction } from "@/platform/access/use-action";
-
-export type LogoChange = ChangeLogoRequest;
 
 export function useChangeLogo(accountId: string) {
   const queryClient = useQueryClient();
@@ -21,8 +20,8 @@ export function useChangeLogo(accountId: string) {
     },
   });
 
-  function run(change: LogoChange) {
-    return action.run({ accountId, data: change });
+  async function run(change: LogoChange) {
+    return accountOf(await action.run({ accountId, data: change }));
   }
 
   return { ...action, run };

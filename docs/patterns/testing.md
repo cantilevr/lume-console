@@ -6,7 +6,7 @@ A file with logic (a condition, a state, an effect) has a test, and so does ever
 that only lays out what it's given. Tests live in `test/`, mirroring `src/` path for path:
 `src/features/account/components/logo-field.tsx` is tested by
 `test/features/account/components/logo-field.test.tsx`. Files that only wire (`main.tsx`,
-`router.tsx`, the route tree, `index.ts`, `locales/`) have none: what they wire is proven by the tests
+`router.tsx`, the route tree, `index.ts`, `messages/`) have none: what they wire is proven by the tests
 of what they wire. Lint rules and other tooling aren't tested; a task that adds one describes its
 check in the pull request.
 
@@ -35,7 +35,7 @@ takes `pendingMs` and `pendingMinMs` rather than writing 300 and 500.
 |---|---|---|
 | A page's test | What the page decides: which parts it shows for which permission, what its actions send, where they lead, which refusals its use cases give and where they show | Its parts' own states; `platform`'s machinery; styles, layout, wording |
 | A part's test | Its own states and actions, as its page doc lists them | The page around it |
-| A hook's test, in `api/` | Its permission, and what it changes in the cache | The pages |
+| A hook's test, in `api/` | Its permission, what it changes in the cache, and what it maps: the model it gives for the API's answer | The pages |
 | `platform`, file by file | `useDelayedPending` with fake timers; `useAction` with MSW; the forms, with a form of one or two fields written in the test; the route checks and the 401 and 403 handlers, called as the functions they are; `textFor`; switching language | Any feature |
 | Accessibility | No `axe` violations: one check per page, in its main state, inside its test | Anything else |
 | Completeness | Every code the client lists has a sentence in both languages | Whether the sentence is right |

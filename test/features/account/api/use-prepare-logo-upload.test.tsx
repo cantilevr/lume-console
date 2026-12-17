@@ -32,7 +32,7 @@ describe("usePrepareLogoUpload", () => {
     expect(result.current.permission).toBe("account:logo:upload");
   });
 
-  it("asks for an upload of the file's type and size", async () => {
+  it("asks for an upload of the file's type and size, and gives back where to upload it", async () => {
     // given
     const accountId = crypto.randomUUID();
     const sent: unknown[] = [];
@@ -54,7 +54,7 @@ describe("usePrepareLogoUpload", () => {
 
     // then
     expect(sent).toEqual([{ contentType: "image/webp", size: 10 }]);
-    expect(answered).toEqual(upload);
+    expect(answered).toEqual({ url: upload.url, key: upload.key });
   });
 });
 

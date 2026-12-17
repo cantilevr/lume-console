@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { type Account, useAccount, useReloadAccount } from "@/features/account/api/use-account";
+import { useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import {
   changeAccountDetailsSchema,
   useChangeAccountDetails,
 } from "@/features/account/api/use-change-account-details";
 import { LogoField } from "@/features/account/components/logo-field";
 import { formattedWhatsapp } from "@/features/account/components/whatsapp";
+import type { Account } from "@/features/account/model/account";
 import { useAccess } from "@/platform/access/use-access";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { FormActions } from "@/platform/forms/form-actions";

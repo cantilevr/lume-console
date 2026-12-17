@@ -40,7 +40,7 @@ describe("useChangeAccountDetails", () => {
     expect(result.current.permission).toBe("account:details:change");
   });
 
-  it("puts the answer in the cache, and marks your accounts stale", async () => {
+  it("puts the answer in the cache, and marks your accounts stale, and gives it back as account's model", async () => {
     // given
     const account = anAccount({ version: 1 });
     const changed = { ...account, name: "Adega Ferreira", version: 2 };
@@ -50,10 +50,11 @@ describe("useChangeAccountDetails", () => {
     queryClient.setQueryData(getListMyAccountsQueryKey(), aPageOf([account]));
 
     // when
-    await act(() => result.current.run({ name: "Adega Ferreira", version: 1 }));
+    const answered = await act(() => result.current.run({ name: "Adega Ferreira", version: 1 }));
 
     // then
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(changed);
+    expect(answered).toEqual({ ...changed, permissions: undefined });
     expect(queryClient.getQueryState(getListMyAccountsQueryKey())?.isInvalidated).toBe(true);
   });
 });

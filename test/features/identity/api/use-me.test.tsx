@@ -9,7 +9,7 @@ import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";
 
 describe("useMe", () => {
-  it("reads you from GET /identity/me", async () => {
+  it("reads you from GET /identity/me, as identity's model", async () => {
     // given
     const me = aMe();
     api.use(answer("get", "/identity/me", me));
@@ -24,6 +24,13 @@ describe("useMe", () => {
     const { result } = renderHook(() => useMe(), { wrapper });
 
     // then
-    await waitFor(() => expect(result.current).toEqual(me));
+    await waitFor(() =>
+      expect(result.current).toEqual({
+        id: me.id,
+        email: me.email,
+        name: me.name,
+        language: me.language,
+      }),
+    );
   });
 });

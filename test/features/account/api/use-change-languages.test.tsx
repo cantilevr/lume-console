@@ -26,7 +26,7 @@ describe("useChangeLanguages", () => {
     expect(result.current.permission).toBe("account:languages:change");
   });
 
-  it("puts the answer in the cache", async () => {
+  it("puts the answer in the cache, and gives it back as account's model", async () => {
     // given
     const account = anAccount({ version: 1 });
     const changed = anAccount({ ...account, languages: ["en", "pt"], version: 2 });
@@ -35,9 +35,10 @@ describe("useChangeLanguages", () => {
     queryClient.setQueryData(getGetAccountQueryKey(account.id), account);
 
     // when
-    await act(() => result.current.run({ languages: ["en", "pt"], version: 1 }));
+    const answered = await act(() => result.current.run({ languages: ["en", "pt"], version: 1 }));
 
     // then
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(changed);
+    expect(answered).toEqual({ ...changed, permissions: undefined });
   });
 });

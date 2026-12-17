@@ -2,8 +2,8 @@ import { schemas } from "@cantilevr/lume-api-client";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { AddressClaim } from "@/features/account/api/use-claim-address";
 import { AddressField } from "@/features/account/components/address-field";
+import type { AddressClaim } from "@/features/account/model/account";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
 

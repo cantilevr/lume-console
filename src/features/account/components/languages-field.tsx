@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { type FieldError as Refusal, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import type { LanguagesChange } from "@/features/account/api/use-change-languages";
+import type { LanguagesChange } from "@/features/account/model/account";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
 import { everyLanguage, type Language } from "@/platform/i18n/language";
 import { CheckboxOption } from "@/ui/checkbox";

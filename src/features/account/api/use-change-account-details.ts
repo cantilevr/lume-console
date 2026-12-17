@@ -1,5 +1,4 @@
 import {
-  type ChangeAccountDetailsRequest,
   getListMyAccountsQueryKey,
   permissionOf,
   schemas,
@@ -7,10 +6,10 @@ import {
 } from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { accountOf } from "./use-account";
+import type { AccountDetailsChange } from "@/features/account/model/account";
 import { accountQuery } from "@/platform/access/account-query";
 import { useAction } from "@/platform/access/use-action";
-
-export type AccountDetailsChange = ChangeAccountDetailsRequest;
 
 export const changeAccountDetailsSchema = schemas.ChangeAccountDetailsBody;
 
@@ -27,8 +26,8 @@ export function useChangeAccountDetails(accountId: string) {
     },
   });
 
-  function run(change: AccountDetailsChange) {
-    return action.run({ accountId, data: change });
+  async function run(change: AccountDetailsChange) {
+    return accountOf(await action.run({ accountId, data: change }));
   }
 
   return { ...action, run };

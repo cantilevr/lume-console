@@ -1,4 +1,4 @@
-import type { Account } from "@/features/account/api/use-account";
+import type { Account } from "@/features/account/model/account";
 import { LogoAvatar } from "@/ui/logo-avatar";
 
 type Props = {

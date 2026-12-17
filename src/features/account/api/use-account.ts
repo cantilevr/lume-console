@@ -5,18 +5,23 @@ import {
   schemas,
 } from "@cantilevr/lume-api-client";
 import { type QueryClient, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import type { Account } from "@/features/account/model/account";
 import { forgetLastAccount, rememberLastAccount } from "@/features/account/storage/last-account";
 import { accountQuery } from "@/platform/access/account-query";
 
-export type Account = AccountResponse;
+export function accountOf(account: AccountResponse): Account {
+  const { id, name, address, logoUrl, whatsapp, languages, products, version } = account;
+  return { id, name, address, logoUrl, whatsapp, languages, products, version };
+}
 
 export function useAccount(accountId: string) {
-  return useSuspenseQuery(accountQuery(accountId)).data;
+  return useSuspenseQuery({ ...accountQuery(accountId), select: accountOf }).data;
 }
 
 export function useReloadAccount(accountId: string) {
   const queryClient = useQueryClient();
-  return () => queryClient.query({ ...accountQuery(accountId), staleTime: 0 });
+  return async () =>
+    accountOf(await queryClient.query({ ...accountQuery(accountId), staleTime: 0 }));
 }
 
 export function accountName(queryClient: QueryClient, accountId: string) {
@@ -34,7 +39,6 @@ export async function loadAccount(queryClient: QueryClient, accountId: string) {
       ? queryClient.query(query)
       : queryClient.query({ ...query, staleTime: "static" }));
     rememberLastAccount(account.id);
-    return account;
   } catch (error) {
     if (isNoAccessToAccount(error)) forgetAccountsYouLeft(queryClient);
     throw error;
