@@ -1,6 +1,8 @@
+import { breakpoint } from "@cantilevr/lume-tokens";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { eitherSideOf } from "./breakpoints";
 import { heightOf, pointers, setPointer, widthOf } from "./control-height";
 import {
   Sidebar,
@@ -121,4 +123,28 @@ describe.each(pointers)("Sidebar with a $pointer", ({ pointer, height }) => {
       sidebar.getBoundingClientRect().right,
     );
   });
+});
+
+describe("Sidebar", () => {
+  it.each(eitherSideOf(breakpoint.md))(
+    "at $width px, shows itself beside the page rather than as a sheet: $isPast",
+    async ({ width, isPast }) => {
+      // given
+      await page.viewport(width, 800);
+
+      // when
+      render(
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarContent>The navigation</SidebarContent>
+          </Sidebar>
+        </SidebarProvider>,
+      );
+
+      // then
+      await expect
+        .poll(() => document.querySelector('[data-slot="sidebar"][data-state]') !== null)
+        .toBe(isPast);
+    },
+  );
 });

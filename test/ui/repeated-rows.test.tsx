@@ -1,6 +1,10 @@
+import { breakpoint } from "@cantilevr/lume-tokens";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+import { eitherSideOf } from "./breakpoints";
+import { widthOf } from "./control-height";
 import { Input } from "@/ui/input";
 import { RepeatedRow, RepeatedRowField, RepeatedRows } from "@/ui/repeated-rows";
 
@@ -62,4 +66,30 @@ describe("RepeatedRows", () => {
     const hint = document.getElementById(add.getAttribute("aria-describedby") ?? "");
     expect(hint?.textContent).toBe("Up to 20 formats.");
   });
+});
+
+describe("RepeatedRowField", () => {
+  it.each(eitherSideOf(breakpoint.sm))(
+    "at $width px, sets a medium field to its own width: $isPast",
+    async ({ width, isPast }) => {
+      // given
+      await page.viewport(width, 800);
+
+      // when
+      render(
+        <RepeatedRows addLabel="Add a format" onAdd={() => {}}>
+          <RepeatedRow removeLabel="Remove" onRemove={() => {}}>
+            <RepeatedRowField width="medium">
+              <p>Size</p>
+            </RepeatedRowField>
+          </RepeatedRow>
+        </RepeatedRows>,
+      );
+
+      // then
+      const field = screen.getByText("Size").parentElement as HTMLElement;
+      const row = field.parentElement as HTMLElement;
+      expect(widthOf(field) < widthOf(row)).toBe(isPast);
+    },
+  );
 });
