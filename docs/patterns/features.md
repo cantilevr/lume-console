@@ -135,7 +135,8 @@ features/account/
   | `index.ts`, `messages/` | What others may use; its words | Anything |
 
   Each but `storage/`, which uses only the browser, may also import `platform/` and another
-  feature's `index.ts`, and `components/` and `pages/` `ui/`; `model/` and `api/` never import `ui/`. Console differs from lume-cellar in three ways:
+  feature's `index.ts`; `components/` and `pages/` may also import `ui/`, and `model/` and `api/`
+  never do. Console differs from lume-cellar in three ways:
   its components and pages call `api/`'s hooks, since a query runs in the browser, where lume-cellar
   calls the API on the server and passes the model down; a `model/` imports `platform/`, for
   `Language`; and `api/` keeps what the browser holds through `storage/`, which lume-cellar has no
@@ -144,8 +145,8 @@ features/account/
 - `model/` holds the feature's own types for what it shows, and is the contract between `api/` and
   its pages and components, as lume-cellar's features have: the API client's types appear only in
   `api/`, whose hooks take and give `model/`'s types, and a type a page or a component names comes
-  from `model/`, never `api/`. `index.ts` exports types only from `model/`, so `app/`, the shell
-  included, gets none from `api/` either. A query's cache keeps the API's answer, and its
+  from `model/`, never `api/`. The shell takes no type from `api/` either: not from the file, and not
+  through `index.ts`, which exports, and re-exports, no type from `api/`. A query's cache keeps the API's answer, and its
   hook maps it with `select`, so `platform/`'s handling, which reads the answer, is unchanged.
   `identity`'s is `Me` and `SignInLinkRequest`; `account`'s also holds `HomeModule` (below);
   `cellar`'s is `Wine`, with its `Offer`s and

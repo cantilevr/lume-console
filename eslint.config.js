@@ -54,6 +54,9 @@ const noApiTypes = [
   `ImportDeclaration[importKind='type'][source.value=${apiSource}]`,
   `ImportDeclaration[source.value=${apiSource}] > ImportSpecifier[importKind='type']`,
   `TSImportType[argument.literal.value=${apiSource}]`,
+  `ExportNamedDeclaration[exportKind='type'][source.value=${apiSource}]`,
+  `ExportNamedDeclaration[source.value=${apiSource}] > ExportSpecifier[exportKind='type']`,
+  `ExportAllDeclaration[source.value=${apiSource}]`,
 ].map((selector) => ({
   selector,
   message: "A type comes from the feature's model/, not its api/.",
@@ -61,6 +64,9 @@ const noApiTypes = [
 const noApiTypesExported = [
   "ExportNamedDeclaration[exportKind='type'][source.value=/^\\.\\/api\\//]",
   "ExportNamedDeclaration[source.value=/^\\.\\/api\\//] > ExportSpecifier[exportKind='type']",
+  "ExportAllDeclaration[source.value=/^\\.\\/api\\//]",
+  "ImportDeclaration[importKind='type'][source.value=/^\\.\\/api\\//]",
+  "ImportDeclaration[source.value=/^\\.\\/api\\//] > ImportSpecifier[importKind='type']",
 ].map((selector) => ({
   selector,
   message: "A feature exports its types from model/, not api/.",
