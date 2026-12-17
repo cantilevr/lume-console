@@ -5,7 +5,7 @@ is in `lume-backlog` (the Console document); this repo holds its code and its ow
 
 ## Setup
 
-- Node 24 and pnpm, as `package.json` names them.
+- Node 26 and pnpm, as `package.json` names them.
 - `@cantilevr/lume-tokens` comes from GitHub Packages: `.npmrc` names the registry, and a token with
   `read:packages` goes in your own `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`.
 - `git config core.hooksPath .githooks` once, so commitlint checks every commit message.
