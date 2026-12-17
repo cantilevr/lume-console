@@ -1,7 +1,7 @@
 import { ImageUp, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type Account, useAccount, useReloadAccount } from "@/features/account/api/use-account";
+import { useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import { useChangeLogo } from "@/features/account/api/use-change-logo";
 import {
   acceptedLogoTypes,
@@ -9,6 +9,7 @@ import {
   usePrepareLogoUpload,
 } from "@/features/account/api/use-prepare-logo-upload";
 import { useRemoveLogo } from "@/features/account/api/use-remove-logo";
+import type { Account } from "@/features/account/model/account";
 import { useAccess } from "@/platform/access/use-access";
 import { isAccessChanged } from "@/platform/api/access-changed";
 import { isApiFailure } from "@/platform/api/failures";

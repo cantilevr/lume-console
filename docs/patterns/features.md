@@ -83,8 +83,13 @@ their `api/`.
 ```
 features/account/
   index.ts                  what other features, and app/'s routes, may use
-  api/                      one file per use case
-    use-account.ts          loadAccount, from platform/access's accountQuery; useAccount; accountName, for the tab's title
+  model/                    account's own types for what it shows, which its hooks take and give
+    account.ts              Account, Product, and what its forms send: AccountDetailsChange, LanguagesChange, AddressClaim
+    logo.ts                 LogoUpload, LogoUploadTarget, LogoChange
+  api/                      one file per use case, mapping the API's answers into model/
+    use-account.ts          accountOf, the API's account as Account; useAccount, selecting it from
+                            platform/access's accountQuery, whose cache keeps the API's answer;
+                            loadAccount; accountName, for the tab's title
     use-my-accounts.ts      useMyAccounts, and startingPoint: where / and /accounts send you
     load-home.ts            loadHome, the home's loader, and HomeModule, the type of modules.ts' parts
     use-change-account-details.ts
@@ -111,13 +116,19 @@ features/account/
     whatsapp.ts             formattedWhatsapp, for the home's summary and the details
   storage/                  what it keeps in this browser
     last-account.ts         the last account you opened, as lume.lastAccount
-  messages/                 its words, pt.ts and en.ts, which app/i18n.ts gathers
+  messages/                 its words, which app/i18n.ts gathers (see language.md)
     pt.ts
     en.ts
 ```
 
 - A feature uses `platform/`, and another feature only through its `index.ts`.
 - `api/` has no `index.ts`: a page imports the hook it needs from its file.
+- `model/` holds the feature's own types for what it shows, and is the contract between `api/` and
+  its pages and components, as lume-cellar's features have: the API client's types appear only in
+  `api/`, whose hooks take and give `model/`'s types. A query's cache keeps the API's answer, and its
+  hook maps it with `select`, so `platform/`'s handling, which reads the answer, is unchanged.
+  `identity`'s is `Me` and `SignInLinkRequest`. A model's union the API also has, as `Product`, lists
+  the same values, so the mapping fails the type check when they differ.
 - Routes live in `app/routes/`, since TanStack Router's plugin reads them only there. Each is a thin
   file: what the route needs first, its title, and which page it draws, imported from the feature's
   `index.ts`. What it checks with the API is a function in the feature's `api/`, as `isSignedIn`.

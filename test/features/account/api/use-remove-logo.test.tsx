@@ -4,7 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf } from "../../../builders/account";
+import { anAccount, aPageOf, shownOf } from "../../../builders/account";
 import { useRemoveLogo } from "@/features/account/api/use-remove-logo";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { api, apiUrl } from "@/platform/testing/api";
@@ -27,7 +27,7 @@ describe("useRemoveLogo", () => {
     expect(result.current.permission).toBe("account:logo:remove");
   });
 
-  it("sends the version, puts the answer in the cache, and marks your accounts stale", async () => {
+  it("sends the version, puts the answer in the cache, and marks your accounts stale, and gives it back as account's model", async () => {
     // given
     const account = anAccount({ logoUrl: "http://files.lume.test/logo.png", version: 4 });
     const removed = { ...account, logoUrl: null, version: 5 };
@@ -43,11 +43,12 @@ describe("useRemoveLogo", () => {
     queryClient.setQueryData(getListMyAccountsQueryKey(), aPageOf([account]));
 
     // when
-    await act(() => result.current.run(4));
+    const answered = await act(() => result.current.run(4));
 
     // then
     expect(queries).toEqual(["?version=4"]);
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(removed);
+    expect(answered).toEqual(shownOf(removed));
     expect(queryClient.getQueryState(getListMyAccountsQueryKey())?.isInvalidated).toBe(true);
   });
 });

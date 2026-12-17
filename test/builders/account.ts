@@ -18,3 +18,9 @@ export function anAccount(account: Partial<AccountResponse> = {}): AccountRespon
 export function aPageOf<Item>(items: Item[], next: string | null = null) {
   return { items, next, total: null };
 }
+
+/** An account as account's model gives it: the answer without its permissions, which useAccess reads. */
+export function shownOf(account: AccountResponse) {
+  const { id, name, address, logoUrl, whatsapp, languages, products, version } = account;
+  return { id, name, address, logoUrl, whatsapp, languages, products, version };
+}

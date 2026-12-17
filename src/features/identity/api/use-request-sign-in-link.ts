@@ -1,13 +1,11 @@
 import {
   LumeApiError,
   permissionOf,
-  type RequestSignInLinkRequest,
   schemas,
   useRequestSignInLink as useRequestSignInLinkMutation,
 } from "@cantilevr/lume-api-client";
+import type { SignInLinkRequest } from "@/features/identity/model/sign-in-link";
 import { useAction } from "@/platform/access/use-action";
-
-export type SignInLinkRequest = RequestSignInLinkRequest;
 
 export const signInLinkSchema = schemas.RequestSignInLinkBody;
 
@@ -21,7 +19,7 @@ export function useRequestSignInLink() {
 
   async function run(request: SignInLinkRequest) {
     try {
-      await action.run({ data: request });
+      await action.run({ data: { email: request.email } });
       return secondsBetweenLinks;
     } catch (error) {
       if (isTooSoon(error)) return retryAfterOf(error);

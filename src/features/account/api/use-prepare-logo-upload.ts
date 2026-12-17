@@ -1,13 +1,11 @@
 import {
   codeOf,
   permissionOf,
-  type PrepareLogoUploadRequest,
   schemas,
   usePrepareLogoUpload as usePrepareLogoUploadMutation,
 } from "@cantilevr/lume-api-client";
+import type { LogoUpload, LogoUploadTarget } from "@/features/account/model/logo";
 import { useAction } from "@/platform/access/use-action";
-
-export type LogoUpload = PrepareLogoUploadRequest;
 
 type Checked = { upload: LogoUpload; refusal: null } | { upload: null; refusal: string };
 
@@ -28,8 +26,9 @@ export function usePrepareLogoUpload(accountId: string) {
     mutation: usePrepareLogoUploadMutation(),
   });
 
-  function run(upload: LogoUpload) {
-    return action.run({ accountId, data: upload });
+  async function run(upload: LogoUpload): Promise<LogoUploadTarget> {
+    const { url, key } = await action.run({ accountId, data: upload });
+    return { url, key };
   }
 
   return { ...action, run };

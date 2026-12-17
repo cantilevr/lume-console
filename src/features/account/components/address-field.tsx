@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import type { AddressClaim } from "@/features/account/api/use-claim-address";
+import type { AddressClaim } from "@/features/account/model/account";
 import { describedBy, FieldFrame } from "@/platform/forms/field-frame";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/ui/input-group";

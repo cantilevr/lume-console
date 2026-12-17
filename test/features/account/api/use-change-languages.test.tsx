@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount } from "../../../builders/account";
+import { anAccount, shownOf } from "../../../builders/account";
 import { useChangeLanguages } from "@/features/account/api/use-change-languages";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";
@@ -26,7 +26,7 @@ describe("useChangeLanguages", () => {
     expect(result.current.permission).toBe("account:languages:change");
   });
 
-  it("puts the answer in the cache", async () => {
+  it("puts the answer in the cache, and gives it back as account's model", async () => {
     // given
     const account = anAccount({ version: 1 });
     const changed = anAccount({ ...account, languages: ["en", "pt"], version: 2 });
@@ -35,9 +35,10 @@ describe("useChangeLanguages", () => {
     queryClient.setQueryData(getGetAccountQueryKey(account.id), account);
 
     // when
-    await act(() => result.current.run({ languages: ["en", "pt"], version: 1 }));
+    const answered = await act(() => result.current.run({ languages: ["en", "pt"], version: 1 }));
 
     // then
     expect(queryClient.getQueryData(getGetAccountQueryKey(account.id))).toEqual(changed);
+    expect(answered).toEqual(shownOf(changed));
   });
 });

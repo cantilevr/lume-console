@@ -5,10 +5,10 @@ import { AcceptTerms } from "./accept-terms";
 import type { Sent } from "./check-email";
 import { LanguageLinks } from "./language-links";
 import {
-  type SignInLinkRequest,
   signInLinkSchema,
   useRequestSignInLink,
 } from "@/features/identity/api/use-request-sign-in-link";
+import type { SignInLinkRequest } from "@/features/identity/model/sign-in-link";
 import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
