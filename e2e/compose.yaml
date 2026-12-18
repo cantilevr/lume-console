@@ -86,6 +86,8 @@ services:
       SPRING_MAIL_PORT: "1025"
       LUME_WEB_SIGNINURL: https://localhost:4173/sign-in
       LUME_WEB_ALLOWEDORIGIN: https://localhost:4173
+      LUME_OAUTH_ISSUER: http://localhost:8080
+      LUME_OAUTH_CONNECTURL: https://localhost:4173/connect
       LUME_FILES_BUCKET: lume-files
       LUME_FILES_ENDPOINT: https://localhost:9000
       LUME_FILES_ACCESSKEYID: lume-e2e

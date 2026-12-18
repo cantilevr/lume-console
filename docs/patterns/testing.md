@@ -140,6 +140,8 @@ link:
   RustFS accepts uploads from it.
 - The API runs with `lume.web.cookie-domain` unset and `lume.web.allowed-origin` at the test's
   Console address, so the cookie works through the proxy.
+- The API runs with `lume.oauth.issuer` at its published address, `http://localhost:8080`, and
+  `lume.oauth.connect-url` at the test's Console's `/connect`.
 - The API runs with `lume.email.sender` set to `smtp`, sending to Mailpit; its files settings point at
   RustFS; its admin key's hash is a fixed test key's, which `lume-cli` is given (see `lume-api`'s
   `docs/configuration.md`).
