@@ -16,13 +16,13 @@ every state of the page.
 
 | Call | When |
 |---|---|
-| `GET /identity/me`, `isSignedIn`, in the route's `beforeLoad` | Opening `/sign-in`: an answer sends you to `/`; any failure (a 401, no answer, a 5xx) draws the page |
-| `POST /identity/sign-in-links`, `useRequestSignInLink`, with the client's `retry: false` | Asking for a link, and sending it again. Its `run` answers the seconds before another link can be asked: 60 once sent, or `params.retryAfter` on `identity.link.too_soon`, which isn't a failure here |
+| `GET /identity/me`, `isSignedIn`, in the route's `beforeLoad` | Opening `/sign-in`: an answer sends you to `/`, or to the connect page with an `authorization` (below); any failure (a 401, no answer, a 5xx) draws the page |
+| `POST /identity/sign-in-links`, `useRequestSignInLink`, with the client's `retry: false` | Asking for a link, and sending it again, with `authorization` when the address has one. Its `run` answers the seconds before another link can be asked: 60 once sent, or `params.retryAfter` on `identity.link.too_soon`, which isn't a failure here |
 | `POST /identity/sessions`, `useSignIn` | Opened with `#token=...` |
 
 - The token is read from the fragment by the route's `beforeLoad`, held in `identity`
-  (`holdSignInToken`), and removed from the address at once by a redirect to `/sign-in` with
-  `replace: true` (`history.replaceState`), before it's sent, so it never stays in the history. An
+  (`holdSignInToken`), and removed from the address at once by a redirect to `/sign-in`, keeping
+  `?authorization=` when it's there, with `replace: true` (`history.replaceState`), before it's sent, so it never stays in the history. An
   empty `#token=`, or any other fragment, is ignored.
 - While a token is held, `beforeLoad` skips the "signed in already" check. The page sends each held
   token once, even when React runs the effect twice in development, and a link opened in a tab
@@ -45,6 +45,13 @@ every state of the page.
 - Opening Check your email moves focus to its title. The countdown is announced once, politely, each
   time it starts.
 - Signing in clears the cache, since it may be someone else now.
+- **Coming back to an agent:** the connect page sends a person who isn't signed in to
+  `/sign-in?authorization=<id>` (see `connect.md`). The page keeps it in the address, never in storage,
+  and sends it with the link it asks for, so the email's link is
+  `/sign-in?authorization=<id>#token=...`, whichever tab or browser opens it. Signed in from that link,
+  or opening `/sign-in?authorization=<id>` already signed in, Console goes to
+  `/connect?authorization=<id>` instead of `/`. An `authorization` that isn't a UUID is ignored, as if
+  the address had none. Nothing on the page changes for it.
 - The session-ended alert shows only at `/sign-in?ended`, until you have asked for a link.
 
 ## States
@@ -72,8 +79,8 @@ stateDiagram-v2
   Check --> Ask: use a different email
   Check --> Check: send again, after the countdown
   Check --> Check: sending again fails, with an alert
-  [*] --> Home: signed in already, to /
-  SigningIn --> [*]: signed in, to /
+  [*] --> Home: signed in already, to /, or to /connect with an authorization
+  SigningIn --> [*]: signed in, to /, or to /connect with an authorization
   SigningIn --> Dead: identity.link.invalid
   SigningIn --> Failed: no answer, a 5xx, or another refusal
   Failed --> SigningIn: try again

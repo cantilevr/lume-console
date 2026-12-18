@@ -7,13 +7,15 @@ show two accounts.
 
 | Address | Page |
 |---|---|
-| `/sign-in` | Asking for a link, and where the link lands, `#token=...` |
+| `/sign-in` | Asking for a link, and where the link lands, `#token=...`; with `?authorization=<id>`, coming back to the connect page |
+| `/connect` | Allowing an agent: `?authorization=<id>`, or `?error=<code>` |
 | `/` | Sends you on; draws only the page for a person in no account |
 | `/accounts` | Choosing an account |
 | `/accounts/{accountId}` | The home |
 | `/accounts/{accountId}/settings/details` | The account's details |
 | `/accounts/{accountId}/settings/shared-link` | The account's public address |
 | `/accounts/{accountId}/settings/languages` | The account's languages |
+| `/accounts/{accountId}/settings/agents` | The agents connected to the account |
 | `/accounts/{accountId}/cellar/wines` | Cellar's wines, with filters in the query string |
 | `/accounts/{accountId}/cellar/wines/new` | Adding a wine |
 | `/accounts/{accountId}/cellar/wines/{wineId}` | A wine |
@@ -52,8 +54,10 @@ flowchart TD
   `/accounts` load them in their own loaders, so `/accounts` shows its skeleton while they load. The
   account menu and `/accounts` use the same list.
 - `/accounts` with one account goes to its home, and with none to `/`.
-- Signing in always lands on `/`. The email's link is made by the API and always opens `/sign-in`, so
-  nothing carries where you were through it.
+- Signing in lands on `/`, except when it was asked for from the connect page: then the email's link,
+  made by the API, carries the agent's request, `/sign-in?authorization=<id>#token=...`, and signing
+  in lands on `/connect?authorization=<id>` (see `pages/sign-in.md`). Nothing else carries where you
+  were through it, and nothing is kept in storage for it.
 - The last account you opened is set whenever any page of an account opens, however you got there,
   once the account has loaded. It's kept in `localStorage` as `lume.lastAccount`, per browser, as a
   convenience only (`features/account/storage/last-account.ts`), and cleared when you sign out.
@@ -64,6 +68,7 @@ flowchart TD
 flowchart TB
   subgraph root["__root: providers, focus, page not found, the last-resort error page"]
     signin["/sign-in: signed out only"]
+    connect["/connect: loads you, a 401 goes to /sign-in with the authorization"]
     subgraph signedIn["_signedIn: loads you, a 401 goes to /sign-in, sets the language"]
       start["/: loads your accounts and sends you on"]
       accounts["/accounts: loads your accounts"]
@@ -72,6 +77,7 @@ flowchart TB
         details["/settings/details: needs account:accounts:view"]
         sharedLink["/settings/shared-link: needs account:accounts:view"]
         languages["/settings/languages: needs account:accounts:view"]
+        agents["/settings/agents: needs identity:agents:list"]
         subgraph cellar["/cellar: needs Cellar's module"]
           wines["/wines: needs cellar:wines:list"]
           newWine["/wines/new: needs cellar:wines:add"]
@@ -85,7 +91,9 @@ flowchart TB
 ```
 
 ```
-/sign-in                          signed out only; signed in, it sends you to /
+/sign-in                          signed out only; signed in, it sends you to /, or to /connect with an authorization
+/connect                          ?error= or a bad authorization draws at once; else loads you, and a 401 goes to
+                                  /sign-in?authorization=; loads the authorization and your accounts
 (signed in)                       loads you; a 401 sends you to /sign-in; sets the language
   /                               loads your accounts and sends you on
   /accounts                       loads your accounts; their skeleton while it does
@@ -94,6 +102,7 @@ flowchart TB
     /settings/details             needs account:accounts:view
     /settings/shared-link         needs account:accounts:view
     /settings/languages           needs account:accounts:view
+    /settings/agents              needs identity:agents:list
     /cellar                       needs Cellar's module; goes to /cellar/wines
       /wines                      needs cellar:wines:list; the filters from the query string
       /wines/new                  needs cellar:wines:add

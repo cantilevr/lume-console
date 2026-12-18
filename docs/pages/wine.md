@@ -83,6 +83,9 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
   vintage, as far as they're set, else "Wine"; the header's title and the breadcrumb's last item are
   the same, the breadcrumb's from the cache, so a save renames it. While it loads it shows
   `WineSkeleton`.
+- **Saved as another wine's twin,** a change that would make it the same as another of the account's
+  wines, the form's `FormAlert` shows `cellar.wine.duplicate` with "Open it", as on Add a wine (see
+  `add-wine.md`), opening the other wine; what's typed stays.
 - **Save refused as incomplete** names what's missing from the refusal's `missing`: `useChangeWine`
   reads it as `missingText` does, and hands it to the sentence as `{{fields}}`.
 - **Without `cellar:wines:change`,** `WineDetails` shows the producer, name, region, grapes (joined
@@ -130,6 +133,7 @@ alert at once, and a stale form is found by the 409 on saving.
 | Couldn't unpublish | A toast: "Couldn't unpublish the wine. Try again.", the reference when there's one | The page |
 | Publish refused as incomplete | The wine reloads, and `MissingAlert` shows its `missing` | The page |
 | Refused as incomplete, on saving | The form's `FormAlert`, from the refusal's `missing` | `WineForm`, the form pattern |
+| [Already in your wines, on saving](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#wine-duplicate) | The form's `FormAlert`: "You already have this wine.", with "Open it", to the other wine | `WineForm`, the form pattern |
 | Changed by someone else, on a button | The wine refetched, and the toast | The page |
 | Removing | The dialog | The page |
 | Removing, waiting | The dialog's Remove shows a spinner, after `data.md`'s delay, until Wines has loaded its list; Cancel and Escape wait | The page |

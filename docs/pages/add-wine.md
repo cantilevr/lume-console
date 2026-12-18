@@ -20,6 +20,11 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   when it was saved (`wineSavedAt`), and `PhotoField` shows "Saved" for what's left of the 3 seconds,
   so a reload or Back and Forward later shows none. `useAddWine` puts the
   answer in the cache as that wine, and marks the lists stale.
+- **The same wine twice:** the API refuses a wine with the same producer and vintage, whose name shares
+  a text with one the account has, case and accents ignored, as `cellar.wine.duplicate`, with `wine`,
+  that wine's id. `FormAlert` says "You already have this wine.", with "Open it", which opens
+  `/cellar/wines/{wine}` (`forms.md`, `linkFor`); what's typed stays, so the seller can change it and
+  save, or leave it. A draft without a producer or a name is never refused so.
 - "Cancel" goes back to Wines, asking first when something was typed (see `forms.md`).
 - The tab's title is "Add a wine · Casa Ferreira · lume".
 
@@ -109,6 +114,7 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Suggestions | The list under the field, what's typed before; the first highlighted | `ComboboxField`, `TagsField` |
 | Saving | The fields read-only, Save's spinner | The form pattern |
 | Couldn't save | `FormAlert` above the buttons, with the reference when there's one; what's typed stays | The form pattern |
+| [Already in your wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#add-wine-duplicate) | `FormAlert` above the buttons: "You already have this wine.", with "Open it"; what's typed stays | `WineForm`, the form pattern |
 | Leaving with changes | "Discard your changes?" | The form pattern |
 | One language | No switch: each translated field a plain field | `TranslatedField` |
 | A refusal in English | The field showing English, the refusal under it, focus in it, and the EN switch marked | `TranslatedField` |
@@ -164,6 +170,8 @@ fields are plain fields. Their PT and EN switch (LUME-202), a text kept in a rem
 | `priceDecimals` | Up to two decimals, such as 12,50. | Até duas casas decimais, como 12,50. |
 | `listing.language.unused` | This account no longer writes in {{language}}. | Esta conta já não escreve em {{language}}. |
 | `listing.offer.duplicate` | This format is already listed. | Este formato já está na lista. |
+| `cellar.wine.duplicate` | You already have this wine. | Já tem este vinho. |
+| `openDuplicate` | Open it | Abrir |
 | `cellar.producer.too_long`, `cellar.region.too_long`, `cellar.grape.too_long`, `listing.name.too_long`, `listing.label.too_long`, `listing.description.too_long` | Up to {{max}} characters. | Até {{max}} caracteres. |
 | `cellar.grape.required` | Enter the grape, or remove it. | Escreva a casta, ou remova-a. |
 | `cellar.grapes.duplicate` | This grape is already listed. | Esta casta já está na lista. |

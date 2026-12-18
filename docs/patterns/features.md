@@ -12,6 +12,7 @@ src/
     routes/
       __root.tsx            the providers, the tab's title, and the page for an error nothing else caught
       sign-in.tsx           holds a link's token, else signed out only; draws identity's SignInPage
+      connect.tsx           loads you, the agent's request and your accounts; draws account's ConnectPage
       _signedIn.tsx         loads you; a 401 sends you to /sign-in; sets Sentry's user and the language
       _signedIn/accounts/$accountId.tsx   loads the account and your accounts, and draws the shell
     shell/                  account-shell.tsx, account-switcher.tsx, shell-nav.tsx, person-menu.tsx,
@@ -36,8 +37,9 @@ src/
     live/                   the account's stream: useAccountStream, onChange, openStream
   ui/                       the components every page is built from: shadcn's, and Console's own on them
   features/
-    identity/               signing in, you, your language
-    account/                the home, the details, the logo, the shared link, the languages, choosing an account
+    identity/               signing in, you, your language, an agent's request, the connected agents
+    account/                the home, the details, the logo, the shared link, the languages, choosing an account,
+                            connecting an agent
     cellar/                 the wines, their photos and sheets, publishing, imports, the home's card
 test/                       the tests, mirroring src/ path for path, and builders/ for their data
 ```
@@ -148,7 +150,7 @@ features/account/
   from `model/`, never `api/`. The shell takes no type from `api/` either: not from the file, and not
   through `index.ts`, which exports, and re-exports, no type from `api/`. A query's cache keeps the
   API's answer, and its hook maps it with `select`, so `platform/`'s handling, which reads the
-  answer, is unchanged. `identity`'s is `Me` and `SignInLinkRequest`; `account`'s also holds
+  answer, is unchanged. `identity`'s is `Me`, `SignInLinkRequest`, `Authorization` (an agent's request, with its `ClientKind`) and `ConnectedAgent`; `account`'s also holds
   `HomeModule` (below); `cellar`'s is `Wine`, with its `Offer`s and `WineStatus`, which
   `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's `WineFilterValues`, what its form
   sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`, `SheetUpload`, `UploadTarget`),
