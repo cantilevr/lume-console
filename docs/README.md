@@ -30,12 +30,14 @@ and in which order, is in its Console document.
 | Page | Address |
 |---|---|
 | [Sign in](pages/sign-in.md) | `/sign-in` |
+| [Connect an agent](pages/connect.md) | `/connect` |
 | [Choose an account](pages/choose-account.md) | `/accounts` |
 | [No account](pages/no-account.md) | `/`, when you're in none |
 | [Home](pages/home.md) | `/accounts/{accountId}` |
 | [Details](pages/details.md) | `/accounts/{accountId}/settings/details` |
 | [Shared link](pages/shared-link.md) | `/accounts/{accountId}/settings/shared-link` |
 | [Languages](pages/languages.md) | `/accounts/{accountId}/settings/languages` |
+| [Agents](pages/agents.md) | `/accounts/{accountId}/settings/agents` |
 | [Wines](pages/wines.md) | `/accounts/{accountId}/cellar/wines` |
 | [Add a wine](pages/add-wine.md) | `/accounts/{accountId}/cellar/wines/new` |
 | [A wine](pages/wine.md) | `/accounts/{accountId}/cellar/wines/{wineId}` |

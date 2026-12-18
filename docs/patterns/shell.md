@@ -9,7 +9,7 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | The account, at the top | Its logo and name, with its products below. With more than one account, it opens a menu of them, sorted by name as the API gives them, the current one ticked, and "All accounts", which goes to `/accounts`; choosing one opens its home. With one, it's only a label |
 | Home | The link to the home |
 | Products | One entry per product the account has on and that has a module you may use (see `access.md`). Cellar opens to Wines and, from the Import milestone, Import, each shown with its permission (`cellar:wines:list`, `cellar:imports:start`). An entry stays marked on the pages below it: Wines on Add a wine. Not drawn while there's none |
-| Settings | Opens to the account's settings: Details, Shared link and Languages |
+| Settings | Opens to the account's settings: Details, Shared link, Languages and, with `identity:agents:list`, Agents |
 | You, at the bottom | Your name and email. It opens a menu with your language, ticked; lume's Terms of service, Privacy policy and Data processing agreement, each opening its text on lume's site in a new tab, in Console's language (`legalUrl`); and Sign out ([the menu](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shell-person-menu)) |
 | The top bar | The button that collapses the sidebar, and where you are, as a breadcrumb: the account's name, linking to its home, then the section, then the page. A page below another shows that one before it, as a link: Cellar › Wines › Add a wine. A wine's page is named by the wine, as its title is: Cellar › Wines › Quinta do Crasto Reserva 2019. A section with no page of its own, Settings or Cellar, isn't a link |
 
@@ -49,6 +49,7 @@ outside an account (`/sign-in`, `/accounts`, the page for a person in no account
 | `details` | Details | Detalhes |
 | `sharedLink` | Shared link | Link partilhado |
 | `languages` | Languages | Idiomas |
+| `agents` | Agents | Agentes |
 | `wines` | Wines | Vinhos |
 | `import` | Import | Importar |
 | `yourAccounts` | Your accounts | As suas contas |
