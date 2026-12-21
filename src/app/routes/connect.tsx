@@ -8,7 +8,7 @@ import {
   type ConnectSearch,
   loadConnect,
 } from "@/features/account";
-import { isGoneAuthorization, loadYouOrSignIn } from "@/features/identity";
+import { isGoneAuthorization, loadYouOrSignIn, signInHrefFor } from "@/features/identity";
 import { isApiFailure, isUnreachable } from "@/platform/api/failures";
 import { isSignedOut } from "@/platform/api/session";
 import { PageFailed } from "@/platform/errors/page-failed";
@@ -22,8 +22,7 @@ export const Route = createFileRoute("/connect")({
   beforeLoad: async ({ context, search }) => {
     const request = connectRequestOf(search);
     if (request.kind === "pending") {
-      const signIn = `/sign-in?authorization=${request.authorizationId}`;
-      await loadYouOrSignIn(context.queryClient, signIn);
+      await loadYouOrSignIn(context.queryClient, signInHrefFor(request.authorizationId));
     }
     return { request };
   },

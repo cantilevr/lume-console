@@ -25,6 +25,10 @@ export function isAuthorizationId(id: unknown): id is string {
   return z.uuid().safeParse(id).success;
 }
 
+export function signInHrefFor(authorizationId: string) {
+  return `/sign-in?authorization=${authorizationId}`;
+}
+
 export function loadAuthorization(queryClient: QueryClient, id: string) {
   return queryClient.query({ ...authorizationQuery(id), staleTime: "static" });
 }

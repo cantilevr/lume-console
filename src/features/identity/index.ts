@@ -3,6 +3,7 @@ export {
   isAuthorizationId,
   isGoneAuthorization,
   loadAuthorization,
+  signInHrefFor,
   useAuthorization,
 } from "./api/use-authorization";
 export { useChangeMyLanguage } from "./api/use-change-my-language";
