@@ -15,13 +15,14 @@ The page is in `account` because it lists your accounts and reads the last one y
 |---|---|
 | `GET /identity/me`, in the route's `beforeLoad` | Opening, with an `authorization`: a 401 sends you to `/sign-in?authorization=<id>`; no answer or a 5xx shows "Couldn't reach lume" |
 | `GET /identity/authorizations/{id}`, `identity`'s `useAuthorization` | The route's loader: the agent's name, its client's id and kind, where it returns to, and when the request expires |
-| `GET /accounts`, `useMyAccounts` | The route's loader, every page, as `routing.md` says: the accounts offered are those whose `permissions` hold `identity:agents:connect` |
+| `GET /accounts`, `useMyAccounts` | The route's loader, every page, as `routing.md` says: the accounts offered are those whose `permissions` hold `identity:agents:connect`, `account`'s `useConnectableAccounts`, through `platform/access`' `isHeld` |
 | `POST /accounts/{accountId}/identity/agents`, `identity`'s `useAllowAuthorization`, with `authorization` and an `Idempotency-Key` | Allow. It answers 201 with `redirectTo` |
 | `POST /identity/authorizations/{id}/denial`, `identity`'s `useDenyAuthorization` | Cancel. It answers 200 with `redirectTo` |
 
 - **The route is outside `_signedIn`,** as `/sign-in` is, so a request the API refused shows without
   signing in. `?error=` shows Invalid at once, calling nothing; an `authorization` that's missing or
-  isn't a UUID shows Gone, calling nothing. Otherwise the route loads you as `_signedIn` does,
+  isn't a UUID shows Gone, calling nothing (lume-api's spec types the id as any string, so Console
+  checks it's a UUID itself, as the API makes them). Otherwise the route loads you as `_signedIn` does,
   setting the language and Sentry's user, and a 401 sends you to `/sign-in?authorization=<id>`, which
   brings you back here once signed in (see `sign-in.md`).
 - **Allow and Cancel leave Console:** once either answers, the browser goes to its `redirectTo` with
@@ -41,6 +42,9 @@ The page is in `account` because it lists your accounts and reads the last one y
   reference when there's one, and the buttons on again.
 - The page relies on `frame-ancestors 'none'`, which Console sends for every page (`conventions.md`,
   Security headers), so no other site can frame it and trick the click.
+- **The languages under the card:** on Ask and No account, where you're signed in, choosing one
+  sends Change my language, as your menu does (`language.md`); on Invalid and Gone, which call
+  nothing, and while loading, it's the browser's choice, as on Sign in.
 - Opening any state moves focus to its title.
 - The tab's title is "Connect an agent · lume".
 
@@ -55,7 +59,7 @@ The page is in `account` because it lists your accounts and reads the last one y
 | [Gone](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-gone) | Its icon beside the title, "This request has expired", "Start again from your agent." | The page |
 | [No account to connect](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-no-account) | "Only an account's owner can connect an agent", "Ask an owner of the account to connect it.", and Cancel, which answers the agent as Cancel does | The page |
 | Couldn't reach lume | As `errors.md` | The page |
-| [Loading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-loading) | The card with no header, empty, then a spinner after 300 ms | The page |
+| [Loading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-loading) | After 300 ms, as every route's pending state (`data.md`), the card with no header and a spinner in it | The page |
 
 ```mermaid
 stateDiagram-v2
@@ -95,6 +99,13 @@ stateDiagram-v2
 | `connectGoneBody` | Start again from your agent. | Comece de novo a partir do seu agente. |
 | `connectNoAccountTitle` | Only an account's owner can connect an agent | Só um proprietário de uma conta pode ligar um agente |
 | `connectNoAccountBody` | Ask an owner of the account to connect it. | Peça a um proprietário da conta que o ligue. |
+
+The codes that read as Gone have a sentence of their own too, in `identity`, though the page shows
+Gone instead:
+
+| Code | English | Portuguese |
+|---|---|---|
+| `identity.authorization.not_found`, `identity.authorization.expired`, `identity.authorization.answered` | This request has expired. Start again from your agent. | Este pedido expirou. Comece de novo a partir do seu agente. |
 
 `identity.oauth_client.unknown`, `identity.oauth_client.unreadable` and
 `identity.oauth_client.redirect_invalid` all read as Invalid; any other `?error=` reads the same.

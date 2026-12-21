@@ -60,4 +60,47 @@ describe("CardPage", () => {
     expect(screen.getByText("By signing in, you accept the terms.")).toBeDefined();
     expect(screen.getByText("Português · English")).toBeDefined();
   });
+
+  it("shows media in a box beside its title and line", () => {
+    // when
+    render(
+      <CardPage
+        media={<svg data-testid="media" />}
+        title="Claude"
+        description="claude.ai"
+        smallPrint="Português · English"
+      >
+        <button>Allow</button>
+      </CardPage>,
+    );
+
+    // then
+    const media = screen.getByTestId("media").parentElement;
+    const heading = screen.getByRole("heading", { level: 1, name: "Claude" });
+    expect(media?.getBoundingClientRect().width).toBe(40);
+    expect(media?.getBoundingClientRect().right).toBeLessThan(heading.getBoundingClientRect().left);
+    expect(screen.getByText("claude.ai")).toBeDefined();
+  });
+
+  it("shows only its title and line, with no content or fine print, when it has none", () => {
+    // when
+    render(
+      <CardPage title="This request has expired" description="Start again from your agent." />,
+    );
+
+    // then
+    expect(screen.getByRole("heading", { name: "This request has expired" })).toBeDefined();
+    expect(document.querySelector("[data-slot=card-content]")).toBeNull();
+    expect(document.querySelector("p.text-xs")).toBeNull();
+  });
+
+  it("shows only a spinner in its card while pending", () => {
+    // when
+    render(<CardPage isPending smallPrint="Português · English" />);
+
+    // then
+    expect(screen.getByRole("status", { name: "Loading" })).toBeDefined();
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getByText("Português · English")).toBeDefined();
+  });
 });

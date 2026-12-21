@@ -26,4 +26,7 @@ export const pt = {
     "Nenhuma conta usa este email. Confirme-o, ou fale com quem o convidou.",
   "identity.link.too_soon": "Aguarde um minuto antes de pedir outro link.",
   "identity.link.invalid": "Este link já não funciona",
+  "identity.authorization.not_found": "Este pedido expirou. Comece de novo a partir do seu agente.",
+  "identity.authorization.expired": "Este pedido expirou. Comece de novo a partir do seu agente.",
+  "identity.authorization.answered": "Este pedido expirou. Comece de novo a partir do seu agente.",
 };

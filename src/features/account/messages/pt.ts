@@ -55,4 +55,18 @@ export const pt = {
   removeLanguageTitle: "Remover {{language}}?",
   removeLanguageBody:
     "Os textos em {{language}} são guardados, escondidos. Voltar a adicionar {{language}} mostra-os de novo.",
+  connectPage: "Ligar um agente",
+  connectAsk: "{{client}} quer trabalhar em {{account}} em seu nome.",
+  connectUnverified: "Não verificado",
+  connectAccount: "Conta",
+  connectWhat: "Pode fazer o que você pode fazer nesta conta, até o desligar nas Definições.",
+  connectReturnsTo: "Vai voltar para {{host}}.",
+  allow: "Permitir",
+  connectInvalidTitle: "O pedido deste agente não é válido",
+  connectInvalidBody:
+    "Peça ao seu agente que se ligue de novo. Se continuar, quem fez o agente pode corrigi-lo.",
+  connectGoneTitle: "Este pedido expirou",
+  connectGoneBody: "Comece de novo a partir do seu agente.",
+  connectNoAccountTitle: "Só um proprietário de uma conta pode ligar um agente",
+  connectNoAccountBody: "Peça a um proprietário da conta que o ligue.",
 };

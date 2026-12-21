@@ -80,4 +80,5 @@ export const en = {
   "language.invalid": "Choose Português or English.",
   "languages.required": "Choose at least one language.",
   "languages.duplicate": "Choose at least one language.",
+  "request.too_many": "Too many requests. Wait a moment and try again.",
 } satisfies Record<keyof typeof pt, string>;

@@ -127,4 +127,5 @@ export const pt = {
   wineDrafted_one: "{{count}} vinho publicado só tem nome em {{language}} e volta a rascunho.",
   wineDrafted_other: "{{count}} vinhos publicados só têm nome em {{language}} e voltam a rascunho.",
   winesDraftedUncounted: "Os vinhos publicados que só têm nome em {{language}} voltam a rascunho.",
+  "cellar.seller.not_found": "Este vendedor não existe.",
 };

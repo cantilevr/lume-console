@@ -111,6 +111,11 @@ feature's own codes are in its page docs.
 | `email.invalid` | Enter a valid email address. | Escreva um endereço de email válido. |
 | `language.required` | Choose Português or English. | Escolha Português ou English. |
 | `language.invalid` | Choose Português or English. | Escolha Português ou English. |
+| `request.too_many` | Too many requests. Wait a moment and try again. | Demasiados pedidos. Aguarde um momento e tente de novo. |
+
+`cellar.seller.not_found` comes only from the public pages' calls, which Console never makes; its
+sentence, in `cellar`, is there so every code has one: "This seller doesn't exist." / "Este vendedor
+não existe."
 
 A 403 `access.denied` or `product.off` on a call other than the account's own load shows neither
 sentence: it shows the toast, "You can no longer do this." (`access.md`).
