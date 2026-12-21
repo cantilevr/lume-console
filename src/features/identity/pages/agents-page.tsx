@@ -17,6 +17,8 @@ import { DataTableSkeleton } from "@/ui/data-table";
 import { Page } from "@/ui/page";
 import { PageHeader, PageHeaderSkeleton } from "@/ui/page-header";
 
+type Asked = { agent: ConnectedAgent; neighbour?: string };
+
 type Props = {
   accountId: string;
   accountName: string;
@@ -27,7 +29,7 @@ export function AgentsPage({ accountId, accountName }: Props) {
   const { can } = useAccess();
   const agents = useAgents(accountId);
   const disconnection = useDisconnectAgent(accountId);
-  const [asked, setAsked] = useState<{ agent: ConnectedAgent; neighbour?: string } | null>(null);
+  const [asked, setAsked] = useState<Asked | null>(null);
   const [isAsking, setIsAsking] = useState(false);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
   const showsDisconnecting = useDelayedPending(isDisconnecting);
@@ -35,7 +37,7 @@ export function AgentsPage({ accountId, accountName }: Props) {
   const disconnectButtons = useRef(new Map<string, HTMLButtonElement>());
   const focusAfter = useRef<(() => void) | null>(null);
 
-  async function disconnect({ agent, neighbour }: NonNullable<typeof asked>) {
+  async function disconnect({ agent, neighbour }: Asked) {
     setIsDisconnecting(true);
     try {
       await disconnection.run(agent.id);

@@ -252,7 +252,11 @@ describe("Agents", () => {
   it("says it couldn't disconnect the agent, with no reference, keeping it listed, when the API refuses it as not found", async () => {
     // given
     const { user, path } = openAgents([claude]);
-    api.use(refuse("delete", `${path}/${claude.id}`, 404, "identity.agent.not_found"));
+    api.use(
+      refuse("delete", `${path}/${claude.id}`, 404, "identity.agent.not_found", {
+        traceId: "9a01bc33c5e74a8b9d0f1e2a3b4c5d6f",
+      }),
+    );
     const dialog = await askToDisconnect(user, "Claude");
 
     // when
@@ -260,6 +264,7 @@ describe("Agents", () => {
 
     // then
     expect(await screen.findByText("Couldn't disconnect the agent. Try again.")).toBeDefined();
+    expect(screen.queryByText("9a01bc33")).toBeNull();
     expect(screen.queryByText(/Reference/)).toBeNull();
     expect(screen.getByRole("cell", { name: "Claude" })).toBeDefined();
   });
