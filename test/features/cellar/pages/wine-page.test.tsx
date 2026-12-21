@@ -270,6 +270,24 @@ describe("A wine", () => {
     ).toBeDefined();
   });
 
+  it("says you already have the wine it would become, links to it, and keeps what was typed", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    const other = aWine({ ...crasto, name: { pt: "Reserva Vinhas Velhas" } });
+    api.use(refuse("put", path, 409, "cellar.wine.duplicate", { params: { wine: other.id } }));
+    await user.type(await screen.findByLabelText("Name"), " Vinhas Velhas");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("You already have this wine.")).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Reserva Vinhas Velhas");
+    expect(screen.getByRole("link", { name: "Open it" }).getAttribute("href")).toBe(
+      `/accounts/${account.id}/cellar/wines/${other.id}`,
+    );
+  });
+
   it("says the wine was removed when it's gone on saving", async () => {
     // given
     const { user, account, path } = await openWine();

@@ -18,7 +18,7 @@ import { MissingAlert } from "@/features/cellar/components/missing-alert";
 import { PhotoField } from "@/features/cellar/components/photo-field";
 import { SheetField } from "@/features/cellar/components/sheet-field";
 import { WineDetails } from "@/features/cellar/components/wine-details";
-import { WineForm } from "@/features/cellar/components/wine-form";
+import { linkToDuplicate, WineForm } from "@/features/cellar/components/wine-form";
 import { WineStatusBadge } from "@/features/cellar/components/wine-status-badge";
 import { WineThumbnail } from "@/features/cellar/components/wine-thumbnail";
 import type { Wine, WineChange } from "@/features/cellar/model/wine";
@@ -69,6 +69,7 @@ type WineProps = {
 };
 
 function WineEditor({ accountId, wine }: WineProps) {
+  const { t } = useTranslation("cellar");
   const change = useChangeWine(accountId, wine.id);
   const reload = useReloadWine(accountId, wine.id);
   const { languages } = useAccount(accountId);
@@ -77,6 +78,7 @@ function WineEditor({ accountId, wine }: WineProps) {
     defaults: valuesOf(wine),
     action: change,
     checks: (values) => duplicateOffers(values.offers, "offers", languages),
+    linkFor: linkToDuplicate(accountId, t("openDuplicate")),
     edits: {
       valuesOf,
       loadLatest: async () => valuesOf(await reload()),

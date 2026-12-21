@@ -49,6 +49,11 @@ export type CheckRefusal = {
 
 export type Checks<Values> = (values: Values) => CheckRefusal[];
 
+export type LinkFor = (refusal: {
+  code: string;
+  params: Record<string, unknown>;
+}) => React.ReactNode;
+
 type Options<Schema extends RequestSchema, Answer> = {
   schema: Schema;
   defaults: DefaultValues<z.output<Schema>>;
@@ -57,6 +62,7 @@ type Options<Schema extends RequestSchema, Answer> = {
   edits?: Edits<z.output<Schema>, Answer>;
   adds?: Adds<Answer>;
   checks?: Checks<z.output<Schema>>;
+  linkFor?: LinkFor;
 };
 
 export type LumeFormState<Values extends FieldValues> = {
@@ -82,6 +88,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   edits,
   adds,
   checks,
+  linkFor,
 }: Options<Schema, Answer>): LumeFormState<z.output<Schema>> {
   type Values = z.output<Schema>;
   const { t } = useTranslation("platform");
@@ -130,7 +137,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
       if (isAccessChanged(error)) return false;
       if (isOnFields(error, fieldNames(defaults))) showUnderFields(methods, error);
       else if (edits && error.code === "conflict.stale") setFailure(staleOf(edits, error));
-      else setFailure(failureOf(error, sentences()));
+      else setFailure({ ...failureOf(error, sentences()), link: linkFor?.(error) });
       return false;
     } finally {
       setIsSending(false);

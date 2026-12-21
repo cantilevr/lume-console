@@ -164,6 +164,41 @@ test.describe("Cellar", () => {
     await expect(page.getByLabel("Price").nth(1)).toHaveValue("70.00");
   });
 
+  test("refuses adding the same wine twice through Add a wine, and opens the first from the alert", async ({
+    page,
+  }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    const addTheWine = async () => {
+      await page.goto(`/accounts/${owner.accountId}/cellar/wines/new`);
+      await page.getByRole("combobox", { name: "Producer" }).fill("Quinta do Crasto");
+      await page.getByLabel("Name").fill("Reserva");
+      await page.getByLabel("Vintage").fill("2019");
+      await page.getByRole("button", { name: "Remove this format" }).click();
+      await page.getByRole("button", { name: "Save" }).click();
+    };
+    const wineTitle = page.getByRole("heading", {
+      level: 1,
+      name: "Quinta do Crasto Reserva 2019",
+    });
+    await addTheWine();
+    await expect(wineTitle).toBeVisible();
+    const firstUrl = page.url();
+
+    // when
+    await addTheWine();
+    await expect(page.getByRole("alert")).toContainText("You already have this wine.");
+    await expect(page.getByLabel("Name")).toHaveValue("Reserva");
+    await page.getByRole("link", { name: "Open it" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
+
+    // then
+    await expect(page).toHaveURL(firstUrl);
+    await expect(wineTitle).toBeVisible();
+  });
+
   test("opens a wine by its address, changes its price, and finds it changed after a reload", async ({
     page,
   }) => {

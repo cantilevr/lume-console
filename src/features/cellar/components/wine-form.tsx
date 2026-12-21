@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account";
@@ -13,9 +14,21 @@ import { LumeForm } from "@/platform/forms/lume-form";
 import { NumberField } from "@/platform/forms/number-field";
 import { TagsField } from "@/platform/forms/tags-field";
 import { TranslatedField } from "@/platform/forms/translated-field";
-import type { LumeFormState } from "@/platform/forms/use-lume-form";
+import type { LinkFor, LumeFormState } from "@/platform/forms/use-lume-form";
 
 export const newFormat = { volumeMl: 750, units: 1 };
+
+export function linkToDuplicate(accountId: string, text: string): LinkFor {
+  return ({ code, params }) =>
+    code === "cellar.wine.duplicate" && (
+      <Link
+        to="/accounts/$accountId/cellar/wines/$wineId"
+        params={{ accountId, wineId: params.wine as string }}
+      >
+        {text}
+      </Link>
+    );
+}
 
 type Props = {
   accountId: string;

@@ -20,6 +20,22 @@ describe("FormAlert", () => {
     expect(screen.getByRole("alert").textContent).toBe("Check the fields marked.");
   });
 
+  it("shows the failure's link after the sentence", () => {
+    // when
+    render(
+      <FormAlert
+        failure={{
+          text: "You already have this wine.",
+          reference: null,
+          link: <a href="/wines/1">Open it</a>,
+        }}
+      />,
+    );
+
+    // then
+    expect(screen.getByRole("alert").textContent).toBe("You already have this wine.Open it");
+  });
+
   it("shows the reference under the sentence when there's one", () => {
     // when
     render(<FormAlert failure={{ text: "Couldn't save.", reference: "4bf92f3577b34da6" }} />);
