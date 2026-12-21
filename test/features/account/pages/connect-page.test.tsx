@@ -32,14 +32,14 @@ function answerAllow(accountId: string) {
 }
 
 function answerDenial(authorizationId: string) {
-  const calls: string[] = [];
+  const denials = { count: 0 };
   api.use(
-    http.post(`${apiUrl}/identity/authorizations/${authorizationId}/denial`, ({ request }) => {
-      calls.push(request.method);
+    http.post(`${apiUrl}/identity/authorizations/${authorizationId}/denial`, () => {
+      denials.count += 1;
       return HttpResponse.json({ redirectTo: agentAddress });
     }),
   );
-  return calls;
+  return denials;
 }
 
 const agentAddress = "http://127.0.0.1:33418/callback?code=a-code&state=xyz";
@@ -431,7 +431,7 @@ describe("Connect an agent", () => {
   it("denies the request on Cancel, both buttons disabled until the browser leaves", async () => {
     // given
     const authorization = answerAuthorization();
-    const calls = answerDenial(authorization.id);
+    const denials = answerDenial(authorization.id);
     const user = userEvent.setup();
     renderRoute(`/connect?authorization=${authorization.id}`, { as: anOwner() });
 
@@ -439,7 +439,7 @@ describe("Connect an agent", () => {
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
 
     // then
-    await waitFor(() => expect(calls).toEqual(["POST"]));
+    await waitFor(() => expect(denials.count).toBe(1));
     const cancel = screen.getByRole("button", { name: "Cancel" });
     expect(cancel).toHaveProperty("disabled", true);
     expect(cancel.getAttribute("aria-busy")).toBe("true");
@@ -449,7 +449,7 @@ describe("Connect an agent", () => {
   it("denies the request on Cancel when only an account's owner can connect an agent", async () => {
     // given
     const authorization = answerAuthorization();
-    const calls = answerDenial(authorization.id);
+    const denials = answerDenial(authorization.id);
     const user = userEvent.setup();
     renderRoute(`/connect?authorization=${authorization.id}`, {
       as: aPerson({ accounts: [anAccount({ permissions: ["account:accounts:view"] })] }),
@@ -459,14 +459,14 @@ describe("Connect an agent", () => {
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
 
     // then
-    await waitFor(() => expect(calls).toEqual(["POST"]));
+    await waitFor(() => expect(denials.count).toBe(1));
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", true);
   });
 
   it.each([
     ["identity.authorization.not_found", 404],
-    ["identity.authorization.expired", 409],
-    ["identity.authorization.answered", 409],
+    ["identity.authorization.expired", 422],
+    ["identity.authorization.answered", 422],
   ])("says the request has expired when Allow is refused as %s", async (code, status) => {
     // given
     const authorization = answerAuthorization();
@@ -493,7 +493,7 @@ describe("Connect an agent", () => {
       refuse(
         "post",
         `/identity/authorizations/${authorization.id}/denial`,
-        409,
+        422,
         "identity.authorization.answered",
       ),
     );

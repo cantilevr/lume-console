@@ -2,10 +2,13 @@ import { Clock, ShieldAlert, UserX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConnectableAccounts } from "@/features/account/api/use-connectable-accounts";
-import { ConnectAnswerButton } from "@/features/account/components/connect-answer-button";
+import {
+  type ConnectAnswer,
+  ConnectAnswerButton,
+} from "@/features/account/components/connect-answer-button";
 import { ConnectAsk } from "@/features/account/components/connect-ask";
 import { ConnectMessage } from "@/features/account/components/connect-message";
-import type { ConnectAnswer, ConnectRequest } from "@/features/account/model/connect";
+import type { ConnectRequest } from "@/features/account/model/connect";
 import {
   isGoneAuthorization,
   LanguageLinks,

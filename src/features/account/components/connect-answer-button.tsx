@@ -1,6 +1,7 @@
-import type { ConnectAnswer } from "@/features/account/model/connect";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
 import { Button } from "@/ui/button";
+
+export type ConnectAnswer = "allow" | "cancel";
 
 type Props = {
   answer: ConnectAnswer;

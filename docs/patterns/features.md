@@ -89,7 +89,7 @@ features/account/
     account.ts              Account, Product, and what its forms send: AccountDetailsChange, LanguagesChange, AddressClaim
     logo.ts                 LogoUpload, LogoUploadTarget, LogoChange
     home-module.ts          HomeModule and NamedOnlyIn, the type of modules.ts' parts (below)
-    connect.ts              ConnectRequest, ConnectableAccounts and ConnectAnswer, for the connect page
+    connect.ts              ConnectRequest and ConnectableAccounts, for the connect page
   api/                      one file per use case, mapping the API's answers into model/
     use-account.ts          accountOf, the API's account as Account; useAccount, selecting it from
                             platform/access's accountQuery, whose cache keeps the API's answer;
@@ -120,7 +120,7 @@ features/account/
     account-summary.tsx
     connect-ask.tsx         Ask: the agent, the account, Allow and Cancel
     connect-message.tsx     Connect's messages: Invalid, Gone, No account
-    connect-answer-button.tsx  Allow or Cancel: disabled while either is sent, the spinner on the one pressed
+    connect-answer-button.tsx  ConnectAnswerButton, Allow or Cancel: disabled while either is sent, the spinner on the one pressed
     logo-field.tsx
     languages-field.tsx     the languages' boxes and, with two, the main language
     whatsapp.ts             formattedWhatsapp, for the home's summary and the details
