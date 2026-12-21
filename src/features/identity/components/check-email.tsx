@@ -20,11 +20,12 @@ export type Sent = {
 
 type Props = {
   sent: Sent;
+  authorizationId: string | undefined;
   onSentAgain: (seconds: number) => void;
   onOtherEmail: () => void;
 };
 
-export function CheckEmail({ sent, onSentAgain, onOtherEmail }: Props) {
+export function CheckEmail({ sent, authorizationId, onSentAgain, onOtherEmail }: Props) {
   const { t } = useTranslation("identity");
   const { t: tPlatform } = useTranslation("platform");
   const request = useRequestSignInLink();
@@ -36,7 +37,7 @@ export function CheckEmail({ sent, onSentAgain, onOtherEmail }: Props) {
   async function onSendAgain() {
     setFailure(null);
     try {
-      const seconds = await request.run({ email: sent.email });
+      const seconds = await request.run({ email: sent.email, authorization: authorizationId });
       countdown.restart(seconds);
       onSentAgain(seconds);
     } catch (error) {

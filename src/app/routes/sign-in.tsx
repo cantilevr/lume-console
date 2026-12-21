@@ -1,13 +1,29 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import i18next from "i18next";
-import { heldSignInToken, holdSignInToken, isSignedIn, SignInPage } from "@/features/identity";
+import {
+  heldSignInToken,
+  holdSignInToken,
+  isAuthorizationId,
+  isSignedIn,
+  landingAfterSignIn,
+  SignInPage,
+  type SignInSearch,
+} from "@/features/identity";
 import { PageSpinner } from "@/ui/page-spinner";
 
 export const Route = createFileRoute("/sign-in")({
-  beforeLoad: async ({ context, location }) => {
-    if (holdSignInToken(location.hash)) throw redirect({ to: "/sign-in", replace: true });
+  validateSearch: (search): SignInSearch => ({
+    authorization: isAuthorizationId(search.authorization) ? search.authorization : undefined,
+    ended: search.ended === undefined ? undefined : true,
+  }),
+  beforeLoad: async ({ context, location, search: { authorization } }) => {
+    if (holdSignInToken(location.hash)) {
+      throw redirect({ to: "/sign-in", search: { authorization }, replace: true });
+    }
     const signInToken = heldSignInToken();
-    if (!signInToken && (await isSignedIn(context.queryClient))) throw redirect({ to: "/" });
+    if (!signInToken && (await isSignedIn(context.queryClient))) {
+      throw redirect(landingAfterSignIn(authorization));
+    }
     return { signInToken };
   },
   head: () => ({ meta: [{ title: `${i18next.t("signInPage", { ns: "identity" })} · lume` }] }),
@@ -16,7 +32,7 @@ export const Route = createFileRoute("/sign-in")({
 });
 
 function SignInRoute() {
-  const search = Route.useSearch();
+  const { authorization, ended } = Route.useSearch();
   const token = Route.useRouteContext({ select: (context) => context.signInToken });
-  return <SignInPage token={token} isEnded={"ended" in search} />;
+  return <SignInPage token={token} authorizationId={authorization} isEnded={ended === true} />;
 }

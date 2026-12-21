@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { landingAfterSignIn } from "@/features/identity/api/use-authorization";
 import { isDeadLink, releaseSignInToken, useSignIn } from "@/features/identity/api/use-sign-in";
 import { AskForLink } from "@/features/identity/components/ask-for-link";
 import { CheckEmail, type Sent } from "@/features/identity/components/check-email";
@@ -12,6 +13,7 @@ import { Announcement } from "@/ui/announcement";
 
 type Props = {
   token: string | null;
+  authorizationId: string | undefined;
   isEnded: boolean;
 };
 
@@ -23,9 +25,9 @@ type Said = {
 type Opening =
   { stage: "signing" } | { stage: "dead" } | { stage: "failed"; traceId: string | null } | null;
 
-export function SignInPage({ token, isEnded }: Props) {
+export function SignInPage({ token, authorizationId, isEnded }: Props) {
   const { t } = useTranslation("identity");
-  const opening = useOpenLink(token);
+  const opening = useOpenLink(token, authorizationId);
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState<Sent | null>(null);
   const [said, setSaid] = useState<Said>({ message: "", round: 0 });
@@ -57,12 +59,14 @@ export function SignInPage({ token, isEnded }: Props) {
       {sent ? (
         <CheckEmail
           sent={sent}
+          authorizationId={authorizationId}
           onSentAgain={announceCountdown}
           onOtherEmail={() => onOtherEmail(sent)}
         />
       ) : (
         <AskForLink
           email={email}
+          authorizationId={authorizationId}
           isDead={opening.state?.stage === "dead"}
           isEnded={isEnded && !hasAsked}
           focusesEmail={email !== ""}
@@ -73,7 +77,7 @@ export function SignInPage({ token, isEnded }: Props) {
   );
 }
 
-function useOpenLink(token: string | null) {
+function useOpenLink(token: string | null, authorizationId: string | undefined) {
   const signIn = useSignIn();
   const navigate = useNavigate();
   const [state, setState] = useState<Opening>(token ? { stage: "signing" } : null);
@@ -84,7 +88,7 @@ function useOpenLink(token: string | null) {
     try {
       await signIn.run(token);
       releaseSignInToken();
-      await navigate({ to: "/" });
+      await navigate(landingAfterSignIn(authorizationId));
     } catch (error) {
       if (!isApiFailure(error)) throw error;
       setState(

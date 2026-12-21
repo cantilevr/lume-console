@@ -29,6 +29,12 @@ export function signInHrefFor(authorizationId: string) {
   return `/sign-in?authorization=${authorizationId}`;
 }
 
+export function landingAfterSignIn(authorizationId: string | undefined) {
+  return authorizationId
+    ? ({ to: "/connect", search: { authorization: authorizationId } } as const)
+    : ({ to: "/" } as const);
+}
+
 export function loadAuthorization(queryClient: QueryClient, id: string) {
   return queryClient.query({ ...authorizationQuery(id), staleTime: "static" });
 }
