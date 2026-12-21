@@ -228,7 +228,7 @@ describe("Connect an agent", () => {
     // given
     const id = crypto.randomUUID();
     api.use(
-      refuse("get", `/identity/authorizations/${id}`, code.endsWith("found") ? 404 : 409, code),
+      refuse("get", `/identity/authorizations/${id}`, code.endsWith("found") ? 404 : 422, code),
     );
 
     // when
@@ -302,7 +302,7 @@ describe("Connect an agent", () => {
     const id = crypto.randomUUID();
     const me = aMe({ language: "en" });
     api.use(
-      refuse("get", `/identity/authorizations/${id}`, 409, "identity.authorization.expired"),
+      refuse("get", `/identity/authorizations/${id}`, 422, "identity.authorization.expired"),
       http.patch(`${apiUrl}/identity/me`, () => HttpResponse.json({ ...me, language: "pt" })),
     );
     const user = userEvent.setup();
