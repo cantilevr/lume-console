@@ -37,8 +37,7 @@ every state of the page.
 - Sign-in's own 401, `identity.link.invalid`, is this page's refusal, not the "session ended" rule
   (see `errors.md`).
 - Signed in already, `/sign-in` without a token sends you to `/`, or to `/connect?authorization=<id>`
-  when the address has one. Opening a link while signed in
-  signs in again.
+  when the address has one. Opening a link while signed in signs in again.
 - Invites open the same page and the same flow.
 - The "Send again" countdown is 60 seconds from when the link was sent, the API's minute, or the
   429's `params.retryAfter`. It's kept in the page only; after a reload, the API's 429 brings it back.
