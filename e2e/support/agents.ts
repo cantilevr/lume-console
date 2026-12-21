@@ -13,7 +13,7 @@ export async function registerAgent(page: Page): Promise<string> {
   return client_id;
 }
 
-export function authorizeUrl(clientId: string, state: string): string {
+export function authorizeUrl(clientId: string, state: string) {
   const verifier = randomBytes(32).toString("base64url");
   const params = new URLSearchParams({
     response_type: "code",
@@ -24,7 +24,47 @@ export function authorizeUrl(clientId: string, state: string): string {
     state,
     resource: `${apiUrl}/mcp`,
   });
-  return `${apiUrl}/oauth/authorize?${params}`;
+  return { url: `${apiUrl}/oauth/authorize?${params}`, verifier };
+}
+
+export async function exchangeCode(
+  page: Page,
+  clientId: string,
+  code: string,
+  verifier: string,
+): Promise<string> {
+  const response = await page.request.post(`${apiUrl}/oauth/token`, {
+    form: {
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: agentRedirectUri,
+      client_id: clientId,
+      code_verifier: verifier,
+    },
+  });
+  expect(response.status()).toBe(200);
+  const { access_token } = (await response.json()) as { access_token: string };
+  return access_token;
+}
+
+export async function mcpStatusWith(page: Page, accessToken: string): Promise<number> {
+  const response = await page.request.post(`${apiUrl}/mcp`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: "application/json, text/event-stream",
+    },
+    data: {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-06-18",
+        capabilities: {},
+        clientInfo: { name: "lume-console-e2e", version: "1" },
+      },
+    },
+  });
+  return response.status();
 }
 
 export async function answerAsTheAgent(page: Page) {

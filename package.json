@@ -21,7 +21,7 @@
     "node": "26.x"
   },
   "dependencies": {
-    "@cantilevr/lume-api-client": "4.26.0",
+    "@cantilevr/lume-api-client": "4.27.0",
     "@cantilevr/lume-tokens": "0.5.0",
     "@fontsource-variable/geist": "5.3.0",
     "@hookform/resolvers": "7.0.10",

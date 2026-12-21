@@ -10,6 +10,7 @@ type Column<Row> = {
   cell: (row: Row) => React.ReactNode;
   align?: "start" | "end";
   isMuted?: boolean;
+  isHeaderHidden?: boolean;
   isPlaceholder?: (row: Row) => boolean;
 };
 
@@ -29,7 +30,11 @@ function DataTable<Row>({ columns, rows, rowKey, media, rowLink }: Props<Row>) {
           {media && <MediaHead />}
           {columns.map((column) => (
             <TableHead key={column.key} className={alignOf(column)}>
-              {column.header}
+              {column.isHeaderHidden ? (
+                <span className="sr-only">{column.header}</span>
+              ) : (
+                column.header
+              )}
             </TableHead>
           ))}
         </TableRow>

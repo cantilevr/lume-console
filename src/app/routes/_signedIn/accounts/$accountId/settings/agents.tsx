@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import i18next from "i18next";
-import { accountName } from "@/features/account";
+import { accountName, useAccount } from "@/features/account";
 import { AgentsPage, AgentsSkeleton, loadAgents } from "@/features/identity";
 import { needs } from "@/platform/access/needs";
 
@@ -22,5 +22,6 @@ export const Route = createFileRoute("/_signedIn/accounts/$accountId/settings/ag
 
 function AgentsRoute() {
   const { accountId } = Route.useParams();
-  return <AgentsPage accountId={accountId} />;
+  const account = useAccount(accountId);
+  return <AgentsPage accountId={accountId} accountName={account.name} />;
 }

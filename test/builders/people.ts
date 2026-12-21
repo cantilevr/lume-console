@@ -25,6 +25,7 @@ const everyOwnerPermission: Permission[] = [
   "cellar:wines:unpublish",
   "cellar:wines:view",
   "identity:agents:connect",
+  "identity:agents:disconnect",
   "identity:agents:list",
 ];
 
