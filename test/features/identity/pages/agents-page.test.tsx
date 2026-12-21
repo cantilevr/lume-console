@@ -249,6 +249,21 @@ describe("Agents", () => {
     await waitFor(() => expect(document.activeElement).toBe(disconnectButtonOf("Claude")));
   });
 
+  it("says it couldn't disconnect the agent, with no reference, keeping it listed, when the API refuses it as not found", async () => {
+    // given
+    const { user, path } = openAgents([claude]);
+    api.use(refuse("delete", `${path}/${claude.id}`, 404, "identity.agent.not_found"));
+    const dialog = await askToDisconnect(user, "Claude");
+
+    // when
+    await user.click(within(dialog).getByRole("button", { name: "Disconnect" }));
+
+    // then
+    expect(await screen.findByText("Couldn't disconnect the agent. Try again.")).toBeDefined();
+    expect(screen.queryByText(/Reference/)).toBeNull();
+    expect(screen.getByRole("cell", { name: "Claude" })).toBeDefined();
+  });
+
   it("says it couldn't disconnect the agent, with no reference, when the API doesn't answer", async () => {
     // given
     const { user, path } = openAgents([claude]);

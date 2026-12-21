@@ -27,7 +27,7 @@ export function AgentsPage({ accountId, accountName }: Props) {
   const { can } = useAccess();
   const agents = useAgents(accountId);
   const disconnection = useDisconnectAgent(accountId);
-  const [asked, setAsked] = useState<ConnectedAgent | null>(null);
+  const [asked, setAsked] = useState<{ agent: ConnectedAgent; neighbour?: string } | null>(null);
   const [isAsking, setIsAsking] = useState(false);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
   const showsDisconnecting = useDelayedPending(isDisconnecting);
@@ -35,13 +35,12 @@ export function AgentsPage({ accountId, accountName }: Props) {
   const disconnectButtons = useRef(new Map<string, HTMLButtonElement>());
   const focusAfter = useRef<(() => void) | null>(null);
 
-  async function disconnect(agent: ConnectedAgent) {
-    const neighbour = neighbourOf(agents, agent);
+  async function disconnect({ agent, neighbour }: NonNullable<typeof asked>) {
     setIsDisconnecting(true);
     try {
       await disconnection.run(agent.id);
       focusAfter.current = () => {
-        const next = neighbour && disconnectButtons.current.get(neighbour.id);
+        const next = neighbour ? disconnectButtons.current.get(neighbour) : undefined;
         (next ?? title.current)?.focus();
       };
       toast(t("agentDisconnected"));
@@ -65,13 +64,15 @@ export function AgentsPage({ accountId, accountName }: Props) {
         <AgentTable
           agents={agents}
           {...(can("identity:agents:disconnect") && {
-            onDisconnect: (agent) => {
-              setAsked(agent);
-              setIsAsking(true);
-            },
-            disconnectRef: (agentId, button) => {
-              if (button) disconnectButtons.current.set(agentId, button);
-              else disconnectButtons.current.delete(agentId);
+            disconnect: {
+              onClick: (agent) => {
+                setAsked({ agent, neighbour: neighbourOf(agents, agent)?.id });
+                setIsAsking(true);
+              },
+              buttonRef: (agentId, button) => {
+                if (button) disconnectButtons.current.set(agentId, button);
+                else disconnectButtons.current.delete(agentId);
+              },
             },
           })}
         />
@@ -80,7 +81,7 @@ export function AgentsPage({ accountId, accountName }: Props) {
       )}
       <ConfirmDialog
         isOpen={isAsking}
-        title={t("disconnectTitle", { agent: asked?.clientName })}
+        title={t("disconnectTitle", { agent: asked?.agent.clientName })}
         description={t("disconnectBody", { account: accountName })}
         confirm={t("disconnect")}
         cancel={t("cancel")}

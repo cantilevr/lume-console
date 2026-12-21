@@ -7,11 +7,13 @@ import { type Column, DataTable } from "@/ui/data-table";
 
 type Props = {
   agents: ConnectedAgent[];
-  onDisconnect?: (agent: ConnectedAgent) => void;
-  disconnectRef?: (agentId: string, button: HTMLButtonElement | null) => void;
+  disconnect?: {
+    onClick: (agent: ConnectedAgent) => void;
+    buttonRef: (agentId: string, button: HTMLButtonElement | null) => void;
+  };
 };
 
-export function AgentTable({ agents, onDisconnect, disconnectRef }: Props) {
+export function AgentTable({ agents, disconnect }: Props) {
   const { t, i18n } = useTranslation("identity");
   const language = i18n.resolvedLanguage as Language;
   const columns: Column<ConnectedAgent>[] = [
@@ -34,7 +36,7 @@ export function AgentTable({ agents, onDisconnect, disconnectRef }: Props) {
       cell: (agent) => formattedDateTime(agent.lastUsedAt, language),
     },
   ];
-  if (onDisconnect) {
+  if (disconnect) {
     columns.push({
       key: "disconnect",
       header: t("disconnect"),
@@ -42,11 +44,11 @@ export function AgentTable({ agents, onDisconnect, disconnectRef }: Props) {
       align: "end",
       cell: (agent) => (
         <Button
-          ref={(button) => disconnectRef?.(agent.id, button)}
+          ref={(button) => disconnect.buttonRef(agent.id, button)}
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => onDisconnect(agent)}
+          onClick={() => disconnect.onClick(agent)}
         >
           {t("disconnect")}
         </Button>
