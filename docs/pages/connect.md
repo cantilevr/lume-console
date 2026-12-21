@@ -48,7 +48,8 @@ The page is in `account` because it lists your accounts and reads the last one y
   which call nothing, and while loading, it's the browser's choice, as on Sign in.
 - **Any other refusal while it loads,** of you, the request or your accounts (a 429 `request.too_many`,
   say), shows `platform`'s `PageFailed` filling the screen, since there's no shell for it to sit in.
-- Opening any state moves focus to its title.
+- Opening any state in the card moves focus to its title; Couldn't reach lume and This page couldn't
+  load are `platform`'s full-screen pages, as elsewhere.
 - The tab's title is "Connect an agent · lume".
 
 ## States
