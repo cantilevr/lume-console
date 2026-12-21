@@ -57,7 +57,7 @@ export function WinePage({ accountId, wineId }: Props) {
 
   if (isGone) return <WineGonePage accountId={accountId} />;
   return can("cellar:wines:change") ? (
-    <WineEditor accountId={accountId} wine={wine} />
+    <WineEditor key={wine.id} accountId={accountId} wine={wine} />
   ) : (
     <WineReader accountId={accountId} wine={wine} />
   );

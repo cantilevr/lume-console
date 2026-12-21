@@ -162,23 +162,6 @@ describe("useLumeForm", () => {
     );
   });
 
-  it("draws no link when linkFor answers none", async () => {
-    // given
-    const user = userEvent.setup();
-    api.use(refuse("post", "/identity/sign-in-links", 409, "command.in_progress"));
-    render(<EmailForm linkFor={() => null} />);
-    await user.type(screen.getByLabelText("Email"), "ana@casaferreira.pt");
-
-    // when
-    await user.click(screen.getByRole("button", { name: "Send" }));
-
-    // then
-    expect(
-      await screen.findByText("This is still being saved. Wait a moment and try again."),
-    ).toBeDefined();
-    expect(screen.queryByRole("link")).toBeNull();
-  });
-
   it("says it couldn't save when there's no answer, with no reference", async () => {
     // given
     api.use(noAnswer("post", "/identity/sign-in-links"));

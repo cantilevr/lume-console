@@ -273,7 +273,7 @@ describe("A wine", () => {
   it("says you already have the wine it would become, links to it, and keeps what was typed", async () => {
     // given
     const { user, account, path } = await openWine();
-    const other = aWine({ ...crasto, name: { pt: "Reserva Vinhas Velhas" } });
+    const other = aWine();
     api.use(refuse("put", path, 409, "cellar.wine.duplicate", { params: { wine: other.id } }));
     await user.type(await screen.findByLabelText("Name"), " Vinhas Velhas");
 
@@ -286,6 +286,32 @@ describe("A wine", () => {
     expect(screen.getByRole("link", { name: "Open it" }).getAttribute("href")).toBe(
       `/accounts/${account.id}/cellar/wines/${other.id}`,
     );
+  });
+
+  it("opens the other wine's own form from the alert", async () => {
+    // given
+    const { user, account, path } = await openWine();
+    const other = aWine({ producer: "Niepoort", name: { pt: "Redoma" }, vintage: 2020 });
+    api.use(
+      refuse("put", path, 409, "cellar.wine.duplicate", { params: { wine: other.id } }),
+      answer("get", `/accounts/${account.id}/cellar/wines/${other.id}`, other),
+    );
+    await user.type(await screen.findByLabelText("Name"), " Vinhas Velhas");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await screen.findByRole("link", { name: "Open it" }));
+
+    // when
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Discard" }),
+    );
+
+    // then
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Niepoort Redoma 2020" }),
+    ).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Redoma");
+    expect(screen.queryByText("You already have this wine.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", true);
   });
 
   it("says the wine was removed when it's gone on saving", async () => {

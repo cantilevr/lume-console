@@ -85,7 +85,9 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
   `WineSkeleton`.
 - **Saved as another wine's twin,** a change that would make it the same as another of the account's
   wines, the form's `FormAlert` shows `cellar.wine.duplicate` with "Open it", as on Add a wine (see
-  `add-wine.md`), opening the other wine; what's typed stays.
+  `add-wine.md`), opening the other wine; what's typed stays. The other wine's page starts its own
+  form, from its own values, since a page keeps nothing of the wine it was on (`WineEditor` is keyed by
+  the wine).
 - **Save refused as incomplete** names what's missing from the refusal's `missing`: `useChangeWine`
   reads it as `missingText` does, and hands it to the sentence as `{{fields}}`.
 - **Without `cellar:wines:change`,** `WineDetails` shows the producer, name, region, grapes (joined
