@@ -317,6 +317,45 @@ describe("Connect an agent", () => {
     expect(await screen.findByRole("heading", { name: "Couldn't reach lume" })).toBeDefined();
   });
 
+  it("shows any other refusal in its card, in its sentence, and loads again on Try again", async () => {
+    // given
+    const authorization = anAuthorization();
+    api.use(refuse("get", `/identity/authorizations/${authorization.id}`, 429, "request.too_many"));
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: anOwner() });
+    const title = await screen.findByRole("heading", {
+      level: 1,
+      name: "This page couldn't load.",
+    });
+    expect(screen.getByText("Too many requests. Wait a moment and try again.")).toBeDefined();
+    await waitFor(() => expect(document.activeElement).toBe(title));
+    expect(await accessibilityViolations()).toEqual([]);
+    answerAuthorization(authorization);
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Claude" })).toBeDefined();
+  });
+
+  it("shows the reference with a refusal only Console can cause", async () => {
+    // given
+    const id = crypto.randomUUID();
+    api.use(
+      refuse("get", `/identity/authorizations/${id}`, 400, "request.malformed", {
+        traceId: "4b9d2e71c0a34f5e8d6c1b2a3f4e5d6c",
+      }),
+    );
+
+    // when
+    renderRoute(`/connect?authorization=${id}`, { as: anOwner() });
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This page couldn't load." })).toBeDefined();
+    expect(screen.getByText("4b9d2e71")).toBeDefined();
+  });
+
   it("shows the card, with a spinner, while the request loads", async () => {
     // given
     const authorization = anAuthorization();
