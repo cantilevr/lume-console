@@ -196,6 +196,30 @@ describe("Add a wine", () => {
     expect(screen.getByLabelText("Vintage").getAttribute("aria-invalid")).toBe("true");
   });
 
+  it("says you already have the wine, links to it, and keeps what was typed", async () => {
+    // given
+    const { user, router, account } = await openAddWine();
+    const other = aWine();
+    api.use(
+      refuse("post", `/accounts/${account.id}/cellar/wines`, 409, "cellar.wine.duplicate", {
+        params: { wine: other.id },
+      }),
+    );
+    await user.type(screen.getByLabelText("Producer"), "Quinta do Crasto");
+    await user.click(screen.getByRole("button", { name: "Remove this format" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("You already have this wine.")).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>("Producer").value).toBe("Quinta do Crasto");
+    expect(router.state.location.pathname).toBe(`/accounts/${account.id}/cellar/wines/new`);
+    expect(screen.getByRole("link", { name: "Open it" }).getAttribute("href")).toBe(
+      `/accounts/${account.id}/cellar/wines/${other.id}`,
+    );
+  });
+
   it("drops a language removed while the form was open, and says why under the field it was on", async () => {
     // given
     const { user, account } = await openAddWine(["pt", "en"]);

@@ -12,21 +12,23 @@ import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { NumberField } from "@/platform/forms/number-field";
 import { TextField } from "@/platform/forms/text-field";
-import { useLumeForm } from "@/platform/forms/use-lume-form";
+import { type LinkFor, useLumeForm } from "@/platform/forms/use-lume-form";
 import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
 
 const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
 
 type Props = {
   unreachableText?: string;
+  linkFor?: LinkFor;
 };
 
-function EmailForm({ unreachableText }: Props) {
+function EmailForm({ unreachableText, linkFor }: Props) {
   const form = useLumeForm({
     schema: schemas.RequestSignInLinkBody,
     defaults: { email: "" },
     action: { run: (values) => requestSignInLink(values), pending: false },
     unreachableText,
+    linkFor,
   });
   return (
     <LumeForm form={form}>
@@ -134,6 +136,30 @@ describe("useLumeForm", () => {
       await screen.findByText("This is still being saved. Wait a moment and try again."),
     ).toBeDefined();
     expect(screen.queryByText(/Reference/)).toBeNull();
+  });
+
+  it("links a refusal in the alert to what linkFor answers for it", async () => {
+    // given
+    const user = userEvent.setup();
+    api.use(
+      refuse("post", "/identity/sign-in-links", 409, "identity.person.unknown", {
+        params: { person: "p1" },
+      }),
+    );
+    render(
+      <EmailForm
+        linkFor={({ code, params }) => <a href={`/${code}/${String(params.person)}`}>Open it</a>}
+      />,
+    );
+    await user.type(screen.getByLabelText("Email"), "ana@casaferreira.pt");
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    // then
+    expect((await screen.findByRole("link", { name: "Open it" })).getAttribute("href")).toBe(
+      "/identity.person.unknown/p1",
+    );
   });
 
   it("says it couldn't save when there's no answer, with no reference", async () => {

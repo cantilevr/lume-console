@@ -6,6 +6,7 @@ import { NoticeAlert } from "@/ui/notice-alert";
 export type Failure = {
   text: string;
   reference: string | null;
+  link?: React.ReactNode;
   loadLatest?: () => Promise<void>;
   isLoading?: boolean;
 };
@@ -29,6 +30,7 @@ export function FormAlert({ failure }: Props) {
   return (
     <FailureAlert
       message={failure.text}
+      link={failure.link}
       footer={failure.reference && <Reference traceId={failure.reference} align="start" />}
     />
   );

@@ -18,4 +18,21 @@ describe("FailureAlert", () => {
     // then
     expect(screen.getByRole("alert").textContent).toBe("Couldn't save.Reference: 4bf92f35");
   });
+
+  it("draws its link after the message, before the footer", () => {
+    // when
+    render(
+      <FailureAlert
+        message="You already have this wine."
+        link={<a href="/wines/1">Open it</a>}
+        footer="Reference: 4bf92f35"
+      />,
+    );
+
+    // then
+    expect(screen.getByRole("alert").textContent).toBe(
+      "You already have this wine.Open itReference: 4bf92f35",
+    );
+    expect(screen.getByRole("link", { name: "Open it" }).getAttribute("href")).toBe("/wines/1");
+  });
 });

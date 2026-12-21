@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAccount } from "@/features/account";
 import { addWineMaxima, addWineSchema, useAddWine } from "@/features/cellar/api/use-add-wine";
 import { wineSavedNow } from "@/features/cellar/components/photo-field";
-import { newFormat, WineForm } from "@/features/cellar/components/wine-form";
+import { linkToDuplicate, newFormat, WineForm } from "@/features/cellar/components/wine-form";
 import type { NewWine } from "@/features/cellar/model/wine";
 import { duplicateOffers } from "@/platform/forms/formats-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
@@ -36,6 +36,7 @@ export function AddWinePage({ accountId }: Props) {
     defaults: newWine,
     action: add,
     checks: (wine) => duplicateOffers(wine.offers, "offers", languages),
+    linkFor: linkToDuplicate(accountId, t("openDuplicate")),
     adds: {
       onAdded: (added) =>
         navigate({

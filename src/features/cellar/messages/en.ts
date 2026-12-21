@@ -76,6 +76,8 @@ export const en = {
   "cellar.region.too_long": "Up to {{max}} characters.",
   "cellar.grape.too_long": "Up to {{max}} characters.",
   "cellar.grape.required": "Enter the grape, or remove it.",
+  "cellar.wine.duplicate": "You already have this wine.",
+  openDuplicate: "Open it",
   "cellar.grapes.duplicate": "This grape is already listed.",
   "cellar.grapes.too_many": "Up to {{max}} grapes.",
   "cellar.vintage.invalid": "Enter a year from 1800 to next year.",
