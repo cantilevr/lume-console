@@ -1,5 +1,5 @@
 import { Clock, ShieldAlert, UserX } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConnectableAccounts } from "@/features/account/api/use-connectable-accounts";
 import {
@@ -18,6 +18,7 @@ import {
   YourLanguageLinks,
 } from "@/features/identity";
 import { isApiFailure } from "@/platform/api/failures";
+import { isSignedOut } from "@/platform/api/session";
 import { type Failure, FormAlert } from "@/platform/errors/form-alert";
 import { referenceOf } from "@/platform/errors/reference-of";
 import { CardPage } from "@/ui/card-page";
@@ -117,6 +118,15 @@ function useConnectAnswer(authorizationId: string) {
   const [failure, setFailure] = useState<Failure | null>(null);
   const [isGone, setIsGone] = useState(false);
 
+  useEffect(() => {
+    if (sending === null) return;
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsGone(true);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [sending]);
+
   async function send(answer: ConnectAnswer, run: () => Promise<void>) {
     setSending(answer);
     setFailure(null);
@@ -124,6 +134,7 @@ function useConnectAnswer(authorizationId: string) {
       await run();
     } catch (error) {
       if (!isApiFailure(error)) throw error;
+      if (isSignedOut(error)) return;
       setSending(null);
       if (isGoneAuthorization(error)) setIsGone(true);
       else setFailure({ text: t("connectFailed"), reference: referenceOf(error) });

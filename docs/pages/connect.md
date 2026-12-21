@@ -27,7 +27,12 @@ The page is in `account` because it lists your accounts and reads the last one y
   brings you back here once signed in (see `sign-in.md`).
 - **Allow and Cancel leave Console:** once either answers, the browser goes to its `redirectTo` with
   `window.location.assign`, the agent's own address, which takes it from there. The buttons stay
-  busy until the browser has left.
+  busy until the browser has left. Should the browser bring the page back from its back/forward
+  cache (`pageshow`, `persisted`) after an answer was sent, it shows Gone, since the request is
+  answered; brought back before one, it still asks.
+- **A 401 on Allow or Cancel,** once you've signed out elsewhere, sends you to
+  `/sign-in?authorization=<id>`, as opening the page does, through the call's
+  `meta: { signInHref }` (`data.md`), so you come back to the request once signed in.
 - **The agent's name** is `clientName`, which anyone can choose, so under it the page says who
   vouches for it: for a `clientKind` of `metadata-document`, the host of `clientId`, the address of
   the document the agent publishes; for `registered`, "Unverified", since it registered itself.
@@ -81,6 +86,8 @@ stateDiagram-v2
   Ask --> Cancelling: Cancel
   NoAccount --> Cancelling: Cancel
   Allowing --> [*]: to the agent's redirectTo
+  Allowing --> SignIn: 401
+  Cancelling --> SignIn: 401
   Cancelling --> [*]: to the agent's redirectTo
   Allowing --> Gone: not_found, expired or answered
   Allowing --> Failed: no answer, a 5xx, another refusal
@@ -88,6 +95,8 @@ stateDiagram-v2
   Cancelling --> Failed: no answer, a 5xx, another refusal
   Failed --> Allowing: Allow again
   Failed --> Cancelling: Cancel again
+  Allowing --> Gone: brought back from the back/forward cache
+  Cancelling --> Gone: brought back from the back/forward cache
 ```
 
 ## Text

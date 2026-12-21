@@ -7,7 +7,9 @@ import { useAction } from "@/platform/access/use-action";
 export function useDenyAuthorization(authorizationId: string) {
   const action = useAction({
     permission: permissionOf.denyAuthorization,
-    mutation: useDenyAuthorizationMutation(),
+    mutation: useDenyAuthorizationMutation({
+      mutation: { meta: { signInHref: `/sign-in?authorization=${authorizationId}` } },
+    }),
     onDone: ({ redirectTo }) => window.location.assign(redirectTo),
   });
 

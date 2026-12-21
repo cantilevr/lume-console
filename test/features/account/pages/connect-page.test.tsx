@@ -6,7 +6,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { anAccount } from "../../../builders/account";
 import { aMe, anAuthorization } from "../../../builders/identity";
-import { anOwner, aPerson } from "../../../builders/people";
+import { anOwner, aPerson, type Person } from "../../../builders/people";
 import { rememberLastAccount } from "@/features/account/storage/last-account";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
@@ -484,6 +484,63 @@ describe("Connect an agent", () => {
     // then
     await waitFor(() => expect(denials.count).toBe(1));
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", true);
+  });
+
+  it.each([
+    ["Allow", (person: Person) => `/accounts/${person.accounts[0].id}/identity/agents`],
+    ["Cancel", (_: Person, id: string) => `/identity/authorizations/${id}/denial`],
+  ])(
+    "sends you to sign in, keeping the request, when %s finds you signed out",
+    async (name, path) => {
+      // given
+      const authorization = answerAuthorization();
+      const person = anOwner();
+      api.use(refuse("post", path(person, authorization.id), 401, "auth.required"));
+      const user = userEvent.setup();
+      const { router } = renderRoute(`/connect?authorization=${authorization.id}`, { as: person });
+      const button = await screen.findByRole("button", { name });
+      api.use(refuse("get", "/identity/me", 401, "auth.required"));
+
+      // when
+      await user.click(button);
+
+      // then
+      await waitFor(() =>
+        expect(router.state.location.href).toBe(`/sign-in?authorization=${authorization.id}`),
+      );
+    },
+  );
+
+  it("says the request has expired when the browser brings the page back after an answer", async () => {
+    // given
+    const authorization = answerAuthorization();
+    answerDenial(authorization.id);
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: anOwner() });
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", true),
+    );
+
+    // when
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This request has expired" })).toBeDefined();
+  });
+
+  it("keeps asking when the browser brings the page back before an answer", async () => {
+    // given
+    const authorization = answerAuthorization();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: anOwner() });
+    await screen.findByRole("button", { name: "Allow" });
+
+    // when
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+
+    // then
+    expect(screen.getByRole("heading", { name: "Claude" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Allow" })).toHaveProperty("disabled", false);
   });
 
   it.each([

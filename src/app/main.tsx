@@ -16,7 +16,7 @@ configureApi();
 startLanguage();
 
 const queryClient = makeQueryClient({
-  onSessionEnded: () => endSession(router),
+  onSessionEnded: (signInHref) => endSession(router, signInHref),
   onAccessChanged: (changed) => accessChanged(router, changed),
 });
 const router = makeRouter(queryClient);

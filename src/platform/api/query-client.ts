@@ -6,7 +6,7 @@ import { reportToSentry } from "@/platform/errors/sentry";
 export const staleTime = 30_000;
 
 type Handlers = {
-  onSessionEnded: () => void;
+  onSessionEnded: (signInHref: string) => void;
   onAccessChanged: (changed: boolean) => void;
 };
 

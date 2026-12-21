@@ -30,6 +30,25 @@ describe("endSessionOn401", () => {
     expect(queryClient.getQueryCache().getAll()).toEqual([]);
   });
 
+  it("sends you to sign in at the address a call names, else to /sign-in?ended", () => {
+    // given
+    const queryClient = signedIn();
+    const onSessionEnded = vi.fn();
+
+    // when
+    endSessionOn401(refusal(401, "auth.required"), signedIn(), onSessionEnded);
+    endSessionOn401(refusal(401, "auth.required"), queryClient, onSessionEnded, {
+      signInHref: "/sign-in?authorization=an-id",
+    });
+
+    // then
+    expect(onSessionEnded.mock.calls).toEqual([
+      ["/sign-in?ended"],
+      ["/sign-in?authorization=an-id"],
+    ]);
+    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+  });
+
   it("leaves a 401 on a call that ends the session itself to that call", () => {
     // given
     const queryClient = signedIn();

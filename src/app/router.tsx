@@ -23,9 +23,9 @@ export function makeRouter(queryClient: QueryClient, history?: RouterHistory) {
   });
 }
 
-export function endSession(router: ReturnType<typeof makeRouter>) {
+export function endSession(router: ReturnType<typeof makeRouter>, signInHref: string) {
   setSentryUser(null);
-  void router.navigate({ href: "/sign-in?ended", ignoreBlocker: true });
+  void router.navigate({ href: signInHref, ignoreBlocker: true });
 }
 
 export function accessChanged(router: ReturnType<typeof makeRouter>, changed: boolean) {
