@@ -1,6 +1,6 @@
 import { Bot } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { mcpAddressOf } from "@/features/identity/model/agent";
+import { mcpAddressOf } from "@/features/identity/model/connected-agent";
 import { CopyableField } from "@/ui/copyable-field";
 import { PageMessage } from "@/ui/page-message";
 

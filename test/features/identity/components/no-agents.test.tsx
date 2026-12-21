@@ -1,5 +1,4 @@
 import { screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { anOwner } from "../../../builders/people";
 import { answer, api } from "@/platform/testing/api";
@@ -39,19 +38,5 @@ describe("NoAgents", () => {
     // then
     expect((field as HTMLInputElement).value).toBe("https://api.lumeserve.com/mcp");
     expect((field as HTMLInputElement).readOnly).toBe(true);
-  });
-
-  it("copies the address, and says it's copied", async () => {
-    // given
-    vi.stubEnv("VITE_API_URL", "https://api.lumeserve.com");
-    const user = userEvent.setup();
-    await openWithNone();
-
-    // when
-    await user.click(screen.getByRole("button", { name: "Copy" }));
-
-    // then
-    expect(await navigator.clipboard.readText()).toBe("https://api.lumeserve.com/mcp");
-    expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
   });
 });

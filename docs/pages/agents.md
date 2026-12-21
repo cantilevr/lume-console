@@ -44,8 +44,8 @@ agents, or `NoAgents`, a `PageMessage` with how to connect one and lume's MCP ad
 | State | Shows | Owner |
 |---|---|---|
 | [Agents](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents) | The table, newest first | The page |
-| [None](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents-none) | `Empty`, with the MCP address and Copy | The page |
-| Copied | "Copied" beside Copy for 2 seconds | The page |
+| [None](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents-none) | `NoAgents`, with the MCP address and Copy | The page, which shows it; `NoAgents`, what it says |
+| Copied | "Copied" in Copy for 2 seconds | `CopyableField` |
 | [Disconnecting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents-disconnecting) | The dialog, naming the agent | The page |
 | Disconnecting, waiting | The dialog's Disconnect shows a spinner, after `data.md`'s delay; Cancel and Escape wait | The page |
 | Couldn't disconnect | A toast, the row stays | The page |

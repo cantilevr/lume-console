@@ -26,7 +26,8 @@ src/
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
                             TagsField, TranslatedField, FormatsField, FormActions, useSavedFor
-    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber,
+    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney, formattedNumber,
+                            formattedPercent, formattedDate and formattedDateTime,
                             legalUrl: a legal text's address on lumeserve.com, in a language
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
@@ -264,7 +265,7 @@ Cellar's pages need these too:
 
 | In `ui/` | For |
 |---|---|
-| `DataTable`, `DataTableSkeleton` | shadcn's `Table` in a bordered box: its columns, each a header and a cell, the first in medium weight, a cell holding a placeholder ("No name") muted at normal weight, the numbers tabular, an optional media column first under an empty header; given a link for each row, its first column's cell is the link, which covers the whole row, so a click anywhere on it opens the row's page, with one Tab stop a row. Its skeleton: a header and five rows of bars, the media a 40px square, so a row loading is as tall as one loaded. Wines, an import's drafts |
+| `DataTable`, `DataTableSkeleton` | shadcn's `Table` in a bordered box: its columns, each a header and a cell, the first in medium weight, a cell holding a placeholder ("No name") muted at normal weight, a column muted when it's told so (an agent's Returns to), the numbers tabular, an optional media column first under an empty header; given a link for each row, its first column's cell is the link, which covers the whole row, so a click anywhere on it opens the row's page, with one Tab stop a row. Its skeleton: a header and five rows of bars, the media a 40px square, so a row loading is as tall as one loaded. Wines, an import's drafts |
 | `ToggleGroup`, `ToggleGroupSkeleton` | shadcn's, single choice: a group named by its label, marking the choice its value names, and telling its owner the choice pressed, never none, so pressing the marked one changes nothing: the status filter. Its skeleton: a bar a control tall |
 | `PagedList` | A list shown a page at a time: its count above it, muted, and under it a failure and the way to load more, centred: Wines |
 | `Suggestions` | The suggestions under an input, in shadcn's `Popover`, anchored on the element its owner draws: the input is a `combobox` and the suggestions a `listbox`, the first highlighted, with no list while there are none. The arrows move the highlight and Enter or a click picks it, keeping the focus in the input; Escape and leaving close the list, keeping what's typed; while its input is read-only no list shows, until it's typed in again. Not shadcn's `Command`, whose input always says it's expanded and points at a list that isn't there. `Combobox` and `TagInput` |

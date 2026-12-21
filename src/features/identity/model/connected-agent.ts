@@ -1,4 +1,4 @@
-export type Agent = {
+export type ConnectedAgent = {
   id: string;
   clientName: string;
   redirectHost: string;

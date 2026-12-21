@@ -6,12 +6,6 @@ import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
-function sidebarLink(name: string) {
-  return screen
-    .queryAllByRole("link", { name })
-    .find((link) => link.dataset.sidebar?.startsWith("menu"));
-}
-
 describe("Agents", () => {
   it("lists the account's agents under its title and hint, in Settings", async () => {
     // given
@@ -28,7 +22,6 @@ describe("Agents", () => {
       screen.getByText("AI agents that work in this account as whoever connected them."),
     ).toBeDefined();
     expect(within(screen.getByRole("table")).getByRole("cell", { name: "Claude" })).toBeDefined();
-    expect(sidebarLink("Agents")?.dataset.active).toBe("true");
     await waitFor(() => expect(document.title).toBe("Agents · Casa Ferreira · lume"));
     expect(await accessibilityViolations()).toEqual([]);
   });
@@ -66,23 +59,7 @@ describe("Agents", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Agents" })).toBeDefined();
   });
 
-  it("shows Agents in Settings after Languages", async () => {
-    // given
-    const owner = anOwner();
-    const [account] = owner.accounts;
-
-    // when
-    renderRoute(`/accounts/${account.id}`, { as: owner });
-
-    // then
-    await screen.findAllByRole("link", { name: "Home" });
-    const languages = sidebarLink("Languages");
-    const agents = sidebarLink("Agents");
-    if (!languages || !agents) throw new Error("Settings has Languages and Agents");
-    expect(languages.compareDocumentPosition(agents)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-
-  it("says No access without identity:agents:list, calling nothing, and Settings has no Agents", async () => {
+  it("says No access without identity:agents:list, calling nothing", async () => {
     // given
     const person = anOwnerWithout(["identity:agents:list"]);
     const [account] = person.accounts;
@@ -92,7 +69,5 @@ describe("Agents", () => {
 
     // then
     expect(await screen.findByRole("heading", { name: "No access" })).toBeDefined();
-    expect(sidebarLink("Languages")).toBeDefined();
-    expect(sidebarLink("Agents")).toBeUndefined();
   });
 });

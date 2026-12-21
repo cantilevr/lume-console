@@ -9,6 +9,7 @@ type Column<Row> = {
   header: string;
   cell: (row: Row) => React.ReactNode;
   align?: "start" | "end";
+  isMuted?: boolean;
   isPlaceholder?: (row: Row) => boolean;
 };
 
@@ -43,6 +44,7 @@ function DataTable<Row>({ columns, rows, rowKey, media, rowLink }: Props<Row>) {
                 className={cn(
                   alignOf(column),
                   index === 0 && "font-medium",
+                  column.isMuted && "text-muted-foreground",
                   column.isPlaceholder?.(row) && "font-normal text-muted-foreground",
                 )}
               >

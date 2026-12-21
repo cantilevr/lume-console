@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mcpAddressOf } from "@/features/identity/model/agent";
+import { mcpAddressOf } from "@/features/identity/model/connected-agent";
 
 describe("mcpAddressOf", () => {
   it.each([

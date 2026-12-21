@@ -1,6 +1,6 @@
 import { type AgentResponse, getListAgentsQueryKey, listAgents } from "@cantilevr/lume-api-client";
 import { type QueryClient, queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import type { Agent } from "@/features/identity/model/agent";
+import type { ConnectedAgent } from "@/features/identity/model/connected-agent";
 
 function agentsQuery(accountId: string) {
   return queryOptions({
@@ -10,7 +10,7 @@ function agentsQuery(accountId: string) {
   });
 }
 
-function agentOf(agent: AgentResponse): Agent {
+function agentOf(agent: AgentResponse): ConnectedAgent {
   const { id, clientName, redirectHost, personName, connectedAt, lastUsedAt } = agent;
   return { id, clientName, redirectHost, personName, connectedAt, lastUsedAt };
 }

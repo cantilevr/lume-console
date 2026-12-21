@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { anAccount, aPageOf } from "../../builders/account";
-import { anOwner, aPerson } from "../../builders/people";
+import { anOwner, anOwnerWithout, aPerson } from "../../builders/people";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
@@ -90,6 +90,41 @@ describe("The sidebar's links", () => {
     expect(sidebarLink("Details").compareDocumentPosition(sidebarLink("Languages"))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
+  });
+
+  it("opens Agents from Settings, after Languages, and marks it as where you are", async () => {
+    // given
+    const user = userEvent.setup();
+    const owner = anOwner();
+    const [account] = owner.accounts;
+    api.use(answer("get", `/accounts/${account.id}/identity/agents`, []));
+    const { router } = renderRoute(`/accounts/${account.id}`, { as: owner });
+    await screen.findAllByRole("link", { name: "Home" });
+
+    // when
+    await user.click(sidebarLink("Agents"));
+
+    // then
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/accounts/${account.id}/settings/agents`),
+    );
+    await waitFor(() => expect(sidebarLink("Agents").dataset.active).toBe("true"));
+    expect(sidebarLink("Languages").compareDocumentPosition(sidebarLink("Agents"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("has no Agents without identity:agents:list", async () => {
+    // given
+    const person = anOwnerWithout(["identity:agents:list"]);
+    const [account] = person.accounts;
+
+    // when
+    renderRoute(`/accounts/${account.id}`, { as: person });
+
+    // then
+    await screen.findAllByRole("link", { name: "Languages" });
+    expect(screen.queryByRole("link", { name: "Agents" })).toBeNull();
   });
 
   it("opens Wines from Cellar with Cellar's module, and marks it as where you are", async () => {
