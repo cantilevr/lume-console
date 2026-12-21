@@ -1,0 +1,19 @@
+import {
+  permissionOf,
+  useDenyAuthorization as useDenyAuthorizationMutation,
+} from "@cantilevr/lume-api-client";
+import { useAction } from "@/platform/access/use-action";
+
+export function useDenyAuthorization(authorizationId: string) {
+  const action = useAction({
+    permission: permissionOf.denyAuthorization,
+    mutation: useDenyAuthorizationMutation(),
+    onDone: ({ redirectTo }) => window.location.assign(redirectTo),
+  });
+
+  async function run() {
+    await action.run({ id: authorizationId });
+  }
+
+  return { ...action, run };
+}

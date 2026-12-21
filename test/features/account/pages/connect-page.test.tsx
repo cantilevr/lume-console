@@ -20,6 +20,30 @@ function answerAuthorization(authorization = anAuthorization()) {
   return authorization;
 }
 
+function answerAllow(accountId: string) {
+  const sent: unknown[] = [];
+  api.use(
+    http.post(`${apiUrl}/accounts/${accountId}/identity/agents`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json({ redirectTo: agentAddress }, { status: 201 });
+    }),
+  );
+  return sent;
+}
+
+function answerDenial(authorizationId: string) {
+  const calls: string[] = [];
+  api.use(
+    http.post(`${apiUrl}/identity/authorizations/${authorizationId}/denial`, ({ request }) => {
+      calls.push(request.method);
+      return HttpResponse.json({ redirectTo: agentAddress });
+    }),
+  );
+  return calls;
+}
+
+const agentAddress = "http://127.0.0.1:33418/callback?code=a-code&state=xyz";
+
 function watchCalls() {
   const calls: string[] = [];
   const onCall = ({ request }: { request: Request }) => calls.push(new URL(request.url).pathname);
@@ -354,6 +378,196 @@ describe("Connect an agent", () => {
     // then
     expect(await screen.findByRole("heading", { name: "This page couldn't load." })).toBeDefined();
     expect(screen.getByText("4b9d2e71")).toBeDefined();
+  });
+
+  it("allows the agent in the account you picked, both buttons disabled until the browser leaves", async () => {
+    // given
+    const authorization = answerAuthorization();
+    const adega = connectable("Adega do Porto");
+    const casa = connectable("Casa Ferreira");
+    const sent = answerAllow(casa.id);
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, {
+      as: aPerson({ accounts: [adega, casa] }),
+    });
+    await user.click(await screen.findByRole("combobox", { name: "Account" }));
+    await user.click(screen.getByRole("option", { name: "Casa Ferreira" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Allow" }));
+
+    // then
+    await waitFor(() => expect(sent).toEqual([{ authorization: authorization.id }]));
+    const allow = screen.getByRole("button", { name: "Allow" });
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    expect(allow).toHaveProperty("disabled", true);
+    expect(allow.getAttribute("aria-busy")).toBe("true");
+    expect(cancel).toHaveProperty("disabled", true);
+    expect(cancel.getAttribute("aria-busy")).toBeNull();
+  });
+
+  it("disables both buttons while Allow is sent, the spinner on Allow after the delay", async () => {
+    // given
+    const authorization = answerAuthorization();
+    const person = anOwner();
+    const held = answerOnRelease("post", `/accounts/${person.accounts[0].id}/identity/agents`, {
+      redirectTo: agentAddress,
+    });
+    api.use(held.handler);
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: person });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Allow" }));
+
+    // then
+    const allow = screen.getByRole("button", { name: "Allow" });
+    expect(allow).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", true);
+    await waitFor(() => expect(allow.querySelector("[data-slot=spinner]")).not.toBeNull());
+    held.release();
+  });
+
+  it("denies the request on Cancel, both buttons disabled until the browser leaves", async () => {
+    // given
+    const authorization = answerAuthorization();
+    const calls = answerDenial(authorization.id);
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: anOwner() });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    // then
+    await waitFor(() => expect(calls).toEqual(["POST"]));
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    expect(cancel).toHaveProperty("disabled", true);
+    expect(cancel.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("button", { name: "Allow" })).toHaveProperty("disabled", true);
+  });
+
+  it("denies the request on Cancel when only an account's owner can connect an agent", async () => {
+    // given
+    const authorization = answerAuthorization();
+    const calls = answerDenial(authorization.id);
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, {
+      as: aPerson({ accounts: [anAccount({ permissions: ["account:accounts:view"] })] }),
+    });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    // then
+    await waitFor(() => expect(calls).toEqual(["POST"]));
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", true);
+  });
+
+  it.each([
+    ["identity.authorization.not_found", 404],
+    ["identity.authorization.expired", 409],
+    ["identity.authorization.answered", 409],
+  ])("says the request has expired when Allow is refused as %s", async (code, status) => {
+    // given
+    const authorization = answerAuthorization();
+    const person = anOwner();
+    api.use(refuse("post", `/accounts/${person.accounts[0].id}/identity/agents`, status, code));
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: person });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Allow" }));
+
+    // then
+    const title = await screen.findByRole("heading", {
+      level: 1,
+      name: "This request has expired",
+    });
+    await waitFor(() => expect(document.activeElement).toBe(title));
+  });
+
+  it("says the request has expired when Cancel is refused as answered", async () => {
+    // given
+    const authorization = answerAuthorization();
+    api.use(
+      refuse(
+        "post",
+        `/identity/authorizations/${authorization.id}/denial`,
+        409,
+        "identity.authorization.answered",
+      ),
+    );
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: anOwner() });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "This request has expired" })).toBeDefined();
+  });
+
+  it.each([
+    ["no answer", (path: string) => noAnswer("post", path)],
+    ["a 5xx", (path: string) => refuse("post", path, 503, "server.unavailable")],
+    ["another refusal", (path: string) => refuse("post", path, 429, "request.too_many")],
+  ])("says it couldn't send your answer on %s, with the buttons on again", async (_, failure) => {
+    // given
+    const authorization = answerAuthorization();
+    const person = anOwner();
+    api.use(failure(`/accounts/${person.accounts[0].id}/identity/agents`));
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: person });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Allow" }));
+
+    // then
+    expect(await screen.findByText("Couldn't send your answer. Try again.")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Allow" })).toHaveProperty("disabled", false);
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", false);
+    expect(await accessibilityViolations()).toEqual([]);
+  });
+
+  it("shows the reference when it couldn't send your answer, and sends it again on Allow", async () => {
+    // given
+    const authorization = answerAuthorization();
+    const person = anOwner();
+    const path = `/accounts/${person.accounts[0].id}/identity/agents`;
+    api.use(
+      refuse("post", path, 503, "server.unavailable", {
+        traceId: "4b9d2e71c0a34f5e8d6c1b2a3f4e5d6c",
+      }),
+    );
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, { as: person });
+    await user.click(await screen.findByRole("button", { name: "Allow" }));
+    expect(await screen.findByText("4b9d2e71")).toBeDefined();
+    const sent = answerAllow(person.accounts[0].id);
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Allow" }));
+
+    // then
+    await waitFor(() => expect(sent).toEqual([{ authorization: authorization.id }]));
+    expect(screen.queryByText("Couldn't send your answer. Try again.")).toBeNull();
+  });
+
+  it("says it couldn't send your answer when Cancel fails where only an owner can connect an agent", async () => {
+    // given
+    const authorization = answerAuthorization();
+    api.use(noAnswer("post", `/identity/authorizations/${authorization.id}/denial`));
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${authorization.id}`, {
+      as: aPerson({ accounts: [anAccount({ permissions: ["account:accounts:view"] })] }),
+    });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    // then
+    expect(await screen.findByText("Couldn't send your answer. Try again.")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", false);
   });
 
   it("shows the card, with a spinner, while the request loads", async () => {

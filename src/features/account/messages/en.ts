@@ -64,6 +64,7 @@ export const en = {
   connectWhat: "It can do what you can do in this account, until you disconnect it in Settings.",
   connectReturnsTo: "It will return to {{host}}.",
   allow: "Allow",
+  connectFailed: "Couldn't send your answer. Try again.",
   connectInvalidTitle: "This agent's request isn't valid",
   connectInvalidBody:
     "Ask your agent to connect again. If it keeps happening, the agent's maker can fix it.",

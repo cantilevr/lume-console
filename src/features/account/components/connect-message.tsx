@@ -7,9 +7,17 @@ type Props = {
   description: string;
   languageLinks: React.ReactNode;
   footer?: React.ReactNode;
+  children?: React.ReactNode;
 };
 
-export function ConnectMessage({ icon, title, description, languageLinks, footer }: Props) {
+export function ConnectMessage({
+  icon,
+  title,
+  description,
+  languageLinks,
+  footer,
+  children,
+}: Props) {
   const titleRef = useFocusOnMount<HTMLHeadingElement>();
   return (
     <CardPage
@@ -19,6 +27,8 @@ export function ConnectMessage({ icon, title, description, languageLinks, footer
       description={description}
       smallPrint={languageLinks}
       footer={footer}
-    />
+    >
+      {children}
+    </CardPage>
   );
 }

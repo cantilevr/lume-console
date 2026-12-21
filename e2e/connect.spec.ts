@@ -1,0 +1,56 @@
+import { expect, test } from "@playwright/test";
+import {
+  agentRedirectUri,
+  answerAsTheAgent,
+  authorizeUrl,
+  registerAgent,
+} from "./support/agents.ts";
+import { signInLinkFor } from "./support/mailpit.ts";
+import { inviteOwner } from "./support/seed.ts";
+import { consoleUrl } from "./support/services.ts";
+
+test.describe("Connect an agent", () => {
+  test("allows a pending authorization, landing on the agent's redirect URI with a code", async ({
+    page,
+  }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    const clientId = await registerAgent(page);
+    await answerAsTheAgent(page);
+    await page.goto(authorizeUrl(clientId, "allowing"));
+    await expect(page.getByText("Test agent wants to work in Casa Ferreira as you.")).toBeVisible();
+
+    // when
+    await page.getByRole("button", { name: "Allow" }).click();
+
+    // then
+    await expect(page).toHaveURL((url) => url.href.startsWith(`${agentRedirectUri}?`));
+    const answered = new URL(page.url()).searchParams;
+    expect(answered.get("code")).toBeTruthy();
+    expect(answered.get("state")).toBe("allowing");
+  });
+
+  test("cancels a pending authorization, landing on the agent's redirect URI denied", async ({
+    page,
+  }) => {
+    // given
+    const owner = await inviteOwner();
+    await page.goto(await signInLinkFor(owner.email));
+    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    const clientId = await registerAgent(page);
+    await answerAsTheAgent(page);
+    await page.goto(authorizeUrl(clientId, "cancelling"));
+    await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
+
+    // when
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+    // then
+    await expect(page).toHaveURL((url) => url.href.startsWith(`${agentRedirectUri}?`));
+    const answered = new URL(page.url()).searchParams;
+    expect(answered.get("error")).toBe("access_denied");
+    expect(answered.get("code")).toBeNull();
+  });
+});

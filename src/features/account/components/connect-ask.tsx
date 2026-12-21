@@ -1,10 +1,12 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConnectAnswerButton } from "./connect-answer-button";
 import type { Account } from "@/features/account/model/account";
+import type { ConnectAnswer } from "@/features/account/model/connect";
 import { type Authorization, vouchingHost, YourLanguageLinks } from "@/features/identity";
 import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
-import { Button } from "@/ui/button";
+import { type Failure, FormAlert } from "@/platform/errors/form-alert";
 import { CardPage } from "@/ui/card-page";
 import { Consent, ConsentLine, ConsentQuestion } from "@/ui/consent";
 import { Field, FieldLabel } from "@/ui/field";
@@ -14,9 +16,21 @@ type Props = {
   authorization: Authorization;
   accounts: Account[];
   startsOn: string;
+  sending: ConnectAnswer | null;
+  failure: Failure | null;
+  onAllow: (accountId: string) => void;
+  onCancel: () => void;
 };
 
-export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
+export function ConnectAsk({
+  authorization,
+  accounts,
+  startsOn,
+  sending,
+  failure,
+  onAllow,
+  onCancel,
+}: Props) {
   const { t } = useTranslation("account");
   const titleRef = useFocusOnMount<HTMLHeadingElement>();
   const [accountId, setAccountId] = useState(startsOn);
@@ -33,8 +47,17 @@ export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
       smallPrint={<YourLanguageLinks />}
       footer={
         <>
-          <Button variant="outline">{t("cancel")}</Button>
-          <Button>{t("allow")}</Button>
+          <ConnectAnswerButton
+            answer="cancel"
+            sending={sending}
+            variant="outline"
+            onClick={onCancel}
+          >
+            {t("cancel")}
+          </ConnectAnswerButton>
+          <ConnectAnswerButton answer="allow" sending={sending} onClick={() => onAllow(accountId)}>
+            {t("allow")}
+          </ConnectAnswerButton>
         </>
       }
     >
@@ -61,6 +84,7 @@ export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
         )}
         <ConsentLine>{t("connectWhat")}</ConsentLine>
         <ConsentLine>{t("connectReturnsTo", { host: authorization.redirectHost })}</ConsentLine>
+        <FormAlert failure={failure} />
       </Consent>
     </CardPage>
   );

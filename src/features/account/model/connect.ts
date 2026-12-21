@@ -12,3 +12,5 @@ export type ConnectableAccounts = {
   accounts: Account[];
   startsOn: string | null;
 };
+
+export type ConnectAnswer = "allow" | "cancel";

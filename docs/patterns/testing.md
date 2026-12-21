@@ -135,6 +135,11 @@ link:
 - A test that needs the account in two languages changes them through the API once signed in, with
   `changeLanguages(page, accountId, languages)` (`e2e/support/account.ts`), the main one first: it
   reads the account's version, then `PUT`s its languages, with an `Idempotency-Key`.
+- A test that connects an agent registers one with `registerAgent(page)` (`e2e/support/agents.ts`),
+  a `POST /oauth/register` to the API with a loopback redirect URI, opens `authorizeUrl(clientId,
+  state)`, the API's `/oauth/authorize` with an S256 challenge, which sends it to the connect page,
+  and stands in for the agent at its redirect URI with `answerAsTheAgent(page)`, a Playwright route,
+  so the test reads the answer from the address it lands on.
 - A test that uploads an image uses `onePixelPng`, and one that uploads a PDF `onePagePdf` (`e2e/support/files.ts`).
 - The API's sign-in links point at the test's Console address, `https://localhost:4173/sign-in`;
   RustFS accepts uploads from it.

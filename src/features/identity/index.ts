@@ -1,3 +1,4 @@
+export { useAllowAuthorization } from "./api/use-allow-authorization";
 export {
   isAuthorizationId,
   isGoneAuthorization,
@@ -5,6 +6,7 @@ export {
   useAuthorization,
 } from "./api/use-authorization";
 export { useChangeMyLanguage } from "./api/use-change-my-language";
+export { useDenyAuthorization } from "./api/use-deny-authorization";
 export { isSignedIn, loadYouOrSignIn, useMe } from "./api/use-me";
 export { heldSignInToken, holdSignInToken } from "./api/use-sign-in";
 export { useSignOut } from "./api/use-sign-out";
