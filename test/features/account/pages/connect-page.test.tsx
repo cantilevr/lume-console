@@ -406,6 +406,29 @@ describe("Connect an agent", () => {
     expect(cancel.getAttribute("aria-busy")).toBeNull();
   });
 
+  it("allows the agent in the account it starts on when the one you picked is no longer offered", async () => {
+    // given
+    const authorization = answerAuthorization();
+    const adega = connectable("Adega do Porto");
+    const casa = connectable("Casa Ferreira");
+    rememberLastAccount(adega.id);
+    const sent = answerAllow(casa.id);
+    const user = userEvent.setup();
+    const { queryClient } = renderRoute(`/connect?authorization=${authorization.id}`, {
+      as: aPerson({ accounts: [adega, casa] }),
+    });
+    expect(await screen.findByText("Claude wants to work in Adega do Porto as you.")).toBeDefined();
+    api.use(answer("get", "/accounts", { items: [casa], next: null, total: null }));
+    await queryClient.refetchQueries();
+    expect(await screen.findByText("Claude wants to work in Casa Ferreira as you.")).toBeDefined();
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Allow" }));
+
+    // then
+    await waitFor(() => expect(sent).toEqual([{ authorization: authorization.id }]));
+  });
+
   it("disables both buttons while Allow is sent, the spinner on Allow after the delay", async () => {
     // given
     const authorization = answerAuthorization();
