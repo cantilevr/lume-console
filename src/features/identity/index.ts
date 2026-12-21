@@ -15,4 +15,5 @@ export { LanguageLinks } from "./components/language-links";
 export { YourLanguageLinks } from "./components/your-language-links";
 export type { Authorization } from "./model/authorization";
 export { vouchingHost } from "./model/authorization";
+export type { SignInSearch } from "./model/sign-in-link";
 export { SignInPage } from "./pages/sign-in-page";

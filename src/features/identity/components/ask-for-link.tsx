@@ -22,13 +22,21 @@ import { Field } from "@/ui/field";
 
 type Props = {
   email: string;
+  authorizationId: string | undefined;
   isDead: boolean;
   isEnded: boolean;
   focusesEmail: boolean;
   onSent: (sent: Sent) => void;
 };
 
-export function AskForLink({ email, isDead, isEnded, focusesEmail, onSent }: Props) {
+export function AskForLink({
+  email,
+  authorizationId,
+  isDead,
+  isEnded,
+  focusesEmail,
+  onSent,
+}: Props) {
   const { t } = useTranslation("identity");
   const request = useRequestSignInLink();
   const form = useLumeForm({
@@ -45,7 +53,7 @@ export function AskForLink({ email, isDead, isEnded, focusesEmail, onSent }: Pro
     : { title: t("signInTitle"), description: t("signInHint") };
 
   async function send(values: SignInLinkRequest) {
-    const seconds = await request.run(values);
+    const seconds = await request.run({ ...values, authorization: authorizationId });
     onSent({ email: values.email, seconds });
   }
 

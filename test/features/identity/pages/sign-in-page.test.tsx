@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aPageOf } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
+import { aMe, anAuthorization } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
 import { releaseSignInToken } from "@/features/identity/api/use-sign-in";
 import { changeLanguage } from "@/platform/i18n/language";
@@ -43,6 +43,13 @@ function withFakeTime() {
 async function waitSeconds(seconds: number) {
   await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
   for (let second = 0; second < seconds; second++) act(() => vi.advanceTimersByTime(1000));
+}
+
+const authorizationId = "0f9e8d7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f";
+
+function answerAuthorization() {
+  const authorization = anAuthorization({ id: authorizationId });
+  api.use(answer("get", `/identity/authorizations/${authorizationId}`, authorization));
 }
 
 function legalLinks() {
@@ -479,6 +486,79 @@ describe("the sign-in page", () => {
     expect(localStorage.getItem("lume.language")).toBe("pt");
     await waitFor(() => expect(document.title).toBe("Entrar · lume"));
   });
+
+  it("sends the agent's request with the link, and keeps it in the address", async () => {
+    // given
+    const sent = sendLinks();
+    const { router } = openSignIn(`/sign-in?authorization=${authorizationId}`);
+
+    // when
+    await askForLink("ana@casa.pt");
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeDefined();
+    expect(sent).toEqual([{ email: "ana@casa.pt", authorization: authorizationId }]);
+    expect(router.state.location.href).toBe(`/sign-in?authorization=${authorizationId}`);
+  });
+
+  it("sends the agent's request again, and keeps it in the address when you use a different email", async () => {
+    // given
+    const user = withFakeTime();
+    const sent = sendLinks();
+    const { router } = openSignIn(`/sign-in?authorization=${authorizationId}`);
+    await askForLink("ana@casa.pt", user);
+    await screen.findByRole("button", { name: "Send again in 60 seconds" });
+    await waitSeconds(60);
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Send again" }));
+    await screen.findByRole("button", { name: "Send again in 60 seconds" });
+    await user.click(screen.getByRole("button", { name: "Use a different email" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Sign in to lume" })).toBeDefined();
+    expect(sent).toEqual([
+      { email: "ana@casa.pt", authorization: authorizationId },
+      { email: "ana@casa.pt", authorization: authorizationId },
+    ]);
+    expect(router.state.location.href).toBe(`/sign-in?authorization=${authorizationId}`);
+  });
+
+  it("ignores an authorization that isn't a UUID", async () => {
+    // given
+    const sent = sendLinks();
+    openSignIn("/sign-in?authorization=not-a-uuid");
+
+    // when
+    await askForLink("ana@casa.pt");
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeDefined();
+    expect(sent).toEqual([{ email: "ana@casa.pt" }]);
+  });
+
+  it("sends you to the connect page when you're signed in already and the address has an authorization", async () => {
+    // given
+    answerAuthorization();
+
+    // when
+    const { router } = renderRoute(`/sign-in?authorization=${authorizationId}`, {
+      as: aPerson(),
+    });
+
+    // then
+    await waitFor(() =>
+      expect(router.state.location.href).toBe(`/connect?authorization=${authorizationId}`),
+    );
+  });
+
+  it("sends you to / when you're signed in already and the authorization isn't a UUID", async () => {
+    // when
+    const { router } = renderRoute("/sign-in?authorization=not-a-uuid", { as: aPerson() });
+
+    // then
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+  });
 });
 
 const token = "a-sign-in-token";
@@ -716,5 +796,40 @@ describe("opening the email's link", () => {
     // then
     expect(await screen.findByRole("heading", { name: "Este link já não funciona" })).toBeDefined();
     expect(router.state.location.pathname).toBe("/sign-in");
+  });
+
+  it("keeps the authorization in the address when it takes the token out, and lands on the connect page", async () => {
+    // given
+    const { sent, world } = signIns();
+    api.use(answer("get", "/identity/me", aMe()), answer("get", "/accounts", aPageOf([])));
+    answerAuthorization();
+
+    // when
+    const { router } = renderRoute(`/sign-in?authorization=${authorizationId}#token=${token}`);
+    world.address = () => router.history.location.href;
+
+    // then
+    await waitFor(() =>
+      expect(router.state.location.href).toBe(`/connect?authorization=${authorizationId}`),
+    );
+    expect(sent).toEqual([
+      { body: { token }, address: `/sign-in?authorization=${authorizationId}` },
+    ]);
+  });
+
+  it("sends the agent's request with a new link from the dead link's page", async () => {
+    // given
+    api.use(refuse("post", "/identity/sessions", 401, "identity.link.invalid"));
+    const sent = sendLinks();
+    const { router } = renderRoute(`/sign-in?authorization=${authorizationId}#token=${token}`);
+    await screen.findByRole("heading", { name: "This link no longer works" });
+
+    // when
+    await askForLink("ana@casa.pt");
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeDefined();
+    expect(sent).toEqual([{ email: "ana@casa.pt", authorization: authorizationId }]);
+    expect(router.state.location.href).toBe(`/sign-in?authorization=${authorizationId}`);
   });
 });
