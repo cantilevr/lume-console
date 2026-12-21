@@ -6,6 +6,7 @@ export const en = {
   details: "Details",
   sharedLink: "Shared link",
   languages: "Languages",
+  agents: "Agents",
   wines: "Wines",
   addWine: "Add a wine",
   yourAccounts: "Your accounts",

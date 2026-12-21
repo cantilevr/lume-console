@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@cantilevr/lume-api-client':
-        specifier: 4.22.0
-        version: 4.22.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
+        specifier: 4.26.0
+        version: 4.26.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@cantilevr/lume-tokens':
         specifier: 0.5.0
         version: 0.5.0
@@ -513,8 +513,8 @@ packages:
     peerDependencies:
       zod: ^4.6.7
 
-  '@cantilevr/lume-api-client@4.22.0':
-    resolution: {integrity: sha512-FgPSDPLb2FYfjT0eEGZ77xnAMwMuE27p00K0RgHSdaK+OaGAezenB1KwH3WuJZB6dF5popRmbse5fFFYVombsw==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-api-client/4.22.0/a97b5ed7c4ab49f991b845c1863158793895d461}
+  '@cantilevr/lume-api-client@4.26.0':
+    resolution: {integrity: sha512-SNGw2WqpzI20SYoFJjOrfArSGledFDq2NfPru5dfAjhCl7mr6c/dGLwV7mXhtV+I4HOexRUxm1OArlH1rZCztw==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-api-client/4.26.0/f1c1a7f6de21ada7e3db3430a8300ac923d0900b}
     peerDependencies:
       '@tanstack/react-query': ^5.108.4
       zod: ^4.6.7
@@ -4831,7 +4831,7 @@ snapshots:
       uuid: 14.0.3
       zod: 4.6.7
 
-  '@cantilevr/lume-api-client@4.22.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
+  '@cantilevr/lume-api-client@4.26.0(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.1)
       uuid: 14.0.3

@@ -4,6 +4,7 @@ export const pt = {
   details: "Detalhes",
   sharedLink: "Link partilhado",
   languages: "Idiomas",
+  agents: "Agentes",
   wines: "Vinhos",
   addWine: "Adicionar vinho",
   yourAccounts: "As suas contas",

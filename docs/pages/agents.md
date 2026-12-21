@@ -4,8 +4,9 @@
 account, who connected each and when, and Disconnect (`lume-backlog` doc-46, Agents 2). It needs
 `identity:agents:list`; Disconnect needs `identity:agents:disconnect`. Both are `OWNER`'s.
 
-Made of `Page`, `PageHeader` ("Agents"), and a `Table` of the agents, or `Empty` with how to connect
-one; a `ConfirmDialog` for Disconnect.
+Made of `Page`, `PageHeader` ("Agents", and its hint), and `AgentTable`, a `DataTable` of the
+agents, or `NoAgents`, a `PageMessage` with how to connect one and lume's MCP address in a
+`CopyableField`; a `ConfirmDialog` for Disconnect.
 
 ## Calls
 
@@ -43,8 +44,8 @@ one; a `ConfirmDialog` for Disconnect.
 | State | Shows | Owner |
 |---|---|---|
 | [Agents](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents) | The table, newest first | The page |
-| [None](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents-none) | `Empty`, with the MCP address and Copy | The page |
-| Copied | "Copied" beside Copy for 2 seconds | The page |
+| [None](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents-none) | `NoAgents`, with the MCP address and Copy | The page, which shows it; `NoAgents`, what it says |
+| Copied | "Copied" in Copy for 2 seconds | `CopyableField` |
 | [Disconnecting](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#agents-disconnecting) | The dialog, naming the agent | The page |
 | Disconnecting, waiting | The dialog's Disconnect shows a spinner, after `data.md`'s delay; Cancel and Escape wait | The page |
 | Couldn't disconnect | A toast, the row stays | The page |

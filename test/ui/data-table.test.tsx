@@ -104,6 +104,24 @@ describe("DataTable", () => {
     expect(placeholder.color).not.toBe(name.color);
   });
 
+  it("mutes a column it's told to", () => {
+    // given
+    const mutedRegion: Column<Wine> = { ...columns[1], isMuted: true };
+
+    // when
+    render(
+      <DataTable
+        columns={[columns[0], mutedRegion, columns[2]]}
+        rows={wines}
+        rowKey={(wine) => wine.id}
+      />,
+    );
+
+    // then
+    const region = getComputedStyle(screen.getByText("Dão"));
+    expect(region.color).not.toBe(getComputedStyle(screen.getByText("12,50 €")).color);
+  });
+
   it("has no links when it's given none", () => {
     // when
     render(<DataTable columns={columns} rows={wines} rowKey={(wine) => wine.id} />);

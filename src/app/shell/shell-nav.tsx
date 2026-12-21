@@ -11,7 +11,7 @@ type Props = {
 export function ShellNav({ accountId }: Props) {
   const { t } = useTranslation("shell");
   const { t: tPlatform } = useTranslation("platform");
-  const { hasModule } = useAccess();
+  const { can, hasModule } = useAccess();
   const matchRoute = useMatchRoute();
   const params = { accountId };
   return (
@@ -51,6 +51,13 @@ export function ShellNav({ accountId }: Props) {
           isActive={Boolean(matchRoute({ to: "/accounts/$accountId/settings/languages", params }))}
           link={<Link to="/accounts/$accountId/settings/languages" params={params} />}
         />
+        {can("identity:agents:list") && (
+          <ShellNavSubLink
+            label={t("agents")}
+            isActive={Boolean(matchRoute({ to: "/accounts/$accountId/settings/agents", params }))}
+            link={<Link to="/accounts/$accountId/settings/agents" params={params} />}
+          />
+        )}
       </ShellNavSection>
     </>
   );

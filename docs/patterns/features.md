@@ -26,7 +26,8 @@ src/
                             product-off-page.tsx
     forms/                  useLumeForm, LumeForm, FieldFrame, TextField, ComboboxField, NumberField, MoneyField,
                             TagsField, TranslatedField, FormatsField, FormActions, useSavedFor
-    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney and formattedNumber,
+    i18n/                   i18next's setup, the platform namespace, textFor, formattedMoney, formattedNumber,
+                            formattedPercent, formattedDate and formattedDateTime,
                             legalUrl: a legal text's address on lumeserve.com, in a language
     errors/                 the error pages, FormAlert, failureOf, Reference, referenceOf, causedByConsole, Sentry
     loading/                useDelayedPending, and the pending times the router uses
@@ -243,7 +244,7 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `NoticeAlert` | A neutral `Alert` with a message and, beside it, a button ("Load the latest"), or a link drawn as one, the app's own through `asChild` (Wines' "Add WhatsApp"), or neither |
 | `ConfirmDialog` | shadcn's `AlertDialog` asking one question, with an optional description, a confirm, destructive unless `isDestructive` is off, and a cancel; Escape cancels; lines under its description, its children, each a `ConfirmDialogLine` in the description's style, all describing it (a removal's wines); confirming leaves it open for its owner to close; while pending its confirm waits with a spinner and it can't be cancelled; on closing it waits for its owner's `focusOnClose`, if it has one, and gives focus back to what had it when it opened, if that's still there, unless something else has it by then: leaving with changes, removing the logo, saving before publishing |
 | `FailureAlert` | A destructive `Alert` with a message, and an optional footer under it |
-| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it, saying it's copied for 2 seconds (`useCopied`, shared with `LinkRow` and `CopyableLink`) |
+| `CopyableId` | A label, an id's first 8 characters, and a button that copies all of it, saying it's copied for 2 seconds (`useCopied`, shared with `LinkRow`, `CopyableLink` and `CopyableField`) |
 | `PageMessage` | `Empty`'s icon, title, description, action and footer; filling the screen as `main` when it's a page of its own; its title the page's `h1` when it's the page's title inside another `main` |
 | `BarPage` | A bar across the top, with a brand, what's beside it, muted, and an `action` after it (Sign out), and the page under it as `main`: pages outside the shell |
 | `ChoicePage`, `ChoiceList`, `Choice`, `ChoicePageSkeleton` | A narrow page with a title and a line under it, and a list of choices, each a link with media, a title and tags; its skeleton: choosing an account |
@@ -264,7 +265,7 @@ Cellar's pages need these too:
 
 | In `ui/` | For |
 |---|---|
-| `DataTable`, `DataTableSkeleton` | shadcn's `Table` in a bordered box: its columns, each a header and a cell, the first in medium weight, a cell holding a placeholder ("No name") muted at normal weight, the numbers tabular, an optional media column first under an empty header; given a link for each row, its first column's cell is the link, which covers the whole row, so a click anywhere on it opens the row's page, with one Tab stop a row. Its skeleton: a header and five rows of bars, the media a 40px square, so a row loading is as tall as one loaded. Wines, an import's drafts |
+| `DataTable`, `DataTableSkeleton` | shadcn's `Table` in a bordered box: its columns, each a header and a cell, the first in medium weight, a cell holding a placeholder ("No name") muted at normal weight, a column muted when it's told so (an agent's Returns to), the numbers tabular, an optional media column first under an empty header; given a link for each row, its first column's cell is the link, which covers the whole row, so a click anywhere on it opens the row's page, with one Tab stop a row. Its skeleton: a header and five rows of bars, the media a 40px square, so a row loading is as tall as one loaded. Wines, an import's drafts |
 | `ToggleGroup`, `ToggleGroupSkeleton` | shadcn's, single choice: a group named by its label, marking the choice its value names, and telling its owner the choice pressed, never none, so pressing the marked one changes nothing: the status filter. Its skeleton: a bar a control tall |
 | `PagedList` | A list shown a page at a time: its count above it, muted, and under it a failure and the way to load more, centred: Wines |
 | `Suggestions` | The suggestions under an input, in shadcn's `Popover`, anchored on the element its owner draws: the input is a `combobox` and the suggestions a `listbox`, the first highlighted, with no list while there are none. The arrows move the highlight and Enter or a click picks it, keeping the focus in the input; Escape and leaving close the list, keeping what's typed; while its input is read-only no list shows, until it's typed in again. Not shadcn's `Command`, whose input always says it's expanded and points at a list that isn't there. `Combobox` and `TagInput` |
@@ -284,6 +285,12 @@ Cellar's pages need these too:
 | `ModuleCard`, `ModuleCardSkeleton` | A card with a module's name, as a heading, with its icon, a line of figures, or a bar while they load, an optional line in its body, muted (Cellar's shared link), a link, and an optional action beside its name: the home's. Its skeleton: a bar each for the name, the figures, the line and the link |
 | `CopyableLink` | An address in a line of text, without the scheme, muted, then Copy and Open (a new tab) as small ghost icon buttons named by their labels, Copy named as copied for 2 seconds: the shared link under Wines' title and on Cellar's card |
 | `TextLink` | A link in a line of text, underlined, in the same tab, the app's own link through its child: "Set the shared link…" |
+
+Agents needs this too:
+
+| In `ui/` | For |
+|---|---|
+| `CopyableField` | A label and a read-only input holding a value, with Copy at its end, which says it's copied for 2 seconds: lume's MCP address, when no agent is connected |
 
 ## How a page is cut into parts
 
