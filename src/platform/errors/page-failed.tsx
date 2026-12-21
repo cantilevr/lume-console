@@ -10,15 +10,17 @@ import { PageMessage } from "@/ui/page-message";
 
 type Props = {
   error: LumeApiError;
+  fillsScreen?: boolean;
 };
 
-export function PageFailed({ error }: Props) {
+export function PageFailed({ error, fillsScreen = false }: Props) {
   const { t } = useTranslation("platform");
   const router = useRouter();
   const { reset } = useQueryErrorResetBoundary();
   const traceId = referenceOf(error);
   return (
     <PageMessage
+      fillsScreen={fillsScreen}
       isPageTitle
       icon={<TriangleAlert />}
       title={t("pageFailed")}

@@ -1,15 +1,10 @@
-import { useRouter } from "@tanstack/react-router";
-import { Clock, ShieldAlert, TriangleAlert, UserX } from "lucide-react";
+import { Clock, ShieldAlert, UserX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useConnectableAccounts } from "@/features/account/api/use-connectable-accounts";
 import { ConnectAsk } from "@/features/account/components/connect-ask";
 import { ConnectMessage } from "@/features/account/components/connect-message";
 import type { ConnectRequest } from "@/features/account/model/connect";
 import { LanguageLinks, useAuthorization, YourLanguageLinks } from "@/features/identity";
-import type { LumeApiError } from "@/platform/api/failures";
-import { Reference } from "@/platform/errors/reference";
-import { referenceOf } from "@/platform/errors/reference-of";
-import { textFor } from "@/platform/i18n/text-for";
 import { Button } from "@/ui/button";
 import { CardPage } from "@/ui/card-page";
 
@@ -51,27 +46,6 @@ export function ConnectGone({ isSignedIn = false }: GoneProps) {
       description={t("connectGoneBody")}
       languageLinks={isSignedIn ? <YourLanguageLinks /> : <LanguageLinks />}
     />
-  );
-}
-
-type FailedProps = {
-  error: LumeApiError;
-};
-
-export function ConnectFailed({ error }: FailedProps) {
-  const { t } = useTranslation("platform");
-  const router = useRouter();
-  const traceId = referenceOf(error);
-  return (
-    <ConnectMessage
-      icon={<TriangleAlert />}
-      title={t("pageFailed")}
-      description={textFor(error)}
-      languageLinks={null}
-      footer={<Button onClick={() => void router.invalidate()}>{t("tryAgain")}</Button>}
-    >
-      {traceId && <Reference traceId={traceId} />}
-    </ConnectMessage>
   );
 }
 

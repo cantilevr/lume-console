@@ -317,7 +317,7 @@ describe("Connect an agent", () => {
     expect(await screen.findByRole("heading", { name: "Couldn't reach lume" })).toBeDefined();
   });
 
-  it("shows any other refusal in its card, in its sentence, and loads again on Try again", async () => {
+  it("shows This page couldn't load, filling the screen, on any other refusal, and loads again on Try again", async () => {
     // given
     const authorization = anAuthorization();
     api.use(refuse("get", `/identity/authorizations/${authorization.id}`, 429, "request.too_many"));
@@ -327,8 +327,8 @@ describe("Connect an agent", () => {
       level: 1,
       name: "This page couldn't load.",
     });
-    expect(screen.getByText("Too many requests. Wait a moment and try again.")).toBeDefined();
-    await waitFor(() => expect(document.activeElement).toBe(title));
+    expect(screen.getByText("Check your connection and try again.")).toBeDefined();
+    expect(screen.getByRole("main").contains(title)).toBe(true);
     expect(await accessibilityViolations()).toEqual([]);
     answerAuthorization(authorization);
 

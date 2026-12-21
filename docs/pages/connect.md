@@ -47,8 +47,7 @@ The page is in `account` because it lists your accounts and reads the last one y
   refused the request, since you're loaded by then; on Invalid and on Gone from the address alone,
   which call nothing, and while loading, it's the browser's choice, as on Sign in.
 - **Any other refusal while it loads,** of you, the request or your accounts (a 429 `request.too_many`,
-  say), shows Couldn't load in the page's own card, rather than the router's default error page,
-  which is drawn for the shell.
+  say), shows `platform`'s `PageFailed` filling the screen, since there's no shell for it to sit in.
 - Opening any state moves focus to its title.
 - The tab's title is "Connect an agent · lume".
 
@@ -63,7 +62,7 @@ The page is in `account` because it lists your accounts and reads the last one y
 | [Gone](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-gone) | Its icon beside the title, "This request has expired", "Start again from your agent." | The page |
 | [No account to connect](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-no-account) | "Only an account's owner can connect an agent", "Ask an owner of the account to connect it.", and Cancel, which answers the agent as Cancel does | The page |
 | Couldn't reach lume | As `errors.md` | The page |
-| Couldn't load | Any other refusal while it loads: its icon beside the title, "This page couldn't load.", the refusal's own sentence under it, the reference when there's one, and "Try again" in the footer, which loads the route again; no languages under the card | The page |
+| This page couldn't load | Any other refusal while it loads, filling the screen as Couldn't reach lume does: as `errors.md`'s "This page couldn't load", with "Try again" and the reference when there's one | The page |
 | [Loading](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-loading) | After 300 ms, as every route's pending state (`data.md`), the card with no header and a spinner in it | The page |
 
 ```mermaid

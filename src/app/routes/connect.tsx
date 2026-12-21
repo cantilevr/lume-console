@@ -1,7 +1,6 @@
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import i18next from "i18next";
 import {
-  ConnectFailed,
   ConnectGone,
   ConnectLoading,
   ConnectPage,
@@ -12,6 +11,7 @@ import {
 import { isGoneAuthorization, loadYouOrSignIn } from "@/features/identity";
 import { isApiFailure, isUnreachable } from "@/platform/api/failures";
 import { isSignedOut } from "@/platform/api/session";
+import { PageFailed } from "@/platform/errors/page-failed";
 import { UnreachablePage } from "@/platform/errors/unreachable-page";
 
 export const Route = createFileRoute("/connect")({
@@ -47,6 +47,6 @@ function ConnectFailure({ error }: ErrorComponentProps) {
   if (isSignedOut(error)) return null;
   if (isGoneAuthorization(error)) return <ConnectGone isSignedIn />;
   if (isUnreachable(error)) return <UnreachablePage />;
-  if (isApiFailure(error)) return <ConnectFailed error={error} />;
+  if (isApiFailure(error)) return <PageFailed error={error} fillsScreen />;
   throw error;
 }
