@@ -62,6 +62,7 @@ export const pt = {
   connectWhat: "Pode fazer o que você pode fazer nesta conta, até o desligar nas Definições.",
   connectReturnsTo: "Vai voltar para {{host}}.",
   allow: "Permitir",
+  connectFailed: "Não foi possível enviar a sua resposta. Tente de novo.",
   connectInvalidTitle: "O pedido deste agente não é válido",
   connectInvalidBody:
     "Peça ao seu agente que se ligue de novo. Se continuar, quem fez o agente pode corrigi-lo.",

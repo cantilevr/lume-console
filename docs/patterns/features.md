@@ -109,7 +109,7 @@ features/account/
     details-page.tsx
     languages-page.tsx
     choose-account-page.tsx
-    connect-page.tsx        ConnectPage, ConnectGone and ConnectLoading
+    connect-page.tsx        ConnectPage, ConnectGone and ConnectLoading, and the answer being sent
     no-account-page.tsx
     account-no-access-page.tsx
     account-failed-page.tsx
@@ -120,6 +120,7 @@ features/account/
     account-summary.tsx
     connect-ask.tsx         Ask: the agent, the account, Allow and Cancel
     connect-message.tsx     Connect's messages: Invalid, Gone, No account
+    connect-answer-button.tsx  ConnectAnswerButton, and ConnectAnswer: Allow or Cancel, disabled while either is sent, the spinner on the one pressed
     logo-field.tsx
     languages-field.tsx     the languages' boxes and, with two, the main language
     whatsapp.ts             formattedWhatsapp, for the home's summary and the details

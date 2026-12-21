@@ -26,8 +26,21 @@ describe("endSessionOn401", () => {
     endSessionOn401(refusal(401, "auth.required"), queryClient, onSessionEnded);
 
     // then
-    expect(onSessionEnded).toHaveBeenCalledOnce();
+    expect(onSessionEnded).toHaveBeenCalledExactlyOnceWith("/sign-in?ended");
     expect(queryClient.getQueryCache().getAll()).toEqual([]);
+  });
+
+  it("sends you to sign in at the address a call names", () => {
+    // given
+    const onSessionEnded = vi.fn();
+
+    // when
+    endSessionOn401(refusal(401, "auth.required"), signedIn(), onSessionEnded, {
+      signInHref: "/sign-in?authorization=an-id",
+    });
+
+    // then
+    expect(onSessionEnded).toHaveBeenCalledExactlyOnceWith("/sign-in?authorization=an-id");
   });
 
   it("leaves a 401 on a call that ends the session itself to that call", () => {

@@ -27,7 +27,12 @@ The page is in `account` because it lists your accounts and reads the last one y
   brings you back here once signed in (see `sign-in.md`).
 - **Allow and Cancel leave Console:** once either answers, the browser goes to its `redirectTo` with
   `window.location.assign`, the agent's own address, which takes it from there. The buttons stay
-  busy until the browser has left.
+  busy until the browser has left. Should the browser bring the page back from its back/forward
+  cache (`pageshow`, `persisted`) after an answer was sent, it shows Gone, since the request is
+  answered; brought back before one, it still asks.
+- **A 401 on Allow or Cancel,** once you've signed out elsewhere, sends you to
+  `/sign-in?authorization=<id>`, as opening the page does, through the call's
+  `meta: { signInHref }` (`data.md`), so you come back to the request once signed in.
 - **The agent's name** is `clientName`, which anyone can choose, so under it the page says who
   vouches for it: for a `clientKind` of `metadata-document`, the host of `clientId`, the address of
   the document the agent publishes; for `registered`, "Unverified", since it registered itself.
@@ -38,8 +43,10 @@ The page is in `account` because it lists your accounts and reads the last one y
   opened in this browser when it's among them (`lume.lastAccount`, see `routing.md`), else on the
   first. Accounts where you may not connect one aren't offered.
 - A refusal of Allow or Cancel as `identity.authorization.not_found`, `expired` or `answered` shows
-  Gone. No answer, a 5xx or any other refusal shows `FormAlert` above the buttons, with the
-  reference when there's one, and the buttons on again.
+  Gone. No answer, a 5xx or any other refusal shows `FormAlert` above the buttons, at the end of the
+  card's content, with the reference when there's one, and the buttons on again; it goes on the next
+  press. Cancel on No account to connect answers, and fails, the same way, its alert above its
+  button.
 - The page relies on `frame-ancestors 'none'`, which Console sends for every page (`conventions.md`,
   Security headers), so no other site can frame it and trick the click.
 - **The languages under the card:** on Ask and No account, where you're signed in, choosing one
@@ -58,7 +65,7 @@ The page is in `account` because it lists your accounts and reads the last one y
 |---|---|---|
 | [Ask](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect) | The agent's name, and under it its document's host or "Unverified" ([unverified](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-unverified)); "{{client}} wants to work in {{account}} as you."; with several accounts, "Account", the `Select` ([several accounts](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-several)); "It can do what you can do in this account, until you disconnect it in Settings."; "It will return to {{host}}."; Allow and Cancel | The page |
 | [Allowing, cancelling](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-allowing) | The button pressed shows its spinner, after `data.md`'s delay; both disabled until the browser leaves | The page |
-| [Couldn't answer](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-failed) | Ask, with `FormAlert` above the buttons: "Couldn't send your answer. Try again.", the reference when there's one | The page |
+| [Couldn't answer](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-failed) | Ask, or No account to connect, with `FormAlert` above the buttons: "Couldn't send your answer. Try again.", the reference when there's one | The page |
 | [Invalid](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-invalid), at `?error=` | Its icon beside the title, "This agent's request isn't valid", "Ask your agent to connect again. If it keeps happening, the agent's maker can fix it." | The page |
 | [Gone](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-gone) | Its icon beside the title, "This request has expired", "Start again from your agent." | The page |
 | [No account to connect](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#connect-no-account) | "Only an account's owner can connect an agent", "Ask an owner of the account to connect it.", and Cancel, which answers the agent as Cancel does | The page |
@@ -79,10 +86,17 @@ stateDiagram-v2
   Ask --> Cancelling: Cancel
   NoAccount --> Cancelling: Cancel
   Allowing --> [*]: to the agent's redirectTo
+  Allowing --> SignIn: 401
+  Cancelling --> SignIn: 401
   Cancelling --> [*]: to the agent's redirectTo
   Allowing --> Gone: not_found, expired or answered
   Allowing --> Failed: no answer, a 5xx, another refusal
+  Cancelling --> Gone: not_found, expired or answered
+  Cancelling --> Failed: no answer, a 5xx, another refusal
   Failed --> Allowing: Allow again
+  Failed --> Cancelling: Cancel again
+  Allowing --> Gone: brought back from the back/forward cache
+  Cancelling --> Gone: brought back from the back/forward cache
 ```
 
 ## Text

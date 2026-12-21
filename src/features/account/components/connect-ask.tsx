@@ -1,10 +1,11 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { type ConnectAnswer, ConnectAnswerButton } from "./connect-answer-button";
 import type { Account } from "@/features/account/model/account";
 import { type Authorization, vouchingHost, YourLanguageLinks } from "@/features/identity";
 import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
-import { Button } from "@/ui/button";
+import { type Failure, FormAlert } from "@/platform/errors/form-alert";
 import { CardPage } from "@/ui/card-page";
 import { Consent, ConsentLine, ConsentQuestion } from "@/ui/consent";
 import { Field, FieldLabel } from "@/ui/field";
@@ -14,13 +15,28 @@ type Props = {
   authorization: Authorization;
   accounts: Account[];
   startsOn: string;
+  sending: ConnectAnswer | null;
+  failure: Failure | null;
+  onAllow: (accountId: string) => void;
+  onCancel: () => void;
 };
 
-export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
+export function ConnectAsk({
+  authorization,
+  accounts,
+  startsOn,
+  sending,
+  failure,
+  onAllow,
+  onCancel,
+}: Props) {
   const { t } = useTranslation("account");
   const titleRef = useFocusOnMount<HTMLHeadingElement>();
   const [accountId, setAccountId] = useState(startsOn);
-  const account = accounts.find((each) => each.id === accountId);
+  const account =
+    accounts.find((each) => each.id === accountId) ??
+    accounts.find((each) => each.id === startsOn) ??
+    accounts[0];
   const host = vouchingHost(authorization);
 
   return (
@@ -33,19 +49,28 @@ export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
       smallPrint={<YourLanguageLinks />}
       footer={
         <>
-          <Button variant="outline">{t("cancel")}</Button>
-          <Button>{t("allow")}</Button>
+          <ConnectAnswerButton
+            answer="cancel"
+            sending={sending}
+            variant="outline"
+            onClick={onCancel}
+          >
+            {t("cancel")}
+          </ConnectAnswerButton>
+          <ConnectAnswerButton answer="allow" sending={sending} onClick={() => onAllow(account.id)}>
+            {t("allow")}
+          </ConnectAnswerButton>
         </>
       }
     >
       <Consent>
         <ConsentQuestion>
-          {t("connectAsk", { client: authorization.clientName, account: account?.name })}
+          {t("connectAsk", { client: authorization.clientName, account: account.name })}
         </ConsentQuestion>
         {accounts.length > 1 && (
           <Field>
             <FieldLabel htmlFor="connect-account">{t("connectAccount")}</FieldLabel>
-            <Select value={accountId} onValueChange={setAccountId}>
+            <Select value={account.id} onValueChange={setAccountId}>
               <SelectTrigger id="connect-account">
                 <SelectValue />
               </SelectTrigger>
@@ -61,6 +86,7 @@ export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
         )}
         <ConsentLine>{t("connectWhat")}</ConsentLine>
         <ConsentLine>{t("connectReturnsTo", { host: authorization.redirectHost })}</ConsentLine>
+        <FormAlert failure={failure} />
       </Consent>
     </CardPage>
   );

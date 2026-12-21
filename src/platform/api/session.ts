@@ -12,12 +12,12 @@ export function keepYouWhileOpen(queryClient: QueryClient) {
 export function endSessionOn401(
   error: unknown,
   queryClient: QueryClient,
-  onSessionEnded: () => void,
+  onSessionEnded: (signInHref: string) => void,
   meta?: QueryMeta,
 ) {
   if (!isSignedOut(error) || !hasMeAnswered(queryClient) || meta?.endsSession) return;
   queryClient.clear();
-  onSessionEnded();
+  onSessionEnded(typeof meta?.signInHref === "string" ? meta.signInHref : "/sign-in?ended");
 }
 
 function hasMeAnswered(queryClient: QueryClient) {
