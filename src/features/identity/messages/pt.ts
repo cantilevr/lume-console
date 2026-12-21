@@ -22,6 +22,18 @@ export const pt = {
   acceptTerms:
     "Ao entrar, aceita os <terms>Termos de serviço</terms> e o <dpa>Acordo de tratamento de dados</dpa>. <privacy>Política de privacidade</privacy>.",
   failedBody: "Verifique a ligação e tente de novo.",
+  agents: "Agentes",
+  agentsHint: "Agentes de IA que trabalham nesta conta em nome de quem os ligou.",
+  agentName: "Agente",
+  agentReturnsTo: "Volta para",
+  agentConnectedBy: "Ligado por",
+  agentConnectedAt: "Ligado em",
+  agentLastUsed: "Último uso",
+  noAgentsTitle: "Nenhum agente ligado",
+  noAgentsBody: "Adicione o lume ao seu agente e, quando ele pedir, permita-o aqui.",
+  mcpAddress: "Endereço do lume para agentes",
+  copy: "Copiar",
+  copied: "Copiado",
   "identity.email.unknown":
     "Nenhuma conta usa este email. Confirme-o, ou fale com quem o convidou.",
   "identity.link.too_soon": "Aguarde um minuto antes de pedir outro link.",

@@ -76,7 +76,7 @@ A dotted arrow is what a file uses without its test checking it again.
 
 ```
 test/builders/
-  identity.ts       aMe(), anAuthorization(): an agent's request, Claude's, with a metadata document
+  identity.ts       aMe(), anAuthorization(): an agent's request, Claude's, with a metadata document; anAgent(): Claude, connected by Ana Ferreira
   account.ts        anAccount(), aPageOf(items)
   people.ts         aPerson({ me, accounts }): a Person; anOwner(account): you, and an account with every permission in it; anOwnerWithout(permissions, account): the same, without those
   wine.ts           aWine(); answerWineCounts(accountId, counts): the home card's counts, none by default

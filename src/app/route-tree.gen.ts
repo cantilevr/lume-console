@@ -18,6 +18,7 @@ import { Route as SignedInAccountsAccountIdRouteImport } from './routes/_signedI
 import { Route as SignedInAccountsAccountIdIndexRouteImport } from './routes/_signedIn/accounts/$accountId/index'
 import { Route as SignedInAccountsAccountIdCellarRouteImport } from './routes/_signedIn/accounts/$accountId/cellar'
 import { Route as SignedInAccountsAccountIdCellarIndexRouteImport } from './routes/_signedIn/accounts/$accountId/cellar/index'
+import { Route as SignedInAccountsAccountIdSettingsAgentsRouteImport } from './routes/_signedIn/accounts/$accountId/settings/agents'
 import { Route as SignedInAccountsAccountIdSettingsDetailsRouteImport } from './routes/_signedIn/accounts/$accountId/settings/details'
 import { Route as SignedInAccountsAccountIdSettingsLanguagesRouteImport } from './routes/_signedIn/accounts/$accountId/settings/languages'
 import { Route as SignedInAccountsAccountIdSettingsSharedLinkRouteImport } from './routes/_signedIn/accounts/$accountId/settings/shared-link'
@@ -73,6 +74,12 @@ const SignedInAccountsAccountIdCellarIndexRoute =
     path: '/',
     getParentRoute: () => SignedInAccountsAccountIdCellarRoute,
   } as any)
+const SignedInAccountsAccountIdSettingsAgentsRoute =
+  SignedInAccountsAccountIdSettingsAgentsRouteImport.update({
+    id: '/settings/agents',
+    path: '/settings/agents',
+    getParentRoute: () => SignedInAccountsAccountIdRoute,
+  } as any)
 const SignedInAccountsAccountIdSettingsDetailsRoute =
   SignedInAccountsAccountIdSettingsDetailsRouteImport.update({
     id: '/settings/details',
@@ -118,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/accounts/': typeof SignedInAccountsIndexRoute
   '/accounts/$accountId/cellar': typeof SignedInAccountsAccountIdCellarRouteWithChildren
   '/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
+  '/accounts/$accountId/settings/agents': typeof SignedInAccountsAccountIdSettingsAgentsRoute
   '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
   '/accounts/$accountId/settings/languages': typeof SignedInAccountsAccountIdSettingsLanguagesRoute
   '/accounts/$accountId/settings/shared-link': typeof SignedInAccountsAccountIdSettingsSharedLinkRoute
@@ -132,6 +140,7 @@ export interface FileRoutesByTo {
   '/': typeof SignedInIndexRoute
   '/accounts': typeof SignedInAccountsIndexRoute
   '/accounts/$accountId': typeof SignedInAccountsAccountIdIndexRoute
+  '/accounts/$accountId/settings/agents': typeof SignedInAccountsAccountIdSettingsAgentsRoute
   '/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
   '/accounts/$accountId/settings/languages': typeof SignedInAccountsAccountIdSettingsLanguagesRoute
   '/accounts/$accountId/settings/shared-link': typeof SignedInAccountsAccountIdSettingsSharedLinkRoute
@@ -150,6 +159,7 @@ export interface FileRoutesById {
   '/_signedIn/accounts/': typeof SignedInAccountsIndexRoute
   '/_signedIn/accounts/$accountId/cellar': typeof SignedInAccountsAccountIdCellarRouteWithChildren
   '/_signedIn/accounts/$accountId/': typeof SignedInAccountsAccountIdIndexRoute
+  '/_signedIn/accounts/$accountId/settings/agents': typeof SignedInAccountsAccountIdSettingsAgentsRoute
   '/_signedIn/accounts/$accountId/settings/details': typeof SignedInAccountsAccountIdSettingsDetailsRoute
   '/_signedIn/accounts/$accountId/settings/languages': typeof SignedInAccountsAccountIdSettingsLanguagesRoute
   '/_signedIn/accounts/$accountId/settings/shared-link': typeof SignedInAccountsAccountIdSettingsSharedLinkRoute
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/accounts/'
     | '/accounts/$accountId/cellar'
     | '/accounts/$accountId/'
+    | '/accounts/$accountId/settings/agents'
     | '/accounts/$accountId/settings/details'
     | '/accounts/$accountId/settings/languages'
     | '/accounts/$accountId/settings/shared-link'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accounts'
     | '/accounts/$accountId'
+    | '/accounts/$accountId/settings/agents'
     | '/accounts/$accountId/settings/details'
     | '/accounts/$accountId/settings/languages'
     | '/accounts/$accountId/settings/shared-link'
@@ -199,6 +211,7 @@ export interface FileRouteTypes {
     | '/_signedIn/accounts/'
     | '/_signedIn/accounts/$accountId/cellar'
     | '/_signedIn/accounts/$accountId/'
+    | '/_signedIn/accounts/$accountId/settings/agents'
     | '/_signedIn/accounts/$accountId/settings/details'
     | '/_signedIn/accounts/$accountId/settings/languages'
     | '/_signedIn/accounts/$accountId/settings/shared-link'
@@ -279,6 +292,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInAccountsAccountIdCellarIndexRouteImport
       parentRoute: typeof SignedInAccountsAccountIdCellarRoute
     }
+    '/_signedIn/accounts/$accountId/settings/agents': {
+      id: '/_signedIn/accounts/$accountId/settings/agents'
+      path: '/settings/agents'
+      fullPath: '/accounts/$accountId/settings/agents'
+      preLoaderRoute: typeof SignedInAccountsAccountIdSettingsAgentsRouteImport
+      parentRoute: typeof SignedInAccountsAccountIdRoute
+    }
     '/_signedIn/accounts/$accountId/settings/details': {
       id: '/_signedIn/accounts/$accountId/settings/details'
       path: '/settings/details'
@@ -351,6 +371,7 @@ const SignedInAccountsAccountIdCellarRouteWithChildren =
 interface SignedInAccountsAccountIdRouteChildren {
   SignedInAccountsAccountIdCellarRoute: typeof SignedInAccountsAccountIdCellarRouteWithChildren
   SignedInAccountsAccountIdIndexRoute: typeof SignedInAccountsAccountIdIndexRoute
+  SignedInAccountsAccountIdSettingsAgentsRoute: typeof SignedInAccountsAccountIdSettingsAgentsRoute
   SignedInAccountsAccountIdSettingsDetailsRoute: typeof SignedInAccountsAccountIdSettingsDetailsRoute
   SignedInAccountsAccountIdSettingsLanguagesRoute: typeof SignedInAccountsAccountIdSettingsLanguagesRoute
   SignedInAccountsAccountIdSettingsSharedLinkRoute: typeof SignedInAccountsAccountIdSettingsSharedLinkRoute
@@ -361,6 +382,8 @@ const SignedInAccountsAccountIdRouteChildren: SignedInAccountsAccountIdRouteChil
     SignedInAccountsAccountIdCellarRoute:
       SignedInAccountsAccountIdCellarRouteWithChildren,
     SignedInAccountsAccountIdIndexRoute: SignedInAccountsAccountIdIndexRoute,
+    SignedInAccountsAccountIdSettingsAgentsRoute:
+      SignedInAccountsAccountIdSettingsAgentsRoute,
     SignedInAccountsAccountIdSettingsDetailsRoute:
       SignedInAccountsAccountIdSettingsDetailsRoute,
     SignedInAccountsAccountIdSettingsLanguagesRoute:

@@ -42,7 +42,7 @@ describe("The sidebar's links", () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/accounts/${account.id}/settings/details`),
     );
-    expect(sidebarLink("Details").dataset.active).toBe("true");
+    await waitFor(() => expect(sidebarLink("Details").dataset.active).toBe("true"));
     expect(sidebarLink("Home").dataset.active).toBe("false");
   });
 
@@ -85,7 +85,7 @@ describe("The sidebar's links", () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/accounts/${account.id}/settings/languages`),
     );
-    expect(sidebarLink("Languages").dataset.active).toBe("true");
+    await waitFor(() => expect(sidebarLink("Languages").dataset.active).toBe("true"));
     expect(sidebarLink("Details").dataset.active).toBe("false");
     expect(sidebarLink("Details").compareDocumentPosition(sidebarLink("Languages"))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

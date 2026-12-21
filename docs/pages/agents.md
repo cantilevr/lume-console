@@ -4,8 +4,9 @@
 account, who connected each and when, and Disconnect (`lume-backlog` doc-46, Agents 2). It needs
 `identity:agents:list`; Disconnect needs `identity:agents:disconnect`. Both are `OWNER`'s.
 
-Made of `Page`, `PageHeader` ("Agents"), and a `Table` of the agents, or `Empty` with how to connect
-one; a `ConfirmDialog` for Disconnect.
+Made of `Page`, `PageHeader` ("Agents", and its hint), and `AgentTable`, a `DataTable` of the
+agents, or `NoAgents`, a `PageMessage` with how to connect one and lume's MCP address in a
+`CopyableField`; a `ConfirmDialog` for Disconnect.
 
 ## Calls
 

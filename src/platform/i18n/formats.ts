@@ -18,3 +18,18 @@ export function formattedPercent(value: number, language: Language) {
     maximumFractionDigits: 1,
   }).format(value / 100);
 }
+
+const day: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" };
+
+export function formattedDate(isoDate: string, language: Language) {
+  return new Intl.DateTimeFormat(localeOf(language), day).format(new Date(isoDate));
+}
+
+export function formattedDateTime(isoDate: string, language: Language) {
+  return new Intl.DateTimeFormat(localeOf(language), {
+    ...day,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(isoDate));
+}
