@@ -19,7 +19,7 @@ test.describe("Connect an agent", () => {
     await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
     const clientId = await registerAgent(page);
     await answerAsTheAgent(page);
-    await page.goto(authorizeUrl(clientId, "allowing"));
+    await page.goto(authorizeUrl(clientId, "allowing").url);
     await expect(page.getByText("Test agent wants to work in Casa Ferreira as you.")).toBeVisible();
 
     // when
@@ -41,7 +41,7 @@ test.describe("Connect an agent", () => {
     await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
     const clientId = await registerAgent(page);
     await answerAsTheAgent(page);
-    await page.goto(authorizeUrl(clientId, "cancelling"));
+    await page.goto(authorizeUrl(clientId, "cancelling").url);
     await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
 
     // when

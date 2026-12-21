@@ -139,7 +139,10 @@ link:
   a `POST /oauth/register` to the API with a loopback redirect URI, opens `authorizeUrl(clientId,
   state)`, the API's `/oauth/authorize` with an S256 challenge, which sends it to the connect page,
   and stands in for the agent at its redirect URI with `answerAsTheAgent(page)`, a Playwright route,
-  so the test reads the answer from the address it lands on.
+  so the test reads the answer from the address it lands on. `authorizeUrl` gives the PKCE verifier
+  with the address, so a test can exchange the code for a token, `exchangeCode(page, clientId, code,
+  verifier)`, and call `/mcp` with it, `mcpStatusWith(page, token)`: an `initialize`, answering the
+  status.
 - A test that uploads an image uses `onePixelPng`, and one that uploads a PDF `onePagePdf` (`e2e/support/files.ts`).
 - The API's sign-in links point at the test's Console address, `https://localhost:4173/sign-in`;
   RustFS accepts uploads from it.

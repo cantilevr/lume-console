@@ -22,7 +22,8 @@ agents, or `NoAgents`, a `PageMessage` with how to connect one and lume's MCP ad
 - **It isn't live:** the account's stream carries no messages about agents, so the list loads when
   the page opens and when you come back to the tab (see `data.md`). An agent connected meanwhile
   shows then.
-- **Disconnect** asks first, naming the agent: "Disconnect Claude?", "It can no longer work in
+- **Disconnect**, an outline button at the end of each row, under a header only screen readers read,
+  asks first, naming the agent: "Disconnect Claude?", "It can no longer work in
   {{account}}. To use it again, connect it again from the agent.", with Disconnect, destructive, and
   Cancel. The dialog waits for the answer, its Cancel disabled and Escape doing nothing, as Remove
   does on a wine. Once it answers, `useDisconnectAgent` drops the row from the cache and loads the
@@ -30,7 +31,8 @@ agents, or `NoAgents`, a `PageMessage` with how to connect one and lume's MCP ad
   the previous one's, else the page's title.
 - A disconnect that fails, no answer, a 5xx or any refusal, closes the dialog with a toast,
   "Couldn't disconnect the agent. Try again.", the reference when there's one, and the row stays.
-  Disconnecting an agent already gone answers 204 too, so it reads as done.
+  Disconnecting an agent already gone answers 204 too, so it reads as done. A 403 `access.denied` shows
+  only the access toast (`access.md`).
 - **With none,** `Empty`: "No agents connected", "Add lume to your agent, then allow it here when it
   asks.", and lume's MCP address in a read-only field with Copy, which says "Copied" for 2 seconds,
   as the shared link's does. The address is the API's, `VITE_API_URL` resolved against Console's own
@@ -65,10 +67,12 @@ agents, or `NoAgents`, a `PageMessage` with how to connect one and lume's MCP ad
 | `agentConnectedAt` | Connected | Ligado em |
 | `agentLastUsed` | Last used | Último uso |
 | `disconnect` | Disconnect | Desligar |
+| `cancel` | Cancel | Cancelar |
 | `disconnectTitle` | Disconnect {{agent}}? | Desligar {{agent}}? |
 | `disconnectBody` | It can no longer work in {{account}}. To use it again, connect it again from the agent. | Deixa de poder trabalhar em {{account}}. Para o usar de novo, volte a ligá-lo a partir do agente. |
 | `agentDisconnected` | Agent disconnected. | Agente desligado. |
 | `disconnectFailed` | Couldn't disconnect the agent. Try again. | Não foi possível desligar o agente. Tente de novo. |
+| `identity.agent.not_found` | This agent is no longer connected. | Este agente já não está ligado. |
 | `noAgentsTitle` | No agents connected | Nenhum agente ligado |
 | `noAgentsBody` | Add lume to your agent, then allow it here when it asks. | Adicione o lume ao seu agente e, quando ele pedir, permita-o aqui. |
 | `mcpAddress` | lume's address for agents | Endereço do lume para agentes |

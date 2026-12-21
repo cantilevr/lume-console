@@ -2,13 +2,16 @@ import { useTranslation } from "react-i18next";
 import type { ConnectedAgent } from "@/features/identity/model/connected-agent";
 import { formattedDate, formattedDateTime } from "@/platform/i18n/formats";
 import type { Language } from "@/platform/i18n/language";
+import { Button } from "@/ui/button";
 import { type Column, DataTable } from "@/ui/data-table";
 
 type Props = {
   agents: ConnectedAgent[];
+  onDisconnect?: (agent: ConnectedAgent) => void;
+  disconnectRef?: (agentId: string, button: HTMLButtonElement | null) => void;
 };
 
-export function AgentTable({ agents }: Props) {
+export function AgentTable({ agents, onDisconnect, disconnectRef }: Props) {
   const { t, i18n } = useTranslation("identity");
   const language = i18n.resolvedLanguage as Language;
   const columns: Column<ConnectedAgent>[] = [
@@ -31,6 +34,25 @@ export function AgentTable({ agents }: Props) {
       cell: (agent) => formattedDateTime(agent.lastUsedAt, language),
     },
   ];
+  if (onDisconnect) {
+    columns.push({
+      key: "disconnect",
+      header: t("disconnect"),
+      isHeaderHidden: true,
+      align: "end",
+      cell: (agent) => (
+        <Button
+          ref={(button) => disconnectRef?.(agent.id, button)}
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onDisconnect(agent)}
+        >
+          {t("disconnect")}
+        </Button>
+      ),
+    });
+  }
 
   return <DataTable columns={columns} rows={agents} rowKey={(agent) => agent.id} />;
 }

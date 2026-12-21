@@ -32,6 +32,7 @@ describe("AgentTable", () => {
       "Connected by",
       "Connected",
       "Last used",
+      "Disconnect",
     ]);
   });
 
@@ -55,6 +56,7 @@ describe("AgentTable", () => {
       "Rui Ferreira",
       "10/12/2026",
       "17/12/2026, 18:05",
+      "Disconnect",
     ]);
   });
 
