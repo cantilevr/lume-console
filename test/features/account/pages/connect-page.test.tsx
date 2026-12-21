@@ -6,11 +6,11 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { anAccount } from "../../../builders/account";
 import { aMe, anAuthorization } from "../../../builders/identity";
-import { anOwner, aPerson, type Person } from "../../../builders/people";
+import { anOwner, aPerson } from "../../../builders/people";
 import { rememberLastAccount } from "@/features/account/storage/last-account";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
-import { renderRoute } from "@/platform/testing/render-route";
+import { type Person, renderRoute } from "@/platform/testing/render-route";
 
 const connectable = (name: string) =>
   anAccount({ name, permissions: ["account:accounts:view", "identity:agents:connect"] });
