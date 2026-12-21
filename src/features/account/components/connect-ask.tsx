@@ -6,7 +6,7 @@ import { type Authorization, vouchingHost, YourLanguageLinks } from "@/features/
 import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
 import { Button } from "@/ui/button";
 import { CardPage } from "@/ui/card-page";
-import { Consent, ConsentActions, ConsentLine, ConsentQuestion } from "@/ui/consent";
+import { Consent, ConsentLine, ConsentQuestion } from "@/ui/consent";
 import { Field, FieldLabel } from "@/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/select";
 
@@ -31,6 +31,12 @@ export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
       titleRef={titleRef}
       description={host ?? t("connectUnverified")}
       smallPrint={<YourLanguageLinks />}
+      footer={
+        <>
+          <Button variant="outline">{t("cancel")}</Button>
+          <Button>{t("allow")}</Button>
+        </>
+      }
     >
       <Consent>
         <ConsentQuestion>
@@ -55,10 +61,6 @@ export function ConnectAsk({ authorization, accounts, startsOn }: Props) {
         )}
         <ConsentLine>{t("connectWhat")}</ConsentLine>
         <ConsentLine>{t("connectReturnsTo", { host: authorization.redirectHost })}</ConsentLine>
-        <ConsentActions>
-          <Button variant="outline">{t("cancel")}</Button>
-          <Button>{t("allow")}</Button>
-        </ConsentActions>
       </Consent>
     </CardPage>
   );

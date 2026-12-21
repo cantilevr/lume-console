@@ -21,7 +21,6 @@ function authorizationOf(authorization: AuthorizationResponse): Authorization {
   return { id, clientId, clientKind, clientName, redirectHost, expiresAt };
 }
 
-// lume-api's spec types the id as a string, though the API answers only a UUID.
 export function isAuthorizationId(id: unknown): id is string {
   return z.uuid().safeParse(id).success;
 }

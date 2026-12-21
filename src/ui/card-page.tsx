@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/ui/card";
 import { Spinner } from "@/ui/spinner";
 
 type Header = {
@@ -18,6 +18,7 @@ type Props = (Header | { [K in keyof Header]?: never }) &
   Media & {
     children?: React.ReactNode;
     isPending?: boolean;
+    footer?: React.ReactNode;
     finePrint?: React.ReactNode;
     smallPrint?: React.ReactNode;
   };
@@ -31,6 +32,7 @@ function CardPage({
   isMediaMuted = false,
   children,
   isPending = false,
+  footer,
   finePrint,
   smallPrint,
 }: Props) {
@@ -72,6 +74,7 @@ function CardPage({
           )}
           {isPending && <Spinner className="size-6" />}
           {children !== undefined && <CardContent>{children}</CardContent>}
+          {footer && <CardFooter className="gap-2 *:flex-1">{footer}</CardFooter>}
         </Card>
         {finePrint && (
           <p className="px-6 text-center text-xs text-balance text-muted-foreground">{finePrint}</p>

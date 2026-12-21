@@ -21,8 +21,8 @@ The page is in `account` because it lists your accounts and reads the last one y
 
 - **The route is outside `_signedIn`,** as `/sign-in` is, so a request the API refused shows without
   signing in. `?error=` shows Invalid at once, calling nothing; an `authorization` that's missing or
-  isn't a UUID shows Gone, calling nothing (lume-api's spec types the id as any string, so Console
-  checks it's a UUID itself, as the API makes them). Otherwise the route loads you as `_signedIn` does,
+  isn't a UUID shows Gone, calling nothing (the spec types the id as a string, since the API answers
+  one that isn't a UUID as `not_found`, so Console checks it's a UUID itself). Otherwise the route loads you as `_signedIn` does,
   setting the language and Sentry's user, and a 401 sends you to `/sign-in?authorization=<id>`, which
   brings you back here once signed in (see `sign-in.md`).
 - **Allow and Cancel leave Console:** once either answers, the browser goes to its `redirectTo` with
@@ -43,8 +43,9 @@ The page is in `account` because it lists your accounts and reads the last one y
 - The page relies on `frame-ancestors 'none'`, which Console sends for every page (`conventions.md`,
   Security headers), so no other site can frame it and trick the click.
 - **The languages under the card:** on Ask and No account, where you're signed in, choosing one
-  sends Change my language, as your menu does (`language.md`); on Invalid and Gone, which call
-  nothing, and while loading, it's the browser's choice, as on Sign in.
+  sends Change my language, as your menu does (`language.md`), and so on Gone once the API has
+  refused the request, since you're loaded by then; on Invalid and on Gone from the address alone,
+  which call nothing, and while loading, it's the browser's choice, as on Sign in.
 - Opening any state moves focus to its title.
 - The tab's title is "Connect an agent · lume".
 

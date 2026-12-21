@@ -7,7 +7,6 @@ import type { ConnectRequest } from "@/features/account/model/connect";
 import { LanguageLinks, useAuthorization, YourLanguageLinks } from "@/features/identity";
 import { Button } from "@/ui/button";
 import { CardPage } from "@/ui/card-page";
-import { Field } from "@/ui/field";
 
 type Props = {
   request: ConnectRequest;
@@ -22,6 +21,7 @@ export function ConnectPage({ request }: Props) {
           icon={<ShieldAlert />}
           title={t("connectInvalidTitle")}
           description={t("connectInvalidBody")}
+          languageLinks={<LanguageLinks />}
         />
       );
     case "gone":
@@ -33,13 +33,18 @@ export function ConnectPage({ request }: Props) {
   }
 }
 
-export function ConnectGone() {
+type GoneProps = {
+  isSignedIn?: boolean;
+};
+
+export function ConnectGone({ isSignedIn = false }: GoneProps) {
   const { t } = useTranslation("account");
   return (
     <ConnectMessage
       icon={<Clock />}
       title={t("connectGoneTitle")}
       description={t("connectGoneBody")}
+      languageLinks={isSignedIn ? <YourLanguageLinks /> : <LanguageLinks />}
     />
   );
 }
@@ -60,11 +65,8 @@ function PendingRequest({ authorizationId }: { authorizationId: string }) {
         title={t("connectNoAccountTitle")}
         description={t("connectNoAccountBody")}
         languageLinks={<YourLanguageLinks />}
-      >
-        <Field>
-          <Button variant="outline">{t("cancel")}</Button>
-        </Field>
-      </ConnectMessage>
+        footer={<Button variant="outline">{t("cancel")}</Button>}
+      />
     );
   }
   return <ConnectAsk authorization={authorization} accounts={accounts} startsOn={startsOn} />;

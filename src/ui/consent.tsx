@@ -18,8 +18,4 @@ function ConsentLine({ children }: Props) {
   return <p className="text-muted-foreground">{children}</p>;
 }
 
-function ConsentActions({ children }: Props) {
-  return <div className="flex gap-2 *:flex-1">{children}</div>;
-}
-
-export { Consent, ConsentActions, ConsentLine, ConsentQuestion };
+export { Consent, ConsentLine, ConsentQuestion };

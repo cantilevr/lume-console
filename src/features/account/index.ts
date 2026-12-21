@@ -5,6 +5,7 @@ export { loadMyAccounts, startingPoint, useMyAccounts } from "./api/use-my-accou
 export { useSignOutAndLeave } from "./api/use-sign-out-and-leave";
 export { AccountLogo } from "./components/account-logo";
 export { sharedLinkOf } from "./components/address-field";
+export type { ConnectSearch } from "./model/connect";
 export type { HomeModule } from "./model/home-module";
 export { AccountFailedPage } from "./pages/account-failed-page";
 export { AccountNoAccessPage } from "./pages/account-no-access-page";

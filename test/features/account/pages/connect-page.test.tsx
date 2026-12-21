@@ -273,6 +273,24 @@ describe("Connect an agent", () => {
     expect(sent).toEqual([{ language: "pt" }]);
   });
 
+  it("changes your language from the links under the card when the request has expired", async () => {
+    // given
+    const id = crypto.randomUUID();
+    const me = aMe({ language: "en" });
+    api.use(
+      refuse("get", `/identity/authorizations/${id}`, 409, "identity.authorization.expired"),
+      http.patch(`${apiUrl}/identity/me`, () => HttpResponse.json({ ...me, language: "pt" })),
+    );
+    const user = userEvent.setup();
+    renderRoute(`/connect?authorization=${id}`, { as: aPerson({ me }) });
+
+    // when
+    await user.click(await screen.findByRole("button", { name: "Português" }));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Este pedido expirou" })).toBeDefined();
+  });
+
   it.each([
     ["no answer", () => noAnswer("get", "/identity/me")],
     ["a 5xx", () => refuse("get", "/identity/me", 503, "server.unavailable")],

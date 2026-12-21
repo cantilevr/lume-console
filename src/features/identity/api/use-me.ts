@@ -1,6 +1,8 @@
 import { getGetMeQueryKey, getMe, LumeApiError, type MeResponse } from "@cantilevr/lume-api-client";
 import { type QueryClient, queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { redirect } from "@tanstack/react-router";
 import type { Me } from "@/features/identity/model/me";
+import { isSignedOut } from "@/platform/api/session";
 import { setSentryUser } from "@/platform/errors/sentry";
 import { changeLanguage } from "@/platform/i18n/language";
 
@@ -30,8 +32,13 @@ export async function isSignedIn(queryClient: QueryClient) {
   }
 }
 
-export async function loadYou(queryClient: QueryClient) {
-  const me = await queryClient.query({ ...meQuery(), staleTime: "static" });
-  setSentryUser(me.id);
-  await changeLanguage(me.language);
+export async function loadYouOrSignIn(queryClient: QueryClient, signInHref: string) {
+  try {
+    const me = await queryClient.query({ ...meQuery(), staleTime: "static" });
+    setSentryUser(me.id);
+    await changeLanguage(me.language);
+  } catch (error) {
+    if (isSignedOut(error)) throw redirect({ href: signInHref });
+    throw error;
+  }
 }

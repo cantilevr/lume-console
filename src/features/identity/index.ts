@@ -5,7 +5,7 @@ export {
   useAuthorization,
 } from "./api/use-authorization";
 export { useChangeMyLanguage } from "./api/use-change-my-language";
-export { isSignedIn, loadYou, useMe } from "./api/use-me";
+export { isSignedIn, loadYouOrSignIn, useMe } from "./api/use-me";
 export { heldSignInToken, holdSignInToken } from "./api/use-sign-in";
 export { useSignOut } from "./api/use-sign-out";
 export { LanguageLinks } from "./components/language-links";

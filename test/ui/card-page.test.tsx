@@ -103,4 +103,27 @@ describe("CardPage", () => {
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByText("Português · English")).toBeDefined();
   });
+
+  it("shows its footer's actions side by side, each as wide", () => {
+    // when
+    render(
+      <CardPage
+        title="Claude"
+        description="claude.ai"
+        footer={
+          <>
+            <button>Cancel</button>
+            <button>Allow</button>
+          </>
+        }
+      />,
+    );
+
+    // then
+    const cancel = screen.getByRole("button", { name: "Cancel" }).getBoundingClientRect();
+    const allow = screen.getByRole("button", { name: "Allow" }).getBoundingClientRect();
+    expect(cancel.top).toBe(allow.top);
+    expect(cancel.width).toBe(allow.width);
+    expect(document.querySelector("[data-slot=card-footer]")).not.toBeNull();
+  });
 });
