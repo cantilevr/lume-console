@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { landingAfterSignIn } from "@/features/identity/api/use-authorization";
 import { isDeadLink, releaseSignInToken, useSignIn } from "@/features/identity/api/use-sign-in";
 import { AskForLink } from "@/features/identity/components/ask-for-link";
 import { CheckEmail, type Sent } from "@/features/identity/components/check-email";
@@ -87,11 +88,7 @@ function useOpenLink(token: string | null, authorizationId: string | undefined) 
     try {
       await signIn.run(token);
       releaseSignInToken();
-      await navigate(
-        authorizationId
-          ? { to: "/connect", search: { authorization: authorizationId } }
-          : { to: "/" },
-      );
+      await navigate(landingAfterSignIn(authorizationId));
     } catch (error) {
       if (!isApiFailure(error)) throw error;
       setState(

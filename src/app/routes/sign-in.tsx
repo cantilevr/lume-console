@@ -5,6 +5,7 @@ import {
   holdSignInToken,
   isAuthorizationId,
   isSignedIn,
+  landingAfterSignIn,
   SignInPage,
   type SignInSearch,
 } from "@/features/identity";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/sign-in")({
     }
     const signInToken = heldSignInToken();
     if (!signInToken && (await isSignedIn(context.queryClient))) {
-      throw redirect(authorization ? { to: "/connect", search: { authorization } } : { to: "/" });
+      throw redirect(landingAfterSignIn(authorization));
     }
     return { signInToken };
   },

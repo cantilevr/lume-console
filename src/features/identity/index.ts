@@ -2,6 +2,7 @@ export { useAllowAuthorization } from "./api/use-allow-authorization";
 export {
   isAuthorizationId,
   isGoneAuthorization,
+  landingAfterSignIn,
   loadAuthorization,
   signInHrefFor,
   useAuthorization,
