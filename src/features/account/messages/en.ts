@@ -57,4 +57,18 @@ export const en = {
   removeLanguageTitle: "Remove {{language}}?",
   removeLanguageBody:
     "Texts in {{language}} are kept, hidden. Adding {{language}} back shows them again.",
+  connectPage: "Connect an agent",
+  connectAsk: "{{client}} wants to work in {{account}} as you.",
+  connectUnverified: "Unverified",
+  connectAccount: "Account",
+  connectWhat: "It can do what you can do in this account, until you disconnect it in Settings.",
+  connectReturnsTo: "It will return to {{host}}.",
+  allow: "Allow",
+  connectInvalidTitle: "This agent's request isn't valid",
+  connectInvalidBody:
+    "Ask your agent to connect again. If it keeps happening, the agent's maker can fix it.",
+  connectGoneTitle: "This request has expired",
+  connectGoneBody: "Start again from your agent.",
+  connectNoAccountTitle: "Only an account's owner can connect an agent",
+  connectNoAccountBody: "Ask an owner of the account to connect it.",
 } satisfies Record<keyof typeof pt, string>;

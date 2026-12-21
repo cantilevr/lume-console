@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignedInRouteImport } from './routes/_signedIn'
+import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInAccountsIndexRouteImport } from './routes/_signedIn/accounts/index'
@@ -26,6 +27,11 @@ import { Route as SignedInAccountsAccountIdCellarWinesNewRouteImport } from './r
 
 const SignedInRoute = SignedInRouteImport.update({
   id: '/_signedIn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -106,6 +112,7 @@ const SignedInAccountsAccountIdCellarWinesNewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInIndexRoute
+  '/connect': typeof ConnectRoute
   '/sign-in': typeof SignInRoute
   '/accounts/$accountId': typeof SignedInAccountsAccountIdRouteWithChildren
   '/accounts/': typeof SignedInAccountsIndexRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/accounts/$accountId/cellar/wines/': typeof SignedInAccountsAccountIdCellarWinesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/connect': typeof ConnectRoute
   '/sign-in': typeof SignInRoute
   '/': typeof SignedInIndexRoute
   '/accounts': typeof SignedInAccountsIndexRoute
@@ -135,6 +143,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_signedIn': typeof SignedInRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/sign-in': typeof SignInRoute
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/accounts/$accountId': typeof SignedInAccountsAccountIdRouteWithChildren
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/connect'
     | '/sign-in'
     | '/accounts/$accountId'
     | '/accounts/'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/accounts/$accountId/cellar/wines/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/connect'
     | '/sign-in'
     | '/'
     | '/accounts'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_signedIn'
+    | '/connect'
     | '/sign-in'
     | '/_signedIn/'
     | '/_signedIn/accounts/$accountId'
@@ -198,6 +210,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   SignedInRoute: typeof SignedInRouteWithChildren
+  ConnectRoute: typeof ConnectRoute
   SignInRoute: typeof SignInRoute
 }
 
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof SignedInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -372,6 +392,7 @@ const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   SignedInRoute: SignedInRouteWithChildren,
+  ConnectRoute: ConnectRoute,
   SignInRoute: SignInRoute,
 }
 export const routeTree = rootRouteImport

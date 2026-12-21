@@ -24,6 +24,7 @@ const everyOwnerPermission: Permission[] = [
   "cellar:wines:remove",
   "cellar:wines:unpublish",
   "cellar:wines:view",
+  "identity:agents:connect",
 ];
 
 export function aPerson({

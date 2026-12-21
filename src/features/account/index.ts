@@ -1,13 +1,16 @@
+export { connectRequestOf, loadConnect } from "./api/load-connect";
 export { loadHome } from "./api/load-home";
 export { accountName, isNoAccessToAccount, loadAccount, useAccount } from "./api/use-account";
 export { loadMyAccounts, startingPoint, useMyAccounts } from "./api/use-my-accounts";
 export { useSignOutAndLeave } from "./api/use-sign-out-and-leave";
 export { AccountLogo } from "./components/account-logo";
 export { sharedLinkOf } from "./components/address-field";
+export type { ConnectSearch } from "./model/connect";
 export type { HomeModule } from "./model/home-module";
 export { AccountFailedPage } from "./pages/account-failed-page";
 export { AccountNoAccessPage } from "./pages/account-no-access-page";
 export { ChooseAccountPage, ChooseAccountSkeleton } from "./pages/choose-account-page";
+export { ConnectGone, ConnectLoading, ConnectPage } from "./pages/connect-page";
 export { DetailsPage, DetailsSkeleton } from "./pages/details-page";
 export { HomePage, HomeSkeleton } from "./pages/home-page";
 export { LanguagesPage } from "./pages/languages-page";

@@ -129,4 +129,5 @@ export const en = {
   wineDrafted_other:
     "{{count}} published wines are named only in {{language}} and go back to drafts.",
   winesDraftedUncounted: "Published wines named only in {{language}} go back to drafts.",
+  "cellar.seller.not_found": "This seller doesn't exist.",
 } satisfies Record<keyof typeof pt, string>;

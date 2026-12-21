@@ -1,5 +1,15 @@
+export {
+  isAuthorizationId,
+  isGoneAuthorization,
+  loadAuthorization,
+  useAuthorization,
+} from "./api/use-authorization";
 export { useChangeMyLanguage } from "./api/use-change-my-language";
-export { isSignedIn, meQuery, useMe } from "./api/use-me";
+export { isSignedIn, loadYouOrSignIn, useMe } from "./api/use-me";
 export { heldSignInToken, holdSignInToken } from "./api/use-sign-in";
 export { useSignOut } from "./api/use-sign-out";
+export { LanguageLinks } from "./components/language-links";
+export { YourLanguageLinks } from "./components/your-language-links";
+export type { Authorization } from "./model/authorization";
+export { vouchingHost } from "./model/authorization";
 export { SignInPage } from "./pages/sign-in-page";

@@ -27,4 +27,7 @@ export const en = {
   "identity.email.unknown": "No account uses this email. Check it, or ask whoever invited you.",
   "identity.link.too_soon": "Wait a minute before asking for another link.",
   "identity.link.invalid": "This link no longer works",
+  "identity.authorization.not_found": "This request has expired. Start again from your agent.",
+  "identity.authorization.expired": "This request has expired. Start again from your agent.",
+  "identity.authorization.answered": "This request has expired. Start again from your agent.",
 } satisfies Record<keyof typeof pt, string>;

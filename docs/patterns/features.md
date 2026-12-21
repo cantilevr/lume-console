@@ -89,6 +89,7 @@ features/account/
     account.ts              Account, Product, and what its forms send: AccountDetailsChange, LanguagesChange, AddressClaim
     logo.ts                 LogoUpload, LogoUploadTarget, LogoChange
     home-module.ts          HomeModule and NamedOnlyIn, the type of modules.ts' parts (below)
+    connect.ts              ConnectRequest and ConnectableAccounts, for the connect page
   api/                      one file per use case, mapping the API's answers into model/
     use-account.ts          accountOf, the API's account as Account; useAccount, selecting it from
                             platform/access's accountQuery, whose cache keeps the API's answer;
@@ -101,11 +102,14 @@ features/account/
     use-change-logo.ts
     use-remove-logo.ts
     use-sign-out-and-leave.ts  identity's sign-out, then forgetting the last account and going to /sign-in
+    load-connect.ts         connectRequestOf, what the connect page was opened with, and loadConnect, its loader
+    use-connectable-accounts.ts  your accounts holding identity:agents:connect, and the one to start on
   pages/
     home-page.tsx
     details-page.tsx
     languages-page.tsx
     choose-account-page.tsx
+    connect-page.tsx        ConnectPage, ConnectGone and ConnectLoading
     no-account-page.tsx
     account-no-access-page.tsx
     account-failed-page.tsx
@@ -114,6 +118,8 @@ features/account/
     sign-out-button.tsx     Sign out, with its icon, which the spinner replaces: ghost on the bar, outline on No account
     account-logo.tsx
     account-summary.tsx
+    connect-ask.tsx         Ask: the agent, the account, Allow and Cancel
+    connect-message.tsx     Connect's messages: Invalid, Gone, No account
     logo-field.tsx
     languages-field.tsx     the languages' boxes and, with two, the main language
     whatsapp.ts             formattedWhatsapp, for the home's summary and the details
@@ -150,7 +156,7 @@ features/account/
   from `model/`, never `api/`. The shell takes no type from `api/` either: not from the file, and not
   through `index.ts`, which exports, and re-exports, no type from `api/`. A query's cache keeps the
   API's answer, and its hook maps it with `select`, so `platform/`'s handling, which reads the
-  answer, is unchanged. `identity`'s is `Me`, `SignInLinkRequest`, `Authorization` (an agent's request, with its `ClientKind`) and `ConnectedAgent`; `account`'s also holds
+  answer, is unchanged. `identity`'s is `Me`, `SignInLinkRequest`, `Authorization` (an agent's request, with its `ClientKind`, and `vouchingHost`: its document's host, or none for an agent that registered itself) and `ConnectedAgent`; `account`'s also holds
   `HomeModule` (below); `cellar`'s is `Wine`, with its `Offer`s and `WineStatus`, which
   `api/use-wine.ts`' `wineOf` maps the API's wine into, the list's `WineFilterValues`, what its form
   sends (`NewWine`, `WineChange`), its uploads (`PhotoUpload`, `SheetUpload`, `UploadTarget`),
@@ -225,7 +231,8 @@ text through props), no router (a link is the app's own, through `asChild`).
 | `ImageFrame` | An image fitted whole inside an 80px square on a muted background, or, when there's none, the initials of its name, or its icon when it's given one instead (a wine's bottle); dimmed under a spinner while busy, a destructive border when invalid; takes the first file dropped on it, and keeps any drop from the browser, which would open the file |
 | `ImageField` | A fieldset with a legend, a frame, its actions, and under them a hint with a polite status, or an error with a footer; it can take focus, for when the button that had it goes |
 | `FileButton` | A `Button` that opens a hidden file input of the types it accepts, and gives the file picked |
-| `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, the title as the page's `h1`, which can take focus, and a line under it), the content, and below the card a line of fine print, then the small print: the terms' line, then the languages |
+| `CardPage` | A card centred on a plain page, as `main`: an optional header (an icon beside its title, or media in a 40px box beside the title and its line, muted when it's told so: the agent on Connect; the title as the page's `h1`, which can take focus, and a line under it), the content, if any, or a spinner in a card 256px tall while pending, an optional footer of actions side by side, each as wide (Allow and Cancel), and below the card an optional line of fine print, then the small print: the terms' line, then the languages |
+| `Consent`, `ConsentQuestion`, `ConsentLine` | What a person is asked to allow: the question in medium weight, and lines under it, muted: Connect |
 | `AppShell` | A sidebar with a header, content and footer, a top bar, and the page beside them, all as slots; the sidebar is the `navigation` landmark, and the page `main`. Its nav's parts: `ShellNavLink`, `ShellNavSection` (opens to its links), `ShellNavSubLink` |
 | `ShellIdentity`, `ShellIdentityButton`, `ShellMenuIdentity` | A picture, a name and a line under it: as a label, as the button that opens a menu, and at the top of that menu |
 | `ShellMenuContent`, `ShellMenuHeading`, `ShellMenuLink`, `ShellMenuExternalLink` | The shell's menus: opening to the right of the sidebar (below it on a phone), a small heading, a link with an icon in a box, and an item opening an address in a new tab, with the external-link icon: the legal texts |
