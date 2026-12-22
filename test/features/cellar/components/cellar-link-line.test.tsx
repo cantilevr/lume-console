@@ -33,7 +33,7 @@ describe("CellarLinkLine", () => {
     expect(line.queryByRole("alert")).toBeNull();
   });
 
-  it("warns that buyers can't contact you without WhatsApp, with Add WhatsApp to the details", async () => {
+  it("warns that buyers can't contact you or send a cart without WhatsApp, with Add WhatsApp to the details", async () => {
     // given
     const owner = anOwner({ address: "quinta-x", products: ["cellar"], whatsapp: null });
 
@@ -42,7 +42,7 @@ describe("CellarLinkLine", () => {
 
     // then
     expect(line.getByRole("alert").textContent).toContain(
-      "Buyers can browse, but can't contact you until you add your WhatsApp.",
+      "Buyers can browse, but can't contact you or send you a cart until you add your WhatsApp.",
     );
     expect(line.getByRole("link", { name: "Add WhatsApp" }).getAttribute("href")).toBe(
       `/accounts/${owner.accounts[0]?.id}/settings/details`,
@@ -62,7 +62,7 @@ describe("CellarLinkLine", () => {
 
     // then
     expect(line.getByRole("alert").textContent).toBe(
-      "Buyers can browse, but can't contact you until you add your WhatsApp.",
+      "Buyers can browse, but can't contact you or send you a cart until you add your WhatsApp.",
     );
     expect(line.queryByRole("link", { name: "Add WhatsApp" })).toBeNull();
   });
@@ -80,7 +80,7 @@ describe("CellarLinkLine", () => {
     expect(line.getByRole("link", { name: "Adicionar WhatsApp" })).toBeDefined();
     expect(
       line.getByText(
-        "Os compradores podem ver os vinhos, mas não o podem contactar até adicionar o seu WhatsApp.",
+        "Os compradores podem ver os vinhos, mas não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.",
       ),
     ).toBeDefined();
   });
