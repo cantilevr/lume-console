@@ -6,8 +6,6 @@ import { offerText, winePrice } from "@/features/cellar/components/wine-price";
 
 function anOffer(cents: number, volumeMl = 750, units = 1): OfferResponse {
   return {
-    id: crypto.randomUUID(),
-    label: null,
     price: { cents, currency: "EUR" },
     units,
     volumeMl,

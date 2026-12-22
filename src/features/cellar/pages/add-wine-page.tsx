@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useAccount } from "@/features/account";
 import { addWineMaxima, addWineSchema, useAddWine } from "@/features/cellar/api/use-add-wine";
 import { wineSavedNow } from "@/features/cellar/components/photo-field";
 import { linkToDuplicate, newFormat, WineForm } from "@/features/cellar/components/wine-form";
@@ -30,12 +29,11 @@ export function AddWinePage({ accountId }: Props) {
   const { t } = useTranslation("cellar");
   const navigate = useNavigate();
   const add = useAddWine(accountId);
-  const { languages } = useAccount(accountId);
   const form = useLumeForm({
     schema: addWineSchema,
     defaults: newWine,
     action: add,
-    checks: (wine) => duplicateOffers(wine.offers, "offers", languages),
+    checks: (wine) => duplicateOffers(wine.offers, "offers"),
     linkFor: linkToDuplicate(accountId, t("openDuplicate")),
     adds: {
       onAdded: (added) =>

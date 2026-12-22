@@ -24,7 +24,9 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
 | `DELETE .../sheet?version=`, `useRemoveSheet` | Remove the sheet, once confirmed, with `cellar:sheets:remove` |
 
 - **Save sends the whole wine,** `WineChange`, the API's `ChangeWineRequest`, since the API replaces it: every field, the
-  unchanged ones too, and each format with its `id`, so a format keeps its id while its price changes.
+  unchanged ones too, and each format as its size, units and price: the API keeps a format sent
+  with the size and units of one it has, at the price sent, so a format whose size changed is saved
+  as that size, a new one.
   The form counts changes and shows Discard and "Saved" as every form does (see `forms.md`).
   `useChangeWine` puts the answer in the cache as the wine, and loads the
   account's wine lists and counts again before it's done, so Wines shows the change; the tab's title
@@ -94,7 +96,7 @@ side by side in `FieldColumns`, a `Separator` and `WineForm` (see `add-wine.md`)
   with ", "), vintage, alcohol (`formattedPercent`), tasting notes and formats, "Not set" muted where
   empty. The name and notes read as the title does: in the page's language when the account has it,
   else in the account's main one. The formats are a list, one line each, its size then its price,
-  `sizeWithPrice`, without its label: "6 × 750 ml · €70.00". No form is made.
+  `sizeWithPrice`: "6 × 750 ml · €70.00". No form is made.
 - An address whose `wineId` isn't a UUID shows "Page not found", calling nothing (see `routing.md`).
 
 ### The photo

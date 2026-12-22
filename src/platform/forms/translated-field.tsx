@@ -23,8 +23,6 @@ type Props<Values extends FieldValues> = {
   languages: Language[];
   description?: string;
   isMultiline?: boolean;
-  placeholder?: string;
-  isLabelHidden?: boolean;
 };
 
 export function TranslatedField<Values extends FieldValues>({
@@ -34,8 +32,6 @@ export function TranslatedField<Values extends FieldValues>({
   languages,
   description,
   isMultiline = false,
-  placeholder,
-  isLabelHidden,
 }: Props<Values>) {
   const id = useId();
   const { control } = form.methods;
@@ -55,7 +51,6 @@ export function TranslatedField<Values extends FieldValues>({
       label={label}
       error={error}
       description={description}
-      isLabelHidden={isLabelHidden}
       aside={
         languages.length > 1 && (
           <TextLanguages
@@ -74,7 +69,6 @@ export function TranslatedField<Values extends FieldValues>({
         name={field.name}
         id={id}
         value={texts?.[language.shown] ?? ""}
-        placeholder={placeholder}
         onChange={onChange}
         onBlur={field.onBlur}
         readOnly={form.isSaving}

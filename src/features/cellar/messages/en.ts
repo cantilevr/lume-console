@@ -57,8 +57,6 @@ export const en = {
   millilitres: "Millilitres",
   units: "Units",
   priceEuros: "Price",
-  label: "Label",
-  labelHint: "Optional, such as Garrafeira.",
   addFormat: "Add a format",
   removeFormat: "Remove this format",
   size375: "375 ml",
@@ -133,4 +131,5 @@ export const en = {
     "{{count}} published wines are named only in {{language}} and go back to drafts.",
   winesDraftedUncounted: "Published wines named only in {{language}} go back to drafts.",
   "cellar.seller.not_found": "This seller doesn't exist.",
+  "cellar.ids.too_many": "Up to {{max}} wines.",
 } satisfies Record<keyof typeof pt, string>;

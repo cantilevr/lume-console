@@ -17,18 +17,14 @@ const filled = {
   notes: { pt: "Ameixa.", en: "Plum." },
   offers: [
     {
-      id: crypto.randomUUID(),
       volumeMl: 750,
       units: 1,
       price: { cents: 1250, currency: "EUR" as const },
-      label: null,
     },
     {
-      id: crypto.randomUUID(),
       volumeMl: 750,
       units: 6,
       price: { cents: 7000, currency: "EUR" as const },
-      label: { pt: "Garrafeira" },
     },
   ],
 };

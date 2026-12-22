@@ -66,7 +66,8 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 
 ### Formats
 
-`FormatsField`: one row per way the wine is sold, in the order the seller puts them, at most 20.
+`FormatsField`: one row per way the wine is sold, in the order the seller puts them, at most 20. A
+format is its size and units: it has no label, and none is sent.
 
 | Size | Sent as |
 |---|---|
@@ -78,14 +79,11 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
 | Case of 12 x 750 ml | 750, 12 |
 | Other | The millilitres and units typed |
 
-- Each row: the size, a `Select` of the presets above and "Other"; with
-  "Other", the millilitres ("ml" after) and the units ("x" before) under it; the price in euros,
-  shown with both decimals, "12,50", typed with a comma or a point, sent in cents as `Money`, with
-  "€" after it; an optional label, a `TranslatedField`, such as "Garrafeira", up to 80 characters
-  each, with "Optional, such as Garrafeira." as its placeholder, its PT and EN switch after the
-  input with two languages, since its label is hidden; and Remove. Each field's label is
-  read by screen readers only; "VAT included." shows once, under "Formats and prices", since the
-  shared link shows prices so, and describes each price.
+- Each row: the size, a `Select` of the presets above and "Other"; with "Other", the millilitres
+  ("ml" after) and the units ("x" before) under it; the price in euros, shown with both decimals,
+  "12,50", typed with a comma or a point, sent in cents as `Money`, with "€" after it; and Remove.
+  Each field's label is read by screen readers only; "VAT included." shows once, under "Formats and
+  prices", since the shared link shows prices so, and describes each price.
 - "Add a format" adds a row with no size chosen, its size showing "Choose a size", and without a
   price, and moves focus to its size: a second format is almost never a second 750 ml, so the seller
   picks it. Remove moves focus to "Add a format". At 20 rows, "Add a format" is disabled, with "Up to
@@ -96,13 +94,14 @@ Made of `Page`, `PageHeader` ("Add a wine") and `WineForm`, which the wine's pag
   none, is refused the same way, "Choose the size.", under its size.
 - A row whose size and units match a preset opens on that preset, else on "Other"; picking "Other"
   keeps the row's size in the millilitres and units, to change, or starts them empty on a row with
-  no size, and the row stays on "Other" until a preset is picked. The label stays the seller's.
+  no size, and the row stays on "Other" until a preset is picked.
 - Checked before sending: a price above zero, the millilitres and the units, from the spec
   (`listing.offer.price_invalid`, `listing.quantity.invalid`, `listing.offer.units_invalid`); a price
   with more than two decimals, or that isn't a number, "Up to two decimals, such as 12,50."; and two
-  rows alike, by size, units and label in the account's languages, case and accents ignored, as the API compares them, refused
-  on the second row's label (a row with no size yet is alike none), "This format is already
-  listed.", Console's own check, since the spec can't say it; the refusal goes once the rows are told apart. A refusal of an offer's field
+  rows alike, by size and units, at any price, as the API compares them, refused on the second
+  row's size (a row with no size yet is alike none), "This format is already listed.", under its
+  size, or under its millilitres on "Other", Console's own check, since the spec can't say it; the
+  refusal goes once the rows are told apart. A refusal of an offer's field
   shows under that row's field: `offers[2].price` under the third row's price.
 
 ## States
@@ -151,8 +150,6 @@ fields are plain fields. Their PT and EN switch (LUME-202), a text kept in a rem
 | `millilitres` | Millilitres | Mililitros |
 | `units` | Units | Unidades |
 | `priceEuros` | Price | Preço |
-| `label` | Label | Designação |
-| `labelHint` | Optional, such as Garrafeira. | Opcional, como Garrafeira. |
 | `addFormat` | Add a format | Adicionar formato |
 | `removeFormat` | Remove this format | Remover este formato |
 | `size375` | 375 ml | 375 ml |
@@ -172,7 +169,7 @@ fields are plain fields. Their PT and EN switch (LUME-202), a text kept in a rem
 | `listing.offer.duplicate` | This format is already listed. | Este formato já está na lista. |
 | `cellar.wine.duplicate` | You already have this wine. | Já tem este vinho. |
 | `openDuplicate` | Open it | Abrir |
-| `cellar.producer.too_long`, `cellar.region.too_long`, `cellar.grape.too_long`, `listing.name.too_long`, `listing.label.too_long`, `listing.description.too_long` | Up to {{max}} characters. | Até {{max}} caracteres. |
+| `cellar.producer.too_long`, `cellar.region.too_long`, `cellar.grape.too_long`, `listing.name.too_long`, `listing.description.too_long` | Up to {{max}} characters. | Até {{max}} caracteres. |
 | `cellar.grape.required` | Enter the grape, or remove it. | Escreva a casta, ou remova-a. |
 | `cellar.grapes.duplicate` | This grape is already listed. | Esta casta já está na lista. |
 | `cellar.grapes.too_many` | Up to {{max}} grapes. | Até {{max}} castas. |
@@ -182,4 +179,3 @@ fields are plain fields. Their PT and EN switch (LUME-202), a text kept in a rem
 | `listing.offer.price_invalid` | Enter a price above zero. | Escreva um preço acima de zero. |
 | `listing.offer.units_invalid` | Enter 1 or more. | Escreva 1 ou mais. |
 | `listing.quantity.invalid` | Enter the millilitres. | Escreva os mililitros. |
-| `listing.offer.not_found` | This format was removed by someone else. Load the latest. | Este formato foi removido por outra pessoa. Carregue a versão mais recente. |

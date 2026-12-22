@@ -73,8 +73,6 @@ describe("useWine", () => {
       notes: { pt: "Fresco" },
       offers: [
         {
-          id: "offer-1",
-          label: { pt: "Garrafa" },
           price: { cents: 2450, currency: "EUR" },
           units: 1,
           volumeMl: 750,
@@ -110,8 +108,6 @@ describe("useWine", () => {
           notes: { pt: "Fresco" },
           offers: [
             {
-              id: "offer-1",
-              label: { pt: "Garrafa" },
               price: { cents: 2450, currency: "EUR" },
               units: 1,
               volumeMl: 750,

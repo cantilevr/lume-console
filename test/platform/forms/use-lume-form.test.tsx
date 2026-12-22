@@ -865,11 +865,6 @@ describe("useLumeForm, adding", () => {
         "typing its price",
         (user: User) => user.type(screen.getAllByRole("textbox", { name: "Price" })[1], "12"),
       ],
-      [
-        "typing its label",
-        (user: User) =>
-          user.type(screen.getAllByRole("textbox", { name: "Label" })[1], "Garrafeira"),
-      ],
     ])("counts %s in an added format as a change", async (_, enter) => {
       // given
       const user = await renderWithFormats();

@@ -11,7 +11,6 @@ type Texts = Record<string, string> | null;
 type Translated = {
   name?: Texts;
   notes?: Texts;
-  offers: { label?: Texts }[];
 };
 
 export function useWineLanguages(accountId: string) {
@@ -24,7 +23,6 @@ export function useWineLanguages(accountId: string) {
       ...wine,
       name: textsIn(wine.name, languages),
       notes: textsIn(wine.notes, languages),
-      offers: wine.offers.map((offer) => ({ ...offer, label: textsIn(offer.label, languages) })),
     };
   }
 

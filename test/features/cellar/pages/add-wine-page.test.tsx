@@ -67,7 +67,6 @@ describe("Add a wine", () => {
     await user.click(screen.getAllByRole("combobox", { name: "Size" })[1]);
     await user.click(await screen.findByRole("option", { name: "Case of 6 x 750 ml" }));
     await user.type(screen.getAllByLabelText("Price")[1], "70");
-    await user.type(screen.getAllByLabelText("Label")[1], "Garrafeira");
 
     // when
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -87,12 +86,7 @@ describe("Add a wine", () => {
         notes: { pt: "Ripe plum." },
         offers: [
           { volumeMl: 750, units: 1, price: { cents: 1250, currency: "EUR" } },
-          {
-            volumeMl: 750,
-            units: 6,
-            price: { cents: 7000, currency: "EUR" },
-            label: { pt: "Garrafeira" },
-          },
+          { volumeMl: 750, units: 6, price: { cents: 7000, currency: "EUR" } },
         ],
       },
     ]);
@@ -158,7 +152,7 @@ describe("Add a wine", () => {
     expect(sent).toEqual([]);
   });
 
-  it("refuses a format listed twice before sending it", async () => {
+  it("refuses a format listed twice on its size before sending it", async () => {
     // given
     const { user, account } = await openAddWine();
     const sent = recordAdds(account.id);
@@ -173,7 +167,8 @@ describe("Add a wine", () => {
 
     // then
     expect(await screen.findByText("This format is already listed.")).toBeDefined();
-    expect(screen.getAllByLabelText("Label")[1].getAttribute("aria-invalid")).toBe("true");
+    const sizes = screen.getAllByRole("combobox", { name: "Size" });
+    expect(sizes.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, "true"]);
     expect(sent).toEqual([]);
   });
 

@@ -39,9 +39,7 @@ export function wineOf(wine: WineResponse): Wine {
     vintage,
     alcohol,
     notes,
-    offers: offers.map(({ id, label, price, units, volumeMl }) => ({
-      id,
-      label,
+    offers: offers.map(({ price, units, volumeMl }) => ({
       price,
       units,
       volumeMl,

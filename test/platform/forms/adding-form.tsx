@@ -46,8 +46,6 @@ const formatsText = {
   millilitres: "Millilitres",
   units: "Units",
   price: "Price",
-  label: "Label",
-  labelHint: "Optional.",
   add: "Add a format",
   remove: "Remove this format",
   max: "Up to 3 formats.",
@@ -90,7 +88,6 @@ function AddingForm({ onAdded, offers }: Props) {
           name="offers"
           sizes={[{ label: "750 ml", volumeMl: 750, units: 1 }]}
           max={3}
-          languages={["pt"]}
           text={formatsText}
         />
       )}
