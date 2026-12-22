@@ -174,29 +174,6 @@ describe("Wines", () => {
     expect(notice.queryByRole("link")).toBeNull();
   });
 
-  it("says buyers can't contact the seller or send a cart without WhatsApp, in Portuguese", async () => {
-    // given
-    const account = anAccount({
-      whatsapp: null,
-      products: ["cellar"],
-      permissions: ["cellar:wines:list"],
-    });
-    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
-
-    // when
-    renderRoute(`/accounts/${account.id}/cellar/wines`, {
-      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
-    });
-
-    // then
-    const notice = within(await screen.findByRole("alert"));
-    expect(
-      notice.getByText(
-        "Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.",
-      ),
-    ).toBeDefined();
-  });
-
   it("says nothing about WhatsApp once the account has one", async () => {
     // given
     const { owner, account } = anOwnerWithCellar();
@@ -392,6 +369,29 @@ describe("Wines", () => {
     const main = await mainOf();
     expect(await main.findByRole("heading", { level: 2, name: "Ainda sem vinhos" })).toBeDefined();
     expect(main.getByText("Adicione o primeiro vinho.")).toBeDefined();
+  });
+
+  it("says No WhatsApp in Portuguese", async () => {
+    // given
+    const account = anAccount({
+      whatsapp: null,
+      products: ["cellar"],
+      permissions: ["cellar:wines:list"],
+    });
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, {
+      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
+    });
+
+    // then
+    const notice = within(await screen.findByRole("alert"));
+    expect(
+      notice.getByText(
+        "Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.",
+      ),
+    ).toBeDefined();
   });
 
   it("says Couldn't load more in Portuguese", async () => {
