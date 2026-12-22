@@ -1,11 +1,4 @@
-import {
-  Field,
-  FieldControlRow,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldLabelRow,
-} from "@/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLabelRow } from "@/ui/field";
 
 type Props = {
   id: string;
@@ -33,7 +26,7 @@ export function FieldFrame({
   );
   return (
     <Field data-invalid={error ? true : undefined}>
-      {aside && !isLabelHidden ? (
+      {aside ? (
         <FieldLabelRow>
           {fieldLabel}
           {aside}
@@ -41,14 +34,7 @@ export function FieldFrame({
       ) : (
         fieldLabel
       )}
-      {aside && isLabelHidden ? (
-        <FieldControlRow>
-          {children}
-          {aside}
-        </FieldControlRow>
-      ) : (
-        children
-      )}
+      {children}
       {error ? (
         <FieldError id={hintIdOf(id)}>{error}</FieldError>
       ) : (

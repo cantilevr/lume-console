@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { heightOf } from "./control-height";
-import { Field, FieldControlRow, FieldLabel, FieldLabelRow } from "@/ui/field";
+import { Field, FieldLabel, FieldLabelRow } from "@/ui/field";
 import { Input } from "@/ui/input";
 
 describe("FieldLabel", () => {
@@ -41,26 +41,5 @@ describe("FieldLabelRow", () => {
     const input = screen.getByRole("textbox", { name: "Name" }).getBoundingClientRect();
     expect(aside.top).toBeLessThan(label.bottom);
     expect(aside.right).toBe(input.right);
-  });
-});
-
-describe("FieldControlRow", () => {
-  it("puts what's beside the control after it, the control taking the rest", () => {
-    // given, when
-    render(
-      <div style={{ width: 400 }}>
-        <FieldControlRow>
-          <Input aria-label="Label" />
-          <button type="button">EN</button>
-        </FieldControlRow>
-      </div>,
-    );
-
-    // then
-    const input = screen.getByRole("textbox", { name: "Label" }).getBoundingClientRect();
-    const aside = screen.getByRole("button", { name: "EN" }).getBoundingClientRect();
-    expect(aside.left).toBeGreaterThan(input.right);
-    expect(aside.top).toBe(input.top);
-    expect(input.width).toBeGreaterThan(aside.width);
   });
 });

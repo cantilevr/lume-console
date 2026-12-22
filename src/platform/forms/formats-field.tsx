@@ -1,4 +1,4 @@
-import type { NewOfferRequest } from "@cantilevr/lume-api-client";
+import type { OfferRequest } from "@cantilevr/lume-api-client";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   type ArrayPath,
@@ -14,9 +14,7 @@ import {
 import { describedBy, FieldFrame } from "./field-frame";
 import { MoneyField } from "./money-field";
 import { NumberField } from "./number-field";
-import { textsIn, TranslatedField } from "./translated-field";
 import type { CheckRefusal, LumeFormState } from "./use-lume-form";
-import type { Language } from "@/platform/i18n/language";
 import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/ui/field";
 import { RepeatedRow, RepeatedRowField, RepeatedRows } from "@/ui/repeated-rows";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/select";
@@ -33,8 +31,6 @@ export type FormatsText = {
   millilitres: string;
   units: string;
   price: string;
-  label: string;
-  labelHint: string;
   add: string;
   remove: string;
   max: string;
@@ -49,11 +45,10 @@ type Props<Values extends FieldValues> = {
   name: ArrayPath<Values>;
   sizes: Size[];
   max: number;
-  languages: Language[];
   text: FormatsText;
 };
 
-type Offer = Partial<NewOfferRequest>;
+type Offer = Partial<OfferRequest>;
 
 const other = "other";
 
@@ -64,7 +59,6 @@ export function FormatsField<Values extends FieldValues>({
   name,
   sizes,
   max,
-  languages,
   text,
 }: Props<Values>) {
   const { fields, append, remove } = useFieldArray({ control: form.methods.control, name });
@@ -87,7 +81,7 @@ export function FormatsField<Values extends FieldValues>({
   }, [focusing, fields]);
 
   function onAdd() {
-    append({ volumeMl: null, units: null, price: null, label: null } as never, {
+    append({ volumeMl: null, units: null, price: null } as never, {
       shouldFocus: false,
     });
     setFocusing("added");
@@ -120,7 +114,6 @@ export function FormatsField<Values extends FieldValues>({
               form={form}
               path={`${name}.${index}`}
               sizes={sizes}
-              languages={languages}
               text={text}
               hintId={hintId}
               triggerRef={(trigger) => {
@@ -139,7 +132,6 @@ type RowProps<Values extends FieldValues> = {
   form: LumeFormState<Values>;
   path: string;
   sizes: Size[];
-  languages: Language[];
   text: FormatsText;
   hintId: string;
   triggerRef: React.RefCallback<HTMLButtonElement>;
@@ -149,7 +141,6 @@ function FormatRow<Values extends FieldValues>({
   form,
   path,
   sizes,
-  languages,
   text,
   hintId,
   triggerRef,
@@ -189,10 +180,10 @@ function FormatRow<Values extends FieldValues>({
   return (
     <>
       <RepeatedRowField width="medium">
-        {chosen === none ? (
-          <NoSizeYet form={form} path={path} {...size} />
-        ) : (
+        {chosen === other ? (
           <SizeSelect {...size} />
+        ) : (
+          <RowSize key={chosen === none ? none : "preset"} form={form} path={path} {...size} />
         )}
         {chosen === other && (
           <>
@@ -227,16 +218,6 @@ function FormatRow<Values extends FieldValues>({
           requiredText={text.priceRequired}
           invalidText={text.priceInvalid}
           alsoDescribedBy={hintId}
-          isLabelHidden
-        />
-      </RepeatedRowField>
-      <RepeatedRowField width="wide">
-        <TranslatedField
-          form={form}
-          name={`${path}.label` as Path<Values>}
-          label={text.label}
-          languages={languages}
-          placeholder={text.labelHint}
           isLabelHidden
         />
       </RepeatedRowField>
@@ -300,7 +281,9 @@ function SizeSelect({
   );
 }
 
-function NoSizeYet<Values extends FieldValues>({
+// The row's size as a field of its own, so its refusal shows under it and takes focus: "Choose the
+// size." while it has none, else one of the size itself, as a format already listed.
+function RowSize<Values extends FieldValues>({
   form,
   path,
   triggerRef,
@@ -312,7 +295,12 @@ function NoSizeYet<Values extends FieldValues>({
   });
   const unitsError = get(form.methods.formState.errors, `${path}.units`) as
     HookFieldError | undefined;
-  const isRefused = fieldState.error !== undefined || unitsError !== undefined;
+  const error =
+    size.chosen === none
+      ? fieldState.error || unitsError
+        ? size.text.sizeRequired
+        : undefined
+      : fieldState.error?.message;
 
   return (
     <SizeSelect
@@ -321,7 +309,7 @@ function NoSizeYet<Values extends FieldValues>({
         field.ref(trigger);
         triggerRef(trigger);
       }}
-      error={isRefused ? size.text.sizeRequired : undefined}
+      error={error}
       onLeave={field.onBlur}
     />
   );
@@ -360,41 +348,16 @@ function isSize(offer: Offer, size: Size) {
   return offer.volumeMl === size.volumeMl && offer.units === size.units;
 }
 
-// Labels are compared in the account's languages alone, as the API compares what's sent: a label
-// hidden in a removed language doesn't tell two formats apart.
-export function duplicateOffers(
-  offers: Offer[],
-  name: string,
-  languages: Language[],
-): CheckRefusal[] {
+export function duplicateOffers(offers: Offer[], name: string): CheckRefusal[] {
   return offers.flatMap((offer, index) =>
-    offers.slice(0, index).some((earlier) => isAlike(earlier, offer, languages))
-      ? [{ field: `${name}[${index}].label`, code: "listing.offer.duplicate" }]
+    offers.slice(0, index).some((earlier) => isAlike(earlier, offer))
+      ? [{ field: `${name}[${index}].volumeMl`, code: "listing.offer.duplicate" }]
       : [],
   );
 }
 
-function isAlike(one: Offer, other: Offer, languages: Language[]) {
-  return (
-    hasSize(one) &&
-    one.volumeMl === other.volumeMl &&
-    one.units === other.units &&
-    labelOf(one, languages) === labelOf(other, languages)
-  );
-}
-
-function labelOf(offer: Offer, languages: Language[]) {
-  const entries = Object.entries(textsIn(offer.label, languages) ?? {})
-    .map(([language, label]) => [language, comparable(label)])
-    .sort(([a], [b]) => a.localeCompare(b));
-  return JSON.stringify(entries);
-}
-
-function comparable(label: string) {
-  return label
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase();
+function isAlike(one: Offer, other: Offer) {
+  return hasSize(one) && one.volumeMl === other.volumeMl && one.units === other.units;
 }
 
 function useDuplicatesGoOnceFixed<Values extends FieldValues>(
@@ -405,16 +368,16 @@ function useDuplicatesGoOnceFixed<Values extends FieldValues>(
   useEffect(() => {
     const { unsubscribe } = methods.watch((_, { name: changed }) => {
       if (changed !== name && !changed?.startsWith(`${name}.`)) return;
-      const refused = labelsRefusedAsDuplicates(methods.formState.errors, name);
+      const refused = sizesRefusedAsDuplicates(methods.formState.errors, name);
       if (refused.length > 0) void methods.trigger(refused as Path<Values>[]);
     });
     return unsubscribe;
   }, [methods, name]);
 }
 
-function labelsRefusedAsDuplicates(errors: object, name: string) {
-  const rows = (get(errors, name) ?? []) as ({ label?: HookFieldError } | undefined)[];
+function sizesRefusedAsDuplicates(errors: object, name: string) {
+  const rows = (get(errors, name) ?? []) as ({ volumeMl?: HookFieldError } | undefined)[];
   return Object.entries(rows)
-    .filter(([, row]) => row?.label?.type === "listing.offer.duplicate")
-    .map(([index]) => `${name}.${index}.label`);
+    .filter(([, row]) => row?.volumeMl?.type === "listing.offer.duplicate")
+    .map(([index]) => `${name}.${index}.volumeMl`);
 }

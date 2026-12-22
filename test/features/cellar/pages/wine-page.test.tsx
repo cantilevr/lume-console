@@ -23,11 +23,9 @@ const crasto = {
   notes: { pt: "Ameixa." },
   offers: [
     {
-      id: crypto.randomUUID(),
       volumeMl: 750,
       units: 1,
       price: { cents: 1250, currency: "EUR" as const },
-      label: null,
     },
   ],
   version: 4,
@@ -145,7 +143,7 @@ describe("A wine", () => {
     await waitFor(() => expect(document.title).toBe("Wine · Casa Ferreira · lume"));
   });
 
-  it("saves the whole wine, each format keeping its id, with the version it opened with, and shows the answer", async () => {
+  it("saves the whole wine, each format with its new price, with the version it opened with, and shows the answer", async () => {
     // given
     const { user, account, wine } = await openWine();
     const sent = recordChanges(account.id, wine);
@@ -172,11 +170,9 @@ describe("A wine", () => {
         notes: { pt: "Ameixa." },
         offers: [
           {
-            id: wine.offers[0].id,
             volumeMl: 750,
             units: 1,
             price: { cents: 1400, currency: "EUR" },
-            label: null,
           },
         ],
         version: 4,
@@ -188,6 +184,23 @@ describe("A wine", () => {
     await waitFor(() =>
       expect(document.title).toBe("Quinta do Crasto Reserva 2020 · Casa Ferreira · lume"),
     );
+  });
+
+  it("saves a format whose size changed as that size", async () => {
+    // given
+    const { user, account, wine } = await openWine();
+    const sent = recordChanges(account.id, wine);
+    await user.click(await screen.findByRole("combobox", { name: "Size" }));
+    await user.click(await screen.findByRole("option", { name: "Case of 6 x 750 ml" }));
+
+    // when
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // then
+    expect(await screen.findByText("Saved")).toBeDefined();
+    expect(sent.map(({ offers }) => offers)).toEqual([
+      [{ volumeMl: 750, units: 6, price: { cents: 1250, currency: "EUR" } }],
+    ]);
   });
 
   it("puts back what's saved on Discard", async () => {
@@ -231,7 +244,6 @@ describe("A wine", () => {
         ...crasto,
         name: { en: "Reserve" },
         notes: { pt: "Ameixa.", en: "Plum." },
-        offers: [{ ...crasto.offers[0], label: { pt: "Garrafa", en: "Bottle" } }],
       }),
     );
     const sent = recordChanges(account.id, wine);
@@ -243,9 +255,9 @@ describe("A wine", () => {
 
     // then
     expect(await screen.findByText("Saved")).toBeDefined();
-    expect(
-      sent.map(({ name, notes, offers }) => ({ name, notes, label: offers[0].label })),
-    ).toEqual([{ name: null, notes: { pt: "Ameixa." }, label: { pt: "Garrafa" } }]);
+    expect(sent.map(({ name, notes }) => ({ name, notes }))).toEqual([
+      { name: null, notes: { pt: "Ameixa." } },
+    ]);
   });
 
   it("names what's missing when a save is refused as incomplete", async () => {

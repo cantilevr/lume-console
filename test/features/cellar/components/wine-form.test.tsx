@@ -69,18 +69,19 @@ describe("WineForm", () => {
     expect(form.getByRole("link", { name: "Cancel" })).toBeDefined();
   });
 
-  it("shows the name, notes and each format's label in the account's main language first, with a switch", async () => {
+  it("shows the name and notes in the account's main language first, with a switch, and formats with none", async () => {
     // given
     const bilingual = anOwner({ products: ["cellar"], languages: ["en", "pt"] });
     renderRoute(`/accounts/${bilingual.accounts[0].id}/cellar/wines/new`, { as: bilingual });
     await screen.findByRole("heading", { level: 1, name: "Add a wine" });
 
     // then
-    for (const field of ["Name", "Tasting notes", "Label"]) {
+    for (const field of ["Name", "Tasting notes"]) {
       const languages = screen.getByRole("radiogroup", { name: `Language of ${field}` });
       const shown = within(languages).getByRole("radio", { checked: true });
       expect(shown.textContent).toBe("EN");
     }
+    expect(screen.getAllByRole("radiogroup", { name: /^Language of/ })).toHaveLength(2);
   });
 
   it("shows plain translated fields, with no switch, when the account has one language", async () => {

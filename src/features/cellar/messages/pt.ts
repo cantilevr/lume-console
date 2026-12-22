@@ -56,8 +56,6 @@ export const pt = {
   millilitres: "Mililitros",
   units: "Unidades",
   priceEuros: "Preço",
-  label: "Designação",
-  labelHint: "Opcional, como Garrafeira.",
   addFormat: "Adicionar formato",
   removeFormat: "Remover este formato",
   size375: "375 ml",
@@ -131,4 +129,5 @@ export const pt = {
   wineDrafted_other: "{{count}} vinhos publicados só têm nome em {{language}} e voltam a rascunho.",
   winesDraftedUncounted: "Os vinhos publicados que só têm nome em {{language}} voltam a rascunho.",
   "cellar.seller.not_found": "Este vendedor não existe.",
+  "cellar.ids.too_many": "Até {{max}} vinhos.",
 };

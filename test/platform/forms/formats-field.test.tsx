@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { recordAdds, renderWineForm, winesPath } from "./wine-form";
 import { duplicateOffers, FormatsField, type Size } from "@/platform/forms/formats-field";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
-import type { Language } from "@/platform/i18n/language";
 import { api, refuse } from "@/platform/testing/api";
 
 const sizes: Size[] = [
@@ -25,8 +24,6 @@ const text = {
   millilitres: "Millilitres",
   units: "Units",
   price: "Price",
-  label: "Label",
-  labelHint: "Optional, such as Garrafeira.",
   add: "Add a format",
   remove: "Remove this format",
   max: "Up to 3 formats.",
@@ -40,30 +37,19 @@ const euros = (cents: number) => ({ cents, currency: "EUR" as const });
 
 type Offers = DefaultValues<AddWineRequest>["offers"];
 
-function renderFormats(
-  offers: Offers = [{ volumeMl: 750, units: 1 }],
-  isSaving = false,
-  languages: Language[] = ["pt"],
-) {
+function renderFormats(offers: Offers = [{ volumeMl: 750, units: 1 }], isSaving = false) {
   const user = userEvent.setup();
   renderWineForm(
     (form) => (
       <>
-        <FormatsField
-          form={form}
-          name="offers"
-          sizes={sizes}
-          max={3}
-          languages={languages}
-          text={text}
-        />
+        <FormatsField form={form} name="offers" sizes={sizes} max={3} text={text} />
         <Checking form={form} />
       </>
     ),
     {
       defaults: { offers },
       isSaving,
-      checks: (wine) => duplicateOffers(wine.offers, "offers", languages),
+      checks: (wine) => duplicateOffers(wine.offers, "offers"),
     },
   );
   return user;
@@ -81,17 +67,23 @@ function save(user: ReturnType<typeof userEvent.setup>) {
   return user.click(screen.getByRole("button", { name: "Save" }));
 }
 
+async function leaveSize(user: ReturnType<typeof userEvent.setup>, row: number) {
+  await user.click(screen.getAllByRole("combobox", { name: "Size" })[row]);
+  await user.keyboard("{Escape}");
+  await user.tab();
+}
+
 async function pickSize(user: ReturnType<typeof userEvent.setup>, row: number, size: string) {
   await user.click(screen.getAllByRole("combobox", { name: "Size" })[row]);
   await user.click(await screen.findByRole("option", { name: size }));
 }
 
 describe("FormatsField", () => {
-  it("shows each format's size, price and label, with VAT included said once and read with each price", () => {
+  it("shows each format as its size and its price alone, with VAT included said once and read with each price", () => {
     // given, when
     renderFormats([
       { volumeMl: 750, units: 1, price: euros(1250) },
-      { volumeMl: 750, units: 6, price: euros(7000), label: { pt: "Garrafeira" } },
+      { volumeMl: 750, units: 6, price: euros(7000) },
     ]);
 
     // then
@@ -102,9 +94,7 @@ describe("FormatsField", () => {
         .getAllByRole("textbox", { name: "Price" })
         .map((each) => (each as HTMLInputElement).value),
     ).toEqual(["12.50", "70.00"]);
-    expect((screen.getAllByRole("textbox", { name: "Label" })[1] as HTMLInputElement).value).toBe(
-      "Garrafeira",
-    );
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
     const vat = screen.getByText("VAT included.");
     for (const price of screen.getAllByRole("textbox", { name: "Price" })) {
       expect(price.getAttribute("aria-describedby")?.split(" ")).toContain(vat.id);
@@ -275,7 +265,7 @@ describe("FormatsField", () => {
       expect(sent.map((wine) => wine.offers)).toEqual([
         [
           { volumeMl: 375, units: 1, price: euros(900) },
-          { volumeMl: 750, units: 1, price: euros(1200), label: null },
+          { volumeMl: 750, units: 1, price: euros(1200) },
         ],
       ]),
     );
@@ -308,11 +298,11 @@ describe("FormatsField", () => {
     expect(screen.queryByRole("textbox", { name: "Millilitres" })).toBeNull();
   });
 
-  it("adds a format with no price and no label after one that had them is removed", async () => {
+  it("adds a format with no price after one that had one is removed", async () => {
     // given
     const user = renderFormats([
       { volumeMl: 750, units: 1, price: euros(1250) },
-      { volumeMl: 375, units: 1, price: euros(900), label: { pt: "Garrafeira" } },
+      { volumeMl: 375, units: 1, price: euros(900) },
     ]);
     await user.click(screen.getAllByRole("button", { name: "Remove this format" })[1]);
 
@@ -321,9 +311,7 @@ describe("FormatsField", () => {
 
     // then
     const prices = screen.getAllByRole("textbox", { name: "Price" }) as HTMLInputElement[];
-    const labels = screen.getAllByRole("textbox", { name: "Label" }) as HTMLInputElement[];
     expect(prices.map((each) => each.value)).toEqual(["12.50", ""]);
-    expect(labels.map((each) => each.value)).toEqual(["", ""]);
   });
 
   it("starts Other without a refusal on a size refused for having none", async () => {
@@ -504,8 +492,12 @@ describe("FormatsField", () => {
     await settled();
     expect(screen.queryByText("Enter the price.")).toBeNull();
     expect(screen.getAllByText("This format is already listed.")).toHaveLength(1);
-    const labels = screen.getAllByRole("textbox", { name: "Label" });
-    expect(labels.map((each) => each.getAttribute("aria-invalid"))).toEqual([null, "true", null]);
+    const sizesShown = screen.getAllByRole("combobox", { name: "Size" });
+    expect(sizesShown.map((each) => each.getAttribute("aria-invalid"))).toEqual([
+      null,
+      "true",
+      null,
+    ]);
   });
 
   it("shows no error on a row not left when a format is removed while one listed twice is refused", async () => {
@@ -516,8 +508,7 @@ describe("FormatsField", () => {
       { volumeMl: 750, units: 6, price: euros(7000) },
       { volumeMl: 750, units: 6, price: euros(7200) },
     ]);
-    await user.click(screen.getAllByRole("textbox", { name: "Label" })[3]);
-    await user.tab();
+    await leaveSize(user, 3);
     expect(await screen.findByText("This format is already listed.")).toBeDefined();
 
     // when
@@ -529,19 +520,18 @@ describe("FormatsField", () => {
     expect(screen.getAllByText("This format is already listed.")).toHaveLength(1);
   });
 
-  it("refuses an added format alike the first once its label is left, until they're told apart", async () => {
+  it("refuses an added format alike the first once its size is left, until they're told apart", async () => {
     // given
     const user = renderFormats([{ volumeMl: 750, units: 1, price: euros(1250) }]);
     await user.click(screen.getByRole("button", { name: "Add a format" }));
     await pickSize(user, 1, "750 ml");
 
     // when
-    await user.click(screen.getAllByRole("textbox", { name: "Label" })[1]);
     await user.tab();
 
     // then
     expect(await screen.findByText("This format is already listed.")).toBeDefined();
-    await user.type(screen.getAllByRole("textbox", { name: "Label" })[1], "Garrafeira");
+    await pickSize(user, 1, "375 ml");
     await waitFor(() => expect(screen.queryByText("This format is already listed.")).toBeNull());
   });
 
@@ -601,7 +591,7 @@ describe("FormatsField", () => {
     expect(sent).toEqual([]);
   });
 
-  it("refuses a format listed twice on the second one's label, before sending", async () => {
+  it("refuses a format listed twice on the second one's size, at any price, before sending", async () => {
     // given
     const sent = recordAdds();
     const user = renderFormats([
@@ -614,7 +604,7 @@ describe("FormatsField", () => {
 
     // then
     expect(await screen.findByText("This format is already listed.")).toBeDefined();
-    const [first, second] = screen.getAllByRole("textbox", { name: "Label" });
+    const [first, second] = screen.getAllByRole("combobox", { name: "Size" });
     expect(first.getAttribute("aria-invalid")).toBeNull();
     expect(second.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(second);
@@ -637,12 +627,12 @@ describe("FormatsField", () => {
     await waitFor(() => expect(screen.queryByText("This format is already listed.")).toBeNull());
   });
 
-  it("counts two labels apart only in case and accents as alike, as the API does", async () => {
+  it("refuses a size under Other listed twice on the second one's millilitres", async () => {
     // given
     const sent = recordAdds();
     const user = renderFormats([
-      { volumeMl: 750, units: 1, price: euros(1250), label: { pt: "Garrafeira" } },
-      { volumeMl: 750, units: 1, price: euros(1300), label: { pt: "garrafeirá" } },
+      { volumeMl: 3000, units: 1, price: euros(21000) },
+      { volumeMl: 3000, units: 1, price: euros(22000) },
     ]);
 
     // when
@@ -650,22 +640,10 @@ describe("FormatsField", () => {
 
     // then
     expect(await screen.findByText("This format is already listed.")).toBeDefined();
-    expect(sent).toEqual([]);
-  });
-
-  it("counts two labels apart only in a language the account no longer has as alike, as the API does", async () => {
-    // given
-    const sent = recordAdds();
-    const user = renderFormats([
-      { volumeMl: 750, units: 1, price: euros(1250), label: { pt: "Garrafeira", en: "Reserve" } },
-      { volumeMl: 750, units: 1, price: euros(1300), label: { pt: "Garrafeira", en: "Cellar" } },
-    ]);
-
-    // when
-    await save(user);
-
-    // then
-    expect(await screen.findByText("This format is already listed.")).toBeDefined();
+    const [first, second] = screen.getAllByRole("textbox", { name: "Millilitres" });
+    expect(first.getAttribute("aria-invalid")).toBeNull();
+    expect(second.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(second);
     expect(sent).toEqual([]);
   });
 
@@ -762,29 +740,6 @@ describe("FormatsField", () => {
     expect(screen.getByText("Enter a price above zero.")).toBeDefined();
   });
 
-  it("takes the API's refusal of a format's label in one language away once the label changes", async () => {
-    // given
-    api.use(
-      refuse("post", winesPath, 422, "request.invalid", {
-        errors: [
-          { field: "offers[0].label.pt", code: "listing.label.too_long", params: { max: 80 } },
-        ],
-      }),
-    );
-    const user = renderFormats([
-      { volumeMl: 750, units: 1, price: euros(1250), label: { pt: "Garrafeira" } },
-    ]);
-    await save(user);
-    expect(await screen.findByText("Up to 80 characters.")).toBeDefined();
-
-    // when
-    await user.type(screen.getByRole("textbox", { name: "Label" }), "s");
-
-    // then
-    await waitFor(() => expect(screen.queryByText("Up to 80 characters.")).toBeNull());
-    expect(screen.getByRole("textbox", { name: "Label" }).getAttribute("aria-invalid")).toBeNull();
-  });
-
   it("takes the refusal of a format listed twice away once the first of them is removed", async () => {
     // given
     const user = renderFormats([
@@ -799,25 +754,7 @@ describe("FormatsField", () => {
 
     // then
     await waitFor(() => expect(screen.queryByText("This format is already listed.")).toBeNull());
-    expect(screen.getByRole("textbox", { name: "Label" }).getAttribute("aria-invalid")).toBeNull();
-  });
-
-  it("switches a format's label between the account's two languages", async () => {
-    // given
-    const user = renderFormats(
-      [{ volumeMl: 750, units: 1, label: { pt: "Garrafeira", en: "Private cellar" } }],
-      false,
-      ["pt", "en"],
-    );
-    const label = screen.getByRole<HTMLInputElement>("textbox", { name: "Label" });
-    expect(label.value).toBe("Garrafeira");
-
-    // when
-    await user.click(screen.getByRole("radio", { name: "English, has text" }));
-
-    // then
-    expect(screen.getByRole("radiogroup", { name: "Language of Label" })).toBeDefined();
-    expect(label.value).toBe("Private cellar");
+    expect(screen.getByRole("combobox", { name: "Size" }).getAttribute("aria-invalid")).toBeNull();
   });
 
   it("holds Add and Remove while saving", () => {

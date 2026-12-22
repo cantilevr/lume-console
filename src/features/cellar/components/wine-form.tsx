@@ -38,7 +38,7 @@ type Props = {
 };
 
 export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
-  // A change holds every field a new wine does; its version and its formats' ids have no field.
+  // A change holds every field a new wine does; its version has no field.
   const form = either as LumeFormState<NewWine>;
   const { t } = useTranslation("cellar");
   const { languages } = useAccount(accountId);
@@ -97,7 +97,6 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
         name="offers"
         sizes={sizes}
         max={maxima.formats}
-        languages={languages}
         text={{
           legend: t("formats"),
           hint: t("priceHint"),
@@ -108,8 +107,6 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
           millilitres: t("millilitres"),
           units: t("units"),
           price: t("priceEuros"),
-          label: t("label"),
-          labelHint: t("labelHint"),
           add: t("addFormat"),
           remove: t("removeFormat"),
           max: t("listing.offers.too_many", { ns: "listing", max: maxima.formats }),

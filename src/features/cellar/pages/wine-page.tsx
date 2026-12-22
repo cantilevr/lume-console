@@ -72,12 +72,11 @@ function WineEditor({ accountId, wine }: WineProps) {
   const { t } = useTranslation("cellar");
   const change = useChangeWine(accountId, wine.id);
   const reload = useReloadWine(accountId, wine.id);
-  const { languages } = useAccount(accountId);
   const form = useLumeForm({
     schema: changeWineSchema,
     defaults: valuesOf(wine),
     action: change,
-    checks: (values) => duplicateOffers(values.offers, "offers", languages),
+    checks: (values) => duplicateOffers(values.offers, "offers"),
     linkFor: linkToDuplicate(accountId, t("openDuplicate")),
     edits: {
       valuesOf,
@@ -323,13 +322,7 @@ function valuesOf(wine: Wine): DefaultValues<WineChange> {
     vintage: wine.vintage,
     alcohol: wine.alcohol,
     notes: wine.notes,
-    offers: wine.offers.map(({ id, volumeMl, units, price, label }) => ({
-      id,
-      volumeMl,
-      units,
-      price,
-      label,
-    })),
+    offers: wine.offers,
     version: wine.version,
   };
 }

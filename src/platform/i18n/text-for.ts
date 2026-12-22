@@ -20,7 +20,6 @@ const consoleBugs = [
   "command.occurred_at.invalid",
   "paging.cursor.invalid",
   "paging.limit.invalid",
-  "listing.offer.repeated",
 ];
 
 type Exists = (key: string, options: { ns: string[] }) => boolean;

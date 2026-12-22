@@ -68,40 +68,40 @@ const form = useLumeForm({
     none, and shows `requiredText`; text that isn't a price shows `invalidText`. Its error is the one
     at `<name>`, as the API names it, else at `<name>.cents`, as the schema gives a price's rule; an
     optional `alsoDescribedBy` names a hint shown elsewhere, as "VAT included." is for every price.
-  - `FormatsField` (`sizes`, the presets, each a label, millilitres and units; `max`; `languages`;
-    and its `text`) is react-hook-form's `useFieldArray`, drawn with `ui/`'s `RepeatedRows`: each
-    row's size, a `Select` of the presets and Other, which shows two `NumberField`s for the
-    millilitres and the units; its `MoneyField`; its label, a `TranslatedField`; and Remove. A row
-    added holds nothing, `volumeMl`, `units`, `price` and `label` all `null`, so none of them falls
+  - `FormatsField` (`sizes`, the presets, each a label, millilitres and units; `max`; and its
+    `text`) is react-hook-form's `useFieldArray`, drawn with `ui/`'s `RepeatedRows`: each row's
+    size, a `Select` of the presets and Other, which shows two `NumberField`s for the millilitres
+    and the units; its `MoneyField`; and Remove. A row
+    added holds nothing, `volumeMl`, `units` and `price` all `null`, so none of them falls
     back on the defaults of a row removed from its place, and it's no change until something is
     entered in it (see Checking). Its `Select` shows `text.choose` as its placeholder, and holds
-    the row's `volumeMl` as a field of its own until a size is picked, so leaving it with its list
-    closed (`aria-expanded` not `true`) is leaving a field, and a refused row's `volumeMl` or
-    `units` shows one sentence under it, `text.sizeRequired`, and takes focus. Picking a size moves
+    the row's `volumeMl` as a field of its own, but on Other, where the millilitres do, so leaving
+    it with its list closed (`aria-expanded` not `true`) is leaving a field, and a refusal of the
+    row's size shows under it and takes focus: with no size yet, a refused `volumeMl` or `units`
+    shows one sentence, `text.sizeRequired`; with a preset, the refusal of its `volumeMl`, as a
+    format already listed. Picking a size moves
     focus back to the row's size, its `Select` drawn anew once it has one. Picking a preset checks
     the row's size again when it was refused; picking Other on a row with no size resets its
     `volumeMl` and `units` to `null`, refusal and leaving included, so the millilitres and units are
-    checked once left (before Save; see Checking). Its file exports `duplicateOffers`, the check of two rows alike, case and
-    accents ignored as the API does (see Checking), a row with no size being alike none. It
-    compares labels in the account's `languages` alone, as the API compares what's sent, so a label
-    hidden in a removed language tells no two rows apart; once a row
-    is refused as a duplicate,
-    any change to the rows, a row added or removed included, checks it again, so the refusal goes
+    checked once left (before Save; see Checking). Its file exports `duplicateOffers`, the check of
+    two rows alike, by `volumeMl` and `units` as the API compares them (see Checking), a row with no
+    size being alike none, refused on the second row's `volumeMl`; once a row is refused as a
+    duplicate, any change to the rows, a row added or removed included, checks it again, so the refusal goes
     as soon as they're told apart. Adding or removing a row checks nothing else (see Checking); it
     moves focus itself, so the added row's price isn't focused and left. A
     size's `Select` is disabled while saving, since Radix's has no read-only. `add-wine.md` says what
     it shows and does.
   - `TranslatedField` (`languages`, the account's, the main one first; `isMultiline` for a
-    `Textarea`; an optional `placeholder`) is one control. With one language it's a plain field.
-    With two, it shows the main one first, and `LanguageSwitch` (`FieldFrame`'s `aside`: beside its
-    label, or after the control when the label is hidden, as a format's) shows the other's text in
+    `Textarea`) is one control. With one language it's a plain field.
+    With two, it shows the main one first, and `LanguageSwitch` (`FieldFrame`'s `aside`, beside its
+    label) shows the other's text in
     the same control. The switch is named "Language of {{field}}", each language by its name
     (Português, English), with ", has text" or ", has an error" when it's marked. It writes
     `{ [language]: text }` in the language shown, keeping the text of any other language the value
     holds, and `null` once emptied with none other. A text in a language the account no longer
     has stays in the value, hidden, and is never sent: the product's actions keep only the account's
-    languages with `textsIn(texts, languages)` (Cellar's `useWineLanguages`, for a wine's name, notes
-    and labels), so the API keeps it, and it shows again once the language comes back. Its error is the one at `name.<language>` of the
+    languages with `textsIn(texts, languages)` (Cellar's `useWineLanguages`, for a wine's name and
+    notes), so the API keeps it, and it shows again once the language comes back. Its error is the one at `name.<language>` of the
     language shown, else at `name`, else one in a language the account no longer has; the account's
     other language's error is marked on its switch only, so valid text never shows as invalid. Once a Save is refused, by the schema
     or the API, it shows the language of its first error, in the account's order, so the refusal

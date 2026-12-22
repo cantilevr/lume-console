@@ -114,9 +114,9 @@ feature's own codes are in its page docs.
 | `language.invalid` | Choose Português or English. | Escolha Português ou English. |
 | `request.too_many` | Too many requests. Wait a moment and try again. | Demasiados pedidos. Aguarde um momento e tente de novo. |
 
-`cellar.seller.not_found` comes only from the public pages' calls, which Console never makes; its
-sentence, in `cellar`, is there so every code has one: "This seller doesn't exist." / "Este vendedor
-não existe."
+`cellar.seller.not_found` and `cellar.ids.too_many` come only from the public pages' calls, which
+Console never makes; their sentences, in `cellar`, are there so every code has one: "This seller
+doesn't exist." / "Este vendedor não existe.", and "Up to {{max}} wines." / "Até {{max}} vinhos."
 
 A 403 `access.denied` or `product.off` on a call other than the account's own load shows neither
 sentence: it shows the toast, "You can no longer do this." (`access.md`).
@@ -126,8 +126,7 @@ Only a bug in Console can cause these, so they share one sentence and go to Sent
 `request.idempotency_key.missing`, `request.idempotency_key.invalid`, `request.route_unknown`,
 `request.method_not_allowed`, `request.unsupported_type`, `command.id_reused`,
 `command.occurred_at.invalid`, `paging.cursor.invalid`, `paging.limit.invalid` (Console sends only the
-API's own cursors, and at most 200 at a time), `listing.offer.repeated` (a wine's form sends each
-format's id once).
+API's own cursors, and at most 200 at a time).
 
 | Key | English | Portuguese |
 |---|---|---|

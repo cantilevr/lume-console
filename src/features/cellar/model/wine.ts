@@ -13,8 +13,6 @@ export type Money = {
 };
 
 export type Offer = {
-  id: string;
-  label: TranslatedText;
   price: Money;
   units: number;
   volumeMl: number;
@@ -46,13 +44,6 @@ export type WineFilterValues = {
   grape?: string;
 };
 
-export type NewOffer = {
-  label?: TranslatedText;
-  price: Money;
-  units: number;
-  volumeMl: number;
-};
-
 export type NewWine = {
   producer?: string | null;
   name?: TranslatedText;
@@ -61,15 +52,9 @@ export type NewWine = {
   vintage?: number | null;
   alcohol?: number | null;
   notes?: TranslatedText;
-  offers: NewOffer[];
+  offers: Offer[];
 };
 
-// One with no id is new.
-export type OfferChange = NewOffer & {
-  id?: string | null;
-};
-
-export type WineChange = Omit<NewWine, "offers"> & {
-  offers: OfferChange[];
+export type WineChange = NewWine & {
   version: number;
 };

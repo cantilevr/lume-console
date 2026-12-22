@@ -44,9 +44,7 @@ describe("WineTable", () => {
       producer: "Quinta do Crasto",
       region: "Douro",
       vintage: 2020,
-      offers: [
-        { id: "a", label: null, price: { cents: 1250, currency: "EUR" }, units: 1, volumeMl: 750 },
-      ],
+      offers: [{ price: { cents: 1250, currency: "EUR" }, units: 1, volumeMl: 750 }],
     });
 
     // when
@@ -120,9 +118,7 @@ describe("WineTable", () => {
     const wine = aWine({
       name: null,
       vintage: null,
-      offers: [
-        { id: "a", label: null, price: { cents: 1250, currency: "EUR" }, units: 1, volumeMl: 750 },
-      ],
+      offers: [{ price: { cents: 1250, currency: "EUR" }, units: 1, volumeMl: 750 }],
     });
 
     // when

@@ -91,16 +91,6 @@ function FieldLabelRow({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FieldControlRow({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="field-control-row"
-      className={cn("flex items-start gap-2 *:first:min-w-0 *:first:flex-1", className)}
-      {...props}
-    />
-  );
-}
-
 function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -237,7 +227,6 @@ function FieldError({
 export {
   Field,
   FieldContent,
-  FieldControlRow,
   FieldDescription,
   FieldError,
   FieldGroup,
