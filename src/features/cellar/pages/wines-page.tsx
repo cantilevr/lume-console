@@ -108,7 +108,7 @@ function NoWhatsapp({ accountId }: NoWhatsappProps) {
   if (whatsapp !== null) return null;
   return (
     <NoticeAlert
-      message={t("noWhatsappContact")}
+      message={t("noWhatsapp")}
       link={
         can("account:details:change") && (
           <Link to="/accounts/$accountId/settings/details" params={{ accountId }}>

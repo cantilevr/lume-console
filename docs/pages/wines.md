@@ -82,8 +82,7 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | Milestone | Brings here |
 |---|---|
 | Catalogue | The page, the table, the filters, "Add a wine" |
-| Shared catalogue | The shared link line, and the WhatsApp notice, as `noWhatsappContact` |
-| Cart | The notice's words name the cart: `noWhatsapp` |
+| Shared catalogue | The shared link line, and the WhatsApp notice, as `noWhatsapp` |
 | Import | "Import", in the header and in "No wines yet", whose text becomes `noWinesBody` (before, `noWinesBodyEarly`); live updates: the list refreshes on a stream message (`live.md`) |
 
 ## Parts
@@ -131,7 +130,6 @@ milestone, "Import" on the right), `WineFilters`, `WineTable` and "Load more".
 | `copied` | Copied | Copiado |
 | `open` | Open | Abrir |
 | `noWhatsapp` | Buyers can't contact you or send you a cart until you add your WhatsApp. | Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp. |
-| `noWhatsappContact`, before the Cart milestone | Buyers can't contact you until you add your WhatsApp. | Os compradores não o podem contactar até adicionar o seu WhatsApp. |
 | `addWhatsapp` | Add WhatsApp | Adicionar WhatsApp |
 | `priceWithSize` | {{price}} · {{size}} | {{price}} · {{size}} |
 | `sizeWithUnits` | {{units}} × {{size}} | {{units}} × {{size}} |

@@ -39,10 +39,11 @@ export const en = {
   copied: "Copied",
   open: "Open",
   addWhatsapp: "Add WhatsApp",
-  noWhatsappContact: "Buyers can't contact you until you add your WhatsApp.",
+  noWhatsapp: "Buyers can't contact you or send you a cart until you add your WhatsApp.",
   sharedLinkNone: "Set the shared link to show your published wines.",
   sharedLinkNoneReadOnly: "No shared link yet.",
-  noWhatsappLinkEarly: "Buyers can browse, but can't contact you until you add your WhatsApp.",
+  noWhatsappLink:
+    "Buyers can browse, but can't contact you or send you a cart until you add your WhatsApp.",
   addWine: "Add a wine",
   cancel: "Cancel",
   grapes: "Grapes",

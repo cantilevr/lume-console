@@ -23,7 +23,7 @@ export function CellarLinkLine({ link, hasWhatsapp, asValue }: Props) {
         hasWhatsapp
           ? undefined
           : {
-              message: t("noWhatsappLinkEarly"),
+              message: t("noWhatsappLink"),
               action: can("account:details:change") && (
                 <Link to="/accounts/$accountId/settings/details" params={{ accountId }}>
                   {t("addWhatsapp")}

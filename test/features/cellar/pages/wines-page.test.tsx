@@ -135,7 +135,7 @@ describe("Wines", () => {
     expect(main.queryByRole("link", { name: "Add a wine" })).toBeNull();
   });
 
-  it("says buyers can't contact the seller without WhatsApp, with Add WhatsApp, which opens Details", async () => {
+  it("says buyers can't contact the seller or send a cart without WhatsApp, with Add WhatsApp, which opens Details", async () => {
     // given
     const user = userEvent.setup();
     const owner = anOwner({ address: "quinta-x", whatsapp: null, products: ["cellar"] });
@@ -143,7 +143,9 @@ describe("Wines", () => {
     api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
     renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
     const notice = within(await screen.findByRole("alert"));
-    expect(notice.getByText("Buyers can't contact you until you add your WhatsApp.")).toBeDefined();
+    expect(
+      notice.getByText("Buyers can't contact you or send you a cart until you add your WhatsApp."),
+    ).toBeDefined();
 
     // when
     await user.click(notice.getByRole("link", { name: "Add WhatsApp" }));
@@ -152,7 +154,7 @@ describe("Wines", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Details" })).toBeDefined();
   });
 
-  it("says buyers can't contact the seller without WhatsApp, with no Add WhatsApp, without account:details:change", async () => {
+  it("says buyers can't contact the seller or send a cart without WhatsApp, with no Add WhatsApp, without account:details:change", async () => {
     // given
     const account = anAccount({
       whatsapp: null,
@@ -166,8 +168,33 @@ describe("Wines", () => {
 
     // then
     const notice = within(await screen.findByRole("alert"));
-    expect(notice.getByText("Buyers can't contact you until you add your WhatsApp.")).toBeDefined();
+    expect(
+      notice.getByText("Buyers can't contact you or send you a cart until you add your WhatsApp."),
+    ).toBeDefined();
     expect(notice.queryByRole("link")).toBeNull();
+  });
+
+  it("says buyers can't contact the seller or send a cart without WhatsApp, in Portuguese", async () => {
+    // given
+    const account = anAccount({
+      whatsapp: null,
+      products: ["cellar"],
+      permissions: ["cellar:wines:list"],
+    });
+    api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([])));
+
+    // when
+    renderRoute(`/accounts/${account.id}/cellar/wines`, {
+      as: aPerson({ me: aMe({ language: "pt" }), accounts: [account] }),
+    });
+
+    // then
+    const notice = within(await screen.findByRole("alert"));
+    expect(
+      notice.getByText(
+        "Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.",
+      ),
+    ).toBeDefined();
   });
 
   it("says nothing about WhatsApp once the account has one", async () => {

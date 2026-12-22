@@ -37,11 +37,12 @@ export const pt = {
   copied: "Copiado",
   open: "Abrir",
   addWhatsapp: "Adicionar WhatsApp",
-  noWhatsappContact: "Os compradores não o podem contactar até adicionar o seu WhatsApp.",
+  noWhatsapp:
+    "Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.",
   sharedLinkNone: "Defina o link partilhado para mostrar os vinhos publicados.",
   sharedLinkNoneReadOnly: "Ainda sem link partilhado.",
-  noWhatsappLinkEarly:
-    "Os compradores podem ver os vinhos, mas não o podem contactar até adicionar o seu WhatsApp.",
+  noWhatsappLink:
+    "Os compradores podem ver os vinhos, mas não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.",
   addWine: "Adicionar vinho",
   cancel: "Cancelar",
   grapes: "Castas",
