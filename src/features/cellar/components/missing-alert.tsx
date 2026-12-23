@@ -13,6 +13,7 @@ export function MissingAlert({ wine }: Props) {
   const { t, i18n } = useTranslation("cellar");
   if (wine.status !== "DRAFT" || wine.missing.length === 0) return null;
   const fields = missingText(wine.missing, t, i18n.resolvedLanguage as Language);
+
   return (
     <Alert>
       <CircleAlert />

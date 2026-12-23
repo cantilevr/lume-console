@@ -4,9 +4,9 @@ import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { anOwner } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
-import { suggestAfterMs, suggestionsQuery } from "@/features/cellar/api/use-suggestions";
+import { SUGGEST_AFTER_MS, suggestionsQuery } from "@/features/cellar/api/use-suggestions";
 import { accountQuery } from "@/platform/access/account-query";
-import { answer, api, apiUrl } from "@/platform/testing/api";
+import { answer, api, API_URL } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const owner = anOwner({ products: ["cellar"] });
@@ -27,7 +27,7 @@ const values: Record<string, string[]> = {
 function suggestTheAccountsValues() {
   const asked: string[] = [];
   api.use(
-    http.get(`${apiUrl}/accounts/${account.id}/cellar/suggestions`, ({ request }) => {
+    http.get(`${API_URL}/accounts/${account.id}/cellar/suggestions`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       asked.push(query.toString());
       const prefix = query.get("prefix")?.toLocaleLowerCase() ?? "";
@@ -37,6 +37,7 @@ function suggestTheAccountsValues() {
       });
     }),
   );
+
   return asked;
 }
 
@@ -139,7 +140,7 @@ describe("WineForm", () => {
     const asked = suggestTheAccountsValues();
     const sent: unknown[] = [];
     api.use(
-      http.post(`${apiUrl}/accounts/${account.id}/cellar/wines`, async ({ request }) => {
+      http.post(`${API_URL}/accounts/${account.id}/cellar/wines`, async ({ request }) => {
         sent.push(await request.json());
         return HttpResponse.json(aWine());
       }),
@@ -210,7 +211,7 @@ describe("WineForm", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const producer = form.getByRole("combobox", { name: "Producer" });
     await user.type(producer, "Quinta");
-    await act(() => vi.advanceTimersByTimeAsync(suggestAfterMs));
+    await act(() => vi.advanceTimersByTimeAsync(SUGGEST_AFTER_MS));
 
     // then
     const quinta = suggestionsQuery(account.id, "producer", "Quinta").queryKey;

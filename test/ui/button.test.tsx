@@ -4,6 +4,7 @@ import { heightOf, pointers, setPointer, widthOf } from "./control-height";
 import { Button } from "@/ui/button";
 
 const sizes = ["default", "xs", "sm", "lg"] as const;
+
 const iconSizes = ["icon", "icon-xs", "icon-sm", "icon-lg"] as const;
 
 describe.each(pointers)("Button with a $pointer", ({ pointer, height }) => {

@@ -9,13 +9,14 @@ import {
   usePrepareSheetUpload,
 } from "@/features/cellar/api/use-prepare-sheet-upload";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl } from "@/platform/testing/api";
+import { api, API_URL } from "@/platform/testing/api";
 
 function renderPrepare(accountId: string, wineId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+
   return renderHook(() => usePrepareSheetUpload(accountId, wineId), { wrapper }).result;
 }
 
@@ -44,7 +45,7 @@ describe("usePrepareSheetUpload", () => {
     };
     api.use(
       http.post(
-        `${apiUrl}/accounts/${accountId}/cellar/wines/${wineId}/sheet/upload`,
+        `${API_URL}/accounts/${accountId}/cellar/wines/${wineId}/sheet/upload`,
         async ({ request }) => {
           sent.push(await request.json());
           return HttpResponse.json(upload);

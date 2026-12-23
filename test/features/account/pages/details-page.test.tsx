@@ -8,13 +8,14 @@ import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { DetailsSkeleton } from "@/features/account";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function openAsOwner(account: Parameters<typeof anOwner>[0] = {}) {
   const owner = anOwner(account);
   const [opened] = owner.accounts;
   if (!opened) throw new Error("anOwner gives an account");
+
   const user = userEvent.setup();
   const rendered = renderRoute(`/accounts/${opened.id}/settings/details`, { as: owner });
   await screen.findByLabelText("Name");
@@ -24,7 +25,7 @@ async function openAsOwner(account: Parameters<typeof anOwner>[0] = {}) {
 function recordSaves(accountId: string, answer: object) {
   const sent: unknown[] = [];
   api.use(
-    http.patch(`${apiUrl}/accounts/${accountId}`, async ({ request }) => {
+    http.patch(`${API_URL}/accounts/${accountId}`, async ({ request }) => {
       sent.push(await request.json());
       return HttpResponse.json(answer);
     }),
@@ -36,11 +37,11 @@ function acceptLogo(accountId: string, answer: object) {
   const storage = "http://storage.lume.test/pending/upload";
   const sentVersions: unknown[] = [];
   api.use(
-    http.post(`${apiUrl}/accounts/${accountId}/logo/upload`, () =>
+    http.post(`${API_URL}/accounts/${accountId}/logo/upload`, () =>
       HttpResponse.json({ url: storage, key: "pending/key", expiresAt: "2026-12-06T10:10:00Z" }),
     ),
     http.put(storage, () => new HttpResponse(null, { status: 200 })),
-    http.put(`${apiUrl}/accounts/${accountId}/logo`, async ({ request }) => {
+    http.put(`${API_URL}/accounts/${accountId}/logo`, async ({ request }) => {
       sentVersions.push(((await request.json()) as { version: number }).version);
       return HttpResponse.json(answer);
     }),

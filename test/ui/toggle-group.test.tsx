@@ -22,6 +22,7 @@ function Status({ value, onValueChange = () => {} }: StatusProps) {
 
 function ChosenStatus() {
   const [value, setValue] = useState("all");
+
   return <Status value={value} onValueChange={setValue} />;
 }
 

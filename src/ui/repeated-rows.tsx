@@ -21,6 +21,7 @@ export function RepeatedRows({
   addRef,
 }: RowsProps) {
   const hintId = useId();
+
   return (
     <div data-slot="repeated-rows" className="flex flex-col gap-3">
       {children}

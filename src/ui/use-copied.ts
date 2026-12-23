@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const copiedForMs = 2000;
+const COPIED_FOR_MS = 2000;
 
 function useCopied(value: string) {
   const [isCopied, setIsCopied] = useState(false);
@@ -12,7 +12,7 @@ function useCopied(value: string) {
     await navigator.clipboard.writeText(value);
     setIsCopied(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setIsCopied(false), copiedForMs);
+    timer.current = setTimeout(() => setIsCopied(false), COPIED_FOR_MS);
   }
 
   return { isCopied, copy };

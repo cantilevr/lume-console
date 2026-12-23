@@ -18,6 +18,7 @@ export function PageFailed({ error, fillsScreen = false }: Props) {
   const router = useRouter();
   const { reset } = useQueryErrorResetBoundary();
   const traceId = referenceOf(error);
+
   return (
     <PageMessage
       fillsScreen={fillsScreen}

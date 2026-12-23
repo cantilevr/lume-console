@@ -9,15 +9,17 @@ import { useRemovePhoto } from "@/features/cellar/api/use-remove-photo";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, refuse } from "@/platform/testing/api";
 
 async function renderRemovePhoto(accountId: string, wineId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+
   const { result } = renderHook(() => useRemovePhoto(accountId, wineId), { wrapper });
   await waitFor(() => expect(result.current).not.toBeNull());
+
   return { result, queryClient };
 }
 
@@ -42,7 +44,7 @@ describe("useRemovePhoto", () => {
     queryClient.setQueryData(wineQuery(accountId, wine.id).queryKey, wine);
     const sent: unknown[] = [];
     api.use(
-      http.delete(`${apiUrl}${path}/photo`, async ({ request }) => {
+      http.delete(`${API_URL}${path}/photo`, async ({ request }) => {
         sent.push(new URL(request.url).searchParams.get("version"));
         return HttpResponse.json(answered);
       }),

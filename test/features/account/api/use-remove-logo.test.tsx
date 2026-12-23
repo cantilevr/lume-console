@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { anAccount, aPageOf } from "../../../builders/account";
 import { useRemoveLogo } from "@/features/account/api/use-remove-logo";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl } from "@/platform/testing/api";
+import { api, API_URL } from "@/platform/testing/api";
 
 function renderRemove(accountId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
@@ -33,7 +33,7 @@ describe("useRemoveLogo", () => {
     const removed = { ...account, logoUrl: null, version: 5 };
     const queries: string[] = [];
     api.use(
-      http.delete(`${apiUrl}/accounts/${account.id}/logo`, ({ request }) => {
+      http.delete(`${API_URL}/accounts/${account.id}/logo`, ({ request }) => {
         queries.push(new URL(request.url).search);
         return HttpResponse.json(removed);
       }),

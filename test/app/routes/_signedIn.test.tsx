@@ -7,7 +7,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { aPageOf } from "../../builders/account";
 import { aMe } from "../../builders/identity";
 import { aPerson } from "../../builders/people";
-import { pendingMinMs, pendingMs } from "@/platform/loading/use-delayed-pending";
+import { PENDING_MIN_MS, PENDING_MS } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
@@ -15,6 +15,7 @@ import { renderRoute } from "@/platform/testing/render-route";
 function watchSpinner() {
   let shownAt: number | null = null;
   let hiddenAt: number | null = null;
+
   const observer = new MutationObserver(() => {
     const shown = document.querySelector("[role=status]") !== null;
     if (shown && shownAt === null) shownAt = performance.now();
@@ -22,6 +23,7 @@ function watchSpinner() {
   });
   observer.observe(document.body, { childList: true, subtree: true });
   onTestFinished(() => observer.disconnect());
+
   return () => (shownAt !== null && hiddenAt !== null ? hiddenAt - shownAt : null);
 }
 
@@ -99,7 +101,7 @@ describe("the signed-in layout", () => {
     await screen.findByRole("status");
 
     // then
-    expect(performance.now() - opened).toBeGreaterThanOrEqual(pendingMs);
+    expect(performance.now() - opened).toBeGreaterThanOrEqual(PENDING_MS);
   });
 
   it("shows the spinner from 300 ms until you are known", async () => {
@@ -130,7 +132,7 @@ describe("the signed-in layout", () => {
 
     // then
     await waitFor(() => expect(shownFor()).not.toBeNull());
-    expect(shownFor()).toBeGreaterThanOrEqual(pendingMinMs - 1);
+    expect(shownFor()).toBeGreaterThanOrEqual(PENDING_MIN_MS - 1);
   });
 
   it("shows Couldn't reach lume when you get no answer", async () => {

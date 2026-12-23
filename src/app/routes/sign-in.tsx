@@ -20,10 +20,12 @@ export const Route = createFileRoute("/sign-in")({
     if (holdSignInToken(location.hash)) {
       throw redirect({ to: "/sign-in", search: { authorization }, replace: true });
     }
+
     const signInToken = heldSignInToken();
     if (!signInToken && (await isSignedIn(context.queryClient))) {
       throw redirect(landingAfterSignIn(authorization));
     }
+
     return { signInToken };
   },
   head: () => ({ meta: [{ title: `${i18next.t("signInPage", { ns: "identity" })} · lume` }] }),

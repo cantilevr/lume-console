@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { aMe } from "../../builders/identity";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 
 const sent: Sentry.ErrorEvent[] = [];
 
@@ -75,7 +75,7 @@ describe("makeQueryClient", () => {
   it("sends an answer Console couldn't read to Sentry", async () => {
     // given
     const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
-    api.use(http.get(`${apiUrl}/identity/me`, () => HttpResponse.text("not JSON")));
+    api.use(http.get(`${API_URL}/identity/me`, () => HttpResponse.text("not JSON")));
 
     // when
     const query = queryClient.query({ queryKey: getGetMeQueryKey(), queryFn: () => getMe() });

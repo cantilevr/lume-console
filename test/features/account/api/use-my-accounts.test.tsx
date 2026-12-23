@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { anAccount, aPageOf } from "../../../builders/account";
 import { useMyAccounts } from "@/features/account/api/use-my-accounts";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl } from "@/platform/testing/api";
+import { api, API_URL } from "@/platform/testing/api";
 
 describe("useMyAccounts", () => {
   it("reads every page of your accounts, 200 at a time, in the API's order, as account's model", async () => {
@@ -15,7 +15,7 @@ describe("useMyAccounts", () => {
     const casa = anAccount({ name: "Casa Ferreira" });
     const asked: string[] = [];
     api.use(
-      http.get(`${apiUrl}/accounts`, ({ request }) => {
+      http.get(`${API_URL}/accounts`, ({ request }) => {
         const query = new URL(request.url).searchParams;
         asked.push(query.toString());
         return HttpResponse.json(

@@ -39,6 +39,7 @@ function AccountRoute() {
 function AccountFailure({ error }: ErrorComponentProps) {
   const router = useRouter();
   const isOwnFailure = Route.useMatch().status === "error";
+
   if (!isOwnFailure) throw error;
   if (isSignedOut(error)) return null;
   if (isNoAccessToAccount(error)) return <AccountNoAccessPage />;

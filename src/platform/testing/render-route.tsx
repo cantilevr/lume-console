@@ -4,7 +4,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { StrictMode } from "react";
-import { answer, api, apiUrl } from "./api";
+import { answer, api, API_URL } from "./api";
 import { accessChanged, endSession, makeRouter } from "@/app/router";
 import { makeQueryClient } from "@/platform/api/query-client";
 
@@ -19,6 +19,7 @@ type Options = {
 
 export function renderRoute(path: string, { as }: Options = {}) {
   if (as) signIn(as);
+
   const queryClient = makeQueryClient({
     onSessionEnded: (signInHref) => endSession(router, signInHref),
     onAccessChanged: (changed) => accessChanged(router, changed),
@@ -31,6 +32,7 @@ export function renderRoute(path: string, { as }: Options = {}) {
       </QueryClientProvider>
     </StrictMode>,
   );
+
   return { router, queryClient };
 }
 
@@ -46,7 +48,7 @@ function signIn({ me, accounts }: Person) {
 }
 
 function noWinesCounted(accountId: string) {
-  return http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, ({ request }) => {
+  return http.get(`${API_URL}/accounts/${accountId}/cellar/wines`, ({ request }) => {
     const query = new URL(request.url).searchParams;
     if (query.get("limit") !== "1" || query.get("count") !== "true") return undefined;
     return HttpResponse.json({ items: [], next: null, total: 0 });

@@ -24,9 +24,9 @@ import { TextField } from "@/platform/forms/text-field";
 import { TranslatedField } from "@/platform/forms/translated-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
 
-export const accountId = "0f8fad5b-d9cb-469f-a165-70867728950e";
+export const ACCOUNT_ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
 
-export const winesPath = `/accounts/${accountId}/cellar/wines`;
+export const WINES_PATH = `/accounts/${ACCOUNT_ID}/cellar/wines`;
 
 const empty: AddWineRequest = {
   producer: null,
@@ -66,9 +66,10 @@ function AddingForm({ onAdded, offers }: Props) {
   const form = useLumeForm({
     schema: schemas.AddWineBody,
     defaults: { ...empty, offers: offers ?? [] },
-    action: { run: (values) => addWine(accountId, values), pending: false },
+    action: { run: (values) => addWine(ACCOUNT_ID, values), pending: false },
     adds: { onAdded },
   });
+
   return (
     <LumeForm form={form}>
       <TextField form={form} name="producer" label="Producer" />
@@ -113,6 +114,8 @@ export function renderAddingForm({ onAdded = () => {}, offers }: Partial<Props> 
     routeTree: root.addChildren([formRoute, elsewhere]),
     history: createMemoryHistory({ initialEntries: ["/form"] }),
   });
+
   render(<RouterProvider router={router} />);
+
   return { router };
 }

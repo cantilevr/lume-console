@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest";
 import { heightOf, pointers, setPointer } from "./control-height";
 import { CopyableField } from "@/ui/copyable-field";
 
-const value = "https://api.lumeserve.com/mcp";
+const VALUE = "https://api.lumeserve.com/mcp";
 
 function renderField() {
   return render(
-    <CopyableField label="Address" value={value} copyLabel="Copy" copiedLabel="Copied" />,
+    <CopyableField label="Address" value={VALUE} copyLabel="Copy" copiedLabel="Copied" />,
   );
 }
 
@@ -20,7 +20,7 @@ describe("CopyableField", () => {
 
     // then
     const field = screen.getByRole<HTMLInputElement>("textbox", { name: "Address" });
-    expect(field.value).toBe(value);
+    expect(field.value).toBe(VALUE);
     expect(field.readOnly).toBe(true);
   });
 
@@ -33,7 +33,7 @@ describe("CopyableField", () => {
     await user.click(screen.getByRole("button", { name: "Copy" }));
 
     // then
-    expect(await navigator.clipboard.readText()).toBe(value);
+    expect(await navigator.clipboard.readText()).toBe(VALUE);
     expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
   });
 });

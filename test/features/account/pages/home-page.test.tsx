@@ -5,16 +5,17 @@ import { anAccount } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
 
 function askedForWines(accountId: string) {
   const asked: string[] = [];
   const record = ({ request }: { request: Request }) => {
-    if (request.url.startsWith(`${apiUrl}/accounts/${accountId}/cellar/wines`)) {
+    if (request.url.startsWith(`${API_URL}/accounts/${accountId}/cellar/wines`)) {
       asked.push(request.url);
     }
   };
+
   api.events.on("request:start", record);
   onTestFinished(() => api.events.removeListener("request:start", record));
   return asked;

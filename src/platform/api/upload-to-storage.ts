@@ -1,8 +1,8 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 
-const uploadTimeoutMs = 60_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
 
-export async function uploadToStorage(url: string, file: File, timeoutMs = uploadTimeoutMs) {
+export async function uploadToStorage(url: string, file: File, timeoutMs = UPLOAD_TIMEOUT_MS) {
   const response = await put(url, file, timeoutMs);
   if (!response.ok) throw noAnswer(response.status);
 }

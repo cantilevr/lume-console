@@ -20,7 +20,7 @@ import { keepFocusIn } from "@/platform/document/keep-focus-in";
 import { useFocusAfterRemoving } from "@/platform/document/use-focus-after-removing";
 import { failureOf } from "@/platform/errors/failure-of";
 import { Reference } from "@/platform/errors/reference";
-import { savedMs, useSavedFor } from "@/platform/forms/use-saved-for";
+import { SAVED_MS, useSavedFor } from "@/platform/forms/use-saved-for";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
 import { Button } from "@/ui/button";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
@@ -44,7 +44,7 @@ type Props =
 const fileCodes = ["cellar.sheet.wrong_type", "cellar.sheet.too_large"];
 
 // 10 MB takes longer than a photo on a slow line.
-const sheetUploadTimeoutMs = 120_000;
+const SHEET_UPLOAD_TIMEOUT_MS = 120_000;
 
 export function SheetField(props: Props) {
   const { t } = useTranslation("cellar");
@@ -186,7 +186,7 @@ function useSheet(accountId: string, wine: Wine, onChanged: OnChanged | undefine
   const [isUploading, setIsUploading] = useState(false);
   const [problem, setProblem] = useState<FileProblem | null>(null);
   const [isAsking, setIsAsking] = useState(false);
-  const { isSaved, showSaved, hideSaved } = useSavedFor(savedMs, isUploading);
+  const { isSaved, showSaved, hideSaved } = useSavedFor(SAVED_MS, isUploading);
   const afterRemoving = useFocusAfterRemoving(wine.sheetUrl === null);
 
   async function upload(file: File) {
@@ -196,11 +196,12 @@ function useSheet(accountId: string, wine: Wine, onChanged: OnChanged | undefine
       setProblem(fileRefusal(checked.refusal, file));
       return;
     }
+
     keepFocusIn(afterRemoving.group.current);
     setIsUploading(true);
     try {
       const { url, key } = await prepare.run(checked.upload);
-      await uploadToStorage(url, file, sheetUploadTimeoutMs);
+      await uploadToStorage(url, file, SHEET_UPLOAD_TIMEOUT_MS);
       await change.run(key);
       showSaved();
     } catch (error) {
@@ -230,11 +231,13 @@ function useSheet(accountId: string, wine: Wine, onChanged: OnChanged | undefine
       toast(t("changedElsewhere"));
       return;
     }
+
     const fileCode = error.fields.find((refusal) => fileCodes.includes(refusal.code))?.code;
     if (fileCode && file) {
       setProblem(fileRefusal(fileCode, file));
       return;
     }
+
     const failure = failureOf(error, {
       unreachable: failed,
       bug: platformText("consoleBug"),

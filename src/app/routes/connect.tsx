@@ -24,6 +24,7 @@ export const Route = createFileRoute("/connect")({
     if (request.kind === "pending") {
       await loadYouOrSignIn(context.queryClient, signInHrefFor(request.authorizationId));
     }
+
     return { request };
   },
   loader: ({ context }) => loadConnect(context.queryClient, context.request),

@@ -14,6 +14,7 @@ type Props = {
 export function AccountShell({ accountId, children }: Props) {
   const { t } = useTranslation("shell");
   const pathname = useLocation({ select: (location) => location.pathname });
+
   return (
     <AppShell
       header={<AccountSwitcher accountId={accountId} />}

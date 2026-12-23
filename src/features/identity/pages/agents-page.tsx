@@ -105,6 +105,7 @@ function neighbourOf(agents: ConnectedAgent[], agent: ConnectedAgent) {
 function toastFailure(error: unknown, failed: string) {
   if (!isApiFailure(error)) throw error;
   if (isAccessChanged(error)) return;
+
   const reference = referenceOf(error);
   toast(failed, { description: reference && <Reference traceId={reference} align="start" /> });
 }

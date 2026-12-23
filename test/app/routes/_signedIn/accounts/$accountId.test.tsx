@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { anAccount } from "../../../../builders/account";
 import { aMe } from "../../../../builders/identity";
 import { aPerson } from "../../../../builders/people";
-import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 describe("an account's route", () => {
@@ -29,7 +29,7 @@ describe("an account's route", () => {
     api.use(
       answer("get", "/identity/me", aMe()),
       answer("get", "/accounts", { items: [account], next: null, total: null }),
-      http.get(`${apiUrl}/accounts/${account.id}`, async () => {
+      http.get(`${API_URL}/accounts/${account.id}`, async () => {
         await delay(2000);
         return HttpResponse.json(account);
       }),
@@ -64,7 +64,7 @@ describe("an account's route", () => {
     // given
     const asked: string[] = [];
     api.use(
-      http.get(`${apiUrl}/accounts/:accountId`, ({ params }) => {
+      http.get(`${API_URL}/accounts/:accountId`, ({ params }) => {
         asked.push(String(params.accountId));
         return HttpResponse.json({});
       }),

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useAccount, useReloadAccount } from "@/features/account/api/use-account";
 import { claimAddressSchema, useClaimAddress } from "@/features/account/api/use-claim-address";
 import {
+  ADDRESS_PREFIX,
   AddressField,
-  addressPrefix,
   sharedLinkOf,
 } from "@/features/account/components/address-field";
 import type { Account } from "@/features/account/model/account";
@@ -67,12 +67,14 @@ function AddressForm({ accountId }: Props) {
       void form.submit(event);
       return;
     }
+
     event.preventDefault();
     if (!(await form.methods.trigger())) {
       void form.submit();
       return;
     }
-    setOldLink(`${addressPrefix}${saved}`);
+
+    setOldLink(`${ADDRESS_PREFIX}${saved}`);
     setIsAsking(true);
   }
 
@@ -125,6 +127,7 @@ type LinkLinesProps = PageProps & {
 function LinkLines({ accountId, modules, asValue }: LinkLinesProps) {
   const { address, whatsapp } = useAccount(accountId);
   const { hasModule } = useAccess();
+
   if (address === null) return null;
   const link = sharedLinkOf(address);
 

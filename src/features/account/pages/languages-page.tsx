@@ -77,6 +77,7 @@ function LanguagesForm({ accountId, modules }: Props) {
       void form.submit(event);
       return;
     }
+
     event.preventDefault();
     setCounts(await form.hold(() => countsOf(unticked)));
     setRemoved(unticked);
@@ -87,6 +88,7 @@ function LanguagesForm({ accountId, modules }: Props) {
     const asked = modules.flatMap(({ product, namedOnlyIn }) =>
       namedOnlyIn && hasModule(product) ? [{ product, namedOnlyIn }] : [],
     );
+
     return Promise.all(
       asked.map(async ({ product, namedOnlyIn }) => ({
         product,

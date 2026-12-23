@@ -15,10 +15,12 @@ function aRefusal(code: string) {
 async function loaded(accountId: string, wine = aWine()) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   const path = `/accounts/${accountId}/cellar/wines/${wine.id}`;
+
   api.use(answer("get", path, wine));
   api.use(answer("get", `/accounts/${accountId}/cellar/wines`, aPageOf([wine])));
   await queryClient.query(wineQuery(accountId, wine.id));
   await queryClient.infiniteQuery(winesQuery(accountId));
+
   return { queryClient, wine, path };
 }
 

@@ -9,7 +9,7 @@ import { aMe, anAuthorization } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { rememberLastAccount } from "@/features/account/storage/last-account";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
 
 const connectable = (name: string) =>
@@ -23,9 +23,9 @@ function answerAuthorization(authorization = anAuthorization()) {
 function answerAllow(accountId: string) {
   const sent: unknown[] = [];
   api.use(
-    http.post(`${apiUrl}/accounts/${accountId}/identity/agents`, async ({ request }) => {
+    http.post(`${API_URL}/accounts/${accountId}/identity/agents`, async ({ request }) => {
       sent.push(await request.json());
-      return HttpResponse.json({ redirectTo: agentAddress }, { status: 201 });
+      return HttpResponse.json({ redirectTo: AGENT_ADDRESS }, { status: 201 });
     }),
   );
   return sent;
@@ -34,19 +34,20 @@ function answerAllow(accountId: string) {
 function answerDenial(authorizationId: string) {
   const denials = { count: 0 };
   api.use(
-    http.post(`${apiUrl}/identity/authorizations/${authorizationId}/denial`, () => {
+    http.post(`${API_URL}/identity/authorizations/${authorizationId}/denial`, () => {
       denials.count += 1;
-      return HttpResponse.json({ redirectTo: agentAddress });
+      return HttpResponse.json({ redirectTo: AGENT_ADDRESS });
     }),
   );
   return denials;
 }
 
-const agentAddress = "http://127.0.0.1:33418/callback?code=a-code&state=xyz";
+const AGENT_ADDRESS = "http://127.0.0.1:33418/callback?code=a-code&state=xyz";
 
 function watchCalls() {
   const calls: string[] = [];
   const onCall = ({ request }: { request: Request }) => calls.push(new URL(request.url).pathname);
+
   api.events.on("request:start", onCall);
   onTestFinished(() => api.events.removeListener("request:start", onCall));
   return calls;
@@ -276,7 +277,7 @@ describe("Connect an agent", () => {
     const me = aMe({ language: "en" });
     const sent: unknown[] = [];
     api.use(
-      http.patch(`${apiUrl}/identity/me`, async ({ request }) => {
+      http.patch(`${API_URL}/identity/me`, async ({ request }) => {
         const body = await request.json();
         sent.push(body);
         return HttpResponse.json({ ...me, language: "pt" });
@@ -303,7 +304,7 @@ describe("Connect an agent", () => {
     const me = aMe({ language: "en" });
     api.use(
       refuse("get", `/identity/authorizations/${id}`, 422, "identity.authorization.expired"),
-      http.patch(`${apiUrl}/identity/me`, () => HttpResponse.json({ ...me, language: "pt" })),
+      http.patch(`${API_URL}/identity/me`, () => HttpResponse.json({ ...me, language: "pt" })),
     );
     const user = userEvent.setup();
     renderRoute(`/connect?authorization=${id}`, { as: aPerson({ me }) });
@@ -434,7 +435,7 @@ describe("Connect an agent", () => {
     const authorization = answerAuthorization();
     const person = anOwner();
     const held = answerOnRelease("post", `/accounts/${person.accounts[0].id}/identity/agents`, {
-      redirectTo: agentAddress,
+      redirectTo: AGENT_ADDRESS,
     });
     api.use(held.handler);
     const user = userEvent.setup();

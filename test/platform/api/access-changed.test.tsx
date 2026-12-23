@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { anAccount } from "../../builders/account";
 import { anOwner } from "../../builders/people";
 import { reloadAccessOn403 } from "@/platform/api/access-changed";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function refusal(status: number, code: string) {
@@ -21,6 +21,7 @@ function refusal(status: number, code: string) {
 
 function withAccounts(...accounts: AccountResponse[]) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   const loads = accounts.map((account) => {
     const load = vi.fn().mockResolvedValue({ ...account });
     queryClient.setQueryDefaults(getGetAccountQueryKey(account.id), {
@@ -30,9 +31,11 @@ function withAccounts(...accounts: AccountResponse[]) {
     queryClient.setQueryData(getGetAccountQueryKey(account.id), account);
     return load;
   });
+
   const loadMe = vi.fn().mockResolvedValue({});
   queryClient.setQueryDefaults(getGetMeQueryKey(), { queryFn: loadMe });
   queryClient.setQueryData(getGetMeQueryKey(), {});
+
   return { queryClient, loads, loadMe };
 }
 
@@ -150,7 +153,7 @@ describe("your access changing while you're in", () => {
     await vi.waitFor(() => expect(router.state.status).toBe("idle"));
     api.use(
       refuse("patch", "/identity/me", 403, "access.denied"),
-      http.get(`${apiUrl}/accounts/${account.id}`, () => {
+      http.get(`${API_URL}/accounts/${account.id}`, () => {
         loads += 1;
         return HttpResponse.json({ ...account, permissions: [] });
       }),

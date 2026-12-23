@@ -21,9 +21,9 @@ import { FormActions } from "@/platform/forms/form-actions";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { TextField } from "@/platform/forms/text-field";
 import { useLumeForm } from "@/platform/forms/use-lume-form";
-import { api, apiUrl } from "@/platform/testing/api";
+import { api, API_URL } from "@/platform/testing/api";
 
-export const accountId = "0f8fad5b-d9cb-469f-a165-70867728950e";
+export const ACCOUNT_ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
 
 export const starting = { name: "Casa Ferreira", whatsapp: "+351 912 345 678", version: 3 };
 
@@ -41,9 +41,10 @@ function EditingForm({ sends, inTurn }: Props) {
   const form = useLumeForm({
     schema: schemas.ChangeAccountDetailsBody,
     defaults: starting,
-    action: { run: (values) => changeAccountDetails(accountId, values), pending: false, inTurn },
-    edits: { valuesOf, loadLatest: async () => valuesOf(await getAccount(accountId)), sends },
+    action: { run: (values) => changeAccountDetails(ACCOUNT_ID, values), pending: false, inTurn },
+    edits: { valuesOf, loadLatest: async () => valuesOf(await getAccount(ACCOUNT_ID)), sends },
   });
+
   return (
     <LumeForm form={form}>
       <TextField form={form} name="name" label="Name" />
@@ -92,13 +93,15 @@ export function renderEditingForm({ sends, inTurn }: Props = {}) {
     routeTree: root.addChildren([formRoute, elsewhere]),
     history: createMemoryHistory({ initialEntries: ["/form"] }),
   });
+
   render(<RouterProvider router={router} />);
+
   return { router };
 }
 
 export function anAnswer(account: Partial<AccountResponse> = {}): AccountResponse {
   return {
-    id: accountId,
+    id: ACCOUNT_ID,
     name: "Casa Ferreira",
     languages: ["pt"],
     logoUrl: null,
@@ -113,11 +116,13 @@ export function anAnswer(account: Partial<AccountResponse> = {}): AccountRespons
 
 export function recordSaves(answers: AccountResponse[] = [anAnswer()]) {
   const sent: unknown[] = [];
+
   api.use(
-    http.patch(`${apiUrl}/accounts/${accountId}`, async ({ request }) => {
+    http.patch(`${API_URL}/accounts/${ACCOUNT_ID}`, async ({ request }) => {
       sent.push(await request.json());
       return HttpResponse.json(answers[Math.min(sent.length, answers.length) - 1]);
     }),
   );
+
   return sent;
 }

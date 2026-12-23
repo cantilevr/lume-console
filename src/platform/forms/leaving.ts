@@ -21,8 +21,10 @@ export function useAskedToLeave(isChanged: boolean) {
 
   useEffect(() => {
     if (!isChanged) return;
+
     const ask: Ask = () =>
       new Promise((resolve) => setQuestion(answering(resolve, () => setQuestion(null))));
+
     unsavedForms.add(ask);
     return () => {
       unsavedForms.delete(ask);

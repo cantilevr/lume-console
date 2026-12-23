@@ -38,8 +38,10 @@ async function renderChange(accountId: string, wineId: string) {
       <RouterProvider router={routerShowing(children)} />
     </QueryClientProvider>
   );
+
   const { result } = renderHook(() => useChangeWine(accountId, wineId), { wrapper });
   await waitFor(() => expect(result.current).not.toBeNull());
+
   return { result, queryClient };
 }
 

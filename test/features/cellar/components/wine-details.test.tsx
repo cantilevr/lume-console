@@ -40,8 +40,10 @@ async function valuesOf(
   const [account] = reader.accounts;
   const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
   api.use(answer("get", path, wine));
+
   renderRoute(path, { as: { ...reader, me: aMe({ language }) } });
   const values = await screen.findAllByRole("definition");
+
   return new Map(values.map((value) => [value.previousElementSibling?.textContent ?? "", value]));
 }
 

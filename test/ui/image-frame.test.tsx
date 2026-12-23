@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ImageFrame } from "@/ui/image-frame";
 
-const wide =
+const WIDE =
   "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%2250%22%3E%3Crect%20width%3D%22200%22%20height%3D%2250%22%2F%3E%3C%2Fsvg%3E";
 
 function frame(container: HTMLElement) {
@@ -39,7 +39,7 @@ describe("ImageFrame", () => {
 
   it("fits the image whole inside an 80px square", async () => {
     // when
-    const { container } = render(<ImageFrame src={wide} name="Casa Ferreira" />);
+    const { container } = render(<ImageFrame src={WIDE} name="Casa Ferreira" />);
 
     // then
     const image = container.querySelector("img");
@@ -51,7 +51,7 @@ describe("ImageFrame", () => {
 
   it("dims the image under a spinner while it's busy", () => {
     // when
-    const { container } = render(<ImageFrame src={wide} name="Casa Ferreira" isBusy />);
+    const { container } = render(<ImageFrame src={WIDE} name="Casa Ferreira" isBusy />);
 
     // then
     const image = container.querySelector("img");

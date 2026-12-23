@@ -6,8 +6,8 @@ import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { answerWineCounts, type Counts } from "../../../builders/wine";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
-import { staleTime } from "@/platform/api/query-client";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { STALE_TIME } from "@/platform/api/query-client";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
 
 function anOwnerWithCellar(): Person {
@@ -25,8 +25,9 @@ function holdWineCounts(accountId: string, counts: Counts) {
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
+
   api.use(
-    http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
+    http.get(`${API_URL}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
       isAsked = true;
       await released;
       const status = new URL(request.url).searchParams.get("status");
@@ -34,13 +35,14 @@ function holdWineCounts(accountId: string, counts: Counts) {
       return HttpResponse.json({ items: [], next: null, total });
     }),
   );
+
   return { wasAsked: () => isAsked, release };
 }
 
 function comeBackToTheTabLater() {
   vi.useFakeTimers({ toFake: ["Date"] });
   onTestFinished(() => void vi.useRealTimers());
-  vi.setSystemTime(Date.now() + staleTime + 1);
+  vi.setSystemTime(Date.now() + STALE_TIME + 1);
   document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
 }
 

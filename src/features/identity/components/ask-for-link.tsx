@@ -46,7 +46,9 @@ export function AskForLink({
     unreachableText: t("linkRequestFailed"),
   });
   const showsSpinner = useDelayedPending(form.isSaving);
+
   useFocusOnEmail(form, focusesEmail);
+
   const titleRef = useFocusOnMount<HTMLHeadingElement>();
   const header = isDead
     ? { icon: <CircleAlert />, title: t("deadTitle"), titleRef, description: t("deadBody") }
@@ -87,6 +89,7 @@ export function AskForLink({
 
 function useFocusOnEmail(form: LumeFormState<SignInLinkRequest>, focusesEmail: boolean) {
   const { setFocus } = form.methods;
+
   useEffect(() => {
     if (focusesEmail) setFocus("email");
   }, [setFocus, focusesEmail]);

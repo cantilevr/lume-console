@@ -17,7 +17,7 @@ type Props = {
   onClear: () => void;
 };
 
-const all = "ALL";
+const ALL = "ALL";
 
 const textFields: SuggestField[] = ["producer", "region", "grape"];
 
@@ -28,10 +28,10 @@ export function WineFilters({ accountId, filters, onFiltersChange, onClear }: Pr
       <ToggleGroup
         label={t("status")}
         variant="outline"
-        value={filters.status ?? all}
+        value={filters.status ?? ALL}
         onValueChange={(chosen) => onFiltersChange({ status: wineStatusOf(chosen) })}
       >
-        <ToggleGroupItem value={all}>{t("all")}</ToggleGroupItem>
+        <ToggleGroupItem value={ALL}>{t("all")}</ToggleGroupItem>
         <ToggleGroupItem value="DRAFT">{t("drafts")}</ToggleGroupItem>
         <ToggleGroupItem value="PUBLISHED">{t("published")}</ToggleGroupItem>
       </ToggleGroup>

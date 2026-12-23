@@ -7,12 +7,13 @@ import { describe, expect, it, vi } from "vitest";
 import { aMe } from "../../../builders/identity";
 import { useSignOut } from "@/features/identity/api/use-sign-out";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 
 function renderUseSignOut() {
   const onSessionEnded = vi.fn();
   const queryClient = makeQueryClient({ onSessionEnded, onAccessChanged: vi.fn() });
   queryClient.setQueryData(getGetMeQueryKey(), aMe());
+
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -33,7 +34,7 @@ describe("useSignOut", () => {
     // given
     let ended = false;
     api.use(
-      http.delete(`${apiUrl}/identity/sessions/current`, () => {
+      http.delete(`${API_URL}/identity/sessions/current`, () => {
         ended = true;
         return new HttpResponse(null, { status: 204 });
       }),

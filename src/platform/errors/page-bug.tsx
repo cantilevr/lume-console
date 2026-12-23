@@ -11,7 +11,9 @@ type Props = {
 
 export function PageBug({ error }: Props) {
   const { t } = useTranslation("platform");
+
   useEffect(() => reportBug(error), [error]);
+
   return (
     <PageMessage
       isPageTitle

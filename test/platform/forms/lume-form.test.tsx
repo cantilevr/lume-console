@@ -18,6 +18,7 @@ function EmailForm({ run, onSubmit }: Props) {
     defaults: { email: "" },
     action: { run, pending: false },
   });
+
   return (
     <LumeForm form={form} onSubmit={onSubmit}>
       <TextField form={form} name="email" label="Email" />

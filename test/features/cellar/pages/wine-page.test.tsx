@@ -7,10 +7,10 @@ import { aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
-import { staleTime } from "@/platform/api/query-client";
-import { pendingMs } from "@/platform/loading/use-delayed-pending";
+import { STALE_TIME } from "@/platform/api/query-client";
+import { PENDING_MS } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const crasto = {
@@ -40,12 +40,13 @@ function anOwnerWithCellar() {
 function recordChanges(accountId: string, wine: WineResponse) {
   const sent: ChangeWineRequest[] = [];
   api.use(
-    http.put(`${apiUrl}/accounts/${accountId}/cellar/wines/${wine.id}`, async ({ request }) => {
+    http.put(`${API_URL}/accounts/${accountId}/cellar/wines/${wine.id}`, async ({ request }) => {
       const change = (await request.json()) as ChangeWineRequest;
       sent.push(change);
       return HttpResponse.json({ ...wine, ...change, version: change.version + 1 });
     }),
   );
+
   return sent;
 }
 
@@ -53,19 +54,22 @@ async function openWine(wine = aWine(crasto)) {
   const { owner, account } = anOwnerWithCellar();
   const user = userEvent.setup();
   const path = `/accounts/${account.id}/cellar/wines/${wine.id}`;
+
   api.use(answer("get", path, wine));
   const { router } = renderRoute(path, { as: owner });
+
   return { user, router, account, wine, path };
 }
 
 function removes(path: string) {
   const sent: string[] = [];
   api.use(
-    http.delete(`${apiUrl}${path}`, ({ request }) => {
+    http.delete(`${API_URL}${path}`, ({ request }) => {
       sent.push(new URL(request.url).search);
       return new HttpResponse(null, { status: 204 });
     }),
   );
+
   return sent;
 }
 
@@ -80,31 +84,33 @@ const complete = { ...crasto, missing: [] };
 function publishes(path: string, wine: WineResponse) {
   const sent: unknown[] = [];
   api.use(
-    http.put(`${apiUrl}${path}/published`, async ({ request }) => {
+    http.put(`${API_URL}${path}/published`, async ({ request }) => {
       const body = (await request.json()) as { version: number };
       sent.push(body);
       return HttpResponse.json({ ...wine, status: "PUBLISHED", version: body.version + 1 });
     }),
   );
+
   return sent;
 }
 
 function unpublishes(path: string, wine: WineResponse) {
   const sent: string[] = [];
   api.use(
-    http.delete(`${apiUrl}${path}/published`, ({ request }) => {
+    http.delete(`${API_URL}${path}/published`, ({ request }) => {
       const version = Number(new URL(request.url).searchParams.get("version"));
       sent.push(new URL(request.url).search);
       return HttpResponse.json({ ...wine, status: "DRAFT", version: version + 1 });
     }),
   );
+
   return sent;
 }
 
 function comeBackToTheTabLater() {
   vi.useFakeTimers({ toFake: ["Date"] });
   onTestFinished(() => void vi.useRealTimers());
-  vi.setSystemTime(Date.now() + staleTime + 1);
+  vi.setSystemTime(Date.now() + STALE_TIME + 1);
   document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
 }
 
@@ -466,7 +472,7 @@ describe("A wine", () => {
         within(dialog).getByRole("button", { name: "Remove" }).querySelector("[data-slot=spinner]"),
       ).not.toBeNull(),
     );
-    await act(() => new Promise((resolve) => setTimeout(resolve, pendingMs)));
+    await act(() => new Promise((resolve) => setTimeout(resolve, PENDING_MS)));
     expect(
       within(screen.getByRole("alertdialog", { name: "Remove this wine?" }))
         .getByRole("button", { name: "Remove" })
@@ -487,10 +493,10 @@ describe("A wine", () => {
     const dialog = await askToRemove(user);
     const record = ({ request }: { request: Request }) => {
       const { pathname } = new URL(request.url);
-      if (pathname === new URL(`${apiUrl}/accounts/${account.id}/cellar/wines`).pathname) {
+      if (pathname === new URL(`${API_URL}/accounts/${account.id}/cellar/wines`).pathname) {
         isListAsked = true;
       }
-      if (request.method === "GET" && pathname === new URL(`${apiUrl}${path}`).pathname) {
+      if (request.method === "GET" && pathname === new URL(`${API_URL}${path}`).pathname) {
         isWineAskedAgain = true;
       }
     };
@@ -599,6 +605,7 @@ describe("A wine", () => {
     expect(await screen.findByLabelText("Producer")).toBeDefined();
     expect(screen.queryByRole("button", { name: "More" })).toBeNull();
   });
+
   it("names what a draft is missing, and holds Publish off until it's saved complete", async () => {
     // when
     await openWine(aWine({ ...crasto, missing: ["producer", "alcohol", "offers"] }));

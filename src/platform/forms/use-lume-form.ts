@@ -15,7 +15,7 @@ import {
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
-import { savedMs, useSavedFor } from "./use-saved-for";
+import { SAVED_MS, useSavedFor } from "./use-saved-for";
 import { isAccessChanged } from "@/platform/api/access-changed";
 import { failureOf, isOnFields, pathOf } from "@/platform/errors/failure-of";
 import type { Failure } from "@/platform/errors/form-alert";
@@ -98,6 +98,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const [isLoadingLatest, setIsLoadingLatest] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isHeld, setIsHeld] = useState(false);
+
   const methods = useForm<Values, unknown, Values>({
     mode: "onBlur",
     reValidateMode: "onSubmit",
@@ -107,9 +108,12 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
   const typed = useWatch({ control: methods.control });
   const isChanged =
     (edits !== undefined || adds !== undefined) && changedNames(typed, start).length > 0;
-  const { isSaved, showSaved } = useSavedFor(savedMs, isChanged);
+  const { isSaved, showSaved } = useSavedFor(SAVED_MS, isChanged);
+
   useAlertGoesAsYouType(methods, setFailure);
+
   useErrorsCheckedAsYouType(methods);
+
   const setIsFocusingFirst = useFocusFirstField(methods, fieldNames(start)[0]);
 
   function startFrom(values: DefaultValues<Values>) {
@@ -128,6 +132,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
       const inTurn = action.inTurn ?? ((work: () => Promise<Answer>) => work());
       const answer = await inTurn(() => action.run(sentOf(values)));
       if (adds) await adds.onAdded(answer);
+
       if (!edits) return true;
       startFrom(edits.valuesOf(answer));
       showSaved();
@@ -135,6 +140,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     } catch (error) {
       if (!(error instanceof LumeApiError)) throw error;
       if (isAccessChanged(error)) return false;
+
       if (isOnFields(error, fieldNames(defaults))) showUnderFields(methods, error);
       else if (edits && error.code === "conflict.stale") setFailure(staleOf(edits, error));
       else setFailure({ ...failureOf(error, sentences()), link: linkFor?.(error) });
@@ -217,6 +223,7 @@ export function useLumeForm<Schema extends RequestSchema, Answer>({
     );
     const path = firstErrorPath(errors, fieldNames(start));
     if (path === undefined) return;
+
     focusDeepest(methods, path);
     await afterFocus();
   }
@@ -310,6 +317,7 @@ function withChecks<Values extends FieldValues>(
     const result = await resolver(values, context, options);
     const refusals = checks(values);
     if (refusals.length === 0) return result;
+
     const errors = { ...result.errors } as FieldErrors<Values>;
     refusals
       .filter((refusal) => get(errors, pathOf(refusal.field)) === undefined)
@@ -422,12 +430,12 @@ function showUnderFields<Values extends FieldValues>(
   focusDeepest(methods, pathOf(error.fields[0].field));
 }
 
-// setFocus focuses in a setTimeout, and only a registered field: asked from the list down to the
-// path itself, the deepest registered field is focused last, so it keeps focus.
 function focusDeepest<Values extends FieldValues>(
   methods: UseFormReturn<Values, unknown, Values>,
   path: string,
 ) {
+  // setFocus focuses in a setTimeout, and only a registered field: asked from the list down to the
+  // path itself, the deepest registered field is focused last, so it keeps focus.
   pathsDown(path).forEach((each) => methods.setFocus(each as Path<Values>));
 }
 

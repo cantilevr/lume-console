@@ -5,9 +5,9 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { anAgent } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
-import { pendingMs } from "@/platform/loading/use-delayed-pending";
+import { PENDING_MS } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const claude = anAgent({ clientName: "Claude" });
@@ -27,8 +27,8 @@ function connected(path: string, agents: AgentResponse[]) {
   const listed = [...agents];
   const sent: { connectionId: string; idempotencyKey: string | null }[] = [];
   api.use(
-    http.get(`${apiUrl}${path}`, () => HttpResponse.json(listed)),
-    http.delete(`${apiUrl}${path}/:connectionId`, ({ params, request }) => {
+    http.get(`${API_URL}${path}`, () => HttpResponse.json(listed)),
+    http.delete(`${API_URL}${path}/:connectionId`, ({ params, request }) => {
       const connectionId = String(params.connectionId);
       sent.push({ connectionId, idempotencyKey: request.headers.get("Idempotency-Key") });
       listed.splice(
@@ -217,7 +217,7 @@ describe("Agents", () => {
     expect(within(dialog).getByRole("button", { name: "Cancel" }).hasAttribute("disabled")).toBe(
       true,
     );
-    await act(() => new Promise((resolve) => setTimeout(resolve, pendingMs)));
+    await act(() => new Promise((resolve) => setTimeout(resolve, PENDING_MS)));
     expect(
       within(dialog)
         .getByRole("button", { name: "Disconnect" })

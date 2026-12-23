@@ -8,12 +8,13 @@ import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { aWine, type BuiltWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 import type { Person } from "@/platform/testing/render-route";
 import { renderRoute } from "@/platform/testing/render-route";
 
-const storageUrl = "http://storage.lume.test/pending/accounts/sheet";
-const storedSheet = "http://files.lume.test/accounts/cellar/sheet.pdf";
+const STORAGE_URL = "http://storage.lume.test/pending/accounts/sheet";
+const STORED_SHEET = "http://files.lume.test/accounts/cellar/sheet.pdf";
+
 const sheetPermissions: Permission[] = [
   "cellar:sheets:upload",
   "cellar:sheets:change",
@@ -31,12 +32,15 @@ async function openWine(
 ) {
   const [account] = as.accounts;
   if (!account) throw new Error("a person in an account");
+
   const opened = aWine({ version: 4, ...wine });
   const path = `/accounts/${account.id}/cellar/wines/${opened.id}`;
   const user = userEvent.setup({ applyAccept: false });
+
   api.use(answer("get", path, opened));
   renderRoute(path, { as });
   await screen.findByRole("group", { name: legend });
+
   return { user, wine: opened, path, accountId: account.id };
 }
 
@@ -63,24 +67,25 @@ type Calls = { prepared: unknown[]; stored: string[]; changed: unknown[] };
 function acceptUpload(accountId: string, path: string, changed: WineResponse) {
   const calls: Calls = { prepared: [], stored: [], changed: [] };
   api.use(
-    http.post(`${apiUrl}${path}/sheet/upload`, async ({ request }) => {
+    http.post(`${API_URL}${path}/sheet/upload`, async ({ request }) => {
       calls.prepared.push(await request.json());
       return HttpResponse.json({
-        url: storageUrl,
+        url: STORAGE_URL,
         key: "pending/key",
         expiresAt: "2026-12-06T10:10:00Z",
       });
     }),
-    http.put(storageUrl, ({ request }) => {
+    http.put(STORAGE_URL, ({ request }) => {
       calls.stored.push(request.headers.get("Content-Type") ?? "");
       return new HttpResponse(null, { status: 200 });
     }),
-    http.put(`${apiUrl}${path}/sheet`, async ({ request }) => {
+    http.put(`${API_URL}${path}/sheet`, async ({ request }) => {
       calls.changed.push(await request.json());
       return HttpResponse.json(changed);
     }),
     answer("get", `/accounts/${accountId}/cellar/wines`, aPageOf([changed])),
   );
+
   return calls;
 }
 
@@ -95,13 +100,15 @@ function held(path: string, body: object, method: "put" | "post" = "put") {
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
+
   api.use(
-    http[method](`${apiUrl}${path}`, async ({ request }) => {
+    http[method](`${API_URL}${path}`, async ({ request }) => {
       sent.push((await request.json()) as { version?: number });
       await released;
       return HttpResponse.json(body);
     }),
   );
+
   return { sent, release };
 }
 
@@ -119,11 +126,11 @@ describe("SheetField", () => {
 
   it("shows the sheet as a row that opens it in a new tab, with Change and Remove", async () => {
     // when
-    await openWine({ sheetUrl: storedSheet });
+    await openWine({ sheetUrl: STORED_SHEET });
 
     // then
     const link = sheetLink();
-    expect(link?.getAttribute("href")).toBe(storedSheet);
+    expect(link?.getAttribute("href")).toBe(STORED_SHEET);
     expect(link?.getAttribute("target")).toBe("_blank");
     expect(within(sheetGroup()).getByText("PDF")).toBeDefined();
     expect(button("Change")).toBeDefined();
@@ -146,7 +153,7 @@ describe("SheetField", () => {
   });
 
   it.each([
-    ["the row, without Change or Remove", storedSheet],
+    ["the row, without Change or Remove", STORED_SHEET],
     ["Not set", null],
   ])("shows %s without the sheet's permissions", async (_, sheetUrl: string | null) => {
     // when
@@ -160,7 +167,7 @@ describe("SheetField", () => {
   });
 
   it.each([
-    ["the row", storedSheet],
+    ["the row", STORED_SHEET],
     ["Not set", null],
   ])("shows %s, without its hint, on a wine read only", async (_, sheetUrl: string | null) => {
     // when
@@ -176,14 +183,14 @@ describe("SheetField", () => {
   it("uploads a picked PDF, giving up after 120 seconds, changes the sheet, and says Saved", async () => {
     // given
     const { user, wine, path, accountId } = await openWine({ sheetUrl: null });
-    const calls = acceptUpload(accountId, path, { ...wine, sheetUrl: storedSheet, version: 5 });
+    const calls = acceptUpload(accountId, path, { ...wine, sheetUrl: STORED_SHEET, version: 5 });
     const timeout = vi.spyOn(AbortSignal, "timeout");
 
     // when
     await user.upload(fileInput(), aPdf(2048));
 
     // then
-    await waitFor(() => expect(sheetLink()?.getAttribute("href")).toBe(storedSheet));
+    await waitFor(() => expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET));
     expect(calls).toEqual({
       prepared: [{ contentType: "application/pdf", size: 2048 }],
       stored: ["application/pdf"],
@@ -196,14 +203,14 @@ describe("SheetField", () => {
   it("saves the form after a new sheet without a conflict", async () => {
     // given
     const { user, wine, path, accountId } = await openWine({ sheetUrl: null });
-    acceptUpload(accountId, path, { ...wine, sheetUrl: storedSheet, version: 5 });
+    acceptUpload(accountId, path, { ...wine, sheetUrl: STORED_SHEET, version: 5 });
     await user.upload(fileInput(), aPdf());
     await waitFor(() => expect(sheetLink()).not.toBeNull());
     const saved: { version: number }[] = [];
     api.use(
-      http.put(`${apiUrl}${path}`, async ({ request }) => {
+      http.put(`${API_URL}${path}`, async ({ request }) => {
         saved.push((await request.json()) as { version: number });
-        return HttpResponse.json({ ...wine, sheetUrl: storedSheet, version: 6 });
+        return HttpResponse.json({ ...wine, sheetUrl: STORED_SHEET, version: 6 });
       }),
     );
 
@@ -218,7 +225,7 @@ describe("SheetField", () => {
 
   it.each([
     ["a new sheet", null],
-    ["a change", storedSheet],
+    ["a change", STORED_SHEET],
   ])("shows the row uploading, with a spinner, for %s", async (_, sheetUrl: string | null) => {
     // given
     const { user, path } = await openWine({ sheetUrl });
@@ -236,7 +243,7 @@ describe("SheetField", () => {
   it("uploads a PDF dropped on the field", async () => {
     // given
     const { wine, path, accountId } = await openWine({ sheetUrl: null });
-    const calls = acceptUpload(accountId, path, { ...wine, sheetUrl: storedSheet, version: 5 });
+    const calls = acceptUpload(accountId, path, { ...wine, sheetUrl: STORED_SHEET, version: 5 });
     const drop = new Event("drop", { bubbles: true, cancelable: true });
     Object.defineProperty(drop, "dataTransfer", { value: { files: [aPdf(4096)] } });
 
@@ -250,12 +257,12 @@ describe("SheetField", () => {
 
   it("holds the sheet's buttons, and takes no drop, while the form saves", async () => {
     // given
-    const { user, wine, path } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path } = await openWine({ sheetUrl: STORED_SHEET });
     const prepared: unknown[] = [];
     const saves = answerOnRelease("put", path, { ...wine, version: 5 });
     api.use(
       saves.handler,
-      http.post(`${apiUrl}${path}/sheet/upload`, () => {
+      http.post(`${API_URL}${path}/sheet/upload`, () => {
         prepared.push({});
         return HttpResponse.json({});
       }),
@@ -279,14 +286,14 @@ describe("SheetField", () => {
 
   it("refuses a file that isn't a PDF before sending it, and the old sheet stays", async () => {
     // given
-    const { user } = await openWine({ sheetUrl: storedSheet });
+    const { user } = await openWine({ sheetUrl: STORED_SHEET });
 
     // when
     await user.upload(fileInput(), new File(["x"], "ficha.docx", { type: "application/msword" }));
 
     // then
     expect(await within(sheetGroup()).findByText("Use a PDF file.")).toBeDefined();
-    expect(sheetLink()?.getAttribute("href")).toBe(storedSheet);
+    expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET);
     expect(sheetGroup().querySelector("[data-slot=file-row][data-invalid]")).not.toBeNull();
   });
 
@@ -305,7 +312,7 @@ describe("SheetField", () => {
 
   it("names the picked file's size when the API finds it too large", async () => {
     // given
-    const { user, wine, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: STORED_SHEET });
     acceptUpload(accountId, path, wine);
     api.use(
       refuse("put", `${path}/sheet`, 422, "request.invalid", {
@@ -320,12 +327,12 @@ describe("SheetField", () => {
     expect(
       await within(sheetGroup()).findByText("Up to 10 MB. This file is 9.4 MB."),
     ).toBeDefined();
-    expect(sheetLink()?.getAttribute("href")).toBe(storedSheet);
+    expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET);
   });
 
   it("says it couldn't upload when the file never reached storage", async () => {
     // given
-    const { user, wine, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: STORED_SHEET });
     acceptUpload(accountId, path, wine);
     api.use(
       refuse("put", `${path}/sheet`, 422, "request.invalid", {
@@ -345,7 +352,7 @@ describe("SheetField", () => {
 
   it("keeps the old sheet, with the sentence and the reference, when the API fails", async () => {
     // given
-    const { user, wine, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: STORED_SHEET });
     acceptUpload(accountId, path, wine);
     api.use(
       refuse("put", `${path}/sheet`, 503, "server.unavailable", {
@@ -361,7 +368,7 @@ describe("SheetField", () => {
       await within(sheetGroup()).findByText("Couldn't upload the technical sheet. Try again."),
     ).toBeDefined();
     expect(within(sheetGroup()).getByText("4bf92f35")).toBeDefined();
-    expect(sheetLink()?.getAttribute("href")).toBe(storedSheet);
+    expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET);
   });
 
   it("reloads the wine and says so when an upload finds it changed elsewhere", async () => {
@@ -370,7 +377,7 @@ describe("SheetField", () => {
     acceptUpload(accountId, path, wine);
     api.use(
       refuse("put", `${path}/sheet`, 409, "conflict.stale"),
-      answer("get", path, { ...wine, sheetUrl: storedSheet, version: 7 }),
+      answer("get", path, { ...wine, sheetUrl: STORED_SHEET, version: 7 }),
     );
 
     // when
@@ -380,13 +387,13 @@ describe("SheetField", () => {
     expect(
       await screen.findByText("This wine was changed by someone else. Check it and try again."),
     ).toBeDefined();
-    await waitFor(() => expect(sheetLink()?.getAttribute("href")).toBe(storedSheet));
+    await waitFor(() => expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET));
     expect(within(sheetGroup()).queryByText(/Try again/)).toBeNull();
   });
 
   it("reloads the wine and says so when removing finds it changed elsewhere", async () => {
     // given
-    const { user, wine, path } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path } = await openWine({ sheetUrl: STORED_SHEET });
     const other = "http://files.lume.test/accounts/cellar/other.pdf";
     api.use(
       refuse("delete", `${path}/sheet`, 409, "conflict.stale"),
@@ -406,11 +413,11 @@ describe("SheetField", () => {
 
   it("asks before removing the sheet, then removes it, and focus goes to Upload", async () => {
     // given
-    const { user, wine, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: STORED_SHEET });
     const removed: string[] = [];
     const answered = { ...wine, sheetUrl: null, version: 5 };
     api.use(
-      http.delete(`${apiUrl}${path}/sheet`, ({ request }) => {
+      http.delete(`${API_URL}${path}/sheet`, ({ request }) => {
         removed.push(new URL(request.url).search);
         return HttpResponse.json(answered);
       }),
@@ -432,7 +439,7 @@ describe("SheetField", () => {
 
   it("says it couldn't remove the sheet, under the row, and keeps it", async () => {
     // given
-    const { user, path } = await openWine({ sheetUrl: storedSheet });
+    const { user, path } = await openWine({ sheetUrl: STORED_SHEET });
     api.use(refuse("delete", `${path}/sheet`, 500, "server.error"));
 
     // when
@@ -442,12 +449,12 @@ describe("SheetField", () => {
     expect(
       await within(sheetGroup()).findByText("Couldn't remove the technical sheet. Try again."),
     ).toBeDefined();
-    expect(sheetLink()?.getAttribute("href")).toBe(storedSheet);
+    expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET);
   });
 
   it("moves focus to the field when Change, which had it, gives way to the spinner", async () => {
     // given
-    const { user, path } = await openWine({ sheetUrl: storedSheet });
+    const { user, path } = await openWine({ sheetUrl: STORED_SHEET });
     api.use(answerOnRelease("post", `${path}/sheet/upload`, {}).handler);
     button("Change").focus();
 
@@ -463,8 +470,8 @@ describe("SheetField", () => {
     // given
     const { user, wine, path, accountId } = await openWine({ sheetUrl: null });
     acceptUpload(accountId, path, wine);
-    const sheet = held(`${path}/sheet`, { ...wine, sheetUrl: storedSheet, version: 5 });
-    const saves = held(path, { ...wine, sheetUrl: storedSheet, version: 6 });
+    const sheet = held(`${path}/sheet`, { ...wine, sheetUrl: STORED_SHEET, version: 5 });
+    const saves = held(path, { ...wine, sheetUrl: STORED_SHEET, version: 6 });
     await user.type(screen.getByRole("combobox", { name: "Region" }), " Superior");
     await user.upload(fileInput(), aPdf());
     await waitFor(() => expect(sheet.sent).toHaveLength(1));
@@ -486,10 +493,10 @@ describe("SheetField", () => {
   it("waits to change the sheet until the form's save has answered, then sends its version", async () => {
     // given
     const { user, wine, path, accountId } = await openWine({ sheetUrl: null });
-    const calls = acceptUpload(accountId, path, { ...wine, sheetUrl: storedSheet, version: 6 });
+    const calls = acceptUpload(accountId, path, { ...wine, sheetUrl: STORED_SHEET, version: 6 });
     const preparing = held(
       `${path}/sheet/upload`,
-      { url: storageUrl, key: "pending/key", expiresAt: "2026-12-06T10:10:00Z" },
+      { url: STORAGE_URL, key: "pending/key", expiresAt: "2026-12-06T10:10:00Z" },
       "post",
     );
     const saves = held(path, { ...wine, region: "Douro Superior", version: 5 });
@@ -506,16 +513,16 @@ describe("SheetField", () => {
     saves.release();
 
     // then
-    await waitFor(() => expect(sheetLink()?.getAttribute("href")).toBe(storedSheet));
+    await waitFor(() => expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET));
     expect(calls.changed).toEqual([{ key: "pending/key", version: 5 }]);
     expect(screen.queryByText(/changed by someone else/)).toBeNull();
   });
 
   it("says it couldn't upload when storage refuses the file, and the old sheet stays", async () => {
     // given
-    const { user, wine, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    const { user, wine, path, accountId } = await openWine({ sheetUrl: STORED_SHEET });
     acceptUpload(accountId, path, wine);
-    api.use(http.put(storageUrl, () => new HttpResponse(null, { status: 403 })));
+    api.use(http.put(STORAGE_URL, () => new HttpResponse(null, { status: 403 })));
 
     // when
     await user.upload(fileInput(), aPdf());
@@ -524,12 +531,12 @@ describe("SheetField", () => {
     expect(
       await within(sheetGroup()).findByText("Couldn't upload the technical sheet. Try again."),
     ).toBeDefined();
-    expect(sheetLink()?.getAttribute("href")).toBe(storedSheet);
+    expect(sheetLink()?.getAttribute("href")).toBe(STORED_SHEET);
   });
 
   it("shows that the wine was removed when it's gone", async () => {
     // given
-    const { user, path, accountId } = await openWine({ sheetUrl: storedSheet });
+    const { user, path, accountId } = await openWine({ sheetUrl: STORED_SHEET });
     api.use(
       refuse("delete", `${path}/sheet`, 404, "cellar.wine.not_found"),
       refuse("get", path, 404, "cellar.wine.not_found"),

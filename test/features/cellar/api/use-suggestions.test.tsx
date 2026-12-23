@@ -3,20 +3,21 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { suggestAfterMs, useSuggestions } from "@/features/cellar/api/use-suggestions";
+import { SUGGEST_AFTER_MS, useSuggestions } from "@/features/cellar/api/use-suggestions";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 
 const accountId = crypto.randomUUID();
 
 function recordAsked(values: string[]) {
   const asked: string[] = [];
   api.use(
-    http.get(`${apiUrl}/accounts/${accountId}/cellar/suggestions`, ({ request }) => {
+    http.get(`${API_URL}/accounts/${accountId}/cellar/suggestions`, ({ request }) => {
       asked.push(new URL(request.url).searchParams.toString());
       return HttpResponse.json({ values });
     }),
   );
+
   return asked;
 }
 
@@ -25,6 +26,7 @@ function renderSuggestions(typed: string) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+
   return renderHook(({ text }) => useSuggestions(accountId, "producer", text), {
     wrapper,
     initialProps: { text: typed },
@@ -47,11 +49,11 @@ describe("useSuggestions", () => {
     const { result, rerender } = renderSuggestions("Qu");
 
     // when
-    await wait(suggestAfterMs - 1);
+    await wait(SUGGEST_AFTER_MS - 1);
     rerender({ text: "Qui" });
-    await wait(suggestAfterMs - 1);
+    await wait(SUGGEST_AFTER_MS - 1);
     rerender({ text: "Quin " });
-    await wait(suggestAfterMs);
+    await wait(SUGGEST_AFTER_MS);
 
     // then
     await vi.waitFor(() =>
@@ -67,7 +69,7 @@ describe("useSuggestions", () => {
 
     // when
     const { result } = renderSuggestions(" Q ");
-    await wait(suggestAfterMs);
+    await wait(SUGGEST_AFTER_MS);
 
     // then
     expect(result.current).toEqual([]);

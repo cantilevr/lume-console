@@ -11,6 +11,7 @@ let heldToken: string | null = null;
 export function holdSignInToken(hash: string) {
   const token = new URLSearchParams(hash.replace(/^#/, "")).get("token");
   if (!token) return false;
+
   heldToken = token;
   return true;
 }

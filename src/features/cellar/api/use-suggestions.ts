@@ -3,18 +3,20 @@ import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react";
 import type { SuggestField } from "@/features/cellar/model/suggestion";
 
-export const suggestAfterMs = 250;
+export const SUGGEST_AFTER_MS = 250;
 
-const shortestPrefix = 2;
+const SHORTEST_PREFIX = 2;
 
 const none: string[] = [];
 
 function useSettled(text: string) {
   const [settled, setSettled] = useState("");
+
   useEffect(() => {
-    const timer = setTimeout(() => setSettled(text), suggestAfterMs);
+    const timer = setTimeout(() => setSettled(text), SUGGEST_AFTER_MS);
     return () => clearTimeout(timer);
   }, [text]);
+
   return settled;
 }
 
@@ -35,9 +37,10 @@ export function useSuggestions(accountId: string, field: SuggestField, typed: st
   const prefix = useSettled(text);
   const query = useQuery({
     ...suggestionsQuery(accountId, field, prefix),
-    enabled: prefix.length >= shortestPrefix,
+    enabled: prefix.length >= SHORTEST_PREFIX,
     placeholderData: keepPreviousData,
   });
-  if (text.length < shortestPrefix || !query.data) return none;
+
+  if (text.length < SHORTEST_PREFIX || !query.data) return none;
   return query.data.values.filter((value) => comparable(value).startsWith(comparable(text)));
 }

@@ -11,7 +11,7 @@ type Props = {
   align?: "center" | "start";
 };
 
-const shownLength = 8;
+const SHOWN_LENGTH = 8;
 
 function CopyableId({ label, value, copyLabel, copiedLabel, align = "center" }: Props) {
   const { isCopied, copy } = useCopied(value);
@@ -24,7 +24,7 @@ function CopyableId({ label, value, copyLabel, copiedLabel, align = "center" }: 
         align === "center" ? "justify-center" : "justify-start",
       )}
     >
-      {label}: <code className="tabular-nums">{value.slice(0, shownLength)}</code>
+      {label}: <code className="tabular-nums">{value.slice(0, SHOWN_LENGTH)}</code>
       <Button
         type="button"
         variant="ghost"

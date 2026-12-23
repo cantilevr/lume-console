@@ -17,6 +17,7 @@ type Props = {
 
 export function FormAlert({ failure }: Props) {
   const { t } = useTranslation("platform");
+
   if (!failure) return null;
   if (failure.loadLatest)
     return (
@@ -27,6 +28,7 @@ export function FormAlert({ failure }: Props) {
         isPending={failure.isLoading}
       />
     );
+
   return (
     <FailureAlert
       message={failure.text}

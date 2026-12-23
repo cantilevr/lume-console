@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
-import { apiUrl } from "./services.ts";
+import { API_URL } from "./services.ts";
 
-export const agentRedirectUri = "http://127.0.0.1:33418/callback";
+export const AGENT_REDIRECT_URI = "http://127.0.0.1:33418/callback";
 
 export async function registerAgent(page: Page): Promise<string> {
-  const response = await page.request.post(`${apiUrl}/oauth/register`, {
-    data: { client_name: "Test agent", redirect_uris: [agentRedirectUri] },
+  const response = await page.request.post(`${API_URL}/oauth/register`, {
+    data: { client_name: "Test agent", redirect_uris: [AGENT_REDIRECT_URI] },
   });
   expect(response.status()).toBe(201);
   const { client_id } = (await response.json()) as { client_id: string };
@@ -18,13 +18,14 @@ export function authorizeUrl(clientId: string, state: string) {
   const params = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
-    redirect_uri: agentRedirectUri,
+    redirect_uri: AGENT_REDIRECT_URI,
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
     code_challenge_method: "S256",
     state,
-    resource: `${apiUrl}/mcp`,
+    resource: `${API_URL}/mcp`,
   });
-  return { url: `${apiUrl}/oauth/authorize?${params}`, verifier };
+
+  return { url: `${API_URL}/oauth/authorize?${params}`, verifier };
 }
 
 export async function exchangeCode(
@@ -33,11 +34,11 @@ export async function exchangeCode(
   code: string,
   verifier: string,
 ): Promise<string> {
-  const response = await page.request.post(`${apiUrl}/oauth/token`, {
+  const response = await page.request.post(`${API_URL}/oauth/token`, {
     form: {
       grant_type: "authorization_code",
       code,
-      redirect_uri: agentRedirectUri,
+      redirect_uri: AGENT_REDIRECT_URI,
       client_id: clientId,
       code_verifier: verifier,
     },
@@ -48,7 +49,7 @@ export async function exchangeCode(
 }
 
 export async function mcpStatusWith(page: Page, accessToken: string): Promise<number> {
-  const response = await page.request.post(`${apiUrl}/mcp`, {
+  const response = await page.request.post(`${API_URL}/mcp`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
       Accept: "application/json, text/event-stream",
@@ -68,7 +69,7 @@ export async function mcpStatusWith(page: Page, accessToken: string): Promise<nu
 }
 
 export async function answerAsTheAgent(page: Page) {
-  await page.route(`${agentRedirectUri}**`, (route) =>
+  await page.route(`${AGENT_REDIRECT_URI}**`, (route) =>
     route.fulfill({ contentType: "text/plain", body: "The agent" }),
   );
 }

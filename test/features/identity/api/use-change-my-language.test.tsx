@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { aMe } from "../../../builders/identity";
 import { useChangeMyLanguage } from "@/features/identity/api/use-change-my-language";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, refuse } from "@/platform/testing/api";
 import { Toaster } from "@/ui/sonner";
 
 function renderUseChangeMyLanguage() {
@@ -17,6 +17,7 @@ function renderUseChangeMyLanguage() {
   const queryClient = makeQueryClient({ onSessionEnded, onAccessChanged: vi.fn() });
   const me = aMe({ language: "en" });
   queryClient.setQueryData(getGetMeQueryKey(), me);
+
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
       {children}
@@ -71,7 +72,7 @@ describe("useChangeMyLanguage", () => {
     // given
     const sent: unknown[] = [];
     api.use(
-      http.patch(`${apiUrl}/identity/me`, () => {
+      http.patch(`${API_URL}/identity/me`, () => {
         sent.push("a change");
         return HttpResponse.json({});
       }),
@@ -90,7 +91,7 @@ describe("useChangeMyLanguage", () => {
     const sent: unknown[] = [];
     let answer: () => void = () => undefined;
     api.use(
-      http.patch(`${apiUrl}/identity/me`, async ({ request }) => {
+      http.patch(`${API_URL}/identity/me`, async ({ request }) => {
         sent.push(await request.json());
         await new Promise<void>((resolve) => (answer = resolve));
         return HttpResponse.json({ ...aMe(), language: "pt" });

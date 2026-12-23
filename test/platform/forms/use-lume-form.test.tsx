@@ -5,17 +5,17 @@ import { http, HttpResponse } from "msw";
 import { useState } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { aWine } from "../../builders/wine";
-import { renderAddingForm, winesPath as addingPath } from "./adding-form";
-import { accountId, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
-import { recordAdds as recordWines, renderWineForm, winesPath } from "./wine-form";
+import { renderAddingForm, WINES_PATH as addingPath } from "./adding-form";
+import { ACCOUNT_ID, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
+import { recordAdds as recordWines, renderWineForm, WINES_PATH } from "./wine-form";
 import { FormAlert } from "@/platform/errors/form-alert";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { NumberField } from "@/platform/forms/number-field";
 import { TextField } from "@/platform/forms/text-field";
 import { type LinkFor, useLumeForm } from "@/platform/forms/use-lume-form";
-import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 
-const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+const TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";
 
 type Props = {
   unreachableText?: string;
@@ -30,6 +30,7 @@ function EmailForm({ unreachableText, linkFor }: Props) {
     unreachableText,
     linkFor,
   });
+
   return (
     <LumeForm form={form}>
       <FormAlert failure={form.failure} />
@@ -42,12 +43,14 @@ function EmailForm({ unreachableText, linkFor }: Props) {
 
 function recordSentBodies() {
   const sent: unknown[] = [];
+
   api.use(
-    http.post(`${apiUrl}/identity/sign-in-links`, async ({ request }) => {
+    http.post(`${API_URL}/identity/sign-in-links`, async ({ request }) => {
       sent.push(await request.json());
       return new HttpResponse(null, { status: 202 });
     }),
   );
+
   return sent;
 }
 
@@ -126,7 +129,9 @@ describe("useLumeForm", () => {
 
   it("shows a refusal not tied to a field in the alert, with no reference", async () => {
     // given
-    api.use(refuse("post", "/identity/sign-in-links", 409, "command.in_progress", { traceId }));
+    api.use(
+      refuse("post", "/identity/sign-in-links", 409, "command.in_progress", { traceId: TRACE_ID }),
+    );
 
     // when
     await sendEmail("ana@casaferreira.pt");
@@ -178,7 +183,7 @@ describe("useLumeForm", () => {
 
   it("says it couldn't save on a 5xx, with the reference", async () => {
     // given
-    api.use(refuse("post", "/identity/sign-in-links", 500, "server.error", { traceId }));
+    api.use(refuse("post", "/identity/sign-in-links", 500, "server.error", { traceId: TRACE_ID }));
 
     // when
     await sendEmail("ana@casaferreira.pt");
@@ -192,7 +197,11 @@ describe("useLumeForm", () => {
 
   it("shows a code with no sentence with the reference", async () => {
     // given
-    api.use(refuse("post", "/identity/sign-in-links", 400, "identity.something.new", { traceId }));
+    api.use(
+      refuse("post", "/identity/sign-in-links", 400, "identity.something.new", {
+        traceId: TRACE_ID,
+      }),
+    );
 
     // when
     await sendEmail("ana@casaferreira.pt");
@@ -250,7 +259,7 @@ describe("useLumeForm", () => {
     api.use(
       refuse("post", "/identity/sign-in-links", 422, "request.invalid", {
         errors: [{ field: "emial", code: "request.field.unknown", params: {} }],
-        traceId,
+        traceId: TRACE_ID,
       }),
     );
 
@@ -272,7 +281,7 @@ describe("useLumeForm", () => {
     api.use(
       refuse("post", "/identity/sign-in-links", 422, "request.invalid", {
         errors: [{ field: "name", code: "name.required", params: {} }],
-        traceId,
+        traceId: TRACE_ID,
       }),
     );
 
@@ -482,7 +491,7 @@ describe("useLumeForm, editing what's saved", () => {
 
   it("answers that it didn't save when the API refuses it", async () => {
     // given
-    api.use(refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"));
+    api.use(refuse("patch", `/accounts/${ACCOUNT_ID}`, 409, "conflict.stale"));
     const user = await renderForm();
     await user.type(screen.getByLabelText("Name"), " Lda");
 
@@ -621,8 +630,8 @@ describe("useLumeForm, editing what's saved", () => {
   it("shows a stale save's alert, and Load the latest puts the latest values in the form", async () => {
     // given
     api.use(
-      refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"),
-      answer("get", `/accounts/${accountId}`, anAnswer({ name: "Adega do Porto", version: 7 })),
+      refuse("patch", `/accounts/${ACCOUNT_ID}`, 409, "conflict.stale"),
+      answer("get", `/accounts/${ACCOUNT_ID}`, anAnswer({ name: "Adega do Porto", version: 7 })),
     );
     const user = await renderForm();
     await user.type(screen.getByLabelText("Name"), "!");
@@ -643,8 +652,8 @@ describe("useLumeForm, editing what's saved", () => {
   it("says so when the latest can't load", async () => {
     // given
     api.use(
-      refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"),
-      noAnswer("get", `/accounts/${accountId}`),
+      refuse("patch", `/accounts/${ACCOUNT_ID}`, 409, "conflict.stale"),
+      noAnswer("get", `/accounts/${ACCOUNT_ID}`),
     );
     const user = await renderForm();
     await user.type(screen.getByLabelText("Name"), "!");
@@ -663,7 +672,7 @@ describe("useLumeForm, editing what's saved", () => {
     let saves = 0;
     const sent: unknown[] = [];
     api.use(
-      http.patch(`${apiUrl}/accounts/${accountId}`, async ({ request }) => {
+      http.patch(`${API_URL}/accounts/${ACCOUNT_ID}`, async ({ request }) => {
         sent.push(await request.json());
         saves += 1;
         return saves === 1
@@ -673,7 +682,7 @@ describe("useLumeForm, editing what's saved", () => {
             )
           : HttpResponse.json(anAnswer({ version: 8 }));
       }),
-      answer("get", `/accounts/${accountId}`, anAnswer({ name: "Adega do Porto", version: 7 })),
+      answer("get", `/accounts/${ACCOUNT_ID}`, anAnswer({ name: "Adega do Porto", version: 7 })),
     );
     const user = await renderForm();
     await user.type(screen.getByLabelText("Name"), "!");
@@ -694,8 +703,8 @@ describe("useLumeForm, editing what's saved", () => {
 
   it("waits on Load the latest while it loads, with Save off", async () => {
     // given
-    const latest = answerOnRelease("get", `/accounts/${accountId}`, anAnswer({ version: 7 }));
-    api.use(refuse("patch", `/accounts/${accountId}`, 409, "conflict.stale"), latest.handler);
+    const latest = answerOnRelease("get", `/accounts/${ACCOUNT_ID}`, anAnswer({ version: 7 }));
+    api.use(refuse("patch", `/accounts/${ACCOUNT_ID}`, 409, "conflict.stale"), latest.handler);
     const user = await renderForm();
     await user.type(screen.getByLabelText("Name"), "!");
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -713,9 +722,9 @@ describe("useLumeForm, editing what's saved", () => {
   it("shows a refusal on the version, which has no field, in the alert with the reference", async () => {
     // given
     api.use(
-      refuse("patch", `/accounts/${accountId}`, 422, "request.invalid", {
+      refuse("patch", `/accounts/${ACCOUNT_ID}`, 422, "request.invalid", {
         errors: [{ field: "version", code: "request.field.malformed", params: {} }],
-        traceId,
+        traceId: TRACE_ID,
       }),
     );
     const user = await renderForm();
@@ -738,12 +747,14 @@ describe("useLumeForm, adding", () => {
   function recordAdds() {
     const sent: AddWineRequest[] = [];
     const added = aWine();
+
     api.use(
-      http.post(`${apiUrl}${addingPath}`, async ({ request }) => {
+      http.post(`${API_URL}${addingPath}`, async ({ request }) => {
         sent.push((await request.json()) as AddWineRequest);
         return HttpResponse.json(added);
       }),
     );
+
     return { sent, added };
   }
 
@@ -1013,7 +1024,7 @@ describe("useLumeForm, a refusal inside a list", () => {
     // given
     const user = userEvent.setup();
     api.use(
-      refuse("post", winesPath, 422, "request.invalid", {
+      refuse("post", WINES_PATH, 422, "request.invalid", {
         errors: [{ field: "offers[0].units", code: "listing.offer.units_invalid", params: {} }],
       }),
     );

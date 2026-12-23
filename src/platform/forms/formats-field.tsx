@@ -50,9 +50,9 @@ type Props<Values extends FieldValues> = {
 
 type Offer = Partial<OfferRequest>;
 
-const other = "other";
+const OTHER = "other";
 
-const none = "";
+const NONE = "";
 
 export function FormatsField<Values extends FieldValues>({
   form,
@@ -75,6 +75,7 @@ export function FormatsField<Values extends FieldValues>({
   useEffect(() => {
     if (!focusing) return;
     setFocusing(null);
+
     const last = fields.at(-1);
     if (focusing === "add") addRef.current?.focus();
     else if (last) triggers.current.get(last.id)?.focus();
@@ -152,11 +153,12 @@ function FormatRow<Values extends FieldValues>({
   const chosen = chosenOf(isOther, preset, offer);
 
   function onSize(value: string) {
-    setIsOther(value === other);
-    if (value === other) {
-      if (chosen === none) startOther(form, path);
+    setIsOther(value === OTHER);
+    if (value === OTHER) {
+      if (chosen === NONE) startOther(form, path);
       return;
     }
+
     const size = sizes[Number(value)];
     setValue(form, `${path}.volumeMl`, size.volumeMl);
     setValue(form, `${path}.units`, size.units);
@@ -180,12 +182,12 @@ function FormatRow<Values extends FieldValues>({
   return (
     <>
       <RepeatedRowField width="medium">
-        {chosen === other ? (
+        {chosen === OTHER ? (
           <SizeSelect {...size} />
         ) : (
-          <RowSize key={chosen === none ? none : "preset"} form={form} path={path} {...size} />
+          <RowSize key={chosen === NONE ? NONE : "preset"} form={form} path={path} {...size} />
         )}
-        {chosen === other && (
+        {chosen === OTHER && (
           <>
             <NumberField
               form={form}
@@ -274,29 +276,29 @@ function SizeSelect({
               {size.label}
             </SelectItem>
           ))}
-          <SelectItem value={other}>{text.other}</SelectItem>
+          <SelectItem value={OTHER}>{text.other}</SelectItem>
         </SelectContent>
       </Select>
     </FieldFrame>
   );
 }
 
-// The row's size as a field of its own, so its refusal shows under it and takes focus: "Choose the
-// size." while it has none, else one of the size itself, as a format already listed.
 function RowSize<Values extends FieldValues>({
   form,
   path,
   triggerRef,
   ...size
 }: SizeProps & { form: LumeFormState<Values>; path: string }) {
+  // A field of its own, so the size's refusal shows under it and takes focus.
   const { field, fieldState } = useController({
     control: form.methods.control,
     name: `${path}.volumeMl` as Path<Values>,
   });
   const unitsError = get(form.methods.formState.errors, `${path}.units`) as
     HookFieldError | undefined;
+  // "Choose the size." while it has none, else one of the size itself, as a format already listed.
   const error =
-    size.chosen === none
+    size.chosen === NONE
       ? fieldState.error || unitsError
         ? size.text.sizeRequired
         : undefined
@@ -324,9 +326,9 @@ function startOther<Values extends FieldValues>(form: LumeFormState<Values>, pat
 }
 
 function chosenOf(isOther: boolean, preset: number, offer: Offer) {
-  if (isOther) return other;
+  if (isOther) return OTHER;
   if (preset !== -1) return String(preset);
-  return hasSize(offer) ? other : none;
+  return hasSize(offer) ? OTHER : NONE;
 }
 
 function hasSize(offer: Offer) {
@@ -365,12 +367,14 @@ function useDuplicatesGoOnceFixed<Values extends FieldValues>(
   name: string,
 ) {
   const { methods } = form;
+
   useEffect(() => {
     const { unsubscribe } = methods.watch((_, { name: changed }) => {
       if (changed !== name && !changed?.startsWith(`${name}.`)) return;
       const refused = sizesRefusedAsDuplicates(methods.formState.errors, name);
       if (refused.length > 0) void methods.trigger(refused as Path<Values>[]);
     });
+
     return unsubscribe;
   }, [methods, name]);
 }

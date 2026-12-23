@@ -8,19 +8,20 @@ import { aPageOf } from "../../../builders/account";
 import { aWine } from "../../../builders/wine";
 import { loadWines, useWines, winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answerOnRelease, api, apiUrl } from "@/platform/testing/api";
+import { answerOnRelease, api, API_URL } from "@/platform/testing/api";
 
 const accountId = crypto.randomUUID();
 
 function recordAsked(pages: Record<string, WineResponsePage>) {
   const asked: string[] = [];
   api.use(
-    http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, ({ request }) => {
+    http.get(`${API_URL}/accounts/${accountId}/cellar/wines`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       asked.push(query.toString());
       return HttpResponse.json(pages[query.get("after") ?? "first"]);
     }),
   );
+
   return asked;
 }
 

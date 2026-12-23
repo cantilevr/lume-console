@@ -15,6 +15,7 @@ type Props = {
 
 function Producer({ suggestions = [], onPick = () => {}, onEnter, onLeave, readOnly }: Props) {
   const [value, setValue] = useState("");
+
   return (
     <>
       <Combobox

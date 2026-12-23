@@ -1,13 +1,13 @@
-const key = "lume.lastAccount";
+const KEY = "lume.lastAccount";
 
 export function lastAccount() {
-  return localStorage.getItem(key);
+  return localStorage.getItem(KEY);
 }
 
 export function rememberLastAccount(accountId: string) {
-  localStorage.setItem(key, accountId);
+  localStorage.setItem(KEY, accountId);
 }
 
 export function forgetLastAccount() {
-  localStorage.removeItem(key);
+  localStorage.removeItem(KEY);
 }

@@ -9,10 +9,12 @@ import { type Person, renderRoute } from "@/platform/testing/render-route";
 async function lineOf(person: Person) {
   const accountId = person.accounts[0]?.id ?? "";
   api.use(answer("get", `/accounts/${accountId}/cellar/wines`, aPageOf([])));
+
   renderRoute(`/accounts/${accountId}/cellar/wines`, { as: person });
   const title = await screen.findByRole("heading", { level: 1, name: /Wines|Vinhos/ });
   const header = title.parentElement;
   if (!header) throw new Error("no header");
+
   return within(header);
 }
 

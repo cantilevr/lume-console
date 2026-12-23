@@ -15,6 +15,7 @@ type Props = {
 export function AccountFailedPage({ error, onTryAgain }: Props) {
   const { t } = useTranslation("platform");
   const traceId = referenceOf(error);
+
   return (
     <OutsideShellPage>
       <PageMessage

@@ -18,6 +18,7 @@ export function useChangeMyLanguage() {
   async function run(language: Language) {
     const saved = queryClient.getQueryData(meQuery().queryKey)?.language;
     if (action.pending || language === saved) return;
+
     await changeLanguage(language);
     try {
       await action.run({ data: { language } });

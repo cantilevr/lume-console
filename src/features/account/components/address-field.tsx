@@ -6,10 +6,10 @@ import { describedBy, FieldFrame } from "@/platform/forms/field-frame";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/ui/input-group";
 
-export const addressPrefix = "cellar.lumeserve.com/";
+export const ADDRESS_PREFIX = "cellar.lumeserve.com/";
 
 export function sharedLinkOf(address: string) {
-  return `https://${addressPrefix}${address}`;
+  return `https://${ADDRESS_PREFIX}${address}`;
 }
 
 type Props = {
@@ -37,7 +37,7 @@ export function AddressField({ form, hasAddress }: Props) {
     <FieldFrame id={id} label={t("address")} error={error} description={description}>
       <InputGroup>
         <InputGroupAddon align="inline-start">
-          <InputGroupText id={prefixId}>{addressPrefix}</InputGroupText>
+          <InputGroupText id={prefixId}>{ADDRESS_PREFIX}</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput
           {...field}

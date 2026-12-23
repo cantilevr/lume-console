@@ -57,6 +57,7 @@ export function useChangeWine(accountId: string, wineId: string) {
     if (!(error instanceof LumeApiError) || error.code !== "cellar.wine.incomplete") return error;
     const missing = error.params.missing as string[];
     const fields = missingText(missing, t, i18n.resolvedLanguage as Language);
+
     return new LumeApiError({
       status: error.status,
       code: error.code,

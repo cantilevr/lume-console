@@ -28,6 +28,7 @@ export function useWineLanguages(accountId: string) {
 
   async function afterRefusal(error: unknown) {
     if (!isLanguageUnused(error)) return error;
+
     await queryClient.refetchQueries({ queryKey: accountQuery(accountId).queryKey });
     return withLanguageNamed(error);
   }
@@ -38,7 +39,7 @@ export function useWineLanguages(accountId: string) {
       code: error.code,
       params: error.params,
       fields: error.fields.map((refusal) =>
-        refusal.code === unused
+        refusal.code === UNUSED
           ? {
               ...refusal,
               params: { ...refusal.params, language: t(refusal.params.language as Language) },
@@ -53,8 +54,8 @@ export function useWineLanguages(accountId: string) {
   return { sendable, afterRefusal };
 }
 
-const unused = "listing.language.unused";
+const UNUSED = "listing.language.unused";
 
 function isLanguageUnused(error: unknown): error is LumeApiError {
-  return error instanceof LumeApiError && error.fields.some((refusal) => refusal.code === unused);
+  return error instanceof LumeApiError && error.fields.some((refusal) => refusal.code === UNUSED);
 }

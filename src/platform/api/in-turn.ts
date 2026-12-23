@@ -9,12 +9,14 @@ export function inTurn<Result>(
 ): Promise<Result> {
   const byKey = lanes.get(queryClient) ?? new Map<string, Promise<void>>();
   lanes.set(queryClient, byKey);
+
   const name = JSON.stringify(key);
   const before = byKey.get(name);
   const turn = afterTurn(before, work);
   const settled = settledOf(turn);
   byKey.set(name, settled);
   void leave(byKey, name, settled);
+
   return turn;
 }
 

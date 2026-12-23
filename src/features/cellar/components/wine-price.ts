@@ -6,6 +6,7 @@ import type { Language } from "@/platform/i18n/language";
 export function winePrice(wine: Wine, language: Language, t: TFunction<"cellar">) {
   const offer = cheapestOf(wine.offers);
   if (!offer) return null;
+
   return t("priceWithSize", {
     price: formattedMoney(offer.price, language),
     size: sizeOf(offer, language, t),

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { anAccount } from "../../builders/account";
 import { aMe } from "../../builders/identity";
 import { anOwner, aPerson } from "../../builders/people";
-import { api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function inAnAccount(language: "pt" | "en" = "en") {
@@ -118,7 +118,7 @@ describe("Your menu", () => {
     const sent: unknown[] = [];
     const { me, queryClient } = await inAnAccount();
     api.use(
-      http.patch(`${apiUrl}/identity/me`, async ({ request }) => {
+      http.patch(`${API_URL}/identity/me`, async ({ request }) => {
         sent.push(await request.json());
         return HttpResponse.json({ ...me, language: "pt" });
       }),
@@ -158,7 +158,7 @@ describe("Your menu", () => {
     let signedOut = false;
     const { router, queryClient } = await inAnAccount();
     api.use(
-      http.delete(`${apiUrl}/identity/sessions/current`, () => {
+      http.delete(`${API_URL}/identity/sessions/current`, () => {
         signedOut = true;
         return new HttpResponse(null, { status: 204 });
       }),
@@ -223,7 +223,7 @@ describe("Your menu", () => {
       const [account] = owner.accounts;
       const { router } = renderRoute(`/accounts/${account?.id}/settings/details`, { as: owner });
       api.use(
-        http.delete(`${apiUrl}/identity/sessions/current`, () => {
+        http.delete(`${API_URL}/identity/sessions/current`, () => {
           signedOut = true;
           return new HttpResponse(null, { status: 204 });
         }),

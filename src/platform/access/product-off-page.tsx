@@ -17,9 +17,11 @@ export function ProductOffPage({ product }: Props) {
   const { can } = useAccess();
   const { accountId = "" } = useParams({ strict: false });
   const { data: account } = useQuery({ ...accountQuery(accountId), enabled: accountId !== "" });
+
   const name = t(product);
   const body = t("productOffBody", { product: name, account: account?.name ?? "" });
   const isOwner = can("account:details:change");
+
   return (
     <PageMessage
       isPageTitle

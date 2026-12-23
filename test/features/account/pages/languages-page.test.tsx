@@ -5,13 +5,14 @@ import { describe, expect, it } from "vitest";
 import { anAccount } from "../../../builders/account";
 import { anOwner, anOwnerWithout, aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function openAsOwner(account: Parameters<typeof anOwner>[0] = {}) {
   const owner = anOwner(account);
   const [opened] = owner.accounts;
   if (!opened) throw new Error("anOwner gives an account");
+
   const user = userEvent.setup();
   renderRoute(`/accounts/${opened.id}/settings/languages`, { as: owner });
   await screen.findByRole("checkbox", { name: "English" });
@@ -21,7 +22,7 @@ async function openAsOwner(account: Parameters<typeof anOwner>[0] = {}) {
 function recordSaves(accountId: string, answer: object) {
   const sent: unknown[] = [];
   api.use(
-    http.put(`${apiUrl}/accounts/${accountId}/languages`, async ({ request }) => {
+    http.put(`${API_URL}/accounts/${accountId}/languages`, async ({ request }) => {
       sent.push(await request.json());
       return HttpResponse.json(answer);
     }),
@@ -32,7 +33,7 @@ function recordSaves(accountId: string, answer: object) {
 function answerCounts(accountId: string, total: number) {
   const asked: (string | null)[] = [];
   api.use(
-    http.get(`${apiUrl}/accounts/${accountId}/cellar/named-only-in`, ({ request }) => {
+    http.get(`${API_URL}/accounts/${accountId}/cellar/named-only-in`, ({ request }) => {
       asked.push(new URL(request.url).searchParams.get("language"));
       return HttpResponse.json({ total });
     }),

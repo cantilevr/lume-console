@@ -6,6 +6,7 @@ import { useAccess } from "@/platform/access/use-access";
 
 function Says() {
   const { can, hasModule } = useAccess();
+
   return (
     <ul>
       <li>change: {String(can("account:details:change"))}</li>

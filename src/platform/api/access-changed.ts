@@ -28,6 +28,7 @@ async function reloadAccounts(
   const before = accountsIn(queryClient);
   await queryClient.refetchQueries({ predicate: isAnAccount, type: "all" });
   const after = accountsIn(queryClient);
+
   onAccessChanged(
     [...after].some(([hash, state]) => {
       const was = before.get(hash);

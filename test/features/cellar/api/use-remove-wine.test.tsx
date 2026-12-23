@@ -16,7 +16,7 @@ import { useRemoveWine } from "@/features/cellar/api/use-remove-wine";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, refuse } from "@/platform/testing/api";
 
 async function renderRemove(accountId: string, wineId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
@@ -29,8 +29,10 @@ async function renderRemove(accountId: string, wineId: string) {
       </QueryClientProvider>
     );
   };
+
   const { result } = renderHook(() => useRemoveWine(accountId, wineId), { wrapper });
   await waitFor(() => expect(result.current).not.toBeNull());
+
   return { result, queryClient, router: router as AnyRouter };
 }
 
@@ -42,11 +44,12 @@ function routerShowing(children: ReactNode) {
 function removes(accountId: string, wineId: string) {
   const sent: string[] = [];
   api.use(
-    http.delete(`${apiUrl}/accounts/${accountId}/cellar/wines/${wineId}`, ({ request }) => {
+    http.delete(`${API_URL}/accounts/${accountId}/cellar/wines/${wineId}`, ({ request }) => {
       sent.push(new URL(request.url).search);
       return new HttpResponse(null, { status: 204 });
     }),
   );
+
   return sent;
 }
 

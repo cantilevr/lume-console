@@ -106,6 +106,7 @@ function NoWhatsapp({ accountId }: NoWhatsappProps) {
   const { whatsapp } = useAccount(accountId);
   const { can } = useAccess();
   if (whatsapp !== null) return null;
+
   return (
     <NoticeAlert
       message={t("noWhatsapp")}
@@ -166,6 +167,7 @@ type LoadMoreProps = {
 function LoadMore({ isLoading, onLoadMore }: LoadMoreProps) {
   const { t } = useTranslation("cellar");
   const showsSpinner = useDelayedPending(isLoading);
+
   return (
     <Button
       variant="outline"
@@ -185,6 +187,7 @@ type LoadMoreFailedProps = {
 function LoadMoreFailed({ error }: LoadMoreFailedProps) {
   const { t } = useTranslation("cellar");
   const reference = isApiFailure(error) ? referenceOf(error) : null;
+
   return (
     <FailureAlert
       message={t("loadMoreFailed")}

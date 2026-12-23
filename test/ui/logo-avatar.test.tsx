@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LogoAvatar } from "@/ui/logo-avatar";
 
-const logo =
+const LOGO =
   "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%2F%3E%3C%2Fsvg%3E";
 
 describe("LogoAvatar", () => {
@@ -17,7 +17,7 @@ describe("LogoAvatar", () => {
 
   it("shows the logo, 40px square, when there's one", async () => {
     // when
-    const { container } = render(<LogoAvatar src={logo} name="Casa Ferreira" />);
+    const { container } = render(<LogoAvatar src={LOGO} name="Casa Ferreira" />);
 
     // then
     await expect.poll(() => container.querySelector("img")).not.toBeNull();
@@ -31,7 +31,7 @@ describe("LogoAvatar", () => {
     ["xl", 64],
   ] as const)("is %s: %ipx square", async (size, px) => {
     // when
-    const { container } = render(<LogoAvatar src={logo} name="Casa Ferreira" size={size} />);
+    const { container } = render(<LogoAvatar src={LOGO} name="Casa Ferreira" size={size} />);
 
     // then
     await expect.poll(() => container.querySelector("img")).not.toBeNull();

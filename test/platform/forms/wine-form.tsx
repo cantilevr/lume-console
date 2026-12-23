@@ -5,11 +5,11 @@ import { useState } from "react";
 import type { DefaultValues } from "react-hook-form";
 import { LumeForm } from "@/platform/forms/lume-form";
 import { type Checks, type LumeFormState, useLumeForm } from "@/platform/forms/use-lume-form";
-import { api, apiUrl } from "@/platform/testing/api";
+import { api, API_URL } from "@/platform/testing/api";
 
-export const accountId = "0f8fad5b-d9cb-469f-a165-70867728950e";
+export const ACCOUNT_ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
 
-export const winesPath = `/accounts/${accountId}/cellar/wines`;
+export const WINES_PATH = `/accounts/${ACCOUNT_ID}/cellar/wines`;
 
 type Fields = (form: LumeFormState<AddWineRequest>) => React.ReactNode;
 
@@ -24,9 +24,10 @@ function WineForm({ fields, defaults = {}, isSaving = false, checks }: Props) {
   const form = useLumeForm({
     schema: schemas.AddWineBody,
     defaults: { grapes: [], offers: [], ...defaults },
-    action: { run: (values) => addWine(accountId, values), pending: isSaving },
+    action: { run: (values) => addWine(ACCOUNT_ID, values), pending: isSaving },
     checks,
   });
+
   return (
     <LumeForm form={form}>
       {fields(form)}
@@ -44,12 +45,14 @@ export function renderWineForm(fields: Fields, options: Omit<Props, "fields"> = 
 
 export function recordAdds() {
   const sent: AddWineRequest[] = [];
+
   api.use(
-    http.post(`${apiUrl}${winesPath}`, async ({ request }) => {
+    http.post(`${API_URL}${WINES_PATH}`, async ({ request }) => {
       sent.push((await request.json()) as AddWineRequest);
       return HttpResponse.json({});
     }),
   );
+
   return sent;
 }
 
@@ -65,6 +68,7 @@ type SuggestingProps = {
 export function Suggesting({ values, onTyped = () => {}, children }: SuggestingProps) {
   const [typed, setTyped] = useState("");
   const start = typed.trim().toLocaleLowerCase();
+
   return children({
     suggestions:
       start === "" ? [] : values.filter((value) => value.toLocaleLowerCase().startsWith(start)),

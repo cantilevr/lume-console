@@ -9,6 +9,7 @@ import { PageMessage } from "@/ui/page-message";
 export function UnreachablePage() {
   const { t } = useTranslation("platform");
   const router = useRouter();
+
   return (
     <PageMessage
       fillsScreen

@@ -9,12 +9,14 @@ function aWork(name: string, done: string[]) {
     finish = resolve;
     fail = () => reject(new Error(name));
   });
+
   const work = async () => {
     done.push(`${name} starts`);
     await finished;
     done.push(`${name} ends`);
     return name;
   };
+
   return { work, finish, fail };
 }
 

@@ -9,7 +9,7 @@ import { anOwner, aPerson } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import { winesQuery } from "@/features/cellar/api/use-wines";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, answerOnRelease, api, apiUrl } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, API_URL } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function anOwnerWithCellar() {
@@ -20,26 +20,30 @@ function anOwnerWithCellar() {
 
 type Answer = WineResponsePage | "held" | "failed";
 
-const traceId = "7c1e2a90b3d54f6a8c9e0b1d2f3a4c5e";
+const TRACE_ID = "7c1e2a90b3d54f6a8c9e0b1d2f3a4c5e";
 
 function answerWines(accountId: string, answers: Record<string, Answer>) {
   const asked: URLSearchParams[] = [];
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
+
   api.use(
-    http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
+    http.get(`${API_URL}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
       const query = new URL(request.url).searchParams;
       asked.push(query);
+
       const key = ["after", "status", "producer", "region", "grape"]
         .map((name) => query.get(name))
         .find((value) => value !== null);
       const given = answers[key ?? "first"];
+
       if (given === "held") await released;
       if (given === "failed" || given === "held") return aServerError();
       return HttpResponse.json(given);
     }),
   );
+
   return { asked, release };
 }
 
@@ -48,7 +52,7 @@ function aServerError() {
     { type: "about:blank", status: 500, code: "server.error", params: {} },
     {
       status: 500,
-      headers: { "Content-Type": "application/problem+json", "Lume-Trace-Id": traceId },
+      headers: { "Content-Type": "application/problem+json", "Lume-Trace-Id": TRACE_ID },
     },
   );
 }
@@ -328,7 +332,7 @@ describe("Wines", () => {
 
     // then
     expect(await main.findByText("Couldn't load more wines. Try again.")).toBeDefined();
-    expect(main.getByText(traceId.slice(0, 8))).toBeDefined();
+    expect(main.getByText(TRACE_ID.slice(0, 8))).toBeDefined();
     expect(main.getByRole("cell", { name: "Reserva" })).toBeDefined();
     await waitFor(() =>
       expect(main.getByRole("button", { name: "Load more" }).hasAttribute("disabled")).toBe(false),

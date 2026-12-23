@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { promisify } from "node:util";
-import { adminKey, apiUrl } from "./services.ts";
+import { ADMIN_KEY, API_URL } from "./services.ts";
 
 const run = promisify(execFile);
 
@@ -30,8 +30,9 @@ export async function inviteOwner(email = aFreshEmail()): Promise<Owner> {
       "--products",
       "cellar,menu",
     ],
-    { env: { ...process.env, LUME_API_URL: apiUrl, LUME_API_KEY: adminKey } },
+    { env: { ...process.env, LUME_API_URL: API_URL, LUME_API_KEY: ADMIN_KEY } },
   );
+
   const { account } = JSON.parse(stdout) as { account: string };
   return { email, accountId: account };
 }

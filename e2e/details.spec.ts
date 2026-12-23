@@ -2,14 +2,14 @@ import { expect, test } from "@playwright/test";
 import { onePixelPng } from "./support/files.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
-import { consoleUrl, filesUrl } from "./support/services.ts";
+import { CONSOLE_URL, FILES_URL } from "./support/services.ts";
 
 test.describe("Details", () => {
   test("changes the name and WhatsApp, which then show on the home", async ({ page }) => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await page.getByRole("link", { name: "Edit details" }).click();
 
     // when
@@ -28,7 +28,7 @@ test.describe("Details", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await page.getByRole("link", { name: "Edit details" }).click();
     const logo = page.getByRole("group", { name: "Logo" });
 
@@ -43,7 +43,7 @@ test.describe("Details", () => {
 
     // then
     const shown = page.getByRole("main").locator("img").first();
-    await expect(shown).toHaveAttribute("src", new RegExp(`^${filesUrl}/`));
+    await expect(shown).toHaveAttribute("src", new RegExp(`^${FILES_URL}/`));
     await expect(shown).toHaveJSProperty("naturalWidth", 1);
   });
 });

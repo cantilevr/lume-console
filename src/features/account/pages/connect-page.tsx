@@ -29,6 +29,7 @@ type Props = {
 
 export function ConnectPage({ request }: Props) {
   const { t } = useTranslation("account");
+
   switch (request.kind) {
     case "invalid":
       return (
@@ -97,6 +98,7 @@ function PendingRequest({ authorizationId }: { authorizationId: string }) {
       </ConnectMessage>
     );
   }
+
   return (
     <ConnectAsk
       authorization={authorization}
@@ -120,9 +122,11 @@ function useConnectAnswer(authorizationId: string) {
 
   useEffect(() => {
     if (sending === null) return;
+
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) setIsGone(true);
     };
+
     window.addEventListener("pageshow", onPageShow);
     return () => window.removeEventListener("pageshow", onPageShow);
   }, [sending]);

@@ -7,7 +7,7 @@ import { type QueryClient, queryOptions, useSuspenseQuery } from "@tanstack/reac
 import { accountOf } from "./use-account";
 import { lastAccount } from "@/features/account/storage/last-account";
 
-const pageSize = 200;
+const PAGE_SIZE = 200;
 
 export function myAccountsQuery() {
   return queryOptions({
@@ -24,11 +24,13 @@ function accountsOf(accounts: AccountResponse[]) {
 async function everyAccountOf(signal: AbortSignal) {
   const accounts: AccountResponse[] = [];
   let after: string | undefined;
+
   do {
-    const page = await listMyAccounts({ limit: pageSize, after }, { signal });
+    const page = await listMyAccounts({ limit: PAGE_SIZE, after }, { signal });
     accounts.push(...page.items);
     after = page.next ?? undefined;
   } while (after);
+
   return accounts;
 }
 
@@ -51,6 +53,7 @@ export async function startingPoint(
   if (!only) return "none";
   if (accounts.length === 1) return { home: only.id };
   if (!usesLast) return "choose";
+
   const last = lastAccount();
   return accounts.some((account) => account.id === last) && last ? { home: last } : "choose";
 }

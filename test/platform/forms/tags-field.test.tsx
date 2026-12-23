@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { recordAdds, renderWineForm, Suggesting, winesPath } from "./wine-form";
+import { recordAdds, renderWineForm, Suggesting, WINES_PATH } from "./wine-form";
 import { TagsField } from "@/platform/forms/tags-field";
 import { changeLanguage } from "@/platform/i18n/language";
 import { api, refuse } from "@/platform/testing/api";
@@ -298,7 +298,7 @@ describe("TagsField", () => {
     // given
     const user = userEvent.setup();
     api.use(
-      refuse("post", winesPath, 422, "request.invalid", {
+      refuse("post", WINES_PATH, 422, "request.invalid", {
         errors: [{ field: "grapes", code: "cellar.grapes.too_many", params: { max: 10 } }],
       }),
     );

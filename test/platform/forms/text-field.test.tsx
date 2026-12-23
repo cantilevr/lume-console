@@ -12,6 +12,7 @@ function EmailField() {
     defaults: { email: "" },
     action: { run: async () => undefined, pending: false },
   });
+
   return (
     <LumeForm form={form}>
       <TextField form={form} name="email" label="Email" description="Where the link goes." />

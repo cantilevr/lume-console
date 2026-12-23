@@ -70,6 +70,7 @@ type MenuContentProps = {
 
 function ShellMenuContent({ align, children }: MenuContentProps) {
   const { isMobile } = useSidebar();
+
   return (
     <DropdownMenuContent
       className="w-fit min-w-56"

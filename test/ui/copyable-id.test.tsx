@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 import { heightOf, pointers, setPointer } from "./control-height";
 import { CopyableId } from "@/ui/copyable-id";
 
-const value = "4bf92f3577b34da6a3ce929d0e0e4736";
+const VALUE = "4bf92f3577b34da6a3ce929d0e0e4736";
 
 function renderId() {
-  render(<CopyableId label="Reference" value={value} copyLabel="Copy" copiedLabel="Copied" />);
+  render(<CopyableId label="Reference" value={VALUE} copyLabel="Copy" copiedLabel="Copied" />);
 }
 
 describe("CopyableId", () => {
@@ -29,7 +29,7 @@ describe("CopyableId", () => {
     await user.click(screen.getByRole("button", { name: "Copy" }));
 
     // then
-    expect(await navigator.clipboard.readText()).toBe(value);
+    expect(await navigator.clipboard.readText()).toBe(VALUE);
     expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
   });
 });

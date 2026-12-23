@@ -11,17 +11,18 @@ import {
   wineCountsQuery,
 } from "@/features/cellar/api/use-wine-counts";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 
 function recordAsked(accountId: string, totals: Record<string, number | null>) {
   const asked: string[] = [];
   api.use(
-    http.get(`${apiUrl}/accounts/${accountId}/cellar/wines`, ({ request }) => {
+    http.get(`${API_URL}/accounts/${accountId}/cellar/wines`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       asked.push(query.toString());
       return HttpResponse.json({ items: [], next: null, total: totals[query.get("status") ?? ""] });
     }),
   );
+
   return asked;
 }
 

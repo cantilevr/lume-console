@@ -34,6 +34,7 @@ export function AccountSwitcher({ accountId }: Props) {
   };
 
   if (accounts.length < 2) return <ShellIdentity {...identity} />;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

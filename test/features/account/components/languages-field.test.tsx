@@ -19,6 +19,7 @@ function LanguagesForm({ languages, run = async () => undefined }: Props) {
     defaults: { languages, version: 1 },
     action: { run, pending: false },
   });
+
   return (
     <LumeForm form={form}>
       <LanguagesField form={form} />

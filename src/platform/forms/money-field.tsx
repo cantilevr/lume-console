@@ -6,7 +6,7 @@ import { numberError, NumberInput } from "./number-field";
 import type { LumeFormState } from "./use-lume-form";
 import { type NumberValue, useNumberText } from "./use-number-text";
 
-const centsDecimals = 2;
+const CENTS_DECIMALS = 2;
 
 type Props<Values extends FieldValues> = {
   form: LumeFormState<Values>;
@@ -34,7 +34,7 @@ export function MoneyField<Values extends FieldValues>({
   const cents = centsOf(field.value as Money | string | null | undefined);
   const { shown, onChange } = useNumberText(
     cents,
-    centsDecimals,
+    CENTS_DECIMALS,
     (value) => field.onChange(moneyOf(value)),
     true,
   );

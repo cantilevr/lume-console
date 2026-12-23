@@ -3,14 +3,14 @@ import { http, HttpResponse, type JsonBodyType } from "msw";
 import { setupServer } from "msw/node";
 import { onTestFinished } from "vitest";
 
-export const apiUrl = "http://api.lume.test";
+export const API_URL = "http://api.lume.test";
 
 export const api = setupServer();
 
 type Method = "get" | "post" | "patch" | "put" | "delete";
 
 export function answer(method: Method, path: string, body: JsonBodyType) {
-  return http[method](`${apiUrl}${path}`, () => HttpResponse.json(body));
+  return http[method](`${API_URL}${path}`, () => HttpResponse.json(body));
 }
 
 type Details = {
@@ -26,7 +26,7 @@ export function refuse(
   code: string,
   { params, errors, traceId }: Details = {},
 ) {
-  return http[method](`${apiUrl}${path}`, () =>
+  return http[method](`${API_URL}${path}`, () =>
     HttpResponse.json(
       { type: "about:blank", status, code, params, errors },
       { status, headers: problemHeaders(traceId) },
@@ -38,7 +38,8 @@ export function answerOnRelease(method: Method, path: string, body?: JsonBodyTyp
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
   onTestFinished(release);
-  const handler = http[method](`${apiUrl}${path}`, async () => {
+
+  const handler = http[method](`${API_URL}${path}`, async () => {
     await released;
     return body === undefined ? new HttpResponse(null, { status: 204 }) : HttpResponse.json(body);
   });
@@ -46,7 +47,7 @@ export function answerOnRelease(method: Method, path: string, body?: JsonBodyTyp
 }
 
 export function noAnswer(method: Method, path: string) {
-  return http[method](`${apiUrl}${path}`, () => HttpResponse.error());
+  return http[method](`${API_URL}${path}`, () => HttpResponse.error());
 }
 
 function problemHeaders(traceId: string | undefined): Record<string, string> {
@@ -57,7 +58,7 @@ function problemHeaders(traceId: string | undefined): Record<string, string> {
 const unanswered: string[] = [];
 
 export function startApi() {
-  configure({ baseUrl: apiUrl, retries: 0 });
+  configure({ baseUrl: API_URL, retries: 0 });
   api.listen({ onUnhandledFrame: "error" });
   api.events.on("request:unhandled", ({ request }) => {
     unanswered.push(`${request.method} ${new URL(request.url).pathname}`);

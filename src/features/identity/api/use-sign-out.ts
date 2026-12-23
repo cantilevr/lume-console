@@ -22,6 +22,7 @@ export function useSignOut() {
         return false;
       }
     }
+
     queryClient.clear();
     setSentryUser(null);
     return true;

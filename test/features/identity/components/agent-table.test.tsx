@@ -11,6 +11,7 @@ async function rowsOf(agents: AgentResponse[]) {
   const [account] = owner.accounts;
   api.use(answer("get", `/accounts/${account.id}/identity/agents`, agents));
   renderRoute(`/accounts/${account.id}/settings/agents`, { as: owner });
+
   const table = await screen.findByRole("table");
   const [header, ...rows] = within(table).getAllByRole("row");
   return { header, rows };

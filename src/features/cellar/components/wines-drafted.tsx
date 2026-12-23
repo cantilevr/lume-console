@@ -12,6 +12,7 @@ export function WinesDrafted({ count, language }: Props) {
   const { t: tPlatform } = useTranslation("platform");
   if (count === 0) return null;
   const name = tPlatform(language);
+
   return (
     <ConfirmDialogLine>
       {count === null

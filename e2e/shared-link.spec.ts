@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
-import { consoleUrl } from "./support/services.ts";
+import { CONSOLE_URL } from "./support/services.ts";
 
 test.describe("Shared link", () => {
   test("claims an address, which is still there after a reload", async ({ page }) => {
@@ -9,7 +9,7 @@ test.describe("Shared link", () => {
     const owner = await inviteOwner();
     const address = `e2e-${crypto.randomUUID().slice(0, 8)}`;
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const sidebar = page
       .getByRole("navigation")
       .filter({ has: page.getByRole("link", { name: "Home" }) });

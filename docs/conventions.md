@@ -33,7 +33,9 @@ Engineering conventions.
 | `async` and `await`, never `.then` chains | `promise/prefer-await-to-then` |
 | A failure is never caught only to hide it; only `platform/` turns errors into what's shown | `no-empty`, and review |
 | Booleans read as questions (`isSaving`, `canEdit`), hooks start with `use`, handlers with `on` | Review |
-| Comments only for what the code doesn't already say (see the Engineering conventions): in practice, almost none. No doc comments (`/** */`): what the code can't say (a unit, a constraint, a reason, a pointer to a doc) is a `//` line where it applies, and a script's usage is its header; shadcn's components in `ui/` keep upstream's comments, so their diff against shadcn shows only what Console changed | Review |
+| Comments only where strictly necessary, for what the code can't already say (see the Engineering conventions): a unit, a constraint, a measured reason, a pointer to a doc, a script's usage as its header. In practice, almost none. No doc comments (`/** */`). A comment justifies the line it sits on, or the one below it: none heads a function, a component or a type to describe it, and a reason with no line to pin to isn't written. Directives (`eslint-disable` with its reason, `@vitest-environment`) aren't comments in this sense. shadcn's components in `ui/` keep upstream's comments, so their diff against shadcn shows only what Console changed | Review |
+| A module-level `const` whose value is a fixed literal (a number, a string, a regular expression, or one built only from these and other such constants) is named in `UPPER_SNAKE_CASE`: `PAGE_SIZE`, `SAVED_MS`, `ACCOUNT_ID`. Objects, arrays, functions and values computed at run time stay `camelCase` | Review |
+| One blank line separates a file's logical parts: its top-level declarations, and within a function its steps, such as the state its hooks hold, each effect, and what it returns. Lines that do one thing together stay together. shadcn's components in `ui/` keep upstream's layout | Review |
 | Code a reader follows top to bottom on first read: plain types written out, not derived; one job per file | Review |
 
 ## Rules lint enforces

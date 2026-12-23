@@ -88,6 +88,7 @@ export function NumberInput({ id, input, described, prefix, suffix, alsoDescribe
     Boolean,
   );
   const ids = [described["aria-describedby"], ...affixes].filter(Boolean).join(" ");
+
   return (
     <InputGroup>
       {prefix && (

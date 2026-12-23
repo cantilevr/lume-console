@@ -14,6 +14,7 @@ function connectableOf(answer: AccountResponse[]): ConnectableAccounts {
   const accounts = answer
     .filter((account) => isHeld(permissionOf.allowAuthorization, account))
     .map(accountOf);
+
   const last = lastAccount();
   const startsOn = accounts.find((account) => account.id === last) ?? accounts[0];
   return { accounts, startsOn: startsOn?.id ?? null };

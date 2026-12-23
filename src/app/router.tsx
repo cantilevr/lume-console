@@ -6,7 +6,7 @@ import { routeTree } from "./route-tree.gen";
 import type { Place } from "./shell/place";
 import { PageError } from "@/platform/errors/page-error";
 import { setSentryUser } from "@/platform/errors/sentry";
-import { pendingMinMs, pendingMs } from "@/platform/loading/use-delayed-pending";
+import { PENDING_MIN_MS, PENDING_MS } from "@/platform/loading/use-delayed-pending";
 
 export type RouterContext = {
   queryClient: QueryClient;
@@ -17,8 +17,8 @@ export function makeRouter(queryClient: QueryClient, history?: RouterHistory) {
     routeTree,
     context: { queryClient },
     history,
-    defaultPendingMs: pendingMs,
-    defaultPendingMinMs: pendingMinMs,
+    defaultPendingMs: PENDING_MS,
+    defaultPendingMinMs: PENDING_MIN_MS,
     defaultErrorComponent: PageError,
   });
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const savedMs = 3000;
+export const SAVED_MS = 3000;
 
 export function useSavedFor(ms: number, isHidden: boolean, savedSince: number | null = null) {
   const [savedAt, setSavedAt] = useState<number | null>(null);

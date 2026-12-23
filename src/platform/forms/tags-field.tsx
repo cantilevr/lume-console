@@ -121,6 +121,7 @@ function comparable(tag: string) {
 function errorIn(error: FieldError | undefined): TagError | undefined {
   if (!error) return undefined;
   if (error.message) return { message: error.message };
+
   const items = Object.entries(error as unknown as Record<string, FieldError | undefined>);
   const [index, item] = items.find(([key, each]) => /^\d+$/.test(key) && each?.message) ?? [];
   return item?.message ? { message: item.message, index: Number(index) } : undefined;

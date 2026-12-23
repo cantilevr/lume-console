@@ -10,10 +10,12 @@ function fakePointer(isCoarse: boolean) {
     addEventListener: (_: string, listener: Listener) => listeners.add(listener),
     removeEventListener: (_: string, listener: Listener) => listeners.delete(listener),
   };
+
   vi.stubGlobal("matchMedia", (media: string) => {
     expect(media).toBe("(pointer: coarse)");
     return query;
   });
+
   return {
     change(isNowCoarse: boolean) {
       query.matches = isNowCoarse;

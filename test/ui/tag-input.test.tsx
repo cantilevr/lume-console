@@ -25,6 +25,7 @@ function Grapes({
   isFull,
 }: Props) {
   const [value, setValue] = useState("");
+
   return (
     <TagInput
       aria-label="Grapes"

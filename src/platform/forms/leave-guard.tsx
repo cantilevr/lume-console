@@ -31,6 +31,7 @@ function useQuestion(isChanged: boolean): Question | null {
     withResolver: true,
   });
   const asked = useAskedToLeave(isChanged);
+
   if (blocker.status === "blocked") return { leave: blocker.proceed, stay: blocker.reset };
   return asked;
 }

@@ -45,6 +45,7 @@ export function WineForm({ accountId, form: either, maxima, cancel }: Props) {
   const producer = useFieldSuggestions(accountId, "producer");
   const region = useFieldSuggestions(accountId, "region");
   const grape = useFieldSuggestions(accountId, "grape");
+
   const sizes: Size[] = [
     { label: t("size375"), volumeMl: 375, units: 1 },
     { label: t("size500"), volumeMl: 500, units: 1 },
@@ -126,5 +127,6 @@ function useFieldSuggestions(accountId: string, field: SuggestField) {
   const { can } = useAccess();
   const [typed, setTyped] = useState("");
   const suggestions = useSuggestions(accountId, field, can("cellar:wines:list") ? typed : "");
+
   return { suggestions, onTyped: setTyped };
 }

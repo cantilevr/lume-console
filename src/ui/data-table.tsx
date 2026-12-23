@@ -75,6 +75,7 @@ type SkeletonProps = {
 
 function DataTableSkeleton({ columns, rows = 5, hasMedia = false }: SkeletonProps) {
   const cells = Array.from({ length: columns }, (_, cell) => cell);
+
   return (
     <Frame>
       <TableHeader>

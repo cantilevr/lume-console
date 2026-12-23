@@ -19,6 +19,7 @@ export function useRemoveWine(accountId: string, wineId: string) {
         params: { accountId },
         search: {},
       } as const;
+
       await stopReloadingWine(queryClient, accountId, wineId);
       await reloadWineLists(queryClient, accountId);
       await router.preloadRoute(wines);

@@ -5,6 +5,7 @@ import { changeLanguage } from "@/platform/i18n/language";
 import { textFor } from "@/platform/i18n/text-for";
 
 const codes = [...refusalCodes, ...clientCodes];
+
 const cases = codes.flatMap((code) => [
   { code, language: "pt" as const },
   { code, language: "en" as const },

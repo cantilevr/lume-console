@@ -19,6 +19,7 @@ function AddressForm({ address = "", hasAddress = false, run = async () => undef
     defaults: { address },
     action: { run, pending: false },
   });
+
   return (
     <LumeForm form={form}>
       <AddressField form={form} hasAddress={hasAddress} />

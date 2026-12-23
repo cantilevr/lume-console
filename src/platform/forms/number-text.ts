@@ -5,10 +5,12 @@ export type NumberText = { isNumber: true; value: number | null } | { isNumber: 
 export function numberIn(text: string, decimals: number): NumberText {
   const trimmed = text.trim();
   if (trimmed === "") return { isNumber: true, value: null };
+
   const match = /^(-?)(\d*)(?:[.,](\d*))?$/.exec(trimmed);
   if (!match || `${match[2]}${match[3] ?? ""}` === "") return { isNumber: false };
   const [, sign, whole, fraction = ""] = match;
   if (fraction.length > decimals) return { isNumber: false };
+
   const units = Number(`${whole || "0"}${fraction.padEnd(decimals, "0")}`);
   return { isNumber: true, value: sign ? -units : units };
 }

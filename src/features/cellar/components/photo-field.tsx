@@ -20,7 +20,7 @@ import { uploadToStorage } from "@/platform/api/upload-to-storage";
 import { useFocusAfterRemoving } from "@/platform/document/use-focus-after-removing";
 import { failureOf } from "@/platform/errors/failure-of";
 import { Reference } from "@/platform/errors/reference";
-import { savedMs, useSavedFor } from "@/platform/forms/use-saved-for";
+import { SAVED_MS, useSavedFor } from "@/platform/forms/use-saved-for";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
 import { Button } from "@/ui/button";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
@@ -141,7 +141,7 @@ function usePhoto(accountId: string, wine: Wine, onChanged: OnChanged | undefine
   const [isUploading, setIsUploading] = useState(false);
   const [problem, setProblem] = useState<FileProblem | null>(null);
   const [isAsking, setIsAsking] = useState(false);
-  const { isSaved, showSaved, hideSaved } = useSavedFor(savedMs, isUploading, wineSavedAt);
+  const { isSaved, showSaved, hideSaved } = useSavedFor(SAVED_MS, isUploading, wineSavedAt);
   const afterRemoving = useFocusAfterRemoving(wine.photoUrl === null);
 
   async function upload(file: File) {
@@ -151,6 +151,7 @@ function usePhoto(accountId: string, wine: Wine, onChanged: OnChanged | undefine
       setProblem(fileRefusal(checked.refusal, file));
       return;
     }
+
     const shown = URL.createObjectURL(file);
     setPreview(shown);
     setIsUploading(true);
@@ -188,11 +189,13 @@ function usePhoto(accountId: string, wine: Wine, onChanged: OnChanged | undefine
       toast(t("changedElsewhere"));
       return;
     }
+
     const fileCode = error.fields.find((refusal) => fileCodes.includes(refusal.code))?.code;
     if (fileCode && file) {
       setProblem(fileRefusal(fileCode, file));
       return;
     }
+
     const failure = failureOf(error, {
       unreachable: failed,
       bug: platformText("consoleBug"),

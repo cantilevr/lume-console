@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-export const pendingMs = 300;
-export const pendingMinMs = 500;
+export const PENDING_MS = 300;
+
+export const PENDING_MIN_MS = 500;
 
 export function useDelayedPending(isPending: boolean) {
   const [isShown, setIsShown] = useState(false);
@@ -12,7 +13,7 @@ export function useDelayedPending(isPending: boolean) {
       const timer = setTimeout(() => {
         shownAt.current = Date.now();
         setIsShown(true);
-      }, pendingMs);
+      }, PENDING_MS);
       return () => clearTimeout(timer);
     }
     if (!isPending && isShown) {
@@ -25,5 +26,5 @@ export function useDelayedPending(isPending: boolean) {
 }
 
 function timeLeftShown(shownAt: number) {
-  return Math.max(0, shownAt + pendingMinMs - Date.now());
+  return Math.max(0, shownAt + PENDING_MIN_MS - Date.now());
 }

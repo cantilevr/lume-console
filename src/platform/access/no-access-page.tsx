@@ -10,6 +10,7 @@ export function NoAccessPage() {
   const { t } = useTranslation("platform");
   const { accountId = "" } = useParams({ strict: false });
   const { data: account } = useQuery({ ...accountQuery(accountId), enabled: accountId !== "" });
+
   return (
     <PageMessage
       isPageTitle

@@ -12,6 +12,7 @@ const sizes = { lg: "size-10", xl: "size-16" };
 function Thumbnail({ src, icon, size = "lg" }: Props) {
   const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
   const showsImage = src !== null && src !== failedSrc;
+
   return (
     <div
       data-slot="thumbnail"

@@ -4,6 +4,7 @@ import { useFocusOnMount } from "@/platform/document/use-focus-on-mount";
 
 function Title() {
   const ref = useFocusOnMount<HTMLHeadingElement>();
+
   return (
     <h1 ref={ref} tabIndex={-1}>
       Couldn't sign you in

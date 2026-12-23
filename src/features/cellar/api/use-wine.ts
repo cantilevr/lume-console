@@ -16,6 +16,7 @@ import { reloadWineLists } from "./reload-wine-lists";
 import type { Wine, WineStatus } from "@/features/cellar/model/wine";
 
 const removed = new WeakSet<object>();
+
 const unlessRemoved = (query: object) => !removed.has(query);
 
 export function wineQuery(accountId: string, wineId: string) {
@@ -30,6 +31,7 @@ export function wineQuery(accountId: string, wineId: string) {
 export function wineOf(wine: WineResponse): Wine {
   const { id, producer, name, region, grapes, vintage, alcohol, notes, offers } = wine;
   const { photoUrl, sheetUrl, status, missing, version } = wine;
+
   return {
     id,
     producer,
@@ -65,6 +67,7 @@ function isWineId(wineId: string) {
 
 export async function loadWine(queryClient: QueryClient, accountId: string, wineId: string) {
   if (!isWineId(wineId)) throw notFound();
+
   const query = wineQuery(accountId, wineId);
   const failed = queryClient.getQueryState(query.queryKey)?.status === "error";
   await queryClient.query({ ...query, staleTime: failed ? 0 : "static" });
@@ -78,6 +81,7 @@ export function useWine(accountId: string, wineId: string): { wine: Wine; isGone
 export function useReloadWine(accountId: string, wineId: string) {
   const queryClient = useQueryClient();
   const router = useRouter();
+
   return async () => {
     try {
       const wine = await queryClient.query({ ...wineQuery(accountId, wineId), staleTime: 0 });

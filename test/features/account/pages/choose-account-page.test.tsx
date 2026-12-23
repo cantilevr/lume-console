@@ -6,7 +6,7 @@ import { anAccount, aPageOf } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, answerOnRelease, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, answerOnRelease, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 const adega = () => anAccount({ name: "Adega do Porto", products: ["cellar"] });
@@ -125,7 +125,7 @@ describe("Choose an account", () => {
     const { router } = renderRoute("/accounts", { as: aPerson({ accounts: [casa(), adega()] }) });
     await screen.findByRole("heading", { level: 1, name: "Choose an account" });
     api.use(
-      http.delete(`${apiUrl}/identity/sessions/current`, () => {
+      http.delete(`${API_URL}/identity/sessions/current`, () => {
         signedOut = true;
         return new HttpResponse(null, { status: 204 });
       }),

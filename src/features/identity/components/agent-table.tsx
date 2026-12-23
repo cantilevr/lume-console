@@ -16,6 +16,7 @@ type Props = {
 export function AgentTable({ agents, disconnect }: Props) {
   const { t, i18n } = useTranslation("identity");
   const language = i18n.resolvedLanguage as Language;
+
   const columns: Column<ConnectedAgent>[] = [
     { key: "name", header: t("agentName"), cell: (agent) => agent.clientName },
     {

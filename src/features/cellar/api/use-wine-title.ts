@@ -17,6 +17,7 @@ export function wineTitleIn(queryClient: QueryClient, accountId: string, wineId:
   const answer = queryClient.getQueryData(wineQuery(accountId, wineId).queryKey);
   const wine = answer && wineOf(answer);
   const account = queryClient.getQueryData(accountQuery(accountId).queryKey);
+
   return titleOf(wine, account, i18next.resolvedLanguage as Language);
 }
 
@@ -28,5 +29,6 @@ export function useWineTitle(accountId: string, wineId: string) {
     enabled: false,
   });
   const { data: account } = useQuery({ ...accountQuery(accountId), enabled: false });
+
   return titleOf(wine, account, i18n.resolvedLanguage as Language);
 }

@@ -29,8 +29,10 @@ async function renderAdd(accountId: string) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+
   const { result } = renderHook(() => useAddWine(accountId), { wrapper });
   await waitFor(() => expect(result.current).not.toBeNull());
+
   return { result, queryClient };
 }
 

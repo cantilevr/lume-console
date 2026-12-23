@@ -11,9 +11,11 @@ import { type Person, renderRoute } from "@/platform/testing/render-route";
 async function rowsOf(wines: WineResponse[], person: Person = anOwner({ products: ["cellar"] })) {
   const [account] = person.accounts;
   api.use(answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf(wines)));
+
   renderRoute(`/accounts/${account.id}/cellar/wines`, { as: person });
   const table = await screen.findByRole("table");
   const [header, ...rows] = within(table).getAllByRole("row");
+
   return { header, rows };
 }
 

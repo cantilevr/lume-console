@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { aMe } from "../../../builders/identity";
 import { aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 describe("No account", () => {
@@ -36,7 +36,7 @@ describe("No account", () => {
     const { router } = renderRoute("/", { as: aPerson() });
     const buttons = await screen.findAllByRole("button", { name: "Sign out" });
     api.use(
-      http.delete(`${apiUrl}/identity/sessions/current`, () => {
+      http.delete(`${API_URL}/identity/sessions/current`, () => {
         signedOut = true;
         return new HttpResponse(null, { status: 204 });
       }),

@@ -14,6 +14,7 @@ async function filtersOf(person: Person, search = "") {
     answer("get", `/accounts/${account.id}/cellar/wines`, aPageOf([aWine()])),
     answer("get", `/accounts/${account.id}/cellar/suggestions`, { values: [] }),
   );
+
   renderRoute(`/accounts/${account.id}/cellar/wines${search}`, { as: person });
   return within(await screen.findByRole("main"));
 }

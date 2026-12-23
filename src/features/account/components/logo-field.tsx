@@ -18,7 +18,7 @@ import { useFocusAfterRemoving } from "@/platform/document/use-focus-after-remov
 import { failureOf } from "@/platform/errors/failure-of";
 import { type Failure, FormAlert } from "@/platform/errors/form-alert";
 import { Reference } from "@/platform/errors/reference";
-import { savedMs, useSavedFor } from "@/platform/forms/use-saved-for";
+import { SAVED_MS, useSavedFor } from "@/platform/forms/use-saved-for";
 import { textFor } from "@/platform/i18n/text-for";
 import { useDelayedPending } from "@/platform/loading/use-delayed-pending";
 import { Button } from "@/ui/button";
@@ -40,7 +40,7 @@ type Problem = {
 
 const fileCodes = ["account.logo.wrong_type", "account.logo.too_large"];
 
-const megabyte = 1_048_576;
+const MEGABYTE = 1_048_576;
 
 export function LogoField({ accountId, onChanged }: Props) {
   const { t } = useTranslation("account");
@@ -131,7 +131,7 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
   const [isStale, setIsStale] = useState(false);
   const [isLoadingLatest, setIsLoadingLatest] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
-  const { isSaved, showSaved, hideSaved } = useSavedFor(savedMs, isUploading);
+  const { isSaved, showSaved, hideSaved } = useSavedFor(SAVED_MS, isUploading);
   const afterRemoving = useFocusAfterRemoving(account.logoUrl === null);
 
   async function upload(file: File) {
@@ -141,9 +141,11 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
       setProblem(fileRefusal(checked.refusal, file));
       return;
     }
+
     const shown = URL.createObjectURL(file);
     setPreview(shown);
     setIsUploading(true);
+
     try {
       const sent = account.version;
       const { url, key } = await prepare.run(checked.upload);
@@ -163,6 +165,7 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
   async function remove() {
     clearFailures();
     hideSaved();
+
     const sent = account.version;
     try {
       const removed = await removal.run(sent);
@@ -195,11 +198,13 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
       setIsStale(true);
       return;
     }
+
     const fileCode = error.fields.find((refusal) => fileCodes.includes(refusal.code))?.code;
     if (fileCode && file) {
       setProblem(fileRefusal(fileCode, file));
       return;
     }
+
     const failure = failureOf(error, {
       unreachable,
       bug: platformText("consoleBug"),
@@ -210,7 +215,7 @@ function useLogo(accountId: string, onChanged: Props["onChanged"]) {
 
   function fileRefusal(code: string, file: File): Problem {
     return {
-      text: textFor({ code, params: { size: Math.ceil((file.size / megabyte) * 10) / 10 } }),
+      text: textFor({ code, params: { size: Math.ceil((file.size / MEGABYTE) * 10) / 10 } }),
       reference: null,
       isFileRefused: true,
     };

@@ -7,11 +7,11 @@ import { anAccount } from "../../../builders/account";
 import { aMe } from "../../../builders/identity";
 import { anOwner, aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
-const storageUrl = "http://storage.lume.test/pending/accounts/upload";
-const storedLogo = "http://files.lume.test/accounts/logo.png";
+const STORAGE_URL = "http://storage.lume.test/pending/accounts/upload";
+const STORED_LOGO = "http://files.lume.test/accounts/logo.png";
 
 function aPng(bytes = 1024) {
   return new File([new Uint8Array(bytes)], "logo.png", { type: "image/png" });
@@ -51,19 +51,19 @@ type Calls = { prepared: unknown[]; stored: string[]; changed: unknown[] };
 function acceptUpload(account: AccountResponse, changed: AccountResponse) {
   const calls: Calls = { prepared: [], stored: [], changed: [] };
   api.use(
-    http.post(`${apiUrl}/accounts/${account.id}/logo/upload`, async ({ request }) => {
+    http.post(`${API_URL}/accounts/${account.id}/logo/upload`, async ({ request }) => {
       calls.prepared.push(await request.json());
       return HttpResponse.json({
-        url: storageUrl,
+        url: STORAGE_URL,
         key: "pending/key",
         expiresAt: "2026-12-06T10:10:00Z",
       });
     }),
-    http.put(storageUrl, ({ request }) => {
+    http.put(STORAGE_URL, ({ request }) => {
       calls.stored.push(request.headers.get("Content-Type") ?? "");
       return new HttpResponse(null, { status: 200 });
     }),
-    http.put(`${apiUrl}/accounts/${account.id}/logo`, async ({ request }) => {
+    http.put(`${API_URL}/accounts/${account.id}/logo`, async ({ request }) => {
       calls.changed.push(await request.json());
       return HttpResponse.json(changed);
     }),
@@ -86,10 +86,10 @@ describe("LogoField", () => {
 
   it("shows the logo, with Change and Remove", async () => {
     // when
-    await openAsOwner({ logoUrl: storedLogo });
+    await openAsOwner({ logoUrl: STORED_LOGO });
 
     // then
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
     expect(within(logoGroup()).getByRole("button", { name: "Change" })).toBeDefined();
     expect(within(logoGroup()).getByRole("button", { name: "Remove" })).toBeDefined();
     expect(await accessibilityViolations()).toEqual([]);
@@ -98,7 +98,7 @@ describe("LogoField", () => {
   it("shows only the logo without the logo's permissions", async () => {
     // given
     const account = anAccount({
-      logoUrl: storedLogo,
+      logoUrl: STORED_LOGO,
       permissions: ["account:accounts:view", "account:details:change"],
     });
 
@@ -106,14 +106,14 @@ describe("LogoField", () => {
     await openAs(account);
 
     // then
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
     expect(within(logoGroup()).queryByRole("button")).toBeNull();
   });
 
   it("offers Remove alone to someone who may only remove it", async () => {
     // given
     const account = anAccount({
-      logoUrl: storedLogo,
+      logoUrl: STORED_LOGO,
       permissions: ["account:accounts:view", "account:logo:remove"],
     });
 
@@ -128,13 +128,13 @@ describe("LogoField", () => {
   it("uploads a picked file, changes the logo, and says Saved", async () => {
     // given
     const { user, account } = await openAsOwner({ logoUrl: null });
-    const calls = acceptUpload(account, { ...account, logoUrl: storedLogo, version: 5 });
+    const calls = acceptUpload(account, { ...account, logoUrl: STORED_LOGO, version: 5 });
 
     // when
     await user.upload(fileInput(), aPng(2048));
 
     // then
-    await waitFor(() => expect(shownLogo()).toBe(storedLogo));
+    await waitFor(() => expect(shownLogo()).toBe(STORED_LOGO));
     expect(calls).toEqual({
       prepared: [{ contentType: "image/png", size: 2048 }],
       stored: ["image/png"],
@@ -151,21 +151,21 @@ describe("LogoField", () => {
       permissions: ["account:accounts:view", "account:logo:upload", "account:logo:change"],
     });
     const { user } = await openAs(account);
-    const calls = acceptUpload(account, { ...account, logoUrl: storedLogo, version: 2 });
+    const calls = acceptUpload(account, { ...account, logoUrl: STORED_LOGO, version: 2 });
 
     // when
     await user.upload(fileInput(), aPng());
 
     // then
-    await waitFor(() => expect(shownLogo()).toBe(storedLogo));
+    await waitFor(() => expect(shownLogo()).toBe(STORED_LOGO));
     expect(calls.changed).toEqual([{ key: "pending/key", version: 1 }]);
   });
 
   it("shows the picked file dimmed while it uploads, and the buttons wait", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     api.use(
-      http.post(`${apiUrl}/accounts/${account.id}/logo/upload`, async () => {
+      http.post(`${API_URL}/accounts/${account.id}/logo/upload`, async () => {
         await delay("infinite");
         return HttpResponse.json({});
       }),
@@ -187,7 +187,7 @@ describe("LogoField", () => {
   it("uploads a file dropped on the logo", async () => {
     // given
     const { account } = await openAsOwner({ logoUrl: null });
-    const calls = acceptUpload(account, { ...account, logoUrl: storedLogo, version: 5 });
+    const calls = acceptUpload(account, { ...account, logoUrl: STORED_LOGO, version: 5 });
     const frame = logoGroup().querySelector("[data-slot=image-frame]");
     if (!frame) throw new Error("no frame");
 
@@ -195,38 +195,38 @@ describe("LogoField", () => {
     frame.dispatchEvent(droppedFiles([aPng(), aPng(4096)]));
 
     // then
-    await waitFor(() => expect(shownLogo()).toBe(storedLogo));
+    await waitFor(() => expect(shownLogo()).toBe(STORED_LOGO));
     expect(calls.prepared).toEqual([{ contentType: "image/png", size: 1024 }]);
   });
 
   it("refuses a file that isn't PNG, JPEG or WebP before sending it", async () => {
     // given
-    const { user } = await openAsOwner({ logoUrl: storedLogo });
+    const { user } = await openAsOwner({ logoUrl: STORED_LOGO });
 
     // when
     await user.upload(fileInput(), new File(["GIF89a"], "logo.gif", { type: "image/gif" }));
 
     // then
     expect(await within(logoGroup()).findByText("Use a PNG, JPEG or WebP file.")).toBeDefined();
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
   });
 
   it("refuses a file over 2 MB before sending it, naming its size", async () => {
     // given
-    const { user } = await openAsOwner({ logoUrl: storedLogo });
+    const { user } = await openAsOwner({ logoUrl: STORED_LOGO });
 
     // when
     await user.upload(fileInput(), aPng(Math.round(3.4 * 1_048_576)));
 
     // then
     expect(await within(logoGroup()).findByText("Up to 2 MB. This file is 3.4 MB.")).toBeDefined();
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
   });
 
   it("accepts a file of exactly 2 MB", async () => {
     // given
     const { user, account } = await openAsOwner({ logoUrl: null });
-    const calls = acceptUpload(account, { ...account, logoUrl: storedLogo, version: 5 });
+    const calls = acceptUpload(account, { ...account, logoUrl: STORED_LOGO, version: 5 });
 
     // when
     await user.upload(fileInput(), aPng(2_097_152));
@@ -237,7 +237,7 @@ describe("LogoField", () => {
 
   it("names the size in Portuguese", async () => {
     // given
-    const { user } = await openAsOwner({ logoUrl: storedLogo }, "pt");
+    const { user } = await openAsOwner({ logoUrl: STORED_LOGO }, "pt");
 
     // when
     await user.upload(fileInput(), aPng(Math.round(3.4 * 1_048_576)));
@@ -248,7 +248,7 @@ describe("LogoField", () => {
 
   it("puts the old logo back when the API finds the file isn't an image", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     acceptUpload(account, account);
     api.use(
       refuse("put", `/accounts/${account.id}/logo`, 422, "request.invalid", {
@@ -261,12 +261,12 @@ describe("LogoField", () => {
 
     // then
     expect(await within(logoGroup()).findByText("Use a PNG, JPEG or WebP file.")).toBeDefined();
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
   });
 
   it("says it couldn't upload when the file never reached storage", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     acceptUpload(account, account);
     api.use(
       refuse("put", `/accounts/${account.id}/logo`, 422, "request.invalid", {
@@ -281,14 +281,14 @@ describe("LogoField", () => {
     expect(
       await within(logoGroup()).findByText("Couldn't upload the logo. Try again."),
     ).toBeDefined();
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
   });
 
   it("says it couldn't upload when storage refuses the file", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     acceptUpload(account, account);
-    api.use(http.put(storageUrl, () => new HttpResponse(null, { status: 403 })));
+    api.use(http.put(STORAGE_URL, () => new HttpResponse(null, { status: 403 })));
 
     // when
     await user.upload(fileInput(), aPng());
@@ -302,7 +302,7 @@ describe("LogoField", () => {
 
   it("says it couldn't upload when the API doesn't answer", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     api.use(noAnswer("post", `/accounts/${account.id}/logo/upload`));
 
     // when
@@ -316,7 +316,7 @@ describe("LogoField", () => {
 
   it("shows the reference when the API fails", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     acceptUpload(account, account);
     api.use(
       refuse("put", `/accounts/${account.id}/logo`, 503, "server.unavailable", {
@@ -336,7 +336,7 @@ describe("LogoField", () => {
 
   it("shows nothing under the logo when your access changed", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     api.use(refuse("post", `/accounts/${account.id}/logo/upload`, 403, "access.denied"));
 
     // when
@@ -355,23 +355,23 @@ describe("LogoField", () => {
     await user.upload(fileInput(), aPng());
     await within(logoGroup()).findByText("This was changed by someone else since you opened it.");
     api.use(
-      answer("get", `/accounts/${account.id}`, { ...account, logoUrl: storedLogo, version: 6 }),
+      answer("get", `/accounts/${account.id}`, { ...account, logoUrl: STORED_LOGO, version: 6 }),
     );
 
     // when
     await user.click(screen.getByRole("button", { name: "Load the latest" }));
 
     // then
-    await waitFor(() => expect(shownLogo()).toBe(storedLogo));
+    await waitFor(() => expect(shownLogo()).toBe(STORED_LOGO));
     expect(screen.queryByText("This was changed by someone else since you opened it.")).toBeNull();
   });
 
   it("asks before removing the logo, then removes it", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     const removed: string[] = [];
     api.use(
-      http.delete(`${apiUrl}/accounts/${account.id}/logo`, ({ request }) => {
+      http.delete(`${API_URL}/accounts/${account.id}/logo`, ({ request }) => {
         removed.push(new URL(request.url).search);
         return HttpResponse.json({ ...account, logoUrl: null, version: 5 });
       }),
@@ -393,7 +393,7 @@ describe("LogoField", () => {
 
   it("keeps the logo when you cancel removing it", async () => {
     // given
-    const { user } = await openAsOwner({ logoUrl: storedLogo });
+    const { user } = await openAsOwner({ logoUrl: STORED_LOGO });
     await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
 
     // when
@@ -401,7 +401,7 @@ describe("LogoField", () => {
 
     // then
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
     await waitFor(() =>
       expect(document.activeElement).toBe(
         within(logoGroup()).getByRole("button", { name: "Remove" }),
@@ -411,9 +411,9 @@ describe("LogoField", () => {
 
   it("holds the dialog's Remove while it removes", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     api.use(
-      http.delete(`${apiUrl}/accounts/${account.id}/logo`, async () => {
+      http.delete(`${API_URL}/accounts/${account.id}/logo`, async () => {
         await delay("infinite");
         return HttpResponse.json({});
       }),
@@ -433,7 +433,7 @@ describe("LogoField", () => {
 
   it("says it couldn't remove the logo, with the reference, and keeps it", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     api.use(
       refuse("delete", `/accounts/${account.id}/logo`, 500, "server.error", {
         traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
@@ -452,7 +452,7 @@ describe("LogoField", () => {
     ).toBeDefined();
     expect(within(logoGroup()).getByText("4bf92f35")).toBeDefined();
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(shownLogo()).toBe(storedLogo);
+    expect(shownLogo()).toBe(STORED_LOGO);
     await waitFor(() =>
       expect(document.activeElement).toBe(
         within(logoGroup()).getByRole("button", { name: "Remove" }),
@@ -462,7 +462,7 @@ describe("LogoField", () => {
 
   it("explains what removing does", async () => {
     // given
-    const { user } = await openAsOwner({ logoUrl: storedLogo });
+    const { user } = await openAsOwner({ logoUrl: STORED_LOGO });
 
     // when
     await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
@@ -477,9 +477,9 @@ describe("LogoField", () => {
 
   it("holds the dialog open, with a spinner, until the removal answers", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     api.use(
-      http.delete(`${apiUrl}/accounts/${account.id}/logo`, async () => {
+      http.delete(`${API_URL}/accounts/${account.id}/logo`, async () => {
         await delay("infinite");
         return HttpResponse.json({});
       }),
@@ -507,7 +507,7 @@ describe("LogoField", () => {
   it("moves focus to the logo when there's no Upload a logo after removing it", async () => {
     // given
     const account = anAccount({
-      logoUrl: storedLogo,
+      logoUrl: STORED_LOGO,
       version: 4,
       permissions: ["account:accounts:view", "account:logo:remove"],
     });
@@ -528,7 +528,7 @@ describe("LogoField", () => {
 
   it("says the account changed elsewhere when removing", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     api.use(refuse("delete", `/accounts/${account.id}/logo`, 409, "conflict.stale"));
     await user.click(within(logoGroup()).getByRole("button", { name: "Remove" }));
 
@@ -565,7 +565,7 @@ describe("LogoField", () => {
 
   it("shows a refusal only a bug in Console can cause, with the reference", async () => {
     // given
-    const { user, account } = await openAsOwner({ logoUrl: storedLogo });
+    const { user, account } = await openAsOwner({ logoUrl: STORED_LOGO });
     acceptUpload(account, account);
     api.use(
       refuse("put", `/accounts/${account.id}/logo`, 400, "request.invalid", {
@@ -589,7 +589,7 @@ describe("LogoField", () => {
   it("doesn't say Saved after removing, even soon after an upload", async () => {
     // given
     const { user, account } = await openAsOwner({ logoUrl: null });
-    acceptUpload(account, { ...account, logoUrl: storedLogo, version: 5 });
+    acceptUpload(account, { ...account, logoUrl: STORED_LOGO, version: 5 });
     api.use(
       answer("delete", `/accounts/${account.id}/logo`, { ...account, logoUrl: null, version: 6 }),
     );
@@ -612,7 +612,7 @@ describe("LogoField", () => {
     const { user, account } = await openAsOwner({ logoUrl: null });
     let prepared = 0;
     api.use(
-      http.post(`${apiUrl}/accounts/${account.id}/logo/upload`, async () => {
+      http.post(`${API_URL}/accounts/${account.id}/logo/upload`, async () => {
         prepared += 1;
         await delay("infinite");
         return HttpResponse.json({});
@@ -637,7 +637,7 @@ describe("LogoField", () => {
   it("ignores a file dropped by someone who may not upload one", async () => {
     // given
     const account = anAccount({
-      logoUrl: storedLogo,
+      logoUrl: STORED_LOGO,
       permissions: ["account:accounts:view", "account:logo:remove"],
     });
     await openAs(account);
@@ -652,7 +652,7 @@ describe("LogoField", () => {
 
   it("rounds the size up, so a file just over 2 MB never reads as 2 MB", async () => {
     // given
-    const { user } = await openAsOwner({ logoUrl: storedLogo });
+    const { user } = await openAsOwner({ logoUrl: STORED_LOGO });
 
     // when
     await user.upload(fileInput(), aPng(2_100_000));
@@ -663,7 +663,7 @@ describe("LogoField", () => {
 
   it("is in Portuguese for a person who reads Portuguese", async () => {
     // when
-    await openAsOwner({ logoUrl: storedLogo }, "pt");
+    await openAsOwner({ logoUrl: STORED_LOGO }, "pt");
 
     // then
     const group = screen.getByRole("group", { name: "Logótipo" });

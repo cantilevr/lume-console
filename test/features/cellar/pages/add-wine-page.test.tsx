@@ -9,7 +9,7 @@ import { anOwner, aPerson } from "../../../builders/people";
 import { aWine } from "../../../builders/wine";
 import type { Language } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 function anOwnerWithCellar(languages: Language[]) {
@@ -21,7 +21,7 @@ function anOwnerWithCellar(languages: Language[]) {
 function recordAdds(accountId: string) {
   const sent: AddWineRequest[] = [];
   api.use(
-    http.post(`${apiUrl}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
+    http.post(`${API_URL}/accounts/${accountId}/cellar/wines`, async ({ request }) => {
       const wine = (await request.json()) as AddWineRequest;
       sent.push(wine);
       return HttpResponse.json(
@@ -29,14 +29,17 @@ function recordAdds(accountId: string) {
       );
     }),
   );
+
   return sent;
 }
 
 async function openAddWine(languages: Language[] = ["pt"]) {
   const { owner, account } = anOwnerWithCellar(languages);
   const user = userEvent.setup();
+
   const { router } = renderRoute(`/accounts/${account.id}/cellar/wines/new`, { as: owner });
   expect(await screen.findByRole("heading", { level: 1, name: "Add a wine" })).toBeDefined();
+
   return { user, router, account };
 }
 

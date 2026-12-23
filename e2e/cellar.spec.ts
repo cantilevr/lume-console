@@ -3,7 +3,7 @@ import { changeLanguages } from "./support/account.ts";
 import { onePagePdf, onePixelPng } from "./support/files.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
-import { consoleUrl, filesUrl } from "./support/services.ts";
+import { CONSOLE_URL, FILES_URL } from "./support/services.ts";
 import { addWine } from "./support/wines.ts";
 
 test.describe("Cellar", () => {
@@ -13,7 +13,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const main = page.getByRole("main");
     await expect(main.getByText("No wines yet.")).toBeVisible();
     await addWine(page, owner.accountId, { producer: "Niepoort" });
@@ -34,7 +34,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const sidebar = page
       .getByRole("navigation")
       .filter({ has: page.getByRole("link", { name: "Home" }) });
@@ -43,7 +43,7 @@ test.describe("Cellar", () => {
     await sidebar.getByRole("link", { name: "Wines" }).click();
 
     // then
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}/cellar/wines`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}/cellar/wines`);
     await expect(page.getByRole("heading", { level: 1, name: "Wines" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "No wines yet" })).toBeVisible();
   });
@@ -52,7 +52,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await addWine(page, owner.accountId, {
       producer: "Quinta do Crasto",
       name: { pt: "Reserva Vinhas Velhas" },
@@ -92,7 +92,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await addWine(page, owner.accountId, { producer: "Quinta do Crasto" });
     await addWine(page, owner.accountId, { producer: "Niepoort" });
     await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
@@ -105,7 +105,7 @@ test.describe("Cellar", () => {
 
     // then
     await expect(page).toHaveURL(
-      `${consoleUrl}/accounts/${owner.accountId}/cellar/wines?producer=Niepoort`,
+      `${CONSOLE_URL}/accounts/${owner.accountId}/cellar/wines?producer=Niepoort`,
     );
     await expect(main.getByText("1 wine", { exact: true })).toBeVisible();
     const rows = main.getByRole("table").getByRole("row");
@@ -119,7 +119,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await addWine(page, owner.accountId, { producer: "Quinta do Crasto", region: "Douro" });
     await page.goto(`/accounts/${owner.accountId}/cellar/wines`);
     await page.getByRole("main").getByRole("link", { name: "Add a wine" }).first().click();
@@ -157,7 +157,7 @@ test.describe("Cellar", () => {
 
     // then
     expect(wineUrl).toMatch(
-      new RegExp(`^${consoleUrl}/accounts/${owner.accountId}/cellar/wines/[0-9a-f-]{36}$`),
+      new RegExp(`^${CONSOLE_URL}/accounts/${owner.accountId}/cellar/wines/[0-9a-f-]{36}$`),
     );
     await expect(page).toHaveURL(wineUrl);
     await expect(wineTitle).toBeVisible();
@@ -170,7 +170,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const addTheWine = async () => {
       await page.goto(`/accounts/${owner.accountId}/cellar/wines/new`);
       await page.getByRole("combobox", { name: "Producer" }).fill("Quinta do Crasto");
@@ -205,7 +205,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const wine = await addWine(page, owner.accountId, {
       producer: "Quinta do Crasto",
       name: { pt: "Reserva" },
@@ -231,7 +231,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const wine = await addWine(page, owner.accountId, {
       producer: "Quinta do Crasto",
       name: { pt: "Reserva" },
@@ -249,17 +249,18 @@ test.describe("Cellar", () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
 
     // then
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}/cellar/wines`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}/cellar/wines`);
     await expect(page.getByText("Wine removed.")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Wines" })).toBeVisible();
     await expect(page.getByText("Quinta do Crasto")).toHaveCount(0);
   });
+
   test("publishes a wine from its page, and finds it published on Wines", async ({ page }) => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const wine = await addWine(page, owner.accountId, {
       producer: "Quinta do Crasto",
       name: { pt: "Reserva" },
@@ -288,7 +289,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const wine = await addWine(page, owner.accountId, { producer: "Quinta do Crasto" });
     await page.goto(`/accounts/${owner.accountId}/cellar/wines/${wine.id}`);
     const photo = page.getByRole("group", { name: "Photo" });
@@ -305,7 +306,7 @@ test.describe("Cellar", () => {
     // then
     const row = page.getByRole("row").filter({ hasText: "Quinta do Crasto" });
     const shown = row.locator("img");
-    await expect(shown).toHaveAttribute("src", new RegExp(`^${filesUrl}/`));
+    await expect(shown).toHaveAttribute("src", new RegExp(`^${FILES_URL}/`));
     await expect(shown).toHaveJSProperty("naturalWidth", 1);
   });
 
@@ -315,7 +316,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const wine = await addWine(page, owner.accountId, { producer: "Quinta do Crasto" });
     await page.goto(`/accounts/${owner.accountId}/cellar/wines/${wine.id}`);
     const sheet = page.getByRole("group", { name: "Technical sheet" });
@@ -336,7 +337,7 @@ test.describe("Cellar", () => {
     // test reads the address the link opened from the link itself.
     await opened;
     const href = await link.getAttribute("href");
-    expect(href).toMatch(new RegExp(`^${filesUrl}/`));
+    expect(href).toMatch(new RegExp(`^${FILES_URL}/`));
     const served = await page.request.get(href ?? "");
     expect(served.headers()["content-type"]).toBe("application/pdf");
     expect(await served.body()).toEqual(onePagePdf);
@@ -348,7 +349,7 @@ test.describe("Cellar", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await changeLanguages(page, owner.accountId, ["en", "pt"]);
 
     // when

@@ -14,6 +14,7 @@ export function ShellNav({ accountId }: Props) {
   const { can, hasModule } = useAccess();
   const matchRoute = useMatchRoute();
   const params = { accountId };
+
   return (
     <>
       <ShellNavLink

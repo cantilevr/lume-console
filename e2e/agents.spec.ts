@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  agentRedirectUri,
+  AGENT_REDIRECT_URI,
   answerAsTheAgent,
   authorizeUrl,
   exchangeCode,
@@ -9,24 +9,24 @@ import {
 } from "./support/agents.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
-import { consoleUrl } from "./support/services.ts";
+import { CONSOLE_URL } from "./support/services.ts";
 
 test.describe("Agents", () => {
   test("lists a connected agent, disconnects it, and its token is refused", async ({ page }) => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     const clientId = await registerAgent(page);
     await answerAsTheAgent(page);
     const authorization = authorizeUrl(clientId, "connecting");
     await page.goto(authorization.url);
     await page.getByRole("button", { name: "Allow" }).click();
-    await expect(page).toHaveURL((url) => url.href.startsWith(`${agentRedirectUri}?`));
+    await expect(page).toHaveURL((url) => url.href.startsWith(`${AGENT_REDIRECT_URI}?`));
     const code = new URL(page.url()).searchParams.get("code") ?? "";
     const accessToken = await exchangeCode(page, clientId, code, authorization.verifier);
     expect(await mcpStatusWith(page, accessToken)).toBe(200);
-    await page.goto(`${consoleUrl}/accounts/${owner.accountId}/settings/agents`);
+    await page.goto(`${CONSOLE_URL}/accounts/${owner.accountId}/settings/agents`);
     await expect(page.getByRole("cell", { name: "Test agent" })).toBeVisible();
 
     // when

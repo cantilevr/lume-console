@@ -16,6 +16,7 @@ export const acceptedLogoTypes = logoUploadSchema.shape.contentType.options.join
 export function checkedLogo(file: File): Checked {
   const checked = logoUploadSchema.safeParse({ contentType: file.type, size: file.size });
   if (checked.success) return { upload: checked.data, refusal: null };
+
   const [issue] = checked.error.issues;
   return { upload: null, refusal: issue ? codeOf(issue, logoUploadSchema) : "request.invalid" };
 }

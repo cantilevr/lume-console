@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { consoleUrl as url } from "./e2e/support/services.ts";
+import { CONSOLE_URL as url } from "./e2e/support/services.ts";
 
 export default defineConfig({
   testDir: "e2e",

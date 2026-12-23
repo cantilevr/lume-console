@@ -104,6 +104,7 @@ function TextLanguages({ field, languages, shown, onShow, texts, error }: TextLa
         : mark === "text"
           ? t("languageHasText", { language: name })
           : name;
+
     return { value: language, code: code[language], label, mark } as const;
   }
 
@@ -124,11 +125,13 @@ function useShownLanguage(
 ) {
   const [chosen, setChosen] = useState(languages[0]);
   const [wasSubmitting, setWasSubmitting] = useState(isSubmitting);
+
   if (wasSubmitting !== isSubmitting) {
     setWasSubmitting(isSubmitting);
     const refused = languages.find((language) => languageErrorIn(error, language));
     if (!isSubmitting && refused) setChosen(refused);
   }
+
   return {
     shown: languages.includes(chosen) ? chosen : languages[0],
     show: setChosen,
@@ -140,6 +143,7 @@ export function textsIn<None extends null | undefined>(
   languages: Language[],
 ): Record<string, string> | None | null {
   if (texts === null || texts === undefined) return texts;
+
   const kept = Object.entries(texts).filter(([language]) =>
     languages.includes(language as Language),
   );
@@ -162,13 +166,14 @@ function languageErrorIn(error: FieldError | undefined, language: Language) {
   return byLanguageOf(error)[language]?.message;
 }
 
-// The other language's error is marked on its switch, not shown under this one's text. One in a
-// language the account no longer has shows here, since nothing else would show it.
 function errorIn(error: FieldError | undefined, shown: Language, languages: Language[]) {
   const byLanguage = byLanguageOf(error);
+  // One in a language the account no longer has shows here, since nothing else would show it.
   const removed = Object.entries(byLanguage).find(
     ([language, each]) =>
       !languages.includes(language as Language) && typeof each?.message === "string",
   );
+
+  // The other language's error is marked on its switch, not shown under this one's text.
   return byLanguage[shown]?.message ?? error?.message ?? removed?.[1]?.message;
 }

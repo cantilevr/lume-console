@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/react";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { reportBug, reportToSentry } from "@/platform/errors/sentry";
 
-const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+const TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";
 
 let sent: Sentry.ErrorEvent[] = [];
 
@@ -30,16 +30,18 @@ async function report(error: LumeApiError) {
 describe("reportToSentry", () => {
   it("sends an answer Console couldn't read, with its trace id", async () => {
     // when
-    await report(new LumeApiError({ status: 200, code: "client.api.unexpected", traceId }));
+    await report(
+      new LumeApiError({ status: 200, code: "client.api.unexpected", traceId: TRACE_ID }),
+    );
 
     // then
     expect(sent).toHaveLength(1);
-    expect(sent[0].tags).toEqual({ trace_id: traceId });
+    expect(sent[0].tags).toEqual({ trace_id: TRACE_ID });
   });
 
   it("sends a code only a bug in Console can cause", async () => {
     // when
-    await report(new LumeApiError({ status: 400, code: "request.malformed", traceId }));
+    await report(new LumeApiError({ status: 400, code: "request.malformed", traceId: TRACE_ID }));
 
     // then
     expect(sent).toHaveLength(1);
@@ -50,7 +52,9 @@ describe("reportToSentry", () => {
     const fields = [{ field: "emial", code: "request.field.unknown", params: {} }];
 
     // when
-    await report(new LumeApiError({ status: 422, code: "request.invalid", fields, traceId }));
+    await report(
+      new LumeApiError({ status: 422, code: "request.invalid", fields, traceId: TRACE_ID }),
+    );
 
     // then
     expect(sent).toHaveLength(1);
@@ -62,7 +66,7 @@ describe("reportToSentry", () => {
     ["no answer", null, "client.api.unreachable"],
   ])("never sends %s", async (_, status, code) => {
     // when
-    await report(new LumeApiError({ status, code, traceId }));
+    await report(new LumeApiError({ status, code, traceId: TRACE_ID }));
 
     // then
     expect(sent).toEqual([]);

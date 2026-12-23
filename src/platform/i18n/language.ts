@@ -7,7 +7,7 @@ export type { Language };
 
 export const everyLanguage: Language[] = ["pt", "en"];
 
-const storageKey = "lume.language";
+const STORAGE_KEY = "lume.language";
 
 const htmlLang: Record<Language, string> = { pt: "pt-PT", en: "en-GB" };
 
@@ -26,7 +26,7 @@ export function startI18n(resources: Resource) {
       initAsync: false,
       detection: {
         order: ["localStorage", "firstSupported"],
-        lookupLocalStorage: storageKey,
+        lookupLocalStorage: STORAGE_KEY,
         caches: [],
       },
     });
@@ -34,7 +34,7 @@ export function startI18n(resources: Resource) {
 }
 
 export async function changeLanguage(language: Language) {
-  localStorage.setItem(storageKey, language);
+  localStorage.setItem(STORAGE_KEY, language);
   if (i18next.resolvedLanguage === language) return;
   await i18next.changeLanguage(language);
 }

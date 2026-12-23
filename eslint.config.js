@@ -1,5 +1,4 @@
 import path from "node:path";
-
 import js from "@eslint/js";
 import boundaries from "eslint-plugin-boundaries";
 import importX from "eslint-plugin-import-x";
@@ -9,19 +8,23 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 
 const products = ["cellar"];
+
 const views = ["src/features/*/pages/**", "src/features/*/components/**", "src/app/shell/**"];
+
 const clientUsers = ["src/features/*/api/**", "src/platform/**"];
 
 const noEnum = {
   selector: "TSEnumDeclaration",
   message: "Use a union of strings, not an enum.",
 };
+
 const noPermissions = [
   "MemberExpression[property.name='permissions']",
   "MemberExpression[computed=true][property.value='permissions']",
   "ObjectPattern > Property[key.name='permissions']",
   "ObjectPattern > Property[key.value='permissions']",
 ].map((selector) => ({ selector, message: "Only platform/access/ reads permissions." }));
+
 const actionThroughUseAction = [
   {
     selector: "MemberExpression[property.name=/^(mutate|mutateAsync)$/]",
@@ -36,6 +39,7 @@ const actionThroughUseAction = [
     message: "Every action goes through useAction, from platform/access/.",
   },
 ];
+
 const useActionPermission = [
   "CallExpression[callee.name='useAction'] > ObjectExpression > Property[key.name='permission']:not([value.type='MemberExpression'][value.object.name='permissionOf'])",
   "CallExpression[callee.name='useAction'] > ObjectExpression > SpreadElement",
@@ -45,27 +49,31 @@ const useActionPermission = [
   selector,
   message: "useAction's permission is a value from permissionOf, written in its call.",
 }));
+
 const noClientImportExpression = {
   selector: "ImportExpression[source.value=/^@cantilevr\\/lume-api-client/]",
   message: "Only a feature's api/ and platform/ import the client.",
 };
-const apiSource = "/^(\\.\\/|@\\/features\\/[^/]+\\/)api\\//";
+
+const API_SOURCE = "/^(\\.\\/|@\\/features\\/[^/]+\\/)api\\//";
+
 const noApiTypes = [
   ...[
-    `ImportDeclaration[importKind='type'][source.value=${apiSource}]`,
-    `ImportDeclaration[source.value=${apiSource}] > ImportSpecifier[importKind='type']`,
-    `TSImportType[argument.literal.value=${apiSource}]`,
-    `ExportNamedDeclaration[exportKind='type'][source.value=${apiSource}]`,
-    `ExportNamedDeclaration[source.value=${apiSource}] > ExportSpecifier[exportKind='type']`,
+    `ImportDeclaration[importKind='type'][source.value=${API_SOURCE}]`,
+    `ImportDeclaration[source.value=${API_SOURCE}] > ImportSpecifier[importKind='type']`,
+    `TSImportType[argument.literal.value=${API_SOURCE}]`,
+    `ExportNamedDeclaration[exportKind='type'][source.value=${API_SOURCE}]`,
+    `ExportNamedDeclaration[source.value=${API_SOURCE}] > ExportSpecifier[exportKind='type']`,
   ].map((selector) => ({
     selector,
     message: "A type comes from the feature's model/, not its api/.",
   })),
   {
-    selector: `ExportAllDeclaration[source.value=${apiSource}]`,
+    selector: `ExportAllDeclaration[source.value=${API_SOURCE}]`,
     message: "Re-export from api/ by name, never with export *.",
   },
 ];
+
 const noHtmlElements = {
   selector: "JSXOpeningElement[name.name=/^[a-z]/]",
   message: "Pages, feature components and the shell are made of components, not HTML elements.",
@@ -75,6 +83,7 @@ const noParentImports = {
   group: ["..", "../*"],
   message: "Import across folders with @/.",
 };
+
 const noClient = {
   group: ["@cantilevr/lume-api-client", "@cantilevr/lume-api-client/*"],
   message: "Only a feature's api/ and platform/ import the client.",
@@ -88,6 +97,7 @@ const sameFeature = (...types) => ({
     },
   },
 });
+
 const anotherFeaturesIndex = {
   to: {
     element: {
@@ -97,6 +107,7 @@ const anotherFeaturesIndex = {
     },
   },
 };
+
 const featureParts = [
   "feature",
   "feature-model",
@@ -117,6 +128,7 @@ const noAliasWithinFolder = {
         context.report({ node: node.source, message: "Import within one folder with ./." });
       }
     };
+
     return {
       ImportDeclaration: check,
       ExportNamedDeclaration: check,

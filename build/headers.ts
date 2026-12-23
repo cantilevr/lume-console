@@ -23,6 +23,7 @@ export function headersFor({ apiUrl, uploadOrigin, filesOrigin, sentryDsn }: Add
     "base-uri 'none'",
     "form-action 'self'",
   ];
+
   return [
     "/*",
     `  Content-Security-Policy: ${policy.join("; ")}`,

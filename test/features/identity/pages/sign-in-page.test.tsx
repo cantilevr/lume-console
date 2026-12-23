@@ -8,10 +8,10 @@ import { aPerson } from "../../../builders/people";
 import { releaseSignInToken } from "@/features/identity/api/use-sign-in";
 import { changeLanguage } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { answer, api, apiUrl, noAnswer, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
 
-const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+const TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";
 
 function openSignIn(path = "/sign-in") {
   api.use(refuse("get", "/identity/me", 401, "auth.required"));
@@ -21,7 +21,7 @@ function openSignIn(path = "/sign-in") {
 function sendLinks() {
   const sent: unknown[] = [];
   api.use(
-    http.post(`${apiUrl}/identity/sign-in-links`, async ({ request }) => {
+    http.post(`${API_URL}/identity/sign-in-links`, async ({ request }) => {
       sent.push(await request.json());
       return new HttpResponse(null, { status: 202 });
     }),
@@ -45,11 +45,11 @@ async function waitSeconds(seconds: number) {
   for (let second = 0; second < seconds; second++) act(() => vi.advanceTimersByTime(1000));
 }
 
-const authorizationId = "0f9e8d7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f";
+const AUTHORIZATION_ID = "0f9e8d7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f";
 
 function answerAuthorization() {
-  const authorization = anAuthorization({ id: authorizationId });
-  api.use(answer("get", `/identity/authorizations/${authorizationId}`, authorization));
+  const authorization = anAuthorization({ id: AUTHORIZATION_ID });
+  api.use(answer("get", `/identity/authorizations/${AUTHORIZATION_ID}`, authorization));
 }
 
 function legalLinks() {
@@ -151,7 +151,7 @@ describe("the sign-in page", () => {
 
   it("says it couldn't send the link on a 5xx, with the reference", async () => {
     // given
-    api.use(refuse("post", "/identity/sign-in-links", 500, "server.error", { traceId }));
+    api.use(refuse("post", "/identity/sign-in-links", 500, "server.error", { traceId: TRACE_ID }));
     openSignIn();
 
     // when
@@ -159,7 +159,7 @@ describe("the sign-in page", () => {
 
     // then
     expect(await screen.findByText("Couldn't send the link. Try again.")).toBeDefined();
-    expect(screen.getByText(traceId.slice(0, 8))).toBeDefined();
+    expect(screen.getByText(TRACE_ID.slice(0, 8))).toBeDefined();
   });
 
   it("asks you to check your email once the link is sent", async () => {
@@ -279,7 +279,7 @@ describe("the sign-in page", () => {
     await askForLink("ana@casa.pt", user);
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
     await waitSeconds(60);
-    api.use(refuse("post", "/identity/sign-in-links", 503, "server.error", { traceId }));
+    api.use(refuse("post", "/identity/sign-in-links", 503, "server.error", { traceId: TRACE_ID }));
 
     // when
     await user.click(screen.getByRole("button", { name: "Send again" }));
@@ -287,7 +287,7 @@ describe("the sign-in page", () => {
     // then
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByText("Couldn't send the link. Try again.")).toBeDefined();
-    expect(within(alert).getByText(traceId.slice(0, 8))).toBeDefined();
+    expect(within(alert).getByText(TRACE_ID.slice(0, 8))).toBeDefined();
     expect(screen.getByRole("heading", { name: "Check your email" })).toBeDefined();
     expect(screen.getByRole("button", { name: "Send again" })).toHaveProperty("disabled", false);
   });
@@ -490,22 +490,22 @@ describe("the sign-in page", () => {
   it("sends the agent's request with the link, and keeps it in the address", async () => {
     // given
     const sent = sendLinks();
-    const { router } = openSignIn(`/sign-in?authorization=${authorizationId}`);
+    const { router } = openSignIn(`/sign-in?authorization=${AUTHORIZATION_ID}`);
 
     // when
     await askForLink("ana@casa.pt");
 
     // then
     expect(await screen.findByRole("heading", { name: "Check your email" })).toBeDefined();
-    expect(sent).toEqual([{ email: "ana@casa.pt", authorization: authorizationId }]);
-    expect(router.state.location.href).toBe(`/sign-in?authorization=${authorizationId}`);
+    expect(sent).toEqual([{ email: "ana@casa.pt", authorization: AUTHORIZATION_ID }]);
+    expect(router.state.location.href).toBe(`/sign-in?authorization=${AUTHORIZATION_ID}`);
   });
 
   it("sends the agent's request again, and keeps it in the address when you use a different email", async () => {
     // given
     const user = withFakeTime();
     const sent = sendLinks();
-    const { router } = openSignIn(`/sign-in?authorization=${authorizationId}`);
+    const { router } = openSignIn(`/sign-in?authorization=${AUTHORIZATION_ID}`);
     await askForLink("ana@casa.pt", user);
     await screen.findByRole("button", { name: "Send again in 60 seconds" });
     await waitSeconds(60);
@@ -518,10 +518,10 @@ describe("the sign-in page", () => {
     // then
     expect(await screen.findByRole("heading", { name: "Sign in to lume" })).toBeDefined();
     expect(sent).toEqual([
-      { email: "ana@casa.pt", authorization: authorizationId },
-      { email: "ana@casa.pt", authorization: authorizationId },
+      { email: "ana@casa.pt", authorization: AUTHORIZATION_ID },
+      { email: "ana@casa.pt", authorization: AUTHORIZATION_ID },
     ]);
-    expect(router.state.location.href).toBe(`/sign-in?authorization=${authorizationId}`);
+    expect(router.state.location.href).toBe(`/sign-in?authorization=${AUTHORIZATION_ID}`);
   });
 
   it("ignores an authorization that isn't a UUID", async () => {
@@ -542,13 +542,13 @@ describe("the sign-in page", () => {
     answerAuthorization();
 
     // when
-    const { router } = renderRoute(`/sign-in?authorization=${authorizationId}`, {
+    const { router } = renderRoute(`/sign-in?authorization=${AUTHORIZATION_ID}`, {
       as: aPerson(),
     });
 
     // then
     await waitFor(() =>
-      expect(router.state.location.href).toBe(`/connect?authorization=${authorizationId}`),
+      expect(router.state.location.href).toBe(`/connect?authorization=${AUTHORIZATION_ID}`),
     );
   });
 
@@ -561,17 +561,17 @@ describe("the sign-in page", () => {
   });
 });
 
-const token = "a-sign-in-token";
+const TOKEN = "a-sign-in-token";
 
 function openLink({ as }: { as?: Person } = {}) {
-  return renderRoute(`/sign-in#token=${token}`, { as });
+  return renderRoute(`/sign-in#token=${TOKEN}`, { as });
 }
 
 function signIns(answers: (() => Response | Promise<Response>)[] = []) {
   const sent: { body: unknown; address: string }[] = [];
   const world: { address: () => string } = { address: () => "" };
   api.use(
-    http.post(`${apiUrl}/identity/sessions`, async ({ request }) => {
+    http.post(`${API_URL}/identity/sessions`, async ({ request }) => {
       sent.push({ body: await request.json(), address: world.address() });
       const next = answers[sent.length - 1];
       return next ? next() : new HttpResponse(null, { status: 204 });
@@ -598,7 +598,7 @@ describe("opening the email's link", () => {
 
     // then
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
-    expect(sent).toEqual([{ body: { token }, address: "/sign-in" }]);
+    expect(sent).toEqual([{ body: { token: TOKEN }, address: "/sign-in" }]);
     expect(queryClient.getQueryData(["someone else's"])).toBeUndefined();
   });
 
@@ -696,14 +696,14 @@ describe("opening the email's link", () => {
 
   it("says it couldn't sign you in on a 5xx, with the reference", async () => {
     // given
-    api.use(refuse("post", "/identity/sessions", 503, "server.error", { traceId }));
+    api.use(refuse("post", "/identity/sessions", 503, "server.error", { traceId: TRACE_ID }));
 
     // when
     openLink();
 
     // then
     expect(await screen.findByRole("heading", { name: "Couldn't sign you in" })).toBeDefined();
-    expect(screen.getByText(traceId.slice(0, 8))).toBeDefined();
+    expect(screen.getByText(TRACE_ID.slice(0, 8))).toBeDefined();
   });
 
   it("sends the same token again on Try again", async () => {
@@ -718,7 +718,7 @@ describe("opening the email's link", () => {
 
     // then
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
-    expect(sent.map(({ body }) => body)).toEqual([{ token }, { token }]);
+    expect(sent.map(({ body }) => body)).toEqual([{ token: TOKEN }, { token: TOKEN }]);
   });
 
   it("shows signing in in Portuguese", async () => {
@@ -776,11 +776,11 @@ describe("opening the email's link", () => {
     api.use(answer("get", "/identity/me", aMe()));
 
     // when
-    await act(() => router.navigate({ href: `/sign-in#token=${token}` }));
+    await act(() => router.navigate({ href: `/sign-in#token=${TOKEN}` }));
 
     // then
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
-    expect(sent.map(({ body }) => body)).toEqual([{ token }]);
+    expect(sent.map(({ body }) => body)).toEqual([{ token: TOKEN }]);
   });
 
   it("keeps the dead link's page when you change language, signed in already", async () => {
@@ -805,15 +805,15 @@ describe("opening the email's link", () => {
     answerAuthorization();
 
     // when
-    const { router } = renderRoute(`/sign-in?authorization=${authorizationId}#token=${token}`);
+    const { router } = renderRoute(`/sign-in?authorization=${AUTHORIZATION_ID}#token=${TOKEN}`);
     world.address = () => router.history.location.href;
 
     // then
     await waitFor(() =>
-      expect(router.state.location.href).toBe(`/connect?authorization=${authorizationId}`),
+      expect(router.state.location.href).toBe(`/connect?authorization=${AUTHORIZATION_ID}`),
     );
     expect(sent).toEqual([
-      { body: { token }, address: `/sign-in?authorization=${authorizationId}` },
+      { body: { token: TOKEN }, address: `/sign-in?authorization=${AUTHORIZATION_ID}` },
     ]);
   });
 
@@ -821,7 +821,7 @@ describe("opening the email's link", () => {
     // given
     api.use(refuse("post", "/identity/sessions", 401, "identity.link.invalid"));
     const sent = sendLinks();
-    const { router } = renderRoute(`/sign-in?authorization=${authorizationId}#token=${token}`);
+    const { router } = renderRoute(`/sign-in?authorization=${AUTHORIZATION_ID}#token=${TOKEN}`);
     await screen.findByRole("heading", { name: "This link no longer works" });
 
     // when
@@ -829,7 +829,7 @@ describe("opening the email's link", () => {
 
     // then
     expect(await screen.findByRole("heading", { name: "Check your email" })).toBeDefined();
-    expect(sent).toEqual([{ email: "ana@casa.pt", authorization: authorizationId }]);
-    expect(router.state.location.href).toBe(`/sign-in?authorization=${authorizationId}`);
+    expect(sent).toEqual([{ email: "ana@casa.pt", authorization: AUTHORIZATION_ID }]);
+    expect(router.state.location.href).toBe(`/sign-in?authorization=${AUTHORIZATION_ID}`);
   });
 });

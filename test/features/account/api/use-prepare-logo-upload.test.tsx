@@ -9,7 +9,7 @@ import {
   usePrepareLogoUpload,
 } from "@/features/account/api/use-prepare-logo-upload";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl } from "@/platform/testing/api";
+import { api, API_URL } from "@/platform/testing/api";
 
 function renderPrepare(accountId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
@@ -42,7 +42,7 @@ describe("usePrepareLogoUpload", () => {
       expiresAt: "2026-12-06T10:10:00Z",
     };
     api.use(
-      http.post(`${apiUrl}/accounts/${accountId}/logo/upload`, async ({ request }) => {
+      http.post(`${API_URL}/accounts/${accountId}/logo/upload`, async ({ request }) => {
         sent.push(await request.json());
         return HttpResponse.json(upload);
       }),

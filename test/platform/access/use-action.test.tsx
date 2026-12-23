@@ -7,13 +7,14 @@ import { describe, expect, it, vi } from "vitest";
 import { aMe } from "../../builders/identity";
 import { useAction } from "@/platform/access/use-action";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answerOnRelease, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 
 function renderAction(onDone?: () => void) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+
   return renderHook(
     () => useAction({ permission: permissionOf.changeMe, mutation: useChangeMe(), onDone }),
     { wrapper },
@@ -24,7 +25,7 @@ describe("useAction", () => {
   it("sends the call and answers what the API answered, then runs onDone", async () => {
     // given
     const me = aMe({ language: "pt" });
-    api.use(http.patch(`${apiUrl}/identity/me`, () => HttpResponse.json(me)));
+    api.use(http.patch(`${API_URL}/identity/me`, () => HttpResponse.json(me)));
     const onDone = vi.fn();
     const { result } = renderAction(onDone);
 

@@ -34,7 +34,9 @@ export function renderInAccount(
     onSessionEnded: vi.fn(),
     onAccessChanged: (changed) => accessChanged(router as never, changed),
   });
+
   if (loaded) api.use(answer("get", `/accounts/${account.id}`, account));
+
   const root = createRootRoute({ component: InTheShell });
   const inAccount = createRoute({
     getParentRoute: () => root,
@@ -59,11 +61,13 @@ export function renderInAccount(
     history: createMemoryHistory({ initialEntries: [`/accounts/${account.id}/page`] }),
     defaultErrorComponent: PageError,
   });
+
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+
   return { router, queryClient };
 }
 

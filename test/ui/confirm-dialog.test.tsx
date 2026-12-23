@@ -7,6 +7,7 @@ import { ConfirmDialog, ConfirmDialogLine } from "@/ui/confirm-dialog";
 function renderDialog(isOpen = true, pending = { isPending: false, showsSpinner: false }) {
   const onConfirm = vi.fn();
   const onCancel = vi.fn();
+
   render(
     <ConfirmDialog
       isOpen={isOpen}
@@ -19,6 +20,7 @@ function renderDialog(isOpen = true, pending = { isPending: false, showsSpinner:
       {...pending}
     />,
   );
+
   return { onConfirm, onCancel };
 }
 
@@ -148,6 +150,7 @@ describe("ConfirmDialog", () => {
     const user = userEvent.setup();
     function Opener() {
       const [isOpen, setIsOpen] = useState(false);
+
       return (
         <>
           <button onClick={() => setIsOpen(true)}>Remove</button>
@@ -174,12 +177,14 @@ describe("ConfirmDialog", () => {
       expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove" })),
     );
   });
+
   it("gives focus to what its owner focuses as it closes, when its owner focuses something", async () => {
     // given
     const user = userEvent.setup();
     const openerFocused = vi.fn();
     function Opener() {
       const [isOpen, setIsOpen] = useState(false);
+
       return (
         <>
           <input aria-label="Price" />
@@ -218,6 +223,7 @@ describe("ConfirmDialog", () => {
     const user = userEvent.setup();
     function Opener() {
       const [isOpen, setIsOpen] = useState(false);
+
       return (
         <>
           <button onClick={() => setIsOpen(true)}>Publish</button>

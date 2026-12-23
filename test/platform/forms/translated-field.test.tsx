@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { recordAdds, renderWineForm, winesPath } from "./wine-form";
+import { recordAdds, renderWineForm, WINES_PATH } from "./wine-form";
 import { TranslatedField } from "@/platform/forms/translated-field";
 import type { Language } from "@/platform/i18n/language";
 import { api, refuse } from "@/platform/testing/api";
@@ -185,7 +185,7 @@ describe("TranslatedField", () => {
   it("shows the API's refusal of the English name in English, its switch marked, with focus on it", async () => {
     // given
     api.use(
-      refuse("post", winesPath, 422, "request.invalid", {
+      refuse("post", WINES_PATH, 422, "request.invalid", {
         errors: [{ field: "name.en", code: "listing.name.too_long", params: { max: 120 } }],
       }),
     );

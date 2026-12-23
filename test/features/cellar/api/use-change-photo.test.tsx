@@ -9,15 +9,17 @@ import { useChangePhoto } from "@/features/cellar/api/use-change-photo";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { winesQuery } from "@/features/cellar/api/use-wines";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { answer, api, apiUrl, refuse } from "@/platform/testing/api";
+import { answer, api, API_URL, refuse } from "@/platform/testing/api";
 
 async function renderChangePhoto(accountId: string, wineId: string) {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+
   const { result } = renderHook(() => useChangePhoto(accountId, wineId), { wrapper });
   await waitFor(() => expect(result.current).not.toBeNull());
+
   return { result, queryClient };
 }
 
@@ -42,7 +44,7 @@ describe("useChangePhoto", () => {
     queryClient.setQueryData(wineQuery(accountId, wine.id).queryKey, wine);
     const sent: unknown[] = [];
     api.use(
-      http.put(`${apiUrl}${path}/photo`, async ({ request }) => {
+      http.put(`${API_URL}${path}/photo`, async ({ request }) => {
         sent.push(await request.json());
         return HttpResponse.json(answered);
       }),

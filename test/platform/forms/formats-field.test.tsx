@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { DefaultValues } from "react-hook-form";
 import { describe, expect, it } from "vitest";
-import { recordAdds, renderWineForm, winesPath } from "./wine-form";
+import { recordAdds, renderWineForm, WINES_PATH } from "./wine-form";
 import { duplicateOffers, FormatsField, type Size } from "@/platform/forms/formats-field";
 import type { LumeFormState } from "@/platform/forms/use-lume-form";
 import { api, refuse } from "@/platform/testing/api";
@@ -39,6 +39,7 @@ type Offers = DefaultValues<AddWineRequest>["offers"];
 
 function renderFormats(offers: Offers = [{ volumeMl: 750, units: 1 }], isSaving = false) {
   const user = userEvent.setup();
+
   renderWineForm(
     (form) => (
       <>
@@ -52,6 +53,7 @@ function renderFormats(offers: Offers = [{ volumeMl: 750, units: 1 }], isSaving 
       checks: (wine) => duplicateOffers(wine.offers, "offers"),
     },
   );
+
   return user;
 }
 
@@ -667,7 +669,7 @@ describe("FormatsField", () => {
   it("shows the API's refusal of the third format's price under it, and moves focus there", async () => {
     // given
     api.use(
-      refuse("post", winesPath, 422, "request.invalid", {
+      refuse("post", WINES_PATH, 422, "request.invalid", {
         errors: [{ field: "offers[2].price", code: "listing.offer.price_invalid", params: {} }],
       }),
     );
@@ -690,7 +692,7 @@ describe("FormatsField", () => {
   it("shows the API's refusal on a row not left after a format is removed", async () => {
     // given
     api.use(
-      refuse("post", winesPath, 422, "request.invalid", {
+      refuse("post", WINES_PATH, 422, "request.invalid", {
         errors: [{ field: "offers[1].price", code: "listing.offer.price_invalid", params: {} }],
       }),
     );
@@ -714,7 +716,7 @@ describe("FormatsField", () => {
   it("keeps the API's refusal of a row's price through adds, removes and leaving it", async () => {
     // given
     api.use(
-      refuse("post", winesPath, 422, "request.invalid", {
+      refuse("post", WINES_PATH, 422, "request.invalid", {
         errors: [{ field: "offers[1].price", code: "listing.offer.price_invalid", params: {} }],
       }),
     );

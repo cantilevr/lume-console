@@ -44,6 +44,7 @@ function AppShell({
   children,
 }: Props) {
   const [startsOpen] = React.useState(isOpenAtFirst);
+
   return (
     <TooltipProvider delayDuration={0}>
       <SidebarProvider defaultOpen={startsOpen}>
@@ -86,7 +87,9 @@ function AppShell({
 
 function ClosesOnPhoneWhenMoving({ placeKey }: { placeKey: string }) {
   const { setOpenMobile } = useSidebar();
+
   React.useEffect(() => setOpenMobile(false), [placeKey, setOpenMobile]);
+
   return null;
 }
 

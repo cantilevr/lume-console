@@ -300,6 +300,7 @@ function toastFailure(error: unknown, failed: string, changedElsewhere: string) 
     toast(changedElsewhere);
     return;
   }
+
   const reference = referenceOf(error);
   toast(failed, { description: reference && <Reference traceId={reference} align="start" /> });
 }

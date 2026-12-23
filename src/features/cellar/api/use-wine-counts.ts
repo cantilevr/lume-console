@@ -5,6 +5,7 @@ import type { WineCounts, WineStatus } from "@/features/cellar/model/wine";
 async function countOf(accountId: string, status: WineStatus, signal: AbortSignal) {
   const page = await listWines(accountId, { status, limit: 1, count: true }, { signal });
   if (page.total === null) throw new Error("The wines' count was asked for, and none came");
+
   return page.total;
 }
 
@@ -27,6 +28,7 @@ export async function loadWineCounts(queryClient: QueryClient, accountId: string
 
 export function useWineCounts(accountId: string): WineCounts {
   const query = useQuery({ ...wineCountsQuery(accountId), retryOnMount: false });
+
   if (query.data) return { status: "loaded", ...query.data };
   if (query.errorUpdateCount > 0) return { status: "failed" };
   return { status: "loading" };

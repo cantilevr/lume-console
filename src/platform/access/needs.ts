@@ -26,6 +26,7 @@ export async function needsModule(
 ) {
   const account = await queryClient.query({ ...accountQuery(accountId), staleTime: "static" });
   if (!isOn(product, account)) throw new ProductOff(product);
+
   const permission = listPermissionOf[product];
   if (!permission || !isHeld(permission, account)) throw new NoAccess(permission ?? product);
 }

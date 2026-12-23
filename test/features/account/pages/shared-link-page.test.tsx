@@ -5,13 +5,14 @@ import { describe, expect, it } from "vitest";
 import { aMe } from "../../../builders/identity";
 import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function openAsOwner(account: Parameters<typeof anOwner>[0] = {}) {
   const owner = anOwner(account);
   const [opened] = owner.accounts;
   if (!opened) throw new Error("anOwner gives an account");
+
   const user = userEvent.setup();
   renderRoute(`/accounts/${opened.id}/settings/shared-link`, { as: owner });
   await screen.findByRole("textbox", { name: "Address" });
@@ -21,7 +22,7 @@ async function openAsOwner(account: Parameters<typeof anOwner>[0] = {}) {
 function recordClaims(accountId: string, answer: object) {
   const sent: unknown[] = [];
   api.use(
-    http.put(`${apiUrl}/accounts/${accountId}/address`, async ({ request }) => {
+    http.put(`${API_URL}/accounts/${accountId}/address`, async ({ request }) => {
       sent.push(await request.json());
       return HttpResponse.json(answer);
     }),

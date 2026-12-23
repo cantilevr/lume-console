@@ -19,6 +19,7 @@ type Props = {
 
 function PageMessage({ fillsScreen = false, isPageTitle = false, ...message }: Props) {
   if (!fillsScreen) return <Message {...message} heading={isPageTitle ? "h1" : "h2"} />;
+
   return (
     <main className="flex min-h-svh">
       <Message {...message} heading="h1" />

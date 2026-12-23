@@ -29,15 +29,15 @@ export type Account = {
   version: number;
 };
 
-// A field left out isn't changed.
 export type AccountDetailsChange = {
+  // A field left out isn't changed.
   name?: string;
   whatsapp?: string | null;
   version: number;
 };
 
-// All of them, the main one first.
 export type LanguagesChange = {
+  // All of them, the main one first.
   languages: Language[];
   version: number;
 };

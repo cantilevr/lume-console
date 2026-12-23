@@ -8,7 +8,7 @@ import { anAccount } from "../../builders/account";
 import { renderInAccount } from "../access/in-account";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 
-const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+const TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";
 
 let sent: Sentry.ErrorEvent[] = [];
 
@@ -49,6 +49,7 @@ function failingToLoad(error: unknown, { times = Infinity } = {}) {
 function queryingPage(answer: () => Promise<string>) {
   return (): React.ReactNode => {
     const query = useQuery({ queryKey: ["page"], queryFn: answer, throwOnError: true });
+
     return <h1>{query.data ?? "Loading"}</h1>;
   };
 }
@@ -57,7 +58,9 @@ describe("PageError", () => {
   it("shows This page couldn't load where the page would be, with the reference", async () => {
     // when
     renderInAccount(anAccount(), Page, {
-      load: failingToLoad(new LumeApiError({ status: 500, code: "server.error", traceId })),
+      load: failingToLoad(
+        new LumeApiError({ status: 500, code: "server.error", traceId: TRACE_ID }),
+      ),
     });
 
     // then
@@ -87,9 +90,12 @@ describe("PageError", () => {
     // given
     const user = userEvent.setup();
     renderInAccount(anAccount(), Page, {
-      load: failingToLoad(new LumeApiError({ status: 503, code: "server.unavailable", traceId }), {
-        times: 1,
-      }),
+      load: failingToLoad(
+        new LumeApiError({ status: 503, code: "server.unavailable", traceId: TRACE_ID }),
+        {
+          times: 1,
+        },
+      ),
     });
 
     // when
@@ -105,7 +111,8 @@ describe("PageError", () => {
     let asked = 0;
     const answer = async () => {
       asked += 1;
-      if (asked === 1) throw new LumeApiError({ status: 503, code: "server.unavailable", traceId });
+      if (asked === 1)
+        throw new LumeApiError({ status: 503, code: "server.unavailable", traceId: TRACE_ID });
       return "Details";
     };
     renderInAccount(anAccount(), queryingPage(answer));
@@ -136,7 +143,9 @@ describe("PageError", () => {
   it("sends a failure from the API to no one", async () => {
     // when
     renderInAccount(anAccount(), Page, {
-      load: failingToLoad(new LumeApiError({ status: 500, code: "server.error", traceId })),
+      load: failingToLoad(
+        new LumeApiError({ status: 500, code: "server.error", traceId: TRACE_ID }),
+      ),
     });
 
     // then

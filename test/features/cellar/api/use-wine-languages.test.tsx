@@ -17,7 +17,9 @@ function renderLanguages(languages: Language[]) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+
   const { result } = renderHook(() => useWineLanguages(account.id), { wrapper });
+
   return { result, queryClient, account };
 }
 

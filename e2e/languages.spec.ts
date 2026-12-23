@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { changeLanguages } from "./support/account.ts";
 import { signInLinkFor } from "./support/mailpit.ts";
 import { inviteOwner } from "./support/seed.ts";
-import { consoleUrl } from "./support/services.ts";
+import { CONSOLE_URL } from "./support/services.ts";
 import { addWine, publishWine } from "./support/wines.ts";
 
 test.describe("Languages", () => {
@@ -10,7 +10,7 @@ test.describe("Languages", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await page.goto(`/accounts/${owner.accountId}/settings/languages`);
 
     // when
@@ -31,7 +31,7 @@ test.describe("Languages", () => {
     // given
     const owner = await inviteOwner();
     await page.goto(await signInLinkFor(owner.email));
-    await expect(page).toHaveURL(`${consoleUrl}/accounts/${owner.accountId}`);
+    await expect(page).toHaveURL(`${CONSOLE_URL}/accounts/${owner.accountId}`);
     await changeLanguages(page, owner.accountId, ["pt", "en"]);
     const wine = await addWine(page, owner.accountId, {
       producer: "Quinta do Crasto",

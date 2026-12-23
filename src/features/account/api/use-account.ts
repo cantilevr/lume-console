@@ -33,11 +33,13 @@ export class NotAnAccountId extends Error {}
 export async function loadAccount(queryClient: QueryClient, accountId: string) {
   try {
     if (!schemas.GetAccountParams.safeParse({ accountId }).success) throw new NotAnAccountId();
+
     const query = accountQuery(accountId);
     const failed = queryClient.getQueryState(query.queryKey)?.status === "error";
     const account = await (failed
       ? queryClient.query(query)
       : queryClient.query({ ...query, staleTime: "static" }));
+
     rememberLastAccount(account.id);
   } catch (error) {
     if (isNoAccessToAccount(error)) forgetAccountsYouLeft(queryClient);

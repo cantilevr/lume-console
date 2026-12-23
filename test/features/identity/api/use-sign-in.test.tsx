@@ -10,11 +10,12 @@ import {
   useSignIn,
 } from "@/features/identity/api/use-sign-in";
 import { makeQueryClient } from "@/platform/api/query-client";
-import { api, apiUrl, refuse } from "@/platform/testing/api";
+import { api, API_URL, refuse } from "@/platform/testing/api";
 
 function renderUseSignIn() {
   const queryClient = makeQueryClient({ onSessionEnded: vi.fn(), onAccessChanged: vi.fn() });
   queryClient.setQueryData(["someone else's"], "data");
+
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -31,7 +32,7 @@ describe("useSignIn", () => {
     // given
     const sent: unknown[] = [];
     api.use(
-      http.post(`${apiUrl}/identity/sessions`, async ({ request }) => {
+      http.post(`${API_URL}/identity/sessions`, async ({ request }) => {
         sent.push(await request.json());
         return new HttpResponse(null, { status: 204 });
       }),

@@ -9,6 +9,7 @@ async function cellarLineOf(person: Person) {
   const name = await main.findByText("Cellar");
   const line = name.closest<HTMLElement>("[data-slot=link-row]");
   if (!line) throw new Error("no Cellar line");
+
   return within(line);
 }
 

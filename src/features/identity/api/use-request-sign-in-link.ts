@@ -9,7 +9,7 @@ import { useAction } from "@/platform/access/use-action";
 
 export const signInLinkSchema = schemas.RequestSignInLinkBody;
 
-const secondsBetweenLinks = 60;
+const SECONDS_BETWEEN_LINKS = 60;
 
 export function useRequestSignInLink() {
   const action = useAction({
@@ -20,7 +20,7 @@ export function useRequestSignInLink() {
   async function run(request: SignInLinkRequest) {
     try {
       await action.run({ data: request });
-      return secondsBetweenLinks;
+      return SECONDS_BETWEEN_LINKS;
     } catch (error) {
       if (isTooSoon(error)) return retryAfterOf(error);
       throw error;
@@ -36,5 +36,5 @@ function isTooSoon(error: unknown): error is LumeApiError {
 
 function retryAfterOf(error: LumeApiError) {
   const { retryAfter } = error.params;
-  return typeof retryAfter === "number" ? retryAfter : secondsBetweenLinks;
+  return typeof retryAfter === "number" ? retryAfter : SECONDS_BETWEEN_LINKS;
 }

@@ -10,14 +10,14 @@ type Said = {
   round: number;
 };
 
-const sayAfterMs = 100;
+const SAY_AFTER_MS = 100;
 
 function Announcement({ message, round }: Props) {
   const [said, setSaid] = useState<Said | null>(null);
 
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setSaid({ message, round }), sayAfterMs);
+    const timer = setTimeout(() => setSaid({ message, round }), SAY_AFTER_MS);
     return () => clearTimeout(timer);
   }, [message, round]);
 

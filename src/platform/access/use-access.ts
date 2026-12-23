@@ -10,6 +10,7 @@ export function useAccess() {
     ...accountQuery(accountId ?? ""),
     enabled: accountId !== undefined,
   });
+
   return {
     can: (permission: Permission) => isHeld(permission, account),
     hasModule: (product: AccountProduct) => hasModule(product, account),

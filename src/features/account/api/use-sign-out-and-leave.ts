@@ -10,6 +10,7 @@ export function useSignOutAndLeave() {
   async function run() {
     if (!(await confirmLeaving())) return;
     if (!(await signOut.run())) return;
+
     forgetLastAccount();
     await navigate({ to: "/sign-in", ignoreBlocker: true });
   }

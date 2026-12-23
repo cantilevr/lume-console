@@ -9,7 +9,7 @@ import {
 import { wineOf } from "./use-wine";
 import type { WineFilterValues, WineStatus } from "@/features/cellar/model/wine";
 
-const pageSize = 50;
+const PAGE_SIZE = 50;
 
 type After = string | undefined;
 
@@ -38,11 +38,11 @@ export function wineFiltersOf(search: Record<string, unknown>): WineFilterValues
 
 export function winesQuery(accountId: string, filters: WineFilterValues = {}) {
   return infiniteQueryOptions({
-    queryKey: getListWinesQueryKey(accountId, { limit: pageSize, count: true, ...filters }),
+    queryKey: getListWinesQueryKey(accountId, { limit: PAGE_SIZE, count: true, ...filters }),
     queryFn: ({ pageParam, signal }) =>
       listWines(
         accountId,
-        { limit: pageSize, count: pageParam === firstPage, after: pageParam, ...filters },
+        { limit: PAGE_SIZE, count: pageParam === firstPage, after: pageParam, ...filters },
         { signal },
       ),
     initialPageParam: firstPage,
@@ -75,6 +75,7 @@ export function useWines(accountId: string, filters?: WineFilterValues) {
   });
   const pages = query.data ?? [];
   const wines = pages.flatMap((page) => page.items);
+
   return {
     wines,
     hasList: pages.length > 0,

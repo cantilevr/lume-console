@@ -14,6 +14,7 @@ type Props = {
 export function ConnectAnswerButton({ answer, sending, variant, onClick, children }: Props) {
   const isPending = sending === answer;
   const showsSpinner = useDelayedPending(isPending);
+
   return (
     <Button
       variant={variant}

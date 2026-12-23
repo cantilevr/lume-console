@@ -24,6 +24,7 @@ export function TopBar({ accountId }: Props) {
   const place = useMatches({
     select: (matches) => matches.findLast((match) => match.staticData.place)?.staticData.place,
   });
+
   return (
     <Breadcrumb>
       <BreadcrumbList>
