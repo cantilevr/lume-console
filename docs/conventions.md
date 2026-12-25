@@ -110,10 +110,11 @@ and `UPLOAD_ORIGIN`, R2's S3 address, and `FILES_ORIGIN`, the files address, for
 Sentry's release is the commit: `vite.config.ts` passes Pages' `CF_PAGES_COMMIT_SHA` into the build
 as `VITE_SENTRY_RELEASE`. Sentry starts only when there's a DSN.
 
-Each merge into the integration branch is a version (doc-6, Versions): a patch on every merge, 0.1.0
-first. `version.yml` comments the version a pull request releases; `release.yml`, once it merges, tags
-the merge commit `v<version>` with a GitHub release. Nothing runs on `main`, and nothing is written
-back to the repo. `scripts/version.sh` computes the version.
+Each merge into the integration branch, or straight into `main`, is a version (doc-6, Versions): a
+patch on every merge, 0.1.0 first, so every version Cloudflare Pages deploys has a release.
+`version.yml` comments the version a pull request releases; `release.yml`, once it merges, tags the
+merge commit `v<version>` with a GitHub release. Nothing is written back to the repo.
+`scripts/version.sh` computes the version.
 
 After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
 release. `release.yml` run by hand, given the branch, releases that head as a merge would: the next
@@ -131,8 +132,18 @@ gh workflow run release.yml -f branch=<integration branch>
 
 | Environment | Console | Built from | API |
 |---|---|---|---|
-| Production | `console.lumeserve.com` | `main`, so a version reaches it when `main` is fast-forwarded (doc-6, Until staging exists) | `api.lumeserve.com` |
+| Production | `console.lumeserve.com` | `main`, so a version reaches it when `main` is fast-forwarded (doc-6, Until staging exists) or a pull request merges into it | `api.lumeserve.com` |
 | Staging, once it exists | `console.staging.lumeserve.com` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.lumeserve.com` |
+
+`deployment.yml` runs on every push to `main` and shows it in GitHub as a deployment of the commit's
+release, in the environment `production`: in progress once the commit has its release, then succeeded
+or failed as Cloudflare Pages' build does, read from the "Cloudflare Pages" check it posts on the
+commit. The same commit carries its previews' checks too, so `scripts/record-deployment.sh` leaves out
+a build that started before the push and a success that names its branch; a failed preview names none,
+so one that starts after the push and fails before production's build ends is taken for it. A commit
+with no release after five minutes fails the workflow and gets no deployment; a build that hasn't
+finished after thirty marks it as an error. Once a build retried in Cloudflare has finished, run the
+workflow again to correct the state.
 
 Staging's addresses are under lume's domain so that the session cookie, `SameSite=Lax`, reaches the
 API. A pull request into the integration branch gets Cloudflare's own preview address, which shows
