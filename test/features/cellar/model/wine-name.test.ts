@@ -1,5 +1,5 @@
+import { aWine } from "@test/builders/wine";
 import { describe, expect, it } from "vitest";
-import { aWine } from "../../../builders/wine";
 import { wineName, wineTitle } from "@/features/cellar/model/wine-name";
 
 describe("wineName", () => {

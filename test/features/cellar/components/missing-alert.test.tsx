@@ -1,6 +1,6 @@
+import { aWine } from "@test/builders/wine";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aWine } from "../../../builders/wine";
 import { MissingAlert } from "@/features/cellar/components/missing-alert";
 
 describe("MissingAlert", () => {

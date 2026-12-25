@@ -1,8 +1,8 @@
+import { aPageOf } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { anOwner, anOwnerWithout } from "@test/builders/people";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { answer, api } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
 

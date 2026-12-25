@@ -1,7 +1,7 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
+import { aPageOf } from "@test/builders/account";
+import { aWine } from "@test/builders/wine";
 import { describe, expect, it, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aWine } from "../../../builders/wine";
 import { reloadAfterRefusal } from "@/features/cellar/api/reload-after-refusal";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { winesQuery } from "@/features/cellar/api/use-wines";

@@ -1,10 +1,10 @@
 import { type AddWineRequest, requestSignInLink, schemas } from "@cantilevr/lume-api-client";
+import { aWine } from "@test/builders/wine";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { useState } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { aWine } from "../../builders/wine";
 import { renderAddingForm, WINES_PATH as addingPath } from "./adding-form";
 import { ACCOUNT_ID, anAnswer, recordSaves, renderEditingForm } from "./editing-form";
 import { recordAdds as recordWines, renderWineForm, WINES_PATH } from "./wine-form";

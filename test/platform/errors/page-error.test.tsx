@@ -1,11 +1,11 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
 import { useQuery } from "@tanstack/react-query";
+import { anAccount } from "@test/builders/account";
+import { renderInAccount } from "@test/platform/access/in-account";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { anAccount } from "../../builders/account";
-import { renderInAccount } from "../access/in-account";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 
 const TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";

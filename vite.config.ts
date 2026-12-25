@@ -1,4 +1,3 @@
-import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
@@ -27,7 +26,7 @@ export default defineConfig({
   define: {
     "import.meta.env.VITE_SENTRY_RELEASE": JSON.stringify(process.env.CF_PAGES_COMMIT_SHA ?? ""),
   },
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+  resolve: { tsconfigPaths: true },
   server: { proxy: { "/api": apiProxy } },
   preview: { proxy: { "/api": apiProxy } },
 });

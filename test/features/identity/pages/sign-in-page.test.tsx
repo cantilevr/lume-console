@@ -1,10 +1,10 @@
+import { aPageOf } from "@test/builders/account";
+import { aMe, anAuthorization } from "@test/builders/identity";
+import { aPerson } from "@test/builders/people";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aMe, anAuthorization } from "../../../builders/identity";
-import { aPerson } from "../../../builders/people";
 import { releaseSignInToken } from "@/features/identity/api/use-sign-in";
 import { changeLanguage } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";

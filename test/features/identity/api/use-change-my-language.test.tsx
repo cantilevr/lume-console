@@ -1,12 +1,12 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { aMe } from "@test/builders/identity";
 import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import i18next from "i18next";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { aMe } from "../../../builders/identity";
 import { useChangeMyLanguage } from "@/features/identity/api/use-change-my-language";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api, API_URL, refuse } from "@/platform/testing/api";

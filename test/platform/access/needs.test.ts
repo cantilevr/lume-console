@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
+import { anAccount } from "@test/builders/account";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../builders/account";
 import { accountQuery } from "@/platform/access/account-query";
 import { needs, needsModule, NoAccess, ProductOff } from "@/platform/access/needs";
 

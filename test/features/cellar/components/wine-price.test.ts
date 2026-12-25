@@ -1,7 +1,7 @@
 import type { OfferResponse } from "@cantilevr/lume-api-client";
+import { aWine } from "@test/builders/wine";
 import i18next from "i18next";
 import { describe, expect, it } from "vitest";
-import { aWine } from "../../../builders/wine";
 import { offerText, winePrice } from "@/features/cellar/components/wine-price";
 
 function anOffer(cents: number, volumeMl = 750, units = 1): OfferResponse {

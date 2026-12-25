@@ -1,7 +1,7 @@
+import { anAccount } from "@test/builders/account";
+import { anOwner, anOwnerWithout, aPerson } from "@test/builders/people";
 import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../builders/account";
-import { anOwner, anOwnerWithout, aPerson } from "../builders/people";
 import { accountQuery } from "@/platform/access/account-query";
 import { changeLanguage } from "@/platform/i18n/language";
 import { answer, api, refuse } from "@/platform/testing/api";

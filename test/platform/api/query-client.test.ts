@@ -1,8 +1,8 @@
 import { changeMe, getGetMeQueryKey, getMe } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
+import { aMe } from "@test/builders/identity";
 import { http, HttpResponse } from "msw";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { aMe } from "../../builders/identity";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { api, API_URL, refuse } from "@/platform/testing/api";
 

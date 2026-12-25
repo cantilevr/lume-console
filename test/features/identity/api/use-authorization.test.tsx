@@ -1,8 +1,8 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import { anAuthorization } from "@test/builders/identity";
 import { renderHook, waitFor } from "@testing-library/react";
 import { type ReactNode, Suspense } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAuthorization } from "../../../builders/identity";
 import { isAuthorizationId, useAuthorization } from "@/features/identity/api/use-authorization";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";

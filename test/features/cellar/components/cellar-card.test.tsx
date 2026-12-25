@@ -1,10 +1,10 @@
+import { anAccount } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { anOwner, aPerson } from "@test/builders/people";
+import { answerWineCounts, type Counts } from "@test/builders/wine";
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { anAccount } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { anOwner, aPerson } from "../../../builders/people";
-import { answerWineCounts, type Counts } from "../../../builders/wine";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
 import { STALE_TIME } from "@/platform/api/query-client";
 import { api, API_URL, refuse } from "@/platform/testing/api";

@@ -1,7 +1,7 @@
+import { aPerson } from "@test/builders/people";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { aPerson } from "../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { renderRoute } from "@/platform/testing/render-route";
 
