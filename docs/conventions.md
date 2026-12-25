@@ -136,14 +136,15 @@ gh workflow run release.yml -f branch=<integration branch>
 | Staging, once it exists | `console.staging.lumeserve.com` | The running milestone's integration branch, given that address as a Cloudflare branch domain | `api.staging.lumeserve.com` |
 
 `deployment.yml` runs on every push to `main` and shows it in GitHub as a deployment of the commit's
-release, in the environment `production`: in progress once the commit has its release, then succeeded
-or failed as Cloudflare Pages' build does, read from the "Cloudflare Pages" check it posts on the
-commit. The same commit carries its previews' checks too, so `scripts/record-deployment.sh` leaves out
-a build that started before the push and a success that names its branch; a failed preview names none,
-so one that starts after the push and fails before production's build ends is taken for it. A commit
-with no release after five minutes fails the workflow and gets no deployment; a build that hasn't
-finished after thirty marks it as an error. Once a build retried in Cloudflare has finished, run the
-workflow again to correct the state.
+release, in the environment `production`, linking to that release: in progress once the commit has its
+release, then succeeded or failed as Cloudflare Pages' build does, read from the "Cloudflare Pages"
+check it posts on the commit. The same commit carries its previews' checks too, so
+`scripts/record-deployment.sh` leaves out a success that names its branch and a failure that started
+before the push; a failed preview names none, so one that starts after the push and fails before
+production's build ends is taken for it. A commit with no release after five minutes fails the
+workflow and gets no deployment; a build that hasn't finished after thirty marks it as an error. Once
+a build retried in Cloudflare has finished, run the workflow again to correct the state, unless a
+newer version has been deployed since: the run would show the older one as the latest.
 
 Staging's addresses are under lume's domain so that the session cookie, `SameSite=Lax`, reaches the
 API. A pull request into the integration branch gets Cloudflare's own preview address, which shows
