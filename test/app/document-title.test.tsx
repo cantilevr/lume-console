@@ -1,10 +1,10 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { anAccount } from "../builders/account";
-import { anOwnerWithout, aPerson } from "../builders/people";
+import { anOwner, anOwnerWithout, aPerson } from "../builders/people";
 import { accountQuery } from "@/platform/access/account-query";
 import { changeLanguage } from "@/platform/i18n/language";
-import { api, refuse } from "@/platform/testing/api";
+import { answer, api, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 describe("DocumentTitle", () => {
@@ -41,5 +41,23 @@ describe("DocumentTitle", () => {
     // then
     expect(await screen.findByRole("heading", { name: "No access to this account" })).toBeDefined();
     expect(document.title).not.toContain("Details");
+  });
+
+  it("leaves out the section you were in when an address in it isn't a page", async () => {
+    // given
+    const owner = anOwner({ name: "Casa Ferreira" });
+    const [account] = owner.accounts;
+    api.use(
+      answer("get", `/accounts/${account.id}/cellar/wines`, { items: [], next: null, total: 0 }),
+    );
+    const { router } = renderRoute(`/accounts/${account.id}/cellar/wines`, { as: owner });
+    await waitFor(() => expect(document.title).toBe("Wines · Casa Ferreira · lume"));
+
+    // when
+    act(() => router.history.push(`/accounts/${account.id}/cellar/bogus`));
+
+    // then
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeDefined();
+    expect(document.title).not.toContain("Cellar");
   });
 });
