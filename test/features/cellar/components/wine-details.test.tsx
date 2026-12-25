@@ -1,9 +1,9 @@
 import type { WineResponse } from "@cantilevr/lume-api-client";
+import { aMe } from "@test/builders/identity";
+import { anOwnerWithout } from "@test/builders/people";
+import { aWine } from "@test/builders/wine";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aMe } from "../../../builders/identity";
-import { anOwnerWithout } from "../../../builders/people";
-import { aWine } from "../../../builders/wine";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 

@@ -1,9 +1,9 @@
+import { aMe } from "@test/builders/identity";
+import { anOwner, anOwnerWithout } from "@test/builders/people";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { aMe } from "../../../builders/identity";
-import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";

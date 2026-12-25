@@ -1,8 +1,8 @@
 import type { AgentResponse } from "@cantilevr/lume-api-client";
+import { anAgent } from "@test/builders/identity";
+import { anOwner } from "@test/builders/people";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { anAgent } from "../../../builders/identity";
-import { anOwner } from "../../../builders/people";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 

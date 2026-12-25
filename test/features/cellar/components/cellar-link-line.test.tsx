@@ -1,6 +1,6 @@
+import { anOwner, anOwnerWithout } from "@test/builders/people";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
 
 async function cellarLineOf(person: Person) {

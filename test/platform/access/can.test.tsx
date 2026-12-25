@@ -1,6 +1,6 @@
+import { anAccount } from "@test/builders/account";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../builders/account";
 import { renderInAccount } from "./in-account";
 import { Can } from "@/platform/access/can";
 

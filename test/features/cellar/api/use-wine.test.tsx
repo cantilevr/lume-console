@@ -5,10 +5,10 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
+import { aWine } from "@test/builders/wine";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { type ReactNode, Suspense } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { aWine } from "../../../builders/wine";
 import { loadWine, useReloadWine, useWine, wineQuery } from "@/features/cellar/api/use-wine";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api, refuse } from "@/platform/testing/api";

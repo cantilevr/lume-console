@@ -1,9 +1,9 @@
 import { LumeApiError } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { anAccount } from "@test/builders/account";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount } from "../../../builders/account";
 import { useWineLanguages } from "@/features/cellar/api/use-wine-languages";
 import { accountQuery } from "@/platform/access/account-query";
 import { makeQueryClient } from "@/platform/api/query-client";

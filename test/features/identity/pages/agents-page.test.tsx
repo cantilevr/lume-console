@@ -1,10 +1,10 @@
 import type { AgentResponse } from "@cantilevr/lume-api-client";
+import { anAgent } from "@test/builders/identity";
+import { anOwner, anOwnerWithout } from "@test/builders/people";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { anAgent } from "../../../builders/identity";
-import { anOwner, anOwnerWithout } from "../../../builders/people";
 import { PENDING_MS } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";

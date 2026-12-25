@@ -1,9 +1,9 @@
+import { anAccount } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { aPerson } from "@test/builders/people";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { api, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";

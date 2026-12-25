@@ -1,9 +1,9 @@
+import { anAccount } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { anOwner, aPerson } from "@test/builders/people";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { anAccount } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { anOwner, aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";

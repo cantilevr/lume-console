@@ -1,12 +1,12 @@
 import type { Permission, WineResponse } from "@cantilevr/lume-api-client";
+import { aPageOf } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { anOwner, anOwnerWithout } from "@test/builders/people";
+import { aWine, type BuiltWine } from "@test/builders/wine";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { anOwner, anOwnerWithout } from "../../../builders/people";
-import { aWine, type BuiltWine } from "../../../builders/wine";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 import type { Person } from "@/platform/testing/render-route";

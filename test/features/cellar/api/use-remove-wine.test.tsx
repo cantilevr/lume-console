@@ -6,12 +6,12 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
+import { aPageOf } from "@test/builders/account";
+import { aWine } from "@test/builders/wine";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aWine } from "../../../builders/wine";
 import { useRemoveWine } from "@/features/cellar/api/use-remove-wine";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { winesQuery } from "@/features/cellar/api/use-wines";

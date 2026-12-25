@@ -6,11 +6,11 @@ import {
   LumeApiError,
 } from "@cantilevr/lume-api-client";
 import { QueryClient } from "@tanstack/react-query";
+import { anAccount } from "@test/builders/account";
+import { anOwner } from "@test/builders/people";
 import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount } from "../../builders/account";
-import { anOwner } from "../../builders/people";
 import { reloadAccessOn403 } from "@/platform/api/access-changed";
 import { api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";

@@ -1,12 +1,12 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/react";
+import { aPageOf } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { aPerson } from "@test/builders/people";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18next from "i18next";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { aPageOf } from "../../builders/account";
-import { aMe } from "../../builders/identity";
-import { aPerson } from "../../builders/people";
 import { PENDING_MIN_MS, PENDING_MS } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answer, answerOnRelease, api, noAnswer, refuse } from "@/platform/testing/api";

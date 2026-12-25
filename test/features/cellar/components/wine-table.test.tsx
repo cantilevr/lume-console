@@ -1,10 +1,10 @@
 import type { WineResponse } from "@cantilevr/lume-api-client";
+import { aPageOf } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { anOwner } from "@test/builders/people";
+import { aWine } from "@test/builders/wine";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { anOwner } from "../../../builders/people";
-import { aWine } from "../../../builders/wine";
 import { answer, api } from "@/platform/testing/api";
 import { type Person, renderRoute } from "@/platform/testing/render-route";
 

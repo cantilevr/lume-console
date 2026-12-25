@@ -1,8 +1,8 @@
+import { anAccount } from "@test/builders/account";
+import { aPerson } from "@test/builders/people";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../builders/account";
-import { aPerson } from "../../builders/people";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function openTheAccountMenu() {

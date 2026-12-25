@@ -1,6 +1,6 @@
+import { anOwner } from "@test/builders/people";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { anOwner } from "../../../builders/people";
 import { api, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 

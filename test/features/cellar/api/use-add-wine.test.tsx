@@ -1,9 +1,9 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import { anAccount, aPageOf } from "@test/builders/account";
+import { aWine } from "@test/builders/wine";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf } from "../../../builders/account";
-import { aWine } from "../../../builders/wine";
 import { useAddWine } from "@/features/cellar/api/use-add-wine";
 import { wineQuery } from "@/features/cellar/api/use-wine";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";

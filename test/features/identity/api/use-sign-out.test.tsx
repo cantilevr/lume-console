@@ -1,10 +1,10 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { aMe } from "@test/builders/identity";
 import { act, renderHook } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { aMe } from "../../../builders/identity";
 import { useSignOut } from "@/features/identity/api/use-sign-out";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
