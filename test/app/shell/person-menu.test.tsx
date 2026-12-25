@@ -2,11 +2,11 @@ import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { anAccount } from "../../builders/account";
 import { aMe } from "../../builders/identity";
 import { anOwner, aPerson } from "../../builders/people";
-import { api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
+import { answerOnRelease, api, API_URL, noAnswer, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 
 async function inAnAccount(language: "pt" | "en" = "en") {
@@ -134,6 +134,43 @@ describe("Your menu", () => {
       expect(queryClient.getQueryData(getGetMeQueryKey())).toMatchObject({ language: "pt" }),
     );
     expect(document.documentElement.lang).toBe("pt-PT");
+  });
+
+  it("changes the tab's title at once, before your language is saved", async () => {
+    // given
+    const { me } = await inAnAccount();
+    const saving = answerOnRelease("patch", "/identity/me", { ...me, language: "pt" });
+    api.use(saving.handler);
+    await waitFor(() => expect(document.title).toMatch(/^Home · /));
+
+    // when
+    await chooseLanguage("Português");
+
+    // then
+    await waitFor(() => expect(document.title).toMatch(/^Início · /));
+    expect(screen.getAllByRole("link", { name: "Início" })).not.toEqual([]);
+  });
+
+  it("switches the tab's title back when saving your language fails", async () => {
+    // given
+    await inAnAccount();
+    let fail = () => {};
+    const failed = new Promise<void>((resolve) => (fail = resolve));
+    onTestFinished(fail);
+    api.use(
+      http.patch(`${API_URL}/identity/me`, async () => {
+        await failed;
+        return HttpResponse.error();
+      }),
+    );
+    await chooseLanguage("Português");
+    await waitFor(() => expect(document.title).toMatch(/^Início · /));
+
+    // when
+    fail();
+
+    // then
+    await waitFor(() => expect(document.title).toMatch(/^Home · /));
   });
 
   it.each([

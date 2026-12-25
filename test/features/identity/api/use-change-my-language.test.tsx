@@ -1,5 +1,11 @@
 import { getGetMeQueryKey } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import i18next from "i18next";
 import { http, HttpResponse } from "msw";
@@ -12,7 +18,7 @@ import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api, API_URL, refuse } from "@/platform/testing/api";
 import { Toaster } from "@/ui/sonner";
 
-function renderUseChangeMyLanguage() {
+async function renderUseChangeMyLanguage() {
   const onSessionEnded = vi.fn();
   const queryClient = makeQueryClient({ onSessionEnded, onAccessChanged: vi.fn() });
   const me = aMe({ language: "en" });
@@ -20,12 +26,18 @@ function renderUseChangeMyLanguage() {
 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      {children}
+      <RouterProvider router={routerShowing(children)} />
       <Toaster />
     </QueryClientProvider>
   );
   const { result } = renderHook(() => useChangeMyLanguage(), { wrapper });
+  await waitFor(() => expect(result.current).not.toBeNull());
   return { result, queryClient, me, onSessionEnded };
+}
+
+function routerShowing(children: ReactNode) {
+  const root = createRootRoute({ component: () => children });
+  return createRouter({ routeTree: root, history: createMemoryHistory() });
 }
 
 afterEach(() => {
@@ -33,9 +45,9 @@ afterEach(() => {
 });
 
 describe("useChangeMyLanguage", () => {
-  it("is held by anyone signed in", () => {
+  it("is held by anyone signed in", async () => {
     // when
-    const { result } = renderUseChangeMyLanguage();
+    const { result } = await renderUseChangeMyLanguage();
 
     // then
     expect(result.current.permission).toBe("identity:me:change-language");
@@ -43,7 +55,7 @@ describe("useChangeMyLanguage", () => {
 
   it("puts you, as the API answers, in the cache", async () => {
     // given
-    const { result, queryClient, me } = renderUseChangeMyLanguage();
+    const { result, queryClient, me } = await renderUseChangeMyLanguage();
     api.use(answer("patch", "/identity/me", { ...me, language: "pt" }));
 
     // when
@@ -56,7 +68,7 @@ describe("useChangeMyLanguage", () => {
 
   it("keeps you as you were in the cache, and the language you had, when it fails", async () => {
     // given
-    const { result, queryClient, me } = renderUseChangeMyLanguage();
+    const { result, queryClient, me } = await renderUseChangeMyLanguage();
     api.use(refuse("patch", "/identity/me", 500, "server.error"));
 
     // when
@@ -77,7 +89,7 @@ describe("useChangeMyLanguage", () => {
         return HttpResponse.json({});
       }),
     );
-    const { result } = renderUseChangeMyLanguage();
+    const { result } = await renderUseChangeMyLanguage();
 
     // when
     await act(() => result.current.run("en"));
@@ -97,7 +109,7 @@ describe("useChangeMyLanguage", () => {
         return HttpResponse.json({ ...aMe(), language: "pt" });
       }),
     );
-    const { result } = renderUseChangeMyLanguage();
+    const { result } = await renderUseChangeMyLanguage();
     const first = act(() => result.current.run("pt"));
     await waitFor(() => expect(result.current.pending).toBe(true));
 
@@ -112,7 +124,7 @@ describe("useChangeMyLanguage", () => {
 
   it("switches back and leaves a 401 to the session's end, with no toast", async () => {
     // given
-    const { result, onSessionEnded } = renderUseChangeMyLanguage();
+    const { result, onSessionEnded } = await renderUseChangeMyLanguage();
     api.use(refuse("patch", "/identity/me", 401, "auth.required"));
 
     // when
