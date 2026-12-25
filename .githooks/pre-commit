@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# By default pnpm installs stale dependencies before a script, which can rewrite pnpm-lock.yaml.
+pnpm_config_verify_deps_before_run=error pnpm exec true
+# What is being committed, not the working tree: a file fixed but not staged again must still be refused.
+tree=$(mktemp -d)
+trap 'rm -rf "$tree"' EXIT
+git archive "$(git write-tree)" | tar -x -C "$tree"
+ln -s "$PWD/node_modules" "$tree/node_modules"
+cd "$tree"
+export pnpm_config_verify_deps_before_run=false
+# As in CI, where Vitest refuses a stray it.only.
+export CI=true
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
