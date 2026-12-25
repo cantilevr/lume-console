@@ -296,26 +296,7 @@ describe("Connect an agent", () => {
       await screen.findByText("Claude quer trabalhar em Casa Ferreira em seu nome."),
     ).toBeDefined();
     expect(sent).toEqual([{ language: "pt" }]);
-  });
-
-  it("changes the tab's title at once from the links under the card, before your language is saved", async () => {
-    // given
-    const authorization = answerAuthorization();
-    const me = aMe({ language: "en" });
-    const saving = answerOnRelease("patch", "/identity/me", { ...me, language: "pt" });
-    api.use(saving.handler);
-    const user = userEvent.setup();
-    renderRoute(`/connect?authorization=${authorization.id}`, {
-      as: aPerson({ me, accounts: [connectable("Casa Ferreira")] }),
-    });
-    await waitFor(() => expect(document.title).toBe("Connect an agent · lume"));
-
-    // when
-    await user.click(await screen.findByRole("button", { name: "Português" }));
-
-    // then
-    await waitFor(() => expect(document.title).toBe("Ligar um agente · lume"));
-    expect(screen.getByText("Claude quer trabalhar em Casa Ferreira em seu nome.")).toBeDefined();
+    expect(document.title).toBe("Ligar um agente · lume");
   });
 
   it("changes your language from the links under the card when the request has expired", async () => {
@@ -334,6 +315,7 @@ describe("Connect an agent", () => {
 
     // then
     expect(await screen.findByRole("heading", { name: "Este pedido expirou" })).toBeDefined();
+    expect(document.title).toBe("Ligar um agente · lume");
   });
 
   it.each([

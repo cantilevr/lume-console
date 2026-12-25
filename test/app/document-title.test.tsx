@@ -1,0 +1,45 @@
+import { act, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { anAccount } from "../builders/account";
+import { anOwnerWithout, aPerson } from "../builders/people";
+import { accountQuery } from "@/platform/access/account-query";
+import { changeLanguage } from "@/platform/i18n/language";
+import { api, refuse } from "@/platform/testing/api";
+import { renderRoute } from "@/platform/testing/render-route";
+
+describe("DocumentTitle", () => {
+  it("follows the language on a page that failed, without loading it again", async () => {
+    // given
+    const account = anAccount({ name: "Casa Ferreira" });
+    const { router } = renderRoute(`/accounts/${account.id}/settings/agents`, {
+      as: anOwnerWithout(["identity:agents:list"], account),
+    });
+    await waitFor(() => expect(document.title).toBe("Agents · Casa Ferreira · lume"));
+    const loaded = router.state.matches;
+
+    // when
+    await act(() => changeLanguage("pt"));
+
+    // then
+    expect(document.title).toBe("Agentes · Casa Ferreira · lume");
+    expect(router.state.matches).toBe(loaded);
+  });
+
+  it("leaves out the page of an account that stopped loading", async () => {
+    // given
+    const account = anAccount({ name: "Casa Ferreira" });
+    const { router, queryClient } = renderRoute(`/accounts/${account.id}/settings/details`, {
+      as: aPerson({ accounts: [account] }),
+    });
+    await waitFor(() => expect(document.title).toBe("Details · Casa Ferreira · lume"));
+    api.use(refuse("get", `/accounts/${account.id}`, 403, "access.denied"));
+    await act(() => queryClient.invalidateQueries(accountQuery(account.id)));
+
+    // when
+    await act(() => router.invalidate());
+
+    // then
+    expect(await screen.findByRole("heading", { name: "No access to this account" })).toBeDefined();
+    expect(document.title).not.toContain("Details");
+  });
+});

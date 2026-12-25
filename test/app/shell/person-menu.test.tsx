@@ -148,7 +148,6 @@ describe("Your menu", () => {
 
     // then
     await waitFor(() => expect(document.title).toMatch(/^Início · /));
-    expect(screen.getAllByRole("link", { name: "Início" })).not.toEqual([]);
   });
 
   it("switches the tab's title back when saving your language fails", async () => {

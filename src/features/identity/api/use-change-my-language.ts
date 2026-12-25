@@ -1,6 +1,5 @@
 import { getGetMeQueryKey, permissionOf, useChangeMe } from "@cantilevr/lume-api-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
 import i18next from "i18next";
 import { toast } from "sonner";
 import { meQuery } from "./use-me";
@@ -10,7 +9,6 @@ import { changeLanguage, type Language } from "@/platform/i18n/language";
 
 export function useChangeMyLanguage() {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const action = useAction({
     permission: permissionOf.changeMe,
     mutation: useChangeMe(),
@@ -21,21 +19,14 @@ export function useChangeMyLanguage() {
     const saved = queryClient.getQueryData(meQuery().queryKey)?.language;
     if (action.pending || language === saved) return;
 
-    await switchTo(language);
-    void router.invalidate();
+    await changeLanguage(language);
     try {
       await action.run({ data: { language } });
     } catch (error) {
-      if (saved) await switchTo(saved);
+      if (saved) await changeLanguage(saved);
       if (isSignedOut(error)) return;
-      void router.invalidate();
       toast.error(i18next.t("languageFailed", { ns: "identity" }), { id: "language-failed" });
     }
-  }
-
-  async function switchTo(language: Language) {
-    queryClient.setQueryData(meQuery().queryKey, (me) => me && { ...me, language });
-    await changeLanguage(language);
   }
 
   return { ...action, run };
