@@ -296,6 +296,7 @@ describe("Connect an agent", () => {
       await screen.findByText("Claude quer trabalhar em Casa Ferreira em seu nome."),
     ).toBeDefined();
     expect(sent).toEqual([{ language: "pt" }]);
+    expect(document.title).toBe("Ligar um agente · lume");
   });
 
   it("changes your language from the links under the card when the request has expired", async () => {
@@ -314,6 +315,7 @@ describe("Connect an agent", () => {
 
     // then
     expect(await screen.findByRole("heading", { name: "Este pedido expirou" })).toBeDefined();
+    expect(document.title).toBe("Ligar um agente · lume");
   });
 
   it.each([

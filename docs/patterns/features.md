@@ -8,6 +8,7 @@ src/
     main.tsx                starts React: Sentry, the query client, the router, i18next
     i18n.ts                 gathers every namespace, starts i18next, and types its keys
     router.tsx              makes the router from the route tree, with the query client in its context
+    document-title.tsx      the tab's title, from the route's head, in the language in effect
     modules.ts              each product module's parts for the account's pages (below)
     routes/
       __root.tsx            the providers, the tab's title, and the page for an error nothing else caught
