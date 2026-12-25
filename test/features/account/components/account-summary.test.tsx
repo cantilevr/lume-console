@@ -1,7 +1,7 @@
+import { aMe } from "@test/builders/identity";
+import { anOwner } from "@test/builders/people";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aMe } from "../../../builders/identity";
-import { anOwner } from "../../../builders/people";
 import type { Person } from "@/platform/testing/render-route";
 import { renderRoute } from "@/platform/testing/render-route";
 

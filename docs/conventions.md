@@ -24,7 +24,7 @@ Engineering conventions.
 |---|---|
 | A component or function reads as a recipe: the steps it takes, each a well-named function or component that holds the work, when that reads better than the work written out | Review |
 | Prettier's defaults, with a 100-character line | Prettier |
-| Imports are one block with no blank lines; `@/` across folders, `./` within one, except in `ui/`, which keeps the `@/ui/` imports shadcn's CLI writes | `simple-import-sort`; `no-restricted-imports` on `..`; `lume/no-alias-within-folder`, in `eslint.config.js` |
+| Imports are one block with no blank lines. Across folders they go by alias, `@/` for `src/`, `@test/` for `test/` and `@build/` for `build/`, never `..`, in tests and config files too; within one folder, `./`, which lint requires in `src/`, except in `ui/`, which keeps the `@/ui/` imports shadcn's CLI writes | `simple-import-sort`; `no-restricted-imports` on `..`, and `no-restricted-syntax` for `import()`; `lume/no-alias-within-folder`, in `eslint.config.js` |
 | Named exports only, except where a tool needs a default: Vite's, Vitest's and ESLint's config files. TanStack Router's route files export `Route` | `import-x/no-default-export`, off for those config files |
 | A component is a `function` declaration, one per file; small private parts may sit below it | `react/function-component-definition` |
 | Props are a local `type Props = {...}` | Review |

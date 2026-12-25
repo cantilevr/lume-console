@@ -1,9 +1,9 @@
 import { changeMe } from "@cantilevr/lume-api-client";
 import type { QueryClient } from "@tanstack/react-query";
+import { anAccount } from "@test/builders/account";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../builders/account";
 import { renderInAccount } from "./in-account";
 import { changeLanguage } from "@/platform/i18n/language";
 import { accessibilityViolations } from "@/platform/testing/accessibility";

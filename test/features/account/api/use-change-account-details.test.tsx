@@ -6,10 +6,10 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
+import { anAccount, aPageOf } from "@test/builders/account";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf } from "../../../builders/account";
 import { useChangeAccountDetails } from "@/features/account/api/use-change-account-details";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answer, api } from "@/platform/testing/api";

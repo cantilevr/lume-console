@@ -1,5 +1,5 @@
+import { headersFor } from "@build/headers";
 import { describe, expect, it } from "vitest";
-import { headersFor } from "../../build/headers";
 
 const production = {
   apiUrl: "https://api.lumeserve.com",

@@ -1,8 +1,8 @@
+import { anAccount, aPageOf } from "@test/builders/account";
+import { anOwner, anOwnerWithout, aPerson } from "@test/builders/people";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { anAccount, aPageOf } from "../../builders/account";
-import { anOwner, anOwnerWithout, aPerson } from "../../builders/people";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 

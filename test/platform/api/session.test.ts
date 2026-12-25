@@ -1,7 +1,7 @@
 import { getGetMeQueryKey, LumeApiError } from "@cantilevr/lume-api-client";
 import { QueryClient } from "@tanstack/react-query";
+import { aMe } from "@test/builders/identity";
 import { describe, expect, it, vi } from "vitest";
-import { aMe } from "../../builders/identity";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { endSessionOn401 } from "@/platform/api/session";
 

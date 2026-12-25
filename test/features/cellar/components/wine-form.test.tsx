@@ -1,9 +1,9 @@
+import { anOwner } from "@test/builders/people";
+import { aWine } from "@test/builders/wine";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { anOwner } from "../../../builders/people";
-import { aWine } from "../../../builders/wine";
 import { SUGGEST_AFTER_MS, suggestionsQuery } from "@/features/cellar/api/use-suggestions";
 import { accountQuery } from "@/platform/access/account-query";
 import { answer, api, API_URL } from "@/platform/testing/api";

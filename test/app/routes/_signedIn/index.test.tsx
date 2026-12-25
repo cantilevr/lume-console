@@ -1,8 +1,8 @@
+import { anAccount } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { aPerson } from "@test/builders/people";
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { aPerson } from "../../../builders/people";
 import { answer, api, noAnswer } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 

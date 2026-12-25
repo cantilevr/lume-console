@@ -81,7 +81,13 @@ const noHtmlElements = {
 
 const noParentImports = {
   group: ["..", "../*"],
-  message: "Import across folders with @/.",
+  message: "Import across folders with @/, @test/ or @build/.",
+};
+
+const noParentImportExpression = {
+  selector:
+    ":matches(ImportExpression[source.value=/^\\.\\.(\\/|$)/], TSImportType[argument.literal.value=/^\\.\\.(\\/|$)/])",
+  message: noParentImports.message,
 };
 
 const noClient = {
@@ -143,6 +149,12 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [noParentImports] }],
+      "no-restricted-syntax": ["error", noParentImportExpression],
+    },
+  },
+  {
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -171,7 +183,7 @@ export default tseslint.config(
       ],
       "simple-import-sort/imports": ["error", { groups: [["^\\u0000", "^node:", "^@?\\w", "^"]] }],
       "simple-import-sort/exports": "error",
-      "no-restricted-syntax": ["error", noEnum],
+      "no-restricted-syntax": ["error", noEnum, noParentImportExpression],
     },
   },
   {
@@ -267,6 +279,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         noEnum,
+        noParentImportExpression,
         ...noPermissions,
         noClientImportExpression,
         ...actionThroughUseAction,
@@ -285,6 +298,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         noEnum,
+        noParentImportExpression,
         ...noPermissions,
         ...actionThroughUseAction,
         ...useActionPermission,
@@ -293,7 +307,9 @@ export default tseslint.config(
   },
   {
     files: ["src/platform/access/**"],
-    rules: { "no-restricted-syntax": ["error", noEnum, ...useActionPermission] },
+    rules: {
+      "no-restricted-syntax": ["error", noEnum, noParentImportExpression, ...useActionPermission],
+    },
   },
   {
     files: views,
@@ -301,6 +317,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         noEnum,
+        noParentImportExpression,
         ...noPermissions,
         noClientImportExpression,
         noHtmlElements,
@@ -317,6 +334,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         noEnum,
+        noParentImportExpression,
         ...noPermissions,
         noClientImportExpression,
         ...noApiTypes,

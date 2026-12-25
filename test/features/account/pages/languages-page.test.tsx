@@ -1,9 +1,9 @@
+import { anAccount } from "@test/builders/account";
+import { anOwner, anOwnerWithout, aPerson } from "@test/builders/people";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { anAccount } from "../../../builders/account";
-import { anOwner, anOwnerWithout, aPerson } from "../../../builders/people";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
 import { answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";

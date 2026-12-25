@@ -1,10 +1,10 @@
 import { permissionOf, useChangeMe } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { aMe } from "@test/builders/identity";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { aMe } from "../../builders/identity";
 import { useAction } from "@/platform/access/use-action";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { answerOnRelease, api, API_URL, refuse } from "@/platform/testing/api";

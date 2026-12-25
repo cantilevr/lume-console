@@ -1,10 +1,10 @@
 import { getGetAccountQueryKey, getListMyAccountsQueryKey } from "@cantilevr/lume-api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { anAccount, aPageOf } from "@test/builders/account";
 import { act, renderHook } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { anAccount, aPageOf } from "../../../builders/account";
 import { useRemoveLogo } from "@/features/account/api/use-remove-logo";
 import { makeQueryClient } from "@/platform/api/query-client";
 import { api, API_URL } from "@/platform/testing/api";

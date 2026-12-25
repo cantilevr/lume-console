@@ -1,8 +1,8 @@
+import { aPageOf } from "@test/builders/account";
+import { anOwner } from "@test/builders/people";
+import { aWine } from "@test/builders/wine";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { anOwner } from "../../../builders/people";
-import { aWine } from "../../../builders/wine";
 import { answer, api } from "@/platform/testing/api";
 import { renderRoute } from "@/platform/testing/render-route";
 

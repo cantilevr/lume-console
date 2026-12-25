@@ -1,6 +1,6 @@
+import { aPageOf } from "@test/builders/account";
+import { aWine } from "@test/builders/wine";
 import { describe, expect, it, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aWine } from "../../../builders/wine";
 import { reloadWineLists } from "@/features/cellar/api/reload-wine-lists";
 import { wineCountsQuery } from "@/features/cellar/api/use-wine-counts";
 import { winesQuery } from "@/features/cellar/api/use-wines";

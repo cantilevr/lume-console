@@ -1,12 +1,12 @@
 import type { ChangeWineRequest, WineResponse } from "@cantilevr/lume-api-client";
+import { aPageOf } from "@test/builders/account";
+import { aMe } from "@test/builders/identity";
+import { anOwner, anOwnerWithout } from "@test/builders/people";
+import { aWine } from "@test/builders/wine";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { aPageOf } from "../../../builders/account";
-import { aMe } from "../../../builders/identity";
-import { anOwner, anOwnerWithout } from "../../../builders/people";
-import { aWine } from "../../../builders/wine";
 import { STALE_TIME } from "@/platform/api/query-client";
 import { PENDING_MS } from "@/platform/loading/use-delayed-pending";
 import { accessibilityViolations } from "@/platform/testing/accessibility";
