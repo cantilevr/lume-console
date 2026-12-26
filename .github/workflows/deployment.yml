@@ -1,0 +1,17 @@
+name: deployment
+on:
+  push:
+    branches: [main]
+permissions:
+  checks: read
+  contents: read
+  deployments: write
+jobs:
+  deployment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/record-deployment.sh "$GITHUB_SHA" "$PUSHED_AT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSHED_AT: ${{ github.event.repository.pushed_at }}
