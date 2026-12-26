@@ -7,7 +7,6 @@ permissions:
   pull-requests: write
 jobs:
   version:
-    if: github.base_ref != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
