@@ -61,7 +61,7 @@ const noApiTypes = [
   ...[
     `ImportDeclaration[importKind='type'][source.value=${API_SOURCE}]`,
     `ImportDeclaration[source.value=${API_SOURCE}] > ImportSpecifier[importKind='type']`,
-    `TSImportType[argument.literal.value=${API_SOURCE}]`,
+    `TSImportType[source.value=${API_SOURCE}]`,
     `ExportNamedDeclaration[exportKind='type'][source.value=${API_SOURCE}]`,
     `ExportNamedDeclaration[source.value=${API_SOURCE}] > ExportSpecifier[exportKind='type']`,
   ].map((selector) => ({
